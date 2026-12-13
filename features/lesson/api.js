@@ -1,7 +1,7 @@
 'use client';
 
 // Nội dung bài học cho giao diện: lấy dữ liệu thô từ services/contentService rồi
-// lắp ráp thành bài học. File này KHÔNG biết Firebase.
+// lắp ráp thành bài học. Việc gọi Firebase SDK nằm trong services/.
 //
 // Nội dung CHỈ đọc từ Firestore. Cố ý không có bản bundle trong app hay trong
 // git: bundle sẽ phơi toàn bộ nội dung (đáp án, lời thoại, đề) cho bất kỳ ai tải
@@ -23,8 +23,8 @@ const COLLECTIONS = [
 ];
 
 /**
- * Một buổi học đầy đủ. Firestore lưu mỗi collection là một document trong
- * `days/<slug>/collections/` — nhìn ở console là hiểu ngay đang có gì.
+ * Cache theo slug. contentService ưu tiên bundles/{slug}, thiếu bundle mới đọc
+ * days/{slug} và các tài liệu con trong collections.
  */
 const dayCache = new Map();
 export function fetchDay(slug) {

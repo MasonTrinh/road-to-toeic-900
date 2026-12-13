@@ -49,7 +49,7 @@ assert.equal(translate('ko', '1 grammar structures · 10 words'), '문법 구조
 assert.equal(translate('zh', 'Finish {0}', [translate('zh', 'Listening')]), '结束听力');
 assert.equal(translate('ko', 'Question {0}{1}', [12, translate('ko', ', answered')]), '문제 12, 응답함');
 
-// Check every bundled heading, set description, and category rather than a few sample labels.
+// Check every generated lesson heading, set description, and category rather than a few sample labels.
 const learningLabels = new Set(['wear vs put on', 'A2', 'B1', 'B2', 'C1']);
 for (const slug of readdirSync('content').filter((name) => /^day-\d+$/.test(name))) {
   const lessonFiles = Object.fromEntries(readdirSync(`content/${slug}`).filter((name) => name.endsWith('.json'))

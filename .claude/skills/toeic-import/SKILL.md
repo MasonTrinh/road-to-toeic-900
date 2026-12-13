@@ -32,7 +32,7 @@ If you are not sure, leave it `null` and tell the user. **Never guess and then l
 
 **Do not commit source material.** PDFs and loose images (answer keys) are already in `.gitignore`. Leave them there.
 
-**Media is not in git.** Audio, images and PDFs live on the Hugging Face dataset `mhoang0000/toeic900-assets` (`scripts/lib/media.mjs`). Scripts write new media to `public/assets/` (gitignored staging) with `/assets/...` refs; `npm run push-assets` uploads only those files, rewrites the refs in `content/` to CDN URLs and deletes the local copies. Then `npm run push-content <day>` so Firestore stores the CDN URLs. Run both before pushing the content commit. `validate-content` fails with "chưa đẩy lên CDN" while any ref still points at a local-only file. Upload auth is `HF_TOKEN` in `.env.local` (fine-grained, write to this dataset only; it expires only after a year unused). push-assets loads it. On 401, ask the owner to refresh the token at huggingface.co/settings/tokens and put the new value in `.env.local`.
+**Media is not in git.** Audio, images and PDFs live on the Hugging Face dataset `mhoang0000/toeic900-assets` (`scripts/lib/media.mjs`). Scripts write new media to `public/assets/` (gitignored staging) with `/assets/...` refs; `npm run push-assets` uploads only those files, rewrites the refs in `content/` to CDN URLs and deletes the local copies. Publish the validated lesson with `npm run push-content -- <slug>`. `validate-content` fails with "chưa đẩy lên CDN" while any ref still points at a local-only file. Upload auth is `HF_TOKEN` in `.env.local` (fine-grained, write to this dataset only). push-assets loads it. On 401, ask the owner to refresh the token at huggingface.co/settings/tokens and put the new value in `.env.local`.
 
 **Never store Drive links or author names in any file.** Take the content only, not its provenance.
 
@@ -62,7 +62,7 @@ Read `content/<slug>.raw.json` to understand how the session is laid out.
 
 ### Step 3 — Build each collection file
 
-Create `content/<slug>/` and write the files in the day-folder shape below. When they are done, run `node scripts/migrate-content.mjs <slug>`: it moves the items into the library (`content/library/<collection>/<slug>.json`) and writes the day's ordered list (`content/days/<slug>.json`), after proving the rebuilt day equals what you wrote. From then on edit the LIBRARY and the day list, never `content/<slug>/` (that folder is rebuilt by `npm run build-content`). See `content/README.md`. Every file shares this shape:
+Create `content/<slug>/` and write the files in the day-folder shape below. When they are done, run `node scripts/migrate-content.mjs <slug>`: it moves the items into the library (`content/library/<collection>/<slug>.json`) and writes the day's ordered list (`content/days/<slug>.json`), after proving the rebuilt day equals what you wrote. From then on edit the LIBRARY and the day list, never `content/<slug>/` (that folder is rebuilt by `npm run build-content`). See `content/README.md`. Each collection file shares this shape. The separate `day.json` holds lesson metadata and collection names.
 
 ```json
 { "collection": "<name>", "day": "<slug>", "title": "…", "schemaVersion": 1, "items": [] }
@@ -85,32 +85,35 @@ Easy things to get wrong:
 - `listening` has **two levels**: `items` are the sets, and each set contains `questions`.
 - `hasKey: false` when the material ships no answer key. **Be honest** — do not invent answers so the app looks complete. The app already has a "this set has no answer key" state.
 - `set.code` is used in the URL (`/listen/hw1`), so keep it short and free of diacritics.
-- `theory`: the content is not uniform, so each block carries a `type`. Currently supported: `aspects`, `pairs`, `wordGroups`, `compare`. If you need a new kind, add a branch in `app/day/[slug]/theory/page.js` — do not squeeze the content into an existing type.
+- `theory`: the content is not uniform, so each block carries a `type`. Check `features/theory/TheoryBlock.js` for supported types and add renderers there.
 - `day.json` lists the `collections` this session **actually has**. Drop anything missing from the array and the app hides that activity by itself.
 
 ### Step 4 — Wire up the images (you have to look at them)
 
 Two jobs, both of which require opening the images with Read:
 
-1. **Prompt image → listening question.** Images live in `images/day-N/pNN-i.jpg`, named by page number. Match the page number against the text in `.raw.json` to work out which image belongs to which question, then fill in `question.image`.
+1. **Prompt image → listening question.** Images live in `public/assets/<slug>/images/<pdf-name>/pNN-i.jpg`, named by page number. Match the page number against the text in `.raw.json` to work out which image belongs to which question, then fill in `question.image`.
 2. **Images for the back of vocabulary cards.** Where a word has a matching image, put it in `vocabulary[].image`.
 
 For abstract words (`relax`, `adjust`, `sort out`), **leave it `null`** — an image adds nothing, and you must not download images from the internet and commit them to the repo.
 
 ### Step 5 — Register the new session with the app
 
-Two places; miss either one and the app will not see the new session:
+Add the slug once in `content/days.json`. Check the display number in
+`content/days/<slug>.json` against other lessons. The app queries Firestore
+`days` directly. A stale remote day can still appear after a local merge.
 
-1. `content/days.json` — add the slug to the `days` array
-2. `features/lesson/bundled.js` — add a static import and an entry in `REGISTRY` (Next.js needs a static import to bundle the JSON)
+### Step 6 — Verify and publish
 
-### Step 6 — Verify, then report honestly
+Complete transcription and review (Step 7) before publishing. For new media,
+upload first so validation sees the CDN references.
 
 ```bash
-node scripts/validate-content.mjs <slug>   # rebuilds content/<slug>/ from the library first
-npm run build
-npm run push-assets   # upload new media, rewrite refs to CDN URLs, delete local copies
-npm run push-content <slug>
+npm run push-assets
+npm run validate -- <slug>
+npm run test:content-library
+npm run push-content -- <slug> --dry
+npm run push-content -- <slug>
 ```
 
 The validator checks: schemaVersion, `day` matching the folder, duplicate `id`s, asset paths that actually exist, `tokens`/`key` length mismatches, `hasKey` contradicting `answer`, and it counts fields still marked `source: ai/whisper`.
@@ -140,9 +143,9 @@ curl -L -o .cache/models/ggml-small.en.bin \
   https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin
 ```
 
-The script writes into `question.transcript`:
-- `dictation` sets → a single string, the whole sentence heard
-- `choice` sets → an object `{ A, B, C, D }`
+The script updates `content/library/listening/<slug>.json`. It skips Part 3
+multiple-choice sets. Review transcript strings, structured choices and any
+unsplit `raw` output before publishing.
 
 **You have to finish what the script cannot do on its own:**
 

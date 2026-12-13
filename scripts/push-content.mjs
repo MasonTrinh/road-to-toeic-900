@@ -3,7 +3,7 @@
 //
 //   npm run push-content           đẩy mọi buổi trong content/days.json
 //   npm run push-content day-2     đẩy một buổi
-//   npm run push-content -- --dry  chỉ in ra sẽ ghi gì, không ghi thật
+//   npm run push-content -- --dry  dựng file cục bộ và xem trước, không ghi Firestore
 //
 // Trên Firestore (xem services/paths.js):
 //
@@ -13,9 +13,9 @@
 //   days/{slug}                     thông tin buổi + counts (trang chủ đọc cả bộ này, nên giữ nhẹ)
 //   bundles/{slug}                  BẢN ĐÓNG GÓI cả buổi, ráp sẵn: app đọc đúng 1 doc này để mở buổi
 //   meta/vocabulary-{phase}         chỉ mục từ vựng cả Phase cho game xuyên buổi
-//   meta/vocabulary-phase           bảng { wordId: phase } để biết phải tải chỉ mục Phase nào
+//   meta/vocabulary-phase           bảng { phases: { wordId: phase } } để biết phải tải chỉ mục Phase nào
 //   meta/days                       { days: [slug…] }
-//   days/{slug}/collections/{name}  BẢN CŨ, vẫn ghi để bản web chưa deploy đọc được (bỏ bằng --no-legacy)
+//   days/{slug}/collections/{name}  bản tương thích, app đọc khi thiếu bundle (bỏ ghi bằng --no-legacy)
 //
 // Bundle và chỉ mục là thứ SINH RA từ item + danh sách: đừng sửa tay trên console, lần push sau sẽ ghi đè.
 //
@@ -109,7 +109,7 @@ async function main() {
         if (name === 'day') continue;
         set(`days/${slug}/collections/${name}`, data);
       }
-      console.log('  days/…/collections/*  (bản cũ cho web chưa deploy)');
+      console.log('  days/…/collections/*  (bản dự phòng khi thiếu bundle)');
     }
   }
 

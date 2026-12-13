@@ -7,7 +7,7 @@ description: Add one complete TOEIC Listening & Reading test (200 questions, Par
 
 One file in `content/exam/` = one complete paper ("Đề số N"): 200 questions, Parts 1-7,
 taken whole from ONE test. Never mix questions from two tests, never borrow from the
-lesson exercises (`content/day-*`) — two papers must never share a question.
+lesson exercises (`content/library/exercises/`) — two papers must never share a question.
 
 ## Pipeline (what exists today)
 
@@ -15,10 +15,9 @@ lesson exercises (`content/day-*`) — two papers must never share a question.
 |---|---|---|
 | 1. Extract | `npm run import-exam` (`scripts/import-exam-ets.mjs`) | `content/exam/<form>.json` + `public/assets/exam/<form>/images/` |
 | 2. Audio | `npm run voice-exam -- <form>` (`scripts/voice-exam.mjs`) | `public/assets/exam/<form>/audio/*.mp3`, writes `audio` + `audioSeconds` back into the JSON |
-| 3. Verify | `npm run test:exam` | asserts 200 q, 7 Parts, every file on disk, Part 3/4 = 13/10 talks of 3 |
-| 4. Bundle | add the import line in `features/exam/examContent.js` → `BUNDLED` | paper shows offline / without Firebase |
-| 5. Push | `npm run push-exam -- --dry`, then `npm run push-exam` | `exam/<form>` on Firestore; deletes docs no longer in the repo |
-| 6. Media | `npm run push-assets`, then `npm run push-exam <form>` again | uploads new files in `public/assets/` (gitignored staging) to the Hugging Face CDN, rewrites refs to CDN URLs, deletes local copies. Auth: `HF_TOKEN` in `.env.local`; on 401 ask the owner for a refreshed token |
+| 3. Verify | `npm run test:exam` | asserts 200 q, 7 Parts, media available locally or on the CDN, Part 3/4 = 13/10 talks of 3 |
+| 4. Media | `npm run push-assets` | Upload staged files to Hugging Face, rewrite references and remove uploaded copies. Uses `HF_TOKEN` in `.env.local`. |
+| 5. Push | `npm run push-exam -- --dry`, then `npm run push-exam` | Synchronize all of `content/exam/` with Firestore. The app loads papers from `exam/{form}`. |
 
 Re-running step 1 overwrites the JSON and drops `audio` fields → always re-run step 2
 afterwards (it skips mp3 files that already exist, only re-measures).
@@ -87,7 +86,7 @@ What the importer relies on (check these hold for the new PDF):
 4. Transcribe 2-3 mp3 with `whisper-cli -m .cache/models/ggml-small.en.bin` and compare
    with the script. whisper skips chunks of long files — re-check a cut before calling
    audio "missing".
-5. In the app (Orca browser first): picker shows the new paper with 7 Part rows; run one
+5. After publishing, in the app (Orca browser first): picker shows the new paper with 7 Part rows; run one
    listening Part (tape plays, auto-advances, auto-submits at tape end) and one reading
    Part (passage images readable).
 

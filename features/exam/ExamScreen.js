@@ -26,10 +26,8 @@ import { buildPaper, newAttempt, paperSummary } from './buildExam';
 import { useExamContent } from './useExamContent';
 import { clock, useExamRun } from './useExamRun';
 
-// Kết quả thi lưu dưới khoá riêng, không phải một buổi học. Tầng tiến độ vốn
-// khoá theo buổi, dùng lại nó thì không phải viết thêm đường đồng bộ nào — đổi
-// lại document trên Firestore nằm cạnh các buổi, nên tên phải nói rõ nó không
-// phải buổi học.
+// Mỗi lượt nộp lưu trong progress.exams theo attempt.id. EXAM_SLUG là tên cũ
+// từ thời tiến độ còn chia theo buổi.
 const EXAM_SLUG = 'exam-room';
 
 export function ExamScreen() {

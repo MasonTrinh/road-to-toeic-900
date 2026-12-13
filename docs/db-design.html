@@ -32,17 +32,20 @@ th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);verti
 <table><tr><th>Doc</th><th>Là gì</th><th>App đọc?</th></tr>
 <tr><td><code>vocabulary|theory|listening|exercises|grammar|quiz/{id}</code></td><td>Một item, không biết thuộc buổi nào</td><td>Không (để xem, truy vấn)</td></tr>
 <tr><td><code>manifests/{slug}</code></td><td>Danh sách id có thứ tự của buổi</td><td>Không (script)</td></tr>
-<tr><td><code>bundles/{slug}</code></td><td>Cả buổi ráp sẵn, ≤ ~424 KB</td><td><b>Có — 1 lượt đọc / buổi</b></td></tr>
+<tr><td><code>bundles/{slug}</code></td><td>Cả buổi ráp sẵn, script kiểm tra ngưỡng 900.000 byte JSON</td><td><b>Có — 1 lượt đọc / buổi</b></td></tr>
 <tr><td><code>days/{slug}</code></td><td>Thông tin nhẹ + số lượng cho trang chủ</td><td>Có</td></tr>
+<tr><td><code>days/{slug}/collections/{name}</code></td><td>Dữ liệu cũ theo từng phần</td><td>Khi thiếu bundle</td></tr>
+<tr><td><code>meta/days</code></td><td>Danh sách slug do script xuất</td><td>Trang chủ đọc trực tiếp collection days</td></tr>
+<tr><td><code>exam/{form}</code></td><td>Một đề thi</td><td>Phòng thi</td></tr>
+<tr><td><code>customer/{uid}</code></td><td>Hồ sơ, điểm và tuỳ chọn</td><td>Đọc công khai cả tuỳ chọn</td></tr>
+<tr><td><code>meta/theme</code></td><td>Sự kiện toàn trang</td><td>Server đọc, Dev zone cập nhật</td></tr>
 <tr><td><code>meta/vocabulary-{phase}</code>, <code>meta/vocabulary-phase</code></td><td>Chỉ mục từ cả Phase; bảng từ → Phase</td><td>Có (trang Vocabulary, game)</td></tr></table>
 <p class="mut">Bundle là bản dẫn xuất: đổi item/danh sách rồi chạy <code>npm run push-content</code> để dựng lại. Không sửa tay.</p>
 
-<h2>3. Chi phí đọc</h2>
+<h2>3. Trang chủ tải gì?</h2>
 <div class="grid">
-<div class="card"><div class="big">1</div>lượt đọc để mở một buổi (bundle)</div>
-<div class="card"><div class="big">40–307</div>lượt đọc nếu đọc rời từng item cho một buổi</div>
-<div class="card"><div class="big">~1.056</div>lượt đọc cho trang chủ Phase 1 nếu đọc rời</div>
-<div class="card"><div class="big">50k</div>lượt đọc/ngày của gói miễn phí — vì vậy cần bundle</div>
+<div class="card"><h3>Danh sách buổi</h3>Đọc các tài liệu <code>days</code> rồi sắp xếp theo <code>no</code>. Bỏ slug khỏi chỉ mục cục bộ vẫn có thể để lại thẻ cũ trên Firestore.</div>
+<div class="card"><h3>Phase đang mở</h3>Tải một bundle cho mỗi buổi chưa có trong bộ nhớ. Tải lại trang để lấy dữ liệu mới sau khi cập nhật.</div>
 </div>
 
 <h2>4. Tiến độ — khoá theo item</h2>
@@ -54,7 +57,7 @@ progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }<
 <div class="card"><span class="tag b">Không có day</span><p>Chuyển một item sang buổi khác không mất tiến độ.</p></div>
 <div class="card"><span class="tag g">Hai mốc giờ</span><p><code>updatedAt</code> (giờ máy) để quyết ai thắng khi gộp; <code>syncedAt</code> (giờ server) để máy khác chỉ kéo phần mới.</p></div>
 <div class="card"><span class="tag o">Bia mộ</span><p>Bỏ sao ghi <code>star:false</code>, học lại ghi <code>status:null</code> — không xoá để bản cũ không sống lại.</p></div>
-<div class="card"><span class="tag v">Quyền</span><p>Chỉ chính chủ <b>và đã đăng nhập Google</b>. Khách chỉ ở <code>localStorage</code>, không chạm Firestore.</p></div>
+<div class="card"><span class="tag v">Quyền</span><p>Chỉ chính chủ <b>và đã đăng nhập Google</b>. Khách lưu tiến độ ở <code>localStorage</code> và vẫn đọc nội dung công khai.</p></div>
 </div>
 
 <h2>5. Đồng bộ</h2>
@@ -63,12 +66,13 @@ progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }<
 <table><tr><th>Luật gộp</th><th>Chi tiết</th></tr>
 <tr><td>Từng mục</td><td>Mốc <code>at</code> mới hơn thắng; hoà thì so JSON (đối xứng nên hai máy ra cùng kết quả)</td></tr>
 <tr><td>Dính</td><td><code>listen.correct</code> đã đúng thì giữ; <code>tries</code> lấy max</td></tr>
-<tr><td>An toàn</td><td>Đọc lỗi không bao giờ ghi đè cloud; ghi lỗi giữ dirty, thử lại khi có mạng; mỗi tài khoản một kho riêng</td></tr></table>
-<p class="mut">Đã kiểm thử: 9 kịch bản engine (khách → đăng nhập, hai máy hội tụ, xung đột từng mục, kéo tăng dần, offline, lỗi đọc, tách tài khoản…) và một lượt chạy thật với Firestore (hai "máy", kéo tăng dần không có gì mới → 0 doc).</p>
+<tr><td>An toàn</td><td>Lượt đồng bộ dừng khi đọc lỗi. Ghi lỗi giữ mục chờ. Đổi chủ tài khoản sẽ xoá kho cục bộ cũ.</td></tr></table>
+<p class="mut">Kiểm tra bằng <code>npm run test:merge</code>, <code>npm run test:progress-shape</code> và <code>node scripts/test-progress-engine.mjs</code>.</p>
 
 <h2>6. Vận hành</h2>
 <table><tr><th>Việc</th><th>Lệnh</th></tr>
-<tr><td>Đưa buổi mới vào thư viện</td><td><code>node scripts/migrate-content.mjs</code></td></tr>
+<tr><td>Đưa buổi mới vào thư viện</td><td><code>npm run migrate-content -- &lt;slug&gt;</code> rồi cập nhật <code>content/days.json</code></td></tr>
+<tr><td>Đẩy media mới rồi kiểm tra bài</td><td><code>npm run push-assets</code> rồi <code>npm run validate</code></td></tr>
 <tr><td>Đẩy nội dung (item, manifest, bundle, chỉ mục)</td><td><code>npm run push-content</code></td></tr>
 <tr><td>Sao lưu Firestore + <code>content/</code></td><td><code>node scripts/backup-firestore.mjs</code></td></tr>
 <tr><td>Chuyển tiến độ cũ → mới</td><td><code>node scripts/migrate-progress.mjs [--dry] [--delete-old]</code></td></tr></table>

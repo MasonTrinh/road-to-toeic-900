@@ -43,7 +43,7 @@ async function run() {
     await removeEmptyDirs(LOCAL_MEDIA_DIR);
     console.log(`Deleted ${publishable.length} local files from public/assets.`);
   }
-  console.log('Next: npm run push-content <day> (and push-exam <form>) so Firestore has the new URLs.');
+  console.log('Next: npm run push-content -- <slug> for lessons. For exams, preview all forms with npm run push-exam -- --dry before npm run push-exam.');
 }
 
 /** Replace every "/assets/<path>" string that exists on the CDN with its CDN URL. */
@@ -52,7 +52,7 @@ async function rewriteContentRefs(manifest) {
   let refs = 0;
   for (const relFile of await listFiles(path.join(ROOT, 'content'))) {
     if (!relFile.endsWith('.json')) continue;
-    // Bản dựng content/<slug>/ sinh lại từ thư viện (push-content / build-content) — chỉ sửa nguồn.
+    // Các bản dựng sẽ được tạo lại từ thư viện khi chạy build-content.
     if (/^day-d+[\/]/.test(relFile)) continue;
     const file = path.join(ROOT, 'content', relFile);
     const before = await readFile(file, 'utf8');

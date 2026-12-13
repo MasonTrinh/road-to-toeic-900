@@ -9,7 +9,7 @@
 //
 //   exam/<form>    một đề trọn vẹn 200 câu, ví dụ exam/ets-full-1
 //
-// Firestore phải KHỚP repo: document nào trong exam/ không còn file tương ứng
+// Firestore phải KHỚP content/exam/ trên máy: document nào trong exam/ không còn file tương ứng
 // thì bị xoá, cùng với exam-papers/ của cấu trúc cũ (đề rút từ bài tập buổi
 // học). Để sót thì app đọc lẫn đề cũ vào danh sách.
 //
@@ -42,7 +42,7 @@ async function main() {
     );
   }
 
-  // Bước 2: đọc mọi đề trong repo. Khoá là trường `form` chứ không phải tên
+  // Bước 2: đọc mọi đề trong content/exam/. Khoá là trường `form` chứ không phải tên
   // file — đổi tên file không sinh ra một đề trùng trên Firestore.
   const forms = [];
   for (const f of (await readdir(EXAM_DIR)).filter((x) => x.endsWith('.json'))) {
@@ -68,7 +68,7 @@ async function main() {
     if (!dry) await store.doc(`exam/${form.form}`).set(form);
   }
 
-  // Bước 5: xoá đề trên Firestore không còn trong repo, và collection cũ.
+  // Bước 5: xoá đề trên Firestore không còn trong content/exam/, và collection cũ.
   const keep = new Set(forms.map((f) => f.form.form));
   const stale = (await store.collection('exam').get()).docs.filter((d) => !keep.has(d.id));
   for (const name of LEGACY_COLLECTIONS) stale.push(...(await store.collection(name).get()).docs);

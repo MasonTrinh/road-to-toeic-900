@@ -65,10 +65,10 @@ service cloud.firestore {
     // NGƯỜI HỌC — `customer/{uid}`: hồ sơ xếp hạng cộng tuỳ chọn riêng.
     //
     //   công khai, ai cũng đọc:  name, photo, score, updatedAt   (để dựng bảng xếp hạng)
-    //   riêng của chủ doc:       lastPhase, locale, palette      (Phase đang học, ngôn ngữ, màu)
+    //   tuỳ chọn đọc công khai:  lastPhase, locale, palette      (Phase đang học, ngôn ngữ, màu)
     //
     // Đọc phải mở cho mọi người vì bảng xếp hạng truy vấn cả collection. Hệ quả: ba
-    // tuỳ chọn riêng cũng đọc được chéo. Chúng không nhạy cảm (một số Phase, mã ngôn
+    // tuỳ chọn cũng đọc được chéo. Chúng không nhạy cảm (một số Phase, mã ngôn
     // ngữ, tên màu) nên chấp nhận; nếu sau này thêm thứ nhạy cảm thì tách ra
     // collection riêng, đừng nhét vào đây.
     //

@@ -5,14 +5,13 @@ node_modules/
 *.log
 
 # --- Tài liệu nguồn: KHÔNG commit ---
-# .cache/ chứa PDF gốc tải từ Drive. Đây là tài liệu có bản quyền của trung tâm,
-# và app không cần tới nó lúc chạy — chỉ script import dùng.
-# Mất thì chạy lại `npm run import <link>` là có.
+# .cache/ chứa cả PDF tải lại được, model, khoá Admin và bản sao lưu dữ liệu.
+# Lệnh import chỉ tải lại tài liệu nguồn từ Drive.
 .cache/
 *.pdf
 
 # Ảnh rời tải kèm từ Drive (bảng đáp án gốc...). Đáp án đã được chép vào
-# content/*/listening.json rồi nên app không cần ảnh này để chạy.
+# content/library/listening/*.json rồi nên app không cần ảnh này để chạy.
 public/assets/*/extra/
 
 # Audio, ảnh, PDF của bài học nằm trên Hugging Face (dataset mhoang0000/toeic900-assets),

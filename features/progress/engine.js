@@ -6,7 +6,7 @@
 //   - flush: ghi những mục dirty lên cloud (debounce bên ngoài).
 //   - sync (khi đăng nhập / mở app): kéo phần cloud MỚI HƠN con trỏ `cursor` (server time), gộp vào kho
 //     ở máy, rồi ghi phần ở máy mới hơn. Lần đầu của một tài khoản trên máy này (chưa có cursor) thì kéo
-//     hết và đẩy hết — đó là lúc tiến độ của khách được chuyển lên tài khoản.
+//     hết và xét mọi mục để chỉ đẩy phần cần cập nhật — đó là lúc tiến độ của khách được chuyển lên tài khoản.
 
 import { EMPTY, keyOf, mergeDay } from './merge.js';
 import { allKeys, planPush } from '../../services/progressShape.js';

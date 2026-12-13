@@ -3,9 +3,8 @@
 import { useTranslation } from '@/features/language/LanguageProvider';
 // Chép danh sách từ chưa thuộc ra clipboard.
 //
-// Cần cái này vì tiến độ học nằm ở localStorage TRÊN MÁY user — skill chạy ở
-// terminal không đọc được. Muốn skill sinh câu hỏi riêng cho mấy từ đang yếu thì
-// phải tự đưa danh sách sang, đây là cầu nối đó.
+// Lấy danh sách từ trạng thái hiện tại của người học, kể cả thay đổi chưa
+// đồng bộ và tiến độ khách chỉ có trên trình duyệt.
 //
 // Nằm ở features/vocabulary vì nó hiểu hình dạng của một từ vựng (id, word,
 // meaningVi) — shared/ui không được biết mấy thứ đó.

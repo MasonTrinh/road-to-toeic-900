@@ -5,9 +5,9 @@
 //   node scripts/transcribe.mjs day-1 --set hw1    chỉ một bộ
 //   node scripts/transcribe.mjs day-1 --force      chép lại cả những câu đã có
 //
-// Kết quả ghi thẳng vào content/<day>/listening.json:
-//   dictation → question.transcript = "cả câu nghe được"
-//   choice    → question.transcript = { A: "…", B: "…", C: "…", D: "…" }
+// Kết quả ghi thẳng vào content/library/listening/<slug>.json:
+//   Chép chính tả thường lưu chuỗi. Câu lựa chọn và Part 2 có thể lưu từng phần
+//   đã tách hoặc bản raw cần soát. Script bỏ qua Part 3 dạng choice.
 //
 // LƯU Ý: whisper SẼ SAI ở từ hiếm và giọng nhanh. Mọi field ghi ra đều mang
 // source 'whisper' = bản nháp chờ người soát, KHÔNG phải đáp án chính thức.

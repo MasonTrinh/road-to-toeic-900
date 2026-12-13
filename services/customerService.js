@@ -3,7 +3,7 @@
 // Một doc cho mỗi người học: `customer/{uid}`. Gom chung hai thứ:
 //
 //   · hồ sơ công khai để xếp hạng — name, photo, score, updatedAt
-//   · tuỳ chọn riêng — lastPhase (Phase đang học), locale, palette
+//   · tuỳ chọn cũng đọc được công khai — lastPhase (Phase đang học), locale, palette
 //
 // Hai nhóm này nằm CHUNG một doc nên mọi lần ghi đều là merge — ghi đè cả doc sẽ
 // xoá mất nhóm kia. Tiến độ học thô thì vẫn ở `progress/{uid}`, không nằm đây.

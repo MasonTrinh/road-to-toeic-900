@@ -57,14 +57,11 @@ export function watchUser(cb) {
  *
  *   'linked'   đang ẩn danh và tài khoản Google này CHƯA từng dùng app
  *              → nâng cấp phiên ẩn danh tại chỗ, uid GIỮ NGUYÊN.
- *              progress/<uid> vẫn là doc cũ, không phải chuyển gì cả.
  *
- *   'switched' tài khoản Google này đã có uid riêng từ trước (máy khác, hoặc
- *              lần đăng nhập trước) → Firebase từ chối link và bắt đăng nhập
- *              thẳng. uid ĐỔI, nên tiến độ đang có ở máy phải được gộp sang
- *              tài khoản đó — xem mergeLocalIntoAccount trong features/progress/accountMerge.
+ *   'switched' đăng nhập vào UID của tài khoản Google đã có hoặc đăng nhập trực tiếp.
  *
- * Bên gọi phải xử lý 'switched', nếu không là mất tiến độ đang học.
+ * ProgressProvider theo dõi thay đổi phiên và gọi engine.sync để gộp tiến độ
+ * khách ở máy với từng mục trong tài khoản.
  */
 export async function signInWithGoogle() {
   const a = auth();

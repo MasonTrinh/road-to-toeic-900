@@ -1,5 +1,5 @@
 // Hình dạng của một buổi học và cách ghép các file collection lại.
-// Không phụ thuộc nguồn: import tĩnh trong repo hay Firestore đều dùng chung.
+// Không phụ thuộc nguồn: bản dựng cục bộ trong test và dữ liệu Firestore đều dùng chung.
 
 import { englishMetadata } from '../../shared/lib/englishLabels.js';
 

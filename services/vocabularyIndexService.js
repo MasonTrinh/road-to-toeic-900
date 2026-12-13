@@ -1,6 +1,6 @@
 'use client';
 
-// Chỉ mục từ vựng theo Phase: `meta/vocabulary-{phase}` chứa mọi từ của mười buổi trong Phase
+// Chỉ mục từ vựng theo Phase: `meta/vocabulary-{phase}` chứa từ của các buổi trong Phase
 // đó (ít trường hơn nội dung đầy đủ). Game xuyên buổi cần cả trăm từ mà không thể tải
 // nội dung từng buổi — một Phase là MỘT lần đọc. Sinh bởi scripts/push-content.mjs.
 

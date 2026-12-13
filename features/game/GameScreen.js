@@ -28,7 +28,7 @@ function warmGame(id) {
   void load().catch(() => {});
 }
 
-/** Game của MỘT buổi: tiến độ lấy theo buổi đó. */
+/** Game của MỘT buổi: tra tiến độ trong kho chung bằng ID từ. */
 export function GameScreen({ slug, day }) {
   const { ready, progress, setVocab, setStar } = useProgress();
   return <VocabularyGames day={day} ready={ready} progress={progress} setVocab={setVocab} setStar={setStar} />;
@@ -37,7 +37,7 @@ export function GameScreen({ slug, day }) {
 /**
  * Bộ game từ vựng cho một mảng từ bất kỳ (`day.vocabulary`) — của một buổi, hoặc xuyên
  * nhiều buổi (xem features/vocabulary/VocabularyBookScreen). Tiến độ và hai hàm ghi do
- * bên gọi đưa vào, vì từ ở buổi nào thì ghi vào buổi đó.
+ * bên gọi đưa vào, dùng chung ID từ ở cả hai chế độ.
  */
 export function VocabularyGames({ day, ready, progress, setVocab, setStar, subtitle, onExit }) {
   const t = useTranslation();

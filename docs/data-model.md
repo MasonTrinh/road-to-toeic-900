@@ -9,16 +9,29 @@ Nguồn gốc nằm ở máy: `content/library/*` (item) + `content/days/*` (dan
 | Firestore | Là gì | Ai đọc |
 |---|---|---|
 | `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` `quiz/{id}` | Mỗi item một doc, không biết mình thuộc buổi nào | Chỉ để xem/truy vấn, app không đọc |
-| `manifests/{slug}` | Danh sách id có thứ tự của một buổi (đổi thứ tự lý thuyết = sửa ở đây) | Script |
-| `bundles/{slug}` | Cả buổi đã ráp sẵn (≤ ~424 KB) | **App: 1 lần đọc / buổi** |
+| `manifests/{slug}` | Danh sách id có thứ tự của một buổi (sinh từ `content/days/{slug}.json`) | Script |
+| `bundles/{slug}` | Cả buổi đã ráp sẵn (script kiểm tra ngưỡng 900.000 byte JSON) | **App: 1 lần đọc / buổi** |
 | `days/{slug}` | Thông tin nhẹ + số lượng, dùng cho trang chủ | App |
+| `days/{slug}/collections/{name}` | Dữ liệu từng phần theo định dạng cũ | App đọc khi thiếu bundle |
+| `meta/days` | Danh sách slug do script xuất | Script ghi, trang chủ dùng collection `days` |
+| `meta/theme` | Sự kiện đang bật cho cả trang | Server đọc qua REST, Dev zone ghi bằng Admin SDK |
+| `customer/{uid}` | Tên, ảnh, điểm, Phase, ngôn ngữ và bảng màu | Mọi người đọc được cả tuỳ chọn. Chủ tài khoản cập nhật |
 | `meta/vocabulary-{phase}` | Chỉ mục từ cả Phase (cho trang Vocabulary + game) | App |
-| `meta/vocabulary-phase` | Bảng `{wordId: phase}` để biết cần tải Phase nào | App |
+| `meta/vocabulary-phase` | Bảng `{ phases: { wordId: phase } }` để biết cần tải Phase nào | App |
 | `exam/{form}` | Mỗi đề thi 200 câu một doc | App |
 
 Bundle là **bản dẫn xuất**: đổi item/danh sách → `npm run push-content` dựng lại. Không bao giờ sửa tay.
 
-Vì sao có bundle: đọc rời từng item thì một buổi tốn 40–307 lượt đọc, trang chủ Phase 1 tới ~1.056; gói lại còn 1 lượt/buổi. Gói free 50k lượt đọc/ngày là giới hạn cứng.
+### Danh sách buổi và nội dung
+
+`listDayMeta()` đọc collection `days`. `fetchDayIndex()` sắp xếp theo `no`.
+Trang chủ tải thêm nội dung đầy đủ của các buổi thuộc Phase đang mở. App giữ
+danh sách và các buổi tải thành công trong bộ nhớ đến khi tải lại trang.
+
+`slug` là khoá đường dẫn, `no` là số hiển thị, `sourceDay` là số buổi trong tài liệu gốc.
+Ví dụ `day-25` hiển thị Ngày 24. Khi gộp bài, giữ ID từ và câu hỏi, kiểm tra cả
+`days/{slug}` cũ trên Firestore. `push-content` chỉ ghi các buổi được chọn nên
+bỏ slug khỏi `content/days.json` vẫn có thể để lại thẻ trùng trên trang chủ.
 
 ## 2. Tiến độ (riêng từng người, khoá theo item)
 
@@ -32,7 +45,7 @@ progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 - **Không có trường `day`**: chuyển một item sang buổi khác không mất tiến độ của ai.
 - `updatedAt` = giờ máy (để quyết ai thắng khi gộp). `syncedAt` = giờ server (để máy khác chỉ kéo phần mới: `where syncedAt > cursor`).
 - Không xoá: bỏ sao ghi `star:false`, học lại ghi `status:null` (bia mộ) để bản cũ không sống lại.
-- Quy tắc: chỉ chính chủ **và đã đăng nhập Google** (token có email). Khách chỉ lưu `localStorage`, không chạm Firestore.
+- Quy tắc: chỉ chính chủ **và đã đăng nhập Google** (token có email). Khách lưu tiến độ trong `localStorage` và vẫn đọc nội dung công khai.
 
 ### Luật gộp (features/progress/merge.js)
 Theo **từng mục**: mục nào có mốc `at` mới hơn thắng; hoà thì so JSON (đối xứng, đảo chiều ra kết quả y hệt). Riêng `listen.correct` dính (đã đúng thì giữ), `tries` lấy max.
@@ -40,26 +53,29 @@ Theo **từng mục**: mục nào có mốc `at` mới hơn thắng; hoà thì s
 ### Đồng bộ (features/progress/engine.js + ProgressProvider.js)
 1. `localStorage` là nguồn để vẽ UI — ghi ngay, chạy cả khi offline.
 2. Đăng nhập: kéo doc mới hơn con trỏ (lần đầu: kéo hết), gộp, đẩy những mục máy này mới hơn/cloud chưa có.
-3. Mỗi thay đổi đánh dấu *dirty*, gom 1,2 s rồi ghi theo lô; lỗi thì giữ dirty, thử lại khi có mạng/quay lại tab.
-4. Đọc lỗi không bao giờ ghi đè cloud. Mỗi tài khoản có kho riêng (đổi chủ → xoá bản máy).
+3. Khi đã đăng nhập, app gom các mục thay đổi trong 1,2 giây rồi ghi theo lô tối đa 400 tài liệu. Ghi lỗi thì giữ các mục chờ đồng bộ.
+4. Khi ẩn tab hoặc có mạng trở lại, app thử ghi phần còn chờ. Khi quay lại tab sau hơn 5 phút kể từ lần đồng bộ gần nhất, app kéo lại dữ liệu.
+5. Nếu bước đọc thất bại, lượt đồng bộ đó dừng trước bước ghi. Khi đăng nhập bằng UID khác với chủ kho cục bộ, app xoá kho cũ. Tiến độ khách chưa có chủ được gộp vào tài khoản.
 
-## 3. Con số
+## 3. Kiểm tra
 
-- Mở một buổi: 1 lượt đọc (≈ ≤ 424 KB). Trang chủ: 1 doc `days` mỗi buổi (nhẹ).
-- Bấm sao/đánh dấu từ: ghi 1 doc nhỏ. Đồng bộ lại khi không có gì mới: 0 doc.
-- Một người học đủ ~1.800 từ ≈ 1.800 doc tiến độ — vẫn rất nhỏ.
+- `npm run test:content-library` kiểm tra ID, tham chiếu và item mồ côi.
+- `npm run test:progress-shape` kiểm tra chuyển đổi giữa dữ liệu cục bộ và Firestore.
+- `npm run test:merge` và `node scripts/test-progress-engine.mjs` kiểm tra gộp và đồng bộ.
 
 ## 4. Quy trình vận hành
 
 | Việc | Lệnh |
 |---|---|
-| Nhập buổi mới rồi đưa vào thư viện | `scripts/migrate-content.mjs` |
+| Chuyển thư mục buổi đã soạn vào thư viện | `npm run migrate-content -- <slug>` rồi thêm slug vào `content/days.json` |
 | Dựng lại bản xem `content/<slug>/*.json` | `node scripts/build-content.mjs` |
+| Đẩy media mới và thay URL trong nguồn | `npm run push-assets` |
+| Dựng và kiểm tra các buổi | `npm run validate` |
 | Đẩy nội dung (item + manifest + bundle + chỉ mục) | `npm run push-content` |
 | Sao lưu Firestore + `content/` | `node scripts/backup-firestore.mjs` |
 | Chuyển tiến độ cũ sang dạng mới | `node scripts/migrate-progress.mjs [--dry] [--delete-old]` |
 
-Cập nhật rules: phát hành qua Admin SDK (`firestore.rules`). Deploy web: commit có `[deploy]`.
+Xem [README](../README.md) để cấu hình môi trường, đẩy đề thi và triển khai web. Quyền truy cập nằm trong [firestore.rules](../firestore.rules).
 
 ## 5. Khi nhiều người dùng hơn
 - Bundle + cache của trình duyệt giữ chi phí đọc theo số lượt mở buổi, không theo số item.

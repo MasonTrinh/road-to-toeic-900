@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Generate file-backed neural vocabulary speech using Microsoft Edge TTS.
 
+This generator updates content/<slug>/vocabulary.json. Copy voice and source.voice
+by word ID into content/library/vocabulary/ before uploading media or rebuilding.
 Setup: python3 -m venv .cache/voice-env
        .cache/voice-env/bin/pip install -r scripts/voice/requirements.txt
 Run:   .cache/voice-env/bin/python scripts/voice-neural.py [day-10 ...]
