@@ -166,7 +166,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
             </p>
             {question && (
               <>
-                <ExamQuestion question={{ ...question, answer: selected.answer }} picked={selected.picked} review />
+                <ExamQuestion question={{ ...question, answer: selected.answer }} picked={selected.picked} />
                 {question.audio && <audio key={question.id} controls src={question.audio} preload="none" aria-label={t('Replay question audio')} />}
                 {question.script?.length > 0 && (
                   <div className="script-list">

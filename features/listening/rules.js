@@ -22,6 +22,3 @@ export const hasPhoto = (set) => set?.showPhoto !== false && (set?.part || 1) ==
 /** Số câu đã trả lời đúng trong một bộ. */
 export const countCorrect = (set, listen) =>
   set.questions.filter((q) => listen[q.id]?.correct).length;
-
-/** Sai đủ nhiều thì cho bỏ qua — tránh kẹt cứng ở một câu. */
-export const SKIP_AFTER_TRIES = 3;

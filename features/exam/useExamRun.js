@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { tapeOf } from './buildExam';
+import { questionGroups } from '../questions/groups';
 
 /**
  * @param paper  { sections: [{ kind, label, seconds, questions }] }
@@ -112,10 +113,10 @@ export function useExamRun(paper, onDone) {
   }, [sectionIndex, paper.sections, nextSection]);
 
   const choose = useCallback(
-    (letter) =>
+    (letter, at = index) =>
       setPicked((prev) => {
         const next = [...prev];
-        next[index] = letter;
+        next[at] = letter;
         return next;
       }),
     [index],
@@ -148,10 +149,16 @@ export function useExamRun(paper, onDone) {
 
   const inSection = index - firstOf[sectionIndex];
   const sectionTotal = section.questions.length;
+  // Phiếu có thể đang mở ở đoạn khác với băng đang chạy.
+  const groups = useMemo(() => questionGroups(section.questions), [section]);
+  const groupIndex = groups.findIndex(({ from, to }) => from <= inSection && inSection <= to);
+  const { from, to, questions } = groups[groupIndex];
 
   return {
     index,
     question: flat[index].question,
+    clipQuestions: questions,
+    clipStart: firstOf[sectionIndex] + from,
     section,
     /** Đoạn băng đang phát (chặng Listening), và báo khi nó phát xong. */
     tape: tape[tapePos] ? { src: tape[tapePos].src, key: `${sectionIndex}-${tapePos}` } : null,
@@ -163,24 +170,23 @@ export function useExamRun(paper, onDone) {
       no: q.no,
       at: i,
       picked: Boolean(picked[firstOf[sectionIndex] + i]),
-      current: i === index - firstOf[sectionIndex],
+      current: i >= from && i <= to,
     })),
     goInSection: (i) => go(firstOf[sectionIndex] + i),
-    atSectionStart: index === firstOf[sectionIndex],
+    atSectionStart: from === 0,
     sectionIndex,
     isLastSection: last,
-    noInSection: inSection + 1,
+    noInSection: from === to ? from + 1 : `${from + 1}–${to + 1}`,
     sectionTotal,
-    atSectionEnd: inSection === sectionTotal - 1,
+    atSectionEnd: to === sectionTotal - 1,
     picked,
-    pickedHere: picked[index],
     answered: picked.filter(Boolean).length,
     total: flat.length,
     left,
     done,
     choose,
-    next: () => go(index + 1),
-    prev: () => go(index - 1),
+    next: () => go(firstOf[sectionIndex] + to + 1),
+    prev: () => go(firstOf[sectionIndex] + (groups[groupIndex - 1]?.from ?? 0)),
     nextSection,
     submit,
   };

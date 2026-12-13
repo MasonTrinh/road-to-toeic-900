@@ -33,6 +33,15 @@ Ví dụ `day-25` hiển thị Ngày 24. Khi gộp bài, giữ ID từ và câu 
 `days/{slug}` cũ trên Firestore. `push-content` chỉ ghi các buổi được chọn nên
 bỏ slug khỏi `content/days.json` vẫn có thể để lại thẻ trùng trên trang chủ.
 
+### Nhóm câu nghe và tài liệu dùng chung
+
+Ở Part 3–4, `features/questions/groups.js` gom các câu liên tiếp trong một bộ có cùng Part, `groupId` và URL audio khác rỗng. Bộ cũ có thể bỏ trống `groupId`. Phòng thi dùng ID bộ làm ranh giới. Mỗi nhóm giữ danh sách câu theo thứ tự gốc và khoảng chỉ số `from`–`to` (tính cả hai đầu). Vẫn lưu tiến độ theo ID từng câu. Không cần di chuyển tiến độ hay xuất lại bundle.
+
+- Ảnh `question.image` hoặc `set.graphic` của đề thi hiển thị một lần cho cả đoạn. Có thể bổ sung `graphicTable` cùng cấp với ảnh khi đã đối chiếu các ô với bản gốc. Sơ đồ và biểu đồ giữ ảnh để phóng to.
+- Part 6–7 nhóm các câu liền nhau cùng bộ và cùng `passage`. Khi chuyển sang tài liệu khác, nhóm mới bắt đầu. Part 1, 2, 5 và các bài nhập văn bản hiển thị từng câu. Phòng thi vẫn lưu một lựa chọn cho mỗi vị trí trên phiếu.
+- Bài đọc có thể khai báo `passage.documents[]`. Mỗi tài liệu có `title`, `original.src` tuỳ chọn và `blocks[]` gồm đoạn văn `{type: 'paragraph', text}` hoặc bảng `{type: 'table', caption, columns, rows: [{cells: [...]}]}`. `graphicTable` dùng cùng cấu trúc bảng. Ảnh phải là URL của vùng đã cắt.
+- Với `passage.text` cũ, dòng riêng gồm ít nhất ba dấu `—` phân cách tài liệu. Chỉ dựng bảng từ ít nhất hai dòng liên tiếp ngăn ô bằng ` | ` có cùng số ô và không có ô rỗng. Các dòng không chắc chắn giữ nguyên văn bản.
+
 ## 2. Tiến độ (riêng từng người, khoá theo item)
 
 ```

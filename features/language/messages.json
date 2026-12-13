@@ -1,4 +1,69 @@
 {
+  "Choose the sentence that describes the photograph.": {
+    "vi": "Chọn câu mô tả đúng bức ảnh.",
+    "zh": "选择描述照片的句子。",
+    "ko": "사진을 묘사하는 문장을 선택하세요."
+  },
+  "Choose the best response.": {
+    "vi": "Chọn lời đáp phù hợp nhất.",
+    "zh": "选择最佳回答。",
+    "ko": "가장 적절한 응답을 선택하세요."
+  },
+  "Option {0}": {
+    "vi": "Phương án {0}",
+    "zh": "选项 {0}",
+    "ko": "선택지 {0}"
+  },
+  "Previous": {
+    "vi": "Trước",
+    "zh": "上一组",
+    "ko": "이전"
+  },
+  "Next": {
+    "vi": "Tiếp theo",
+    "zh": "下一组",
+    "ko": "다음"
+  },
+  "Next set": {
+    "vi": "Bộ tiếp",
+    "zh": "下一套",
+    "ko": "다음 세트"
+  },
+  "Back to list": {
+    "vi": "Danh sách",
+    "zh": "返回列表",
+    "ko": "목록으로"
+  },
+  "Graphic": {
+    "vi": "Xem hình",
+    "zh": "查看图片",
+    "ko": "그림 보기"
+  },
+  "Enlarge original": {
+    "vi": "Phóng to bản gốc",
+    "zh": "放大原图",
+    "ko": "원본 확대"
+  },
+  "Document {0}": {
+    "vi": "Tài liệu {0}",
+    "zh": "材料 {0}",
+    "ko": "자료 {0}"
+  },
+  "Correct on try {0}": {
+    "vi": "Chính xác · Lần {0}",
+    "zh": "第 {0} 次答对",
+    "ko": "{0}번째 정답"
+  },
+  "Incorrect. Try again.": {
+    "vi": "Chưa đúng · Thử lại nhé",
+    "zh": "回答错误，请重试。",
+    "ko": "오답입니다. 다시 시도하세요."
+  },
+  "Retry": {
+    "vi": "Làm lại",
+    "zh": "重新作答",
+    "ko": "다시 풀기"
+  },
   "Language": {
     "vi": "Ngôn ngữ",
     "zh": "语言",

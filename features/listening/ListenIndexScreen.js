@@ -60,7 +60,7 @@ export function ListenIndexScreen({ slug, day }) {
       <PageHeader
         eyebrow={day.title}
         title={t('Listening practice')}
-        subtitle={t('{0} sets · {1} questions · individual audio for each question', [day.listening.length, countQuestions(day)])}
+        subtitle={t('{0} sets · {1} questions', [day.listening.length, countQuestions(day)])}
       />
 
       <div className="activity-grid set-collection" data-count={day.listening.length}>

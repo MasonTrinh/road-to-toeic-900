@@ -3,6 +3,7 @@
 // Đuôi .js là BẮT BUỘC và đường dẫn phải tương đối: file này còn được `node`
 // chạy thẳng trong scripts/test-exam.mjs, mà Node ESM không hiểu alias `@/`.
 import { PARTS, READING_SECONDS_PER_QUESTION, SECTIONS, partSpec, partTitle } from './rules.js';
+import { questionGroups } from '../questions/groups.js';
 
 /**
  * Mọi câu của đề theo đúng thứ tự đề, mỗi câu mang theo thứ nó cần để hiện ra
@@ -23,11 +24,13 @@ export function formQuestions(form) {
         answer: q.answer,
         stem: q.stem ?? null,
         options: q.options ?? null,
-        choices: set.choices || (q.options ? Object.keys(q.options) : ['A', 'B', 'C', 'D']),
+        choices: set.choices || (q.options ? Object.keys(q.options).sort() : ['A', 'B', 'C', 'D']),
         image: q.image ?? null,
         audio: q.audio || set.audio || null,
         audioSeconds: q.audio ? q.audioSeconds : set.audioSeconds,
         graphic: set.graphic ?? null,
+        graphicTable: set.graphicTable ?? null,
+        groupId: set.id,
         passage: set.passage ?? null,
         script: q.script || set.script || null,
       });
@@ -41,14 +44,8 @@ export function formQuestions(form) {
  * cuối nó phủ. Part 3-4 một đoạn phủ ba câu.
  */
 export function tapeOf(questions) {
-  const units = [];
-  questions.forEach((q, i) => {
-    if (!q.audio) return;
-    const last = units[units.length - 1];
-    if (last && last.src === q.audio) last.to = i;
-    else units.push({ src: q.audio, seconds: q.audioSeconds || 0, from: i, to: i });
-  });
-  return units;
+  return questionGroups(questions).filter((group) => group.src)
+    .map(({ src, seconds, from, to }) => ({ src, seconds, from, to }));
 }
 
 /** Giờ của một chặng: Listening dài đúng bằng băng, Reading 45 giây một câu. */

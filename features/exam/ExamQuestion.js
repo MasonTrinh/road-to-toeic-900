@@ -1,21 +1,14 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Một câu trong phòng thi. Mọi Part dùng chung component này vì khung của
-// chúng giống hệt nhau — chỉ phần trên là khác: tranh, hình minh hoạ, đoạn văn.
-//
-// Khác hẳn màn Luyện nghe, và khác có chủ đích:
-//   - audio phát MỘT lần, không có thanh tua, không đổi tốc độ
-//   - không có nút "xem đáp án"
-//   - chọn xong không báo đúng sai
-// Ba thứ đó là cái làm nên phòng thi. Thiếu một là nó lại thành bài luyện.
-
+// Chỉ hiển thị đáp án sau khi nộp bài.
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
+import { Passage } from '@/features/exercises/Passage';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { partTitle } from './rules';
 
-export function ExamQuestion({ question, picked, onPick, review = false }) {
+export function ExamQuestion({ question, picked }) {
   const t = useTranslation();
   return (
     <div className="exam-q">
@@ -23,7 +16,7 @@ export function ExamQuestion({ question, picked, onPick, review = false }) {
         {t('Question')} {question.no} · {t(partTitle(question.part))}
       </span>
 
-      {question.passage && <Passage passage={question.passage} />}
+      {question.passage && <div className="exam-passage"><Passage passage={question.passage} /></div>}
 
       {question.graphic && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -37,8 +30,8 @@ export function ExamQuestion({ question, picked, onPick, review = false }) {
 
       {question.stem && <p className="exam-stem">{question.stem}</p>}
 
-      <div className={`exam-options ${!question.options && !review ? 'exam-options-letters' : ''}`}>
-        {question.choices.map((letter) => review ? (
+      <div className="exam-options">
+        {question.choices.map((letter) => (
           <div
             key={letter}
             className={`exam-option exam-option-review ${letter === question.answer ? 'is-correct' : picked === letter ? 'is-wrong' : ''}`}
@@ -50,19 +43,6 @@ export function ExamQuestion({ question, picked, onPick, review = false }) {
             {letter === question.answer && <Badge tone="success">{t('Correct answer')}</Badge>}
             {picked === letter && <Badge tone="danger">{t('Your answer')}</Badge>}
           </div>
-        ) : (
-          <button
-            key={letter}
-            type="button"
-            className={`exam-option ${picked === letter ? 'is-picked' : ''}`}
-            aria-pressed={picked === letter}
-            onClick={() => onPick(letter)}
-          >
-            <span className="exam-option-letter">{letter}</span>
-            {/* Part 1 và Part 2 KHÔNG in lời ra đề — thí sinh chỉ được nghe.
-                In ra là biến bài nghe thành bài đọc. */}
-            {question.options && <span>{question.options[letter]}</span>}
-          </button>
         ))}
       </div>
     </div>
@@ -104,21 +84,6 @@ export function Tape({ src, onEnded }) {
       ) : (
         <span className="caption">{t('Audio is playing — listen once, no seeking')}</span>
       )}
-    </div>
-  );
-}
-
-/** Đoạn văn Part 6-7: ảnh cắt từ đề. Bộ nhiều đoạn có nhiều ảnh. */
-function Passage({ passage }) {
-  const images = passage.images || (passage.image ? [passage.image] : []);
-  return (
-    <div className="exam-passage">
-      {passage.kind && <span className="eyebrow">{passage.kind}</span>}
-      {passage.text && <p>{passage.text}</p>}
-      {images.map((src) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} alt="" />
-      ))}
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 // nguyên từ một bộ đề (content/exam/), nên nó nằm ở /exam chứ không nằm dưới
 // /day/[slug].
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Callout } from '@/shared/ui/atoms/Callout';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
@@ -19,7 +19,10 @@ import { Modal } from '@/shared/ui/organisms/Modal';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { ExamPicker } from './ExamPicker';
-import { ExamQuestion, Tape } from './ExamQuestion';
+import { QuestionCards } from '@/features/questions/QuestionCards';
+import { QuestionStage } from '@/features/questions/QuestionStage';
+import { partTitle } from './rules';
+import { Tape } from './ExamQuestion';
 import { ExamResult } from './ExamResult';
 import { QuestionPalette } from './QuestionPalette';
 import { buildPaper, newAttempt, paperSummary } from './buildExam';
@@ -118,18 +121,21 @@ export function ExamScreen() {
 /**
  * Chặng làm bài. Tách ra để hook đồng hồ chỉ sống đúng lúc đang thi.
  *
- * Bố cục MỘT MÀN HÌNH, không cuộn trang: thanh giờ trên cùng, ô chọn câu cột
- * trái, câu hỏi bên phải. Đang tính giờ mà phải cuộn xuống mới thấy ô chọn câu
- * thì nó vô dụng — người thi cần nhìn một phát ra cả ba thứ: còn bao lâu, còn
- * câu nào trống, câu đang làm.
- *
- * Màn hẹp thì xếp dọc: ô chọn câu thành một dải cuộn ngang nằm ngay dưới thanh
- * giờ, phần câu hỏi chiếm chỗ còn lại.
+ * Thanh giờ, dãy câu và nút điều hướng nằm ngoài vùng cuộn của đề.
  */
 function Running({ paper, onDone }) {
   const t = useTranslation();
   const run = useExamRun(paper, onDone);
   const [confirming, setConfirming] = useState(false);
+  const panel = useRef(null);
+  useEffect(() => {
+    const main = panel.current;
+    main.scrollTop = 0;
+    const card = document.getElementById('clip-' + run.question.id);
+    if (card && run.index !== run.clipStart && card.getBoundingClientRect().bottom > main.getBoundingClientRect().bottom) {
+      main.scrollTop = card.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    }
+  }, [run.index, run.clipStart, run.question.id]);
 
   // Cảnh báo khi đóng tab giữa lúc đang thi — mất bài thì không lấy lại được.
   useEffect(() => {
@@ -165,10 +171,10 @@ function Running({ paper, onDone }) {
         <div className="exam-controls">
         <div className="exam-actions">
           <Button onClick={run.prev} disabled={run.atSectionStart}>
-            {t('Previous question')}
+            {t('Previous')}
           </Button>
           <Button variant="primary" onClick={run.next} disabled={run.atSectionEnd}>
-            {t('Next question')}
+            {t('Next')}
           </Button>
         </div>
         <Button variant="quiet" onClick={() => setConfirming(true)}>
@@ -177,16 +183,16 @@ function Running({ paper, onDone }) {
         </div>
       </aside>
 
-      <div className="exam-main">
-        {/* Băng nằm NGOÀI câu hỏi: đổi câu không làm băng dừng hay phát lại.
-            `key` theo đoạn băng — sang đoạn mới mới dựng lại và phát. */}
-        {run.tape && <Tape key={run.tape.key} src={run.tape.src} onEnded={run.tapeEnded} />}
-        <ExamQuestion
-          key={run.question.id}
-          question={run.question}
-          picked={run.pickedHere}
-          onPick={run.choose}
-        />
+      <div className="exam-main" ref={panel}>
+        <QuestionStage questions={run.clipQuestions} controls={
+          run.tape
+            ? <Tape key={run.tape.key} src={run.tape.src} onEnded={run.tapeEnded} />
+            : <div className="question-label">{t(partTitle(run.question.part))}</div>
+        }>
+          <QuestionCards questions={run.clipQuestions}
+            resultOf={(_, i) => ({ picked: run.picked[run.clipStart + i] })}
+            onPick={(_, i, letter) => run.choose(letter, run.clipStart + i)} />
+        </QuestionStage>
       </div>
 
       <Modal open={confirming} onClose={() => setConfirming(false)} title={`${t(endLabel)}?`}>

@@ -30,7 +30,7 @@ const phut = (s) => {
  * Và hiện thời gian, vì không có nó thì "chỗ lúc nãy" là một khái niệm mơ hồ —
  * người học không có cách nào nói với chính mình là cần quay lại chỗ nào.
  */
-export function AudioPlayer({ src, onEnded }) {
+export function AudioPlayer({ src, onEnded, shortcuts }) {
   const t = useTranslation();
   const ref = useRef(null);
   const seekRef = useRef(null);
@@ -152,6 +152,9 @@ export function AudioPlayer({ src, onEnded }) {
         {playing ? '❚❚' : '▶'}
       </button>
 
+      {shortcuts && (
+        <button type="button" className="rewind" onClick={() => toi(ref.current.currentTime - 5)}>↶ 5s</button>
+      )}
       <div className="track-main">
         {/* role="slider" + tabIndex: bản cũ là một <span> có onClick, bàn phím
             không tới được và trình đọc màn hình không biết nó là cái gì. */}

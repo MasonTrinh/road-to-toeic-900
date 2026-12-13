@@ -12,8 +12,14 @@ export function StepList({ items, currentIndex, isDone, isWrong, onPick, labelOf
   const t = useTranslation();
   const root = useRef(null);
   useEffect(() => {
-    const current = root.current?.querySelector('.is-current');
-    if (current) root.current.scrollLeft = current.offsetLeft - root.current.offsetLeft - root.current.clientWidth / 2 + current.clientWidth / 2;
+    const list = root.current;
+    const current = list.querySelector('.is-current');
+    if (!current) return;
+    const observer = new ResizeObserver(() => {
+      list.scrollLeft = current.offsetLeft - (list.clientWidth - current.clientWidth) / 2;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [currentIndex]);
   return (
     <div className="steps" ref={root}>
