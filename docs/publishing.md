@@ -1,0 +1,77 @@
+# Publishing lessons and exams
+
+Use the [development guide](README.md) for local checks and the [data model](data-model.md)
+for Firestore paths. The examples use `day-31` as a placeholder. Choose the slug
+and display number independently. Keep existing word and question IDs when merging.
+
+For the import and transcription scripts:
+
+```bash
+brew install poppler ffmpeg whisper-cpp
+mkdir -p .cache/models
+curl -L -o .cache/models/ggml-small.en.bin \
+  https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin
+```
+
+To push content to Firestore you also need a service account key. Firebase Console →
+Project settings → Service accounts → Generate new private key, saved as
+`.cache/firebase-admin.json`. That path is gitignored — never commit it.
+
+| Path | Purpose |
+| --- | --- |
+| `content/library/<collection>/*.json` | Reusable items with stable IDs |
+| `content/days/<slug>.json` | Metadata and ordered ID lists in `sections` |
+| `content/days.json` | Slugs for validation and bulk publishing. The local builder discovers manifests in `content/days/`. |
+| `content/<slug>/*.json` | Generated views for tests and vocabulary indexing. Rebuilds overwrite edits here. |
+| `content/exam/*.json` | Complete exam papers keyed by `form` |
+| `public/assets/` | Temporary media staging |
+
+1. For new material, `npm run import -- "<drive-url>" --slug day-31` extracts text
+   and inventory to `content/day-31.raw.json` and stages media. Review the source
+   and prepare items and a manifest. If you prepared a day folder with `day.json`
+   and collection files, convert it with `npm run migrate-content -- day-31`.
+   Register the slug in `content/days.json`.
+2. Edit existing items in the library and reorder them in manifests. Keep word and
+   question IDs stable when moving material. `npm run transcribe -- day-31` updates
+   `content/library/listening/day-31.json`. Review generated transcripts and answers.
+3. For new media, set up the `hf` CLI and `HF_TOKEN` in `.env.local` with write access
+   to `mhoang0000/toeic900-assets`. Run `npm run push-assets` to upload, check the
+   remote inventory, rewrite references and remove uploaded local copies.
+4. Run `npm run validate` to rebuild views and check IDs, media, answer keys and
+   unreviewed fields. Run `npm run test:content-library` to check references, duplicate
+   display numbers and orphaned items. For a full regression pass use `npm run check:content`.
+5. Preview with `npm run push-content -- day-31 --dry` and publish with
+   `npm run push-content -- day-31`. The preview writes local views. Omit the slug
+   to publish all indexed lessons after changing shared items or moving words across phases.
+
+**Exams** use `npm run import-exam`, `npm run voice-exam -- <form>` and
+`npm run push-assets`. Check `npm run push-exam -- --dry` before `npm run push-exam`.
+Both read Firestore. The live command synchronizes **all** local forms and deletes
+remote forms missing locally, plus legacy `exam-papers` documents.
+
+**Backups** use `npm run backup` with the local service account. This copies local
+content and exports Firestore to `.cache/backup-YYYY-MM-DD/`, including learner data.
+
+## Vocabulary audio
+
+Vocabulary uses static Microsoft Edge neural TTS recordings: Aria (US) and Sonia
+(UK), generated at a slightly slower speaking rate. Set up the generator once:
+
+```bash
+python3 -m venv .cache/voice-env
+.cache/voice-env/bin/pip install -r scripts/voice/requirements.txt
+npm run voice-vocab -- day-10
+```
+
+Recordings are staged in `public/assets/<slug>/voice-neural/`. Generation is
+cached and resumable. Use `--force` to regenerate. The `Speak` component plays
+the recorded file when provided and falls back to browser speech synthesis
+when a word has no audio source.
+
+The Python generator writes references to the generated `content/<slug>/vocabulary.json`.
+Copy `voice` and `source.voice` by word ID into the vocabulary library **before**
+uploading assets or rebuilding. On Windows set `VOICE_PYTHON` to the virtual
+environment's Python executable.
+
+The older macOS generator remains available with `npm run voice-vocab -- --macos day-10`.
+It uses Samantha (US) and Daniel (UK) and updates the vocabulary library directly.

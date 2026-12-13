@@ -63,16 +63,23 @@ assert.equal(new Set(nextVocab.map((word) => word.word.toLowerCase())).size, nex
 for (const word of nextVocab) {
   for (const accent of ['uk', 'us']) {
     assert.ok(word.ipa[accent], `${word.id}: missing ${accent} pronunciation`);
-    assert.ok(hasMedia(word.voice[accent]), `${word.id}: missing ${accent} recording`);
+    assert.ok(hasMedia(word.voice?.[accent]), `${word.id}: missing ${accent} recording`);
   }
 }
 assert.equal(nextListening.flatMap((set) => set.questions).length, 47);
 assert.equal(nextListening.filter(hasPhoto).flatMap((set) => set.questions).length, 30);
+const photoHomework = new Set(['hw4', 'hw5', 'hw6']);
 for (const set of nextListening) {
-  assert.equal(set.hasKey, false, 'Previous homework keys must not become new official answers');
+  const keyed = photoHomework.has(set.code);
+  assert.equal(set.hasKey, keyed, set.code);
   if (set.fullAudio) assert.ok(hasMedia(set.fullAudio));
   for (const question of set.questions) {
-    assert.equal(question.answer, null);
+    if (keyed) {
+      assert.match(question.answer, /^[A-D]$/, question.id);
+      assert.equal(question.source.answer, 'drive', question.id);
+    } else {
+      assert.equal(question.answer, null, question.id);
+    }
     assert.ok(question.transcript && !question.transcript.raw);
     assert.equal(question.source.transcript, 'whisper');
     assert.ok(hasMedia(question.audio));

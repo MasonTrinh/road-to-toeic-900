@@ -75,7 +75,7 @@ Theo **từng mục**: mục nào có mốc `at` mới hơn thắng; hoà thì s
 | Sao lưu Firestore + `content/` | `node scripts/backup-firestore.mjs` |
 | Chuyển tiến độ cũ sang dạng mới | `node scripts/migrate-progress.mjs [--dry] [--delete-old]` |
 
-Xem [README](../README.md) để cấu hình môi trường, đẩy đề thi và triển khai web. Quyền truy cập nằm trong [firestore.rules](../firestore.rules).
+Xem [README](../README.md) để cấu hình môi trường và triển khai web, [quy trình xuất bản](publishing.md) để đẩy bài học và đề thi. Quyền truy cập nằm trong [firestore.rules](../firestore.rules).
 
 ## 5. Khi nhiều người dùng hơn
 - Bundle + cache của trình duyệt giữ chi phí đọc theo số lượt mở buổi, không theo số item.

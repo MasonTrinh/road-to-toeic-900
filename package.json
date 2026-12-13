@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node scripts/check.mjs",
+    "check:content": "node scripts/check.mjs --content",
+    "test:docs": "node scripts/test-docs.mjs",
+    "test:progress-engine": "node scripts/test-progress-engine.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

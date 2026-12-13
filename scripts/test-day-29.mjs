@@ -25,7 +25,8 @@ for (const set of day.listening) {
     if (q.image) assert.ok(hasMedia(q.image), q.image);
     if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
-    assert.equal(q.source.answer, 'ai', q.id);
+    // Full Test 1 and Test 5 Part 4 carry the official key from the next day's KEY HOMEWORK folder.
+    assert.equal(q.source.answer, /^(?:t1-|t5-p4)/.test(set.code) ? 'drive' : 'ai', q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);
     if (set.part >= 3 && set.code !== 'hw-2023-test-6-p3') assert.ok(q.transcript, q.id);
@@ -35,7 +36,7 @@ const answers = (code) => day.listening.find((s) => s.code === code).questions.m
 assert.equal(answers('hw-2023-test-6-p4'), 'DBCACDCBACDDDBABADCACDBAADDBAB');
 assert.equal(answers('t1-p1'), 'BDBCAA');
 assert.equal(answers('t1-p2'), 'ACBACABBCCBCABCBCCBBAACAA');
-assert.equal(answers('t1-p3'), 'DADBADABBCBDCBBBDCDCDADDBDADCCCBCBDAACB');
+assert.equal(answers('t1-p3'), 'DADBADABBCBDCBBDDCDCDADDBDADCCCBCBDAACB');
 assert.equal(answers('t1-p4'), 'ABDBDDDCAAADCBABCBCBDDCCACCAAC');
 assert.equal(answers('t5-p4'), 'ABBABDDBCDCBDDBDCBBBBDBACDACAA');
 // The class web full test has graphics on Q97–98; Test 1 on Q64, 66, 69, 96, 99; Test 5 on Q96, 99.

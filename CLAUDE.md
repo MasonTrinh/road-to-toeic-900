@@ -1,5 +1,20 @@
 # CLAUDE.md
 
+## Repository workflow
+
+Use the [development guide](docs/README.md) to select the feature entry point and
+the smallest check that reproduces the issue. Read [the data model](docs/data-model.md)
+before changing persistent IDs, progress or cloud paths.
+
+- Run `npm test` for code changes. Use the failing command printed by the runner
+  to isolate a regression. Report checks that require unavailable data separately.
+- For private content changes, edit the library and manifests. Read
+  [publishing](docs/publishing.md) before rebuilding generated views.
+  `npm run check:content` rebuilds local views and checks the private dataset.
+  Publishing and migrations are separate operations with remote effects.
+- When changing entry points, scripts or ownership, update the linked guide and
+  run `npm run test:docs`. Keep task-specific instructions in the guides.
+
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.

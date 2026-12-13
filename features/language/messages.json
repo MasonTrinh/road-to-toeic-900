@@ -4244,6 +4244,36 @@
     "zh": "旅游词汇、含图表题的第 1–3 部分听力和第 7 部分阅读",
     "ko": "여행 어휘, 그래픽 문제가 있는 파트 1–3 듣기와 파트 7 읽기"
   },
+  "Travel vocabulary, Part 1–3 listening, and Part 5 and 7 practice": {
+    "vi": "Từ vựng du lịch, nghe Part 1–3 và luyện Part 5, 7",
+    "zh": "旅游词汇、第 1–3 部分听力及第 5、7 部分练习",
+    "ko": "여행 어휘, 파트 1–3 듣기 및 파트 5·7 연습"
+  },
+  "Reading and grammar practice": {
+    "vi": "Luyện đọc và ngữ pháp",
+    "zh": "阅读和语法练习",
+    "ko": "읽기 및 문법 연습"
+  },
+  "2023 Test 8 — Part 2": {
+    "vi": "Đề 2023 Test 8 — Part 2",
+    "zh": "2023 年试卷 8 — 第 2 部分",
+    "ko": "2023년 테스트 8 — 파트 2"
+  },
+  "2023 Test 8 — Part 3": {
+    "vi": "Đề 2023 Test 8 — Part 3",
+    "zh": "2023 年试卷 8 — 第 3 部分",
+    "ko": "2023년 테스트 8 — 파트 3"
+  },
+  "Part 5 — 2020 Test 2": {
+    "vi": "Part 5 — Đề 2020 Test 2",
+    "zh": "第 5 部分 — 2020 年试卷 2",
+    "ko": "파트 5 — 2020년 테스트 2"
+  },
+  "Class homework · AI-generated answers, notes and translations": {
+    "vi": "Bài tập trên lớp · Đáp án, ghi chú và bản dịch do AI tạo",
+    "zh": "课堂作业 · 答案、注释和译文由 AI 生成",
+    "ko": "수업 과제 · AI가 생성한 정답, 해설 및 번역"
+  },
   "Day 16 — homework": {
     "vi": "Day 16 — bài về nhà",
     "zh": "第 16 天 — 家庭作业",
@@ -4808,5 +4838,825 @@
     "vi": "Nghe, chép và ghép từ của mọi buổi học.",
     "zh": "听写并配对所有课程中的单词。",
     "ko": "모든 수업의 단어를 듣고, 쓰고, 짝지어 보세요."
+  },
+  "Full Test 2 — Part 1": {
+    "vi": "Đề đầy đủ Test 2 — Part 1",
+    "zh": "完整试卷 2 — 第 1 部分",
+    "ko": "전체 테스트 2 — 파트 1"
+  },
+  "Full Test 2 — Part 2": {
+    "vi": "Đề đầy đủ Test 2 — Part 2",
+    "zh": "完整试卷 2 — 第 2 部分",
+    "ko": "전체 테스트 2 — 파트 2"
+  },
+  "Full Test 2 — Part 3": {
+    "vi": "Đề đầy đủ Test 2 — Part 3",
+    "zh": "完整试卷 2 — 第 3 部分",
+    "ko": "전체 테스트 2 — 파트 3"
+  },
+  "Full Test 2 — Part 4": {
+    "vi": "Đề đầy đủ Test 2 — Part 4",
+    "zh": "完整试卷 2 — 第 4 部分",
+    "ko": "전체 테스트 2 — 파트 4"
+  },
+  "Day 21 — homework": {
+    "vi": "Bài về nhà Day 21",
+    "zh": "第 21 天作业",
+    "ko": "Day 21 과제"
+  },
+  "Full Test 2 listening, Part 5–7 reading and hard words": {
+    "vi": "Nghe Test 2 đầy đủ, đọc Part 5–7 và từ khó",
+    "zh": "试卷 2 完整听力、第 5–7 部分阅读与难词",
+    "ko": "테스트 2 듣기 전체, 파트 5–7 읽기와 어려운 단어"
+  },
+  "Hard words — Test 2 reading": {
+    "vi": "Từ khó — bài đọc Test 2",
+    "zh": "难词 — 试卷 2 阅读",
+    "ko": "어려운 단어 — 테스트 2 읽기"
+  },
+  "Drive homework (self-practice) · official answer key · listen and choose": {
+    "vi": "Bài trên Drive (tự luyện) · đáp án chính thức · nghe và chọn",
+    "zh": "Drive 作业（自练）· 官方答案 · 听音选择",
+    "ko": "Drive 과제(자율 연습) · 공식 정답 · 듣고 고르기"
+  },
+  "Drive homework (self-practice) · Part 3 · official answer key · listen and choose": {
+    "vi": "Bài trên Drive (tự luyện) · Part 3 · đáp án chính thức · nghe và chọn",
+    "zh": "Drive 作业（自练）· 第 3 部分 · 官方答案 · 听音选择",
+    "ko": "Drive 과제(자율 연습) · 파트 3 · 공식 정답 · 듣고 고르기"
+  },
+  "Drive homework (self-practice) · Part 4 · official answer key · listen and choose": {
+    "vi": "Bài trên Drive (tự luyện) · Part 4 · đáp án chính thức · nghe và chọn",
+    "zh": "Drive 作业（自练）· 第 4 部分 · 官方答案 · 听音选择",
+    "ko": "Drive 과제(자율 연습) · 파트 4 · 공식 정답 · 듣고 고르기"
+  },
+  "Test 2 — Part 5 (101–115)": {
+    "vi": "Đề 2 — Part 5 (101–115)",
+    "zh": "试卷 2 — 第 5 部分（101–115）",
+    "ko": "테스트 2 — 파트 5 (101–115)"
+  },
+  "Test 2 — Part 5 (116–130)": {
+    "vi": "Đề 2 — Part 5 (116–130)",
+    "zh": "试卷 2 — 第 5 部分（116–130）",
+    "ko": "테스트 2 — 파트 5 (116–130)"
+  },
+  "Test 2 — Part 6 (131–134)": {
+    "vi": "Đề 2 — Part 6 (131–134)",
+    "zh": "试卷 2 — 第 6 部分（131–134）",
+    "ko": "테스트 2 — 파트 6 (131–134)"
+  },
+  "Test 2 — Part 6 (135–138)": {
+    "vi": "Đề 2 — Part 6 (135–138)",
+    "zh": "试卷 2 — 第 6 部分（135–138）",
+    "ko": "테스트 2 — 파트 6 (135–138)"
+  },
+  "Test 2 — Part 6 (139–142)": {
+    "vi": "Đề 2 — Part 6 (139–142)",
+    "zh": "试卷 2 — 第 6 部分（139–142）",
+    "ko": "테스트 2 — 파트 6 (139–142)"
+  },
+  "Test 2 — Part 6 (143–146)": {
+    "vi": "Đề 2 — Part 6 (143–146)",
+    "zh": "试卷 2 — 第 6 部分（143–146）",
+    "ko": "테스트 2 — 파트 6 (143–146)"
+  },
+  "Test 2 — Part 7 (147–148): social media webinar invitation": {
+    "vi": "Test 2 — Part 7 (147–148): thư mời hội thảo trực tuyến về mạng xã hội",
+    "zh": "试卷 2 — 第 7 部分（147–148）：社交媒体网络研讨会邀请",
+    "ko": "테스트 2 — 파트 7 (147–148): 소셜 미디어 웨비나 초대"
+  },
+  "Test 2 — Part 7 (149–150): Dine Out Darville announcement": {
+    "vi": "Test 2 — Part 7 (149–150): thông báo sự kiện ẩm thực Dine Out Darville",
+    "zh": "试卷 2 — 第 7 部分（149–150）：Dine Out Darville 活动公告",
+    "ko": "테스트 2 — 파트 7 (149–150): Dine Out Darville 안내"
+  },
+  "Test 2 — Part 7 (151–152): Rainsy headquarters move article": {
+    "vi": "Test 2 — Part 7 (151–152): bài báo Rainsy chuyển trụ sở",
+    "zh": "试卷 2 — 第 7 部分（151–152）：Rainsy 总部搬迁报道",
+    "ko": "테스트 2 — 파트 7 (151–152): Rainsy 본사 이전 기사"
+  },
+  "Test 2 — Part 7 (153–154): text messages about printer paper": {
+    "vi": "Test 2 — Part 7 (153–154): tin nhắn về giấy in",
+    "zh": "试卷 2 — 第 7 部分（153–154）：关于打印纸的短信",
+    "ko": "테스트 2 — 파트 7 (153–154): 프린터 용지에 관한 문자"
+  },
+  "Test 2 — Part 7 (155–157): letter about library finance courses": {
+    "vi": "Test 2 — Part 7 (155–157): thư về khóa học tài chính ở thư viện",
+    "zh": "试卷 2 — 第 7 部分（155–157）：关于图书馆理财课程的信",
+    "ko": "테스트 2 — 파트 7 (155–157): 도서관 금융 강좌 서신"
+  },
+  "Test 2 — Part 7 (158–160): Claro Vision advertisement": {
+    "vi": "Test 2 — Part 7 (158–160): quảng cáo Claro Vision",
+    "zh": "试卷 2 — 第 7 部分（158–160）：Claro Vision 广告",
+    "ko": "테스트 2 — 파트 7 (158–160): Claro Vision 광고"
+  },
+  "Test 2 — Part 7 (161–163): lease renewal reminder letter": {
+    "vi": "Test 2 — Part 7 (161–163): thư nhắc gia hạn hợp đồng thuê",
+    "zh": "试卷 2 — 第 7 部分（161–163）：续租提醒信",
+    "ko": "테스트 2 — 파트 7 (161–163): 임대 갱신 안내문"
+  },
+  "Test 2 — Part 7 (164–167): e-mail about a glass supply contract": {
+    "vi": "Test 2 — Part 7 (164–167): e-mail về hợp đồng cung cấp kính",
+    "zh": "试卷 2 — 第 7 部分（164–167）：玻璃供应合同邮件",
+    "ko": "테스트 2 — 파트 7 (164–167): 유리 공급 계약 이메일"
+  },
+  "Test 2 — Part 7 (168–171): shipping disruptions article": {
+    "vi": "Test 2 — Part 7 (168–171): bài báo về gián đoạn vận chuyển",
+    "zh": "试卷 2 — 第 7 部分（168–171）：运输中断报道",
+    "ko": "테스트 2 — 파트 7 (168–171): 운송 차질 기사"
+  },
+  "Test 2 — Part 7 (172–175): online chat about construction projects": {
+    "vi": "Test 2 — Part 7 (172–175): trò chuyện trực tuyến về các dự án xây dựng",
+    "zh": "试卷 2 — 第 7 部分（172–175）：建筑项目在线聊天",
+    "ko": "테스트 2 — 파트 7 (172–175): 건설 프로젝트 온라인 채팅"
+  },
+  "Test 2 — Part 7 (176–180): ice-cream taste-test e-mail and survey": {
+    "vi": "Test 2 — Part 7 (176–180): e-mail và khảo sát thử vị kem",
+    "zh": "试卷 2 — 第 7 部分（176–180）：冰淇淋试吃邮件与问卷",
+    "ko": "테스트 2 — 파트 7 (176–180): 아이스크림 시식 이메일과 설문"
+  },
+  "Test 2 — Part 7 (181–185): copywriter job posting and application letter": {
+    "vi": "Test 2 — Part 7 (181–185): tin tuyển người viết quảng cáo và thư ứng tuyển",
+    "zh": "试卷 2 — 第 7 部分（181–185）：文案招聘与求职信",
+    "ko": "테스트 2 — 파트 7 (181–185): 카피라이터 채용 공고와 지원서"
+  },
+  "Test 2 — Part 7 (186–190): office supply order e-mails and receipt": {
+    "vi": "Test 2 — Part 7 (186–190): e-mail đặt văn phòng phẩm và biên lai",
+    "zh": "试卷 2 — 第 7 部分（186–190）：办公用品订购邮件与收据",
+    "ko": "테스트 2 — 파트 7 (186–190): 사무용품 주문 이메일과 영수증"
+  },
+  "Test 2 — Part 7 (191–195): new store article, Web site and receipt": {
+    "vi": "Test 2 — Part 7 (191–195): bài báo cửa hàng mới, trang web và biên lai",
+    "zh": "试卷 2 — 第 7 部分（191–195）：新店报道、网页与收据",
+    "ko": "테스트 2 — 파트 7 (191–195): 신규 매장 기사, 웹페이지와 영수증"
+  },
+  "Test 2 — Part 7 (196–200): team-building Web pages, request form and review": {
+    "vi": "Test 2 — Part 7 (196–200): trang web team-building, phiếu yêu cầu và đánh giá",
+    "zh": "试卷 2 — 第 7 部分（196–200）：团建网页、申请表与评价",
+    "ko": "테스트 2 — 파트 7 (196–200): 팀 빌딩 웹페이지, 신청서와 후기"
+  },
+  "Drive homework (self-practice) · AI-generated answers · choose the best answer, then read the note and translation.": {
+    "vi": "Bài trên Drive (tự luyện) · đáp án do AI · chọn đáp án đúng nhất, rồi đọc giải thích và bản dịch.",
+    "zh": "Drive 作业（自练）· AI 答案 · 选择最佳答案，然后阅读说明和译文。",
+    "ko": "Drive 과제(자율 연습) · AI 정답 · 가장 알맞은 답을 고른 뒤 설명과 번역을 읽으세요."
+  },
+  "Drive homework (self-practice) · AI-generated answers · read the passage and fill each blank.": {
+    "vi": "Bài trên Drive (tự luyện) · đáp án do AI · đọc đoạn văn và điền vào chỗ trống.",
+    "zh": "Drive 作业（自练）· AI 答案 · 阅读短文并填空。",
+    "ko": "Drive 과제(자율 연습) · AI 정답 · 지문을 읽고 빈칸을 채우세요."
+  },
+  "Landscape and scenery": {
+    "vi": "Phong cảnh và cảnh quan",
+    "zh": "景观与风景",
+    "ko": "경관과 풍경"
+  },
+  "Clothing and textiles": {
+    "vi": "Quần áo và hàng dệt",
+    "zh": "服装与纺织品",
+    "ko": "의류와 직물"
+  },
+  "Walking and movement": {
+    "vi": "Đi bộ và di chuyển",
+    "zh": "步行与移动",
+    "ko": "걷기와 이동"
+  },
+  "Opportunities and decisions": {
+    "vi": "Cơ hội và quyết định",
+    "zh": "机会与决策",
+    "ko": "기회와 결정"
+  },
+  "Business and finance": {
+    "vi": "Kinh doanh và tài chính",
+    "zh": "商业与金融",
+    "ko": "비즈니스와 금융"
+  },
+  "Government and community": {
+    "vi": "Chính quyền và cộng đồng",
+    "zh": "政府与社区",
+    "ko": "정부와 지역 사회"
+  },
+  "Thinking and decisions": {
+    "vi": "Suy nghĩ và ra quyết định",
+    "zh": "思考与决策",
+    "ko": "사고와 의사 결정"
+  },
+  "Feelings and care": {
+    "vi": "Cảm xúc và sự quan tâm",
+    "zh": "情感与关怀",
+    "ko": "감정과 배려"
+  },
+  "Values and support": {
+    "vi": "Giá trị và sự ủng hộ",
+    "zh": "价值观与支持",
+    "ko": "가치와 지지"
+  },
+  "Searching and finding": {
+    "vi": "Tìm kiếm và khám phá",
+    "zh": "搜索与发现",
+    "ko": "검색과 발견"
+  },
+  "Media and entertainment": {
+    "vi": "Truyền thông và giải trí",
+    "zh": "媒体与娱乐",
+    "ko": "미디어와 엔터테인먼트"
+  },
+  "Travel and tourism": {
+    "vi": "Du lịch và tham quan",
+    "zh": "旅行与观光",
+    "ko": "여행과 관광"
+  },
+  "Buildings and interiors": {
+    "vi": "Công trình và nội thất",
+    "zh": "建筑与室内装饰",
+    "ko": "건물과 인테리어"
+  },
+  "Objects and arrangements": {
+    "vi": "Đồ vật và cách sắp xếp",
+    "zh": "物品与摆放",
+    "ko": "물건과 배치"
+  },
+  "Shopping and retail": {
+    "vi": "Mua sắm và bán lẻ",
+    "zh": "购物与零售",
+    "ko": "쇼핑과 소매"
+  },
+  "Gardening and plants": {
+    "vi": "Làm vườn và cây cối",
+    "zh": "园艺与植物",
+    "ko": "원예와 식물"
+  },
+  "Body positions and movement": {
+    "vi": "Tư thế và chuyển động",
+    "zh": "身体姿势与动作",
+    "ko": "자세와 동작"
+  },
+  "Advertising, marketing, and Part 7 reading": {
+    "vi": "Quảng cáo, tiếp thị và đọc Part 7",
+    "zh": "广告、营销和第 7 部分阅读",
+    "ko": "광고, 마케팅 및 파트 7 읽기"
+  },
+  "Part 1 — photo dictation 7": {
+    "vi": "Part 1 — Nghe chép theo ảnh 7",
+    "zh": "第 1 部分 — 图片听写 7",
+    "ko": "파트 1 — 사진 받아쓰기 7"
+  },
+  "Listen carefully and transcribe all four statements.": {
+    "vi": "Nghe kỹ và chép lại cả bốn câu mô tả.",
+    "zh": "仔细听并写下全部四句描述。",
+    "ko": "잘 듣고 네 문장을 모두 받아쓰세요."
+  },
+  "Part 1 — photo dictation 8": {
+    "vi": "Part 1 — Nghe chép theo ảnh 8",
+    "zh": "第 1 部分 — 图片听写 8",
+    "ko": "파트 1 — 사진 받아쓰기 8"
+  },
+  "Part 1 — photo dictation 9": {
+    "vi": "Part 1 — Nghe chép theo ảnh 9",
+    "zh": "第 1 部分 — 图片听写 9",
+    "ko": "파트 1 — 사진 받아쓰기 9"
+  },
+  "Part 1 — photo dictation 10": {
+    "vi": "Part 1 — Nghe chép theo ảnh 10",
+    "zh": "第 1 部分 — 图片听写 10",
+    "ko": "파트 1 — 사진 받아쓰기 10"
+  },
+  "Part 1 — test 9, audio practice 9–10": {
+    "vi": "Part 1 — Đề 9, luyện nghe câu 9–10",
+    "zh": "第 1 部分 — 试卷 9，第 9–10 题听力练习",
+    "ko": "파트 1 — 테스트 9, 9–10번 듣기 연습"
+  },
+  "The supplied PDF ends at question 8. Practise the remaining audio without photographs.": {
+    "vi": "File PDF chỉ đến câu 8. Hãy luyện nghe các câu còn lại không kèm ảnh.",
+    "zh": "所给 PDF 只到第 8 题。请在没有照片的情况下练习其余听力题。",
+    "ko": "제공된 PDF는 8번까지입니다. 나머지 문제는 사진 없이 듣기 연습을 하세요."
+  },
+  "Part 7 — tax and accounting services": {
+    "vi": "Part 7 — Dịch vụ thuế và kế toán",
+    "zh": "第 7 部分 — 税务与会计服务",
+    "ko": "파트 7 — 세무 및 회계 서비스"
+  },
+  "Part 7 — a photography venture": {
+    "vi": "Part 7 — Dự án kinh doanh nhiếp ảnh",
+    "zh": "第 7 部分 — 摄影创业项目",
+    "ko": "파트 7 — 사진 사업"
+  },
+  "Part 7 — a hotel acquisition": {
+    "vi": "Part 7 — Thương vụ mua lại khách sạn",
+    "zh": "第 7 部分 — 酒店收购",
+    "ko": "파트 7 — 호텔 인수"
+  },
+  "Day 3 — homework and review": {
+    "vi": "Ngày 3 — Bài tập về nhà và ôn tập",
+    "zh": "第 3 天 — 作业与复习",
+    "ko": "3일차 — 과제와 복습"
+  },
+  "Video study task": {
+    "vi": "Nhiệm vụ học qua video",
+    "zh": "视频学习任务",
+    "ko": "동영상 학습 과제"
+  },
+  "Advertising and marketing": {
+    "vi": "Quảng cáo và tiếp thị",
+    "zh": "广告与营销",
+    "ko": "광고와 마케팅"
+  },
+  "Review and vocabulary": {
+    "vi": "Ôn tập và từ vựng",
+    "zh": "复习与词汇",
+    "ko": "복습과 어휘"
+  },
+  "Reading and listening": {
+    "vi": "Đọc và nghe",
+    "zh": "阅读与听力",
+    "ko": "읽기와 듣기"
+  },
+  "When and Where questions, marketing vocabulary, and Part 7": {
+    "vi": "Câu hỏi When và Where, từ vựng tiếp thị và Part 7",
+    "zh": "When 和 Where 问句、营销词汇及第 7 部分",
+    "ko": "When과 Where 의문문, 마케팅 어휘 및 파트 7"
+  },
+  "Part 1 — photo dictation": {
+    "vi": "Part 1 — Nghe chép theo ảnh",
+    "zh": "第 1 部分 — 图片听写",
+    "ko": "파트 1 — 사진 받아쓰기"
+  },
+  "Listen and transcribe all four statements for each photograph.": {
+    "vi": "Nghe và chép lại cả bốn câu mô tả cho mỗi ảnh.",
+    "zh": "听录音，写下每张照片对应的四句描述。",
+    "ko": "각 사진의 설명 네 문장을 모두 듣고 받아쓰세요."
+  },
+  "Part 2 — When questions: introduction": {
+    "vi": "Part 2 — Câu hỏi When: Giới thiệu",
+    "zh": "第 2 部分 — When 问句: 入门",
+    "ko": "파트 2 — When 의문문: 소개"
+  },
+  "Listen and transcribe the question and all three responses.": {
+    "vi": "Nghe và chép lại câu hỏi cùng cả ba câu trả lời.",
+    "zh": "听录音，写下问题和全部三个回答。",
+    "ko": "질문과 세 가지 응답을 모두 듣고 받아쓰세요."
+  },
+  "Part 2 — When questions: classroom practice": {
+    "vi": "Part 2 — Câu hỏi When: Luyện tập trên lớp",
+    "zh": "第 2 部分 — When 问句: 课堂练习",
+    "ko": "파트 2 — When 의문문: 수업 연습"
+  },
+  "Part 2 — Where questions: introduction": {
+    "vi": "Part 2 — Câu hỏi Where: Giới thiệu",
+    "zh": "第 2 部分 — Where 问句: 入门",
+    "ko": "파트 2 — Where 의문문: 소개"
+  },
+  "Part 2 — Where questions: classroom practice": {
+    "vi": "Part 2 — Câu hỏi Where: Luyện tập trên lớp",
+    "zh": "第 2 部分 — Where 问句: 课堂练习",
+    "ko": "파트 2 — Where 의문문: 수업 연습"
+  },
+  "Part 2 — mixed When and Where mini-test": {
+    "vi": "Part 2 — Bài kiểm tra ngắn tổng hợp When và Where",
+    "zh": "第 2 部分 — When 和 Where 综合小测验",
+    "ko": "파트 2 — When과 Where 종합 미니 테스트"
+  },
+  "Choose a response or turn on dictation mode to transcribe the question and three responses.": {
+    "vi": "Chọn một câu trả lời hoặc bật chế độ nghe chép để ghi lại câu hỏi và ba câu trả lời.",
+    "zh": "选择一个回答，或开启听写模式写下问题和三个回答。",
+    "ko": "응답을 선택하거나 받아쓰기 모드를 켜고 질문과 세 가지 응답을 받아쓰세요."
+  },
+  "Part 2 — When homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng When",
+    "zh": "第 2 部分 — When 问句作业",
+    "ko": "파트 2 — When 의문문 과제"
+  },
+  "Part 2 — Where homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng Where",
+    "zh": "第 2 部分 — Where 问句作业",
+    "ko": "파트 2 — Where 의문문 과제"
+  },
+  "Part 7 — a museum reception": {
+    "vi": "Part 7 — Tiệc tiếp đón tại bảo tàng",
+    "zh": "第 7 部分 — 博物馆招待会",
+    "ko": "파트 7 — 박물관 리셉션"
+  },
+  "Part 7 — an architecture appointment": {
+    "vi": "Part 7 — Cuộc hẹn với kiến trúc sư",
+    "zh": "第 7 部分 — 与建筑师的预约",
+    "ko": "파트 7 — 건축가와의 약속"
+  },
+  "Part 7 — museum meeting minutes": {
+    "vi": "Part 7 — Biên bản họp tại bảo tàng",
+    "zh": "第 7 部分 — 博物馆会议纪要",
+    "ko": "파트 7 — 박물관 회의록"
+  },
+  "Part 7 — a banking history review": {
+    "vi": "Part 7 — Bài đánh giá về lịch sử ngân hàng",
+    "zh": "第 7 部分 — 银行业历史评论",
+    "ko": "파트 7 — 은행업 역사에 관한 서평"
+  },
+  "Part 7 — a technology conference letter": {
+    "vi": "Part 7 — Thư về hội nghị công nghệ",
+    "zh": "第 7 部分 — 科技会议相关信函",
+    "ko": "파트 7 — 기술 콘퍼런스 관련 서신"
+  },
+  "Part 7 — a newspaper goes online": {
+    "vi": "Part 7 — Báo in chuyển sang trực tuyến",
+    "zh": "第 7 部分 — 报纸转向线上发行",
+    "ko": "파트 7 — 신문의 온라인 전환"
+  },
+  "Day 4 — homework and review": {
+    "vi": "Ngày 4 — Bài tập về nhà và ôn tập",
+    "zh": "第 4 天 — 作业与复习",
+    "ko": "4일차 — 과제와 복습"
+  },
+  "Part 2 — When questions": {
+    "vi": "Part 2 — Câu hỏi When",
+    "zh": "第 2 部分 — When 问句",
+    "ko": "파트 2 — When 의문문"
+  },
+  "Part 2 — Where questions": {
+    "vi": "Part 2 — Câu hỏi Where",
+    "zh": "第 2 部分 — Where 问句",
+    "ko": "파트 2 — Where 의문문"
+  },
+  "Advertising and marketing — continuation": {
+    "vi": "Quảng cáo và tiếp thị — phần tiếp theo",
+    "zh": "广告与营销（续）",
+    "ko": "광고와 마케팅(계속)"
+  },
+  "Listening and reading": {
+    "vi": "Nghe và đọc",
+    "zh": "听力与阅读",
+    "ko": "듣기와 읽기"
+  },
+  "What the question asks": {
+    "vi": "Nội dung câu hỏi yêu cầu",
+    "zh": "问题所问的内容",
+    "ko": "질문에서 묻는 내용"
+  },
+  "Time expressions": {
+    "vi": "Cách diễn đạt thời gian",
+    "zh": "时间表达",
+    "ko": "시간 표현"
+  },
+  "Indirect responses": {
+    "vi": "Câu trả lời gián tiếp",
+    "zh": "间接回答",
+    "ko": "간접 응답"
+  },
+  "Place expressions": {
+    "vi": "Cách diễn đạt địa điểm",
+    "zh": "地点表达",
+    "ko": "장소 표현"
+  },
+  "Who, What and Which questions, manufacturing vocabulary, and Part 7": {
+    "vi": "Câu hỏi Who, What và Which, từ vựng sản xuất và Part 7",
+    "zh": "Who、What 和 Which 问句、制造业词汇及第 7 部分",
+    "ko": "Who, What, Which 의문문, 제조업 어휘 및 파트 7"
+  },
+  "Part 2 — Who questions: practice E": {
+    "vi": "Part 2 — Câu hỏi Who: Bài tập E",
+    "zh": "第 2 部分 — Who 问句: 练习 E",
+    "ko": "파트 2 — Who 의문문: 연습 E"
+  },
+  "Part 2 — Who questions: practice F": {
+    "vi": "Part 2 — Câu hỏi Who: Bài tập F",
+    "zh": "第 2 部分 — Who 问句: 练习 F",
+    "ko": "파트 2 — Who 의문문: 연습 F"
+  },
+  "Part 2 — What questions: practice E": {
+    "vi": "Part 2 — Câu hỏi What: Bài tập E",
+    "zh": "第 2 部分 — What 问句: 练习 E",
+    "ko": "파트 2 — What 의문문: 연습 E"
+  },
+  "Part 2 — What questions: practice F": {
+    "vi": "Part 2 — Câu hỏi What: Bài tập F",
+    "zh": "第 2 部分 — What 问句: 练习 F",
+    "ko": "파트 2 — What 의문문: 연습 F"
+  },
+  "Part 2 — mixed Who, What and Which questions": {
+    "vi": "Part 2 — Câu hỏi tổng hợp Who, What và Which",
+    "zh": "第 2 部分 — Who、What 和 Which 综合问句",
+    "ko": "파트 2 — Who, What, Which 종합 문제"
+  },
+  "Transcribe the question and three responses, then review the supplied answer key.": {
+    "vi": "Chép lại câu hỏi và ba câu trả lời, sau đó đối chiếu với đáp án có sẵn.",
+    "zh": "写下问题和三个回答，再核对所提供的答案。",
+    "ko": "질문과 세 가지 응답을 받아쓴 뒤 제공된 정답과 비교하세요."
+  },
+  "Part 2 — Who homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng Who",
+    "zh": "第 2 部分 — Who 问句作业",
+    "ko": "파트 2 — Who 의문문 과제"
+  },
+  "Part 2 — What homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng What",
+    "zh": "第 2 部分 — What 问句作业",
+    "ko": "파트 2 — What 의문문 과제"
+  },
+  "Part 7 — Unit 6: a flight change": {
+    "vi": "Part 7 — Bài 6: Thay đổi chuyến bay",
+    "zh": "第 7 部分 — 第 6 单元：航班变更",
+    "ko": "파트 7 — 유닛 6: 항공편 변경"
+  },
+  "Part 7 — Unit 6: office supplies": {
+    "vi": "Part 7 — Bài 6: Văn phòng phẩm",
+    "zh": "第 7 部分 — 第 6 单元：办公用品",
+    "ko": "파트 7 — 유닛 6: 사무용품"
+  },
+  "Part 7 — Unit 6: a video call with partners": {
+    "vi": "Part 7 — Bài 6: Cuộc gọi video với đối tác",
+    "zh": "第 7 部分 — 第 6 单元：与合作伙伴的视频通话",
+    "ko": "파트 7 — 유닛 6: 협력사와의 영상 통화"
+  },
+  "Part 7 — Unit 7: a prospective customer": {
+    "vi": "Part 7 — Bài 7: Khách hàng tiềm năng",
+    "zh": "第 7 部分 — 第 7 单元：潜在客户",
+    "ko": "파트 7 — 유닛 7: 잠재 고객"
+  },
+  "Part 7 — Unit 7: a popular gym": {
+    "vi": "Part 7 — Bài 7: Phòng tập được yêu thích",
+    "zh": "第 7 部分 — 第 7 单元：热门健身房",
+    "ko": "파트 7 — 유닛 7: 인기 헬스장"
+  },
+  "Part 7 — Unit 7: a new plant in Mechelen": {
+    "vi": "Part 7 — Bài 7: Nhà máy mới ở Mechelen",
+    "zh": "第 7 部分 — 第 7 单元：梅赫伦的新工厂",
+    "ko": "파트 7 — 유닛 7: 메헬렌의 새 공장"
+  },
+  "Day 5 — homework and review": {
+    "vi": "Ngày 5 — Bài tập về nhà và ôn tập",
+    "zh": "第 5 天 — 作业与复习",
+    "ko": "5일차 — 과제와 복습"
+  },
+  "Part 2 — Who questions": {
+    "vi": "Part 2 — Câu hỏi Who",
+    "zh": "第 2 部分 — Who 问句",
+    "ko": "파트 2 — Who 의문문"
+  },
+  "Part 2 — What and Which questions": {
+    "vi": "Part 2 — Câu hỏi What và Which",
+    "zh": "第 2 部分 — What 和 Which 问句",
+    "ko": "파트 2 — What과 Which 의문문"
+  },
+  "Manufacturing": {
+    "vi": "Sản xuất",
+    "zh": "制造业",
+    "ko": "제조업"
+  },
+  "Common traps": {
+    "vi": "Bẫy thường gặp",
+    "zh": "常见陷阱",
+    "ko": "흔한 함정"
+  },
+  "How and Why questions, manufacturing vocabulary, and Part 7 e-mails": {
+    "vi": "Câu hỏi How và Why, từ vựng sản xuất và email Part 7",
+    "zh": "How 和 Why 问句、制造业词汇及第 7 部分电子邮件",
+    "ko": "How와 Why 의문문, 제조업 어휘 및 파트 7 이메일"
+  },
+  "Part 2 — How questions: practice E": {
+    "vi": "Part 2 — Câu hỏi How: Bài tập E",
+    "zh": "第 2 部分 — How 问句: 练习 E",
+    "ko": "파트 2 — How 의문문: 연습 E"
+  },
+  "Part 2 — How questions: practice F": {
+    "vi": "Part 2 — Câu hỏi How: Bài tập F",
+    "zh": "第 2 部分 — How 问句: 练习 F",
+    "ko": "파트 2 — How 의문문: 연습 F"
+  },
+  "Part 2 — Why questions: practice E": {
+    "vi": "Part 2 — Câu hỏi Why: Bài tập E",
+    "zh": "第 2 部分 — Why 问句: 练习 E",
+    "ko": "파트 2 — Why 의문문: 연습 E"
+  },
+  "Part 2 — Why questions: practice F": {
+    "vi": "Part 2 — Câu hỏi Why: Bài tập F",
+    "zh": "第 2 部分 — Why 问句: 练习 F",
+    "ko": "파트 2 — Why 의문문: 연습 F"
+  },
+  "Part 2 — mixed How and Why questions": {
+    "vi": "Part 2 — Câu hỏi tổng hợp How và Why",
+    "zh": "第 2 部分 — How 和 Why 综合问句",
+    "ko": "파트 2 — How와 Why 종합 문제"
+  },
+  "Part 2 — How homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng How",
+    "zh": "第 2 部分 — How 问句作业",
+    "ko": "파트 2 — How 의문문 과제"
+  },
+  "Part 2 — Why homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng Why",
+    "zh": "第 2 部分 — Why 问句作业",
+    "ko": "파트 2 — Why 의문문 과제"
+  },
+  "Part 2 — Which homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng Which",
+    "zh": "第 2 部分 — Which 问句作业",
+    "ko": "파트 2 — Which 의문문 과제"
+  },
+  "Part 7 — Unit 1: a ride to work": {
+    "vi": "Part 7 — Bài 1: Đi nhờ xe đến chỗ làm",
+    "zh": "第 7 部分 — 第 1 单元：搭车上班",
+    "ko": "파트 7 — 유닛 1: 출근길 카풀"
+  },
+  "Part 7 — Unit 1: a walking group at work": {
+    "vi": "Part 7 — Bài 1: Nhóm đi bộ tại nơi làm việc",
+    "zh": "第 7 部分 — 第 1 单元：职场步行小组",
+    "ko": "파트 7 — 유닛 1: 직장 걷기 모임"
+  },
+  "Part 7 — Unit 1: a delayed order": {
+    "vi": "Part 7 — Bài 1: Đơn hàng bị chậm",
+    "zh": "第 7 部分 — 第 1 单元：订单延误",
+    "ko": "파트 7 — 유닛 1: 주문 지연"
+  },
+  "Part 7 — Unit 1: a membership reminder": {
+    "vi": "Part 7 — Bài 1: Lời nhắc về tư cách hội viên",
+    "zh": "第 7 部分 — 第 1 单元：会员资格提醒",
+    "ko": "파트 7 — 유닛 1: 회원 자격 안내"
+  },
+  "Part 7 — Unit 1: a construction notice": {
+    "vi": "Part 7 — Bài 1: Thông báo thi công",
+    "zh": "第 7 部分 — 第 1 单元：施工通知",
+    "ko": "파트 7 — 유닛 1: 공사 안내"
+  },
+  "Part 7 — Unit 1: new desks": {
+    "vi": "Part 7 — Bài 1: Bàn làm việc mới",
+    "zh": "第 7 部分 — 第 1 单元：新办公桌",
+    "ko": "파트 7 — 유닛 1: 새 책상"
+  },
+  "Part 7 — Unit 1: a photography contest": {
+    "vi": "Part 7 — Bài 1: Cuộc thi nhiếp ảnh",
+    "zh": "第 7 部分 — 第 1 单元：摄影比赛",
+    "ko": "파트 7 — 유닛 1: 사진 공모전"
+  },
+  "Day 6 — homework and review": {
+    "vi": "Ngày 6 — Bài tập về nhà và ôn tập",
+    "zh": "第 6 天 — 作业与复习",
+    "ko": "6일차 — 과제와 복습"
+  },
+  "Part 2 — How questions": {
+    "vi": "Part 2 — Câu hỏi How",
+    "zh": "第 2 部分 — How 问句",
+    "ko": "파트 2 — How 의문문"
+  },
+  "Part 2 — Why questions": {
+    "vi": "Part 2 — Câu hỏi Why",
+    "zh": "第 2 部分 — Why 问句",
+    "ko": "파트 2 — Why 의문문"
+  },
+  "Listen for the word after How": {
+    "vi": "Chú ý nghe từ ngay sau How",
+    "zh": "注意听 How 后面的词",
+    "ko": "How 다음 단어에 집중하세요"
+  },
+  "Why don’t we/you…?": {
+    "vi": "Mẫu câu đề nghị Why don’t we/you…?",
+    "zh": "建议句型 Why don’t we/you…?",
+    "ko": "제안 표현 Why don’t we/you…?"
+  },
+  "Choice and embedded questions, shipping vocabulary, and Part 7 letters": {
+    "vi": "Câu hỏi lựa chọn và câu hỏi lồng ghép, từ vựng vận chuyển và thư Part 7",
+    "zh": "选择问句和嵌入式问句、运输词汇及第 7 部分书信",
+    "ko": "선택 의문문과 간접 의문문, 배송 어휘 및 파트 7 편지"
+  },
+  "Part 2 — Choice and embedded questions": {
+    "vi": "Part 2 — Câu hỏi lựa chọn và câu hỏi lồng ghép",
+    "zh": "第 2 部分 — 选择问句和嵌入式问句",
+    "ko": "파트 2 — 선택 의문문과 간접 의문문"
+  },
+  "Transcribe the question and three responses, then check the teacher’s answer key.": {
+    "vi": "Chép lại câu hỏi và ba câu trả lời rồi đối chiếu với đáp án của giáo viên.",
+    "zh": "写下问题和三个回答，再核对老师给出的答案。",
+    "ko": "질문과 세 가지 응답을 받아쓴 뒤 선생님이 제공한 정답과 비교하세요."
+  },
+  "Part 2 — Test 3 (class)": {
+    "vi": "Part 2 — Đề 3 trên lớp",
+    "zh": "第 2 部分 — 课堂测试 3",
+    "ko": "파트 2 — 수업 테스트 3"
+  },
+  "Questions 7–31 from the class test. Choose the best response.": {
+    "vi": "Câu 7–31 trong bài kiểm tra trên lớp. Chọn câu trả lời phù hợp nhất.",
+    "zh": "课堂测试第 7–31 题。请选择最恰当的回答。",
+    "ko": "수업 테스트 7–31번입니다. 가장 적절한 응답을 고르세요."
+  },
+  "Part 2 — Yes/No questions homework": {
+    "vi": "Part 2 — Bài tập về nhà dạng câu hỏi Yes/No",
+    "zh": "第 2 部分 — 一般疑问句作业",
+    "ko": "파트 2 — Yes/No 의문문 과제"
+  },
+  "Transcribe the question and three responses.": {
+    "vi": "Chép lại câu hỏi và ba câu trả lời.",
+    "zh": "写下问题和三个回答。",
+    "ko": "질문과 세 가지 응답을 받아쓰세요."
+  },
+  "Homework: choose the statement that best describes each photo.": {
+    "vi": "Bài về nhà: chọn câu mô tả đúng nhất cho từng ảnh.",
+    "zh": "课后作业：为每张照片选择最恰当的描述。",
+    "ko": "과제: 각 사진에 가장 적절한 설명을 고르세요."
+  },
+  "Homework: choose the best response for questions 7–31.": {
+    "vi": "Bài về nhà: chọn câu trả lời phù hợp nhất cho câu 7–31.",
+    "zh": "课后作业：为第 7–31 题选择最恰当的回答。",
+    "ko": "과제: 7–31번에서 가장 적절한 응답을 고르세요."
+  },
+  "Homework: transcribe all four statements for each photo.": {
+    "vi": "Bài về nhà: chép lại cả bốn câu mô tả cho mỗi ảnh.",
+    "zh": "课后作业：写下每张照片的四句描述。",
+    "ko": "과제: 각 사진의 설명 네 문장을 모두 받아쓰세요."
+  },
+  "Homework: transcribe questions 11–31 (Drive has no audio for 7–10).": {
+    "vi": "Bài về nhà: nghe chép câu 11–31 (Drive thiếu audio câu 7–10).",
+    "zh": "课后作业：听写第 11–31 题（云盘中缺少第 7–10 题的音频）。",
+    "ko": "과제: 11–31번을 받아쓰세요(드라이브에 7–10번 음성 파일 없음)."
+  },
+  "Part 7 — Unit 2: a camera rental": {
+    "vi": "Part 7 — Bài 2: Thuê máy ảnh",
+    "zh": "第 7 部分 — 第 2 单元：相机租赁",
+    "ko": "파트 7 — 유닛 2: 카메라 대여"
+  },
+  "Part 7 — Unit 2: permission to reprint an article": {
+    "vi": "Part 7 — Bài 2: Xin phép đăng lại bài báo",
+    "zh": "第 7 部分 — 第 2 单元：申请转载文章",
+    "ko": "파트 7 — 유닛 2: 기사 전재 허가"
+  },
+  "Part 7 — Unit 2: a thank-you for a company visit": {
+    "vi": "Part 7 — Bài 2: Thư cảm ơn sau chuyến thăm công ty",
+    "zh": "第 7 部分 — 第 2 单元：公司参访感谢信",
+    "ko": "파트 7 — 유닛 2: 회사 방문 감사 편지"
+  },
+  "Part 7 — Unit 2: a request for a speech": {
+    "vi": "Part 7 — Bài 2: Lời mời phát biểu",
+    "zh": "第 7 部分 — 第 2 单元：演讲邀请",
+    "ko": "파트 7 — 유닛 2: 연설 요청"
+  },
+  "Part 7 — Unit 2: urban gardening classes": {
+    "vi": "Part 7 — Bài 2: Lớp học làm vườn đô thị",
+    "zh": "第 7 部分 — 第 2 单元：城市园艺课程",
+    "ko": "파트 7 — 유닛 2: 도시 원예 수업"
+  },
+  "Part 7 — Unit 2: new telephone rates": {
+    "vi": "Part 7 — Bài 2: Cước điện thoại mới",
+    "zh": "第 7 部分 — 第 2 单元：新电话资费",
+    "ko": "파트 7 — 유닛 2: 새 전화 요금"
+  },
+  "Part 7 — Unit 2: a reference letter": {
+    "vi": "Part 7 — Bài 2: Thư giới thiệu",
+    "zh": "第 7 部分 — 第 2 单元：推荐信",
+    "ko": "파트 7 — 유닛 2: 추천서"
+  },
+  "Day 7 — homework and review": {
+    "vi": "Ngày 7 — Bài tập về nhà và ôn tập",
+    "zh": "第 7 天 — 作业与复习",
+    "ko": "7일차 — 과제와 복습"
+  },
+  "Part 2 — Choice questions (or)": {
+    "vi": "Part 2 — Câu hỏi lựa chọn (or)",
+    "zh": "第 2 部分 — 选择问句（or）",
+    "ko": "파트 2 — 선택 의문문(or)"
+  },
+  "Part 2 — Embedded questions": {
+    "vi": "Part 2 — Câu hỏi lồng ghép",
+    "zh": "第 2 部分 — 嵌入式问句",
+    "ko": "파트 2 — 간접 의문문"
+  },
+  "Topic 04 — Shipping": {
+    "vi": "Chủ đề 04 — Vận chuyển",
+    "zh": "主题 04 — 运输",
+    "ko": "주제 04 — 배송"
+  },
+  "Either one is fine": {
+    "vi": "Cái nào cũng được",
+    "zh": "哪个都可以",
+    "ko": "어느 쪽이든 좋아요"
+  },
+  "Structure": {
+    "vi": "Cấu trúc",
+    "zh": "结构",
+    "ko": "구조"
+  },
+  "Examples": {
+    "vi": "Ví dụ",
+    "zh": "示例",
+    "ko": "예시"
+  },
+  "Shipping vocabulary, Part 7 vocabulary, and online listening homework": {
+    "vi": "Từ vựng vận chuyển, từ vựng Part 7 và bài nghe trực tuyến về nhà",
+    "zh": "运输词汇、第 7 部分词汇和线上听力作业",
+    "ko": "배송 어휘, 파트 7 어휘 및 온라인 듣기 과제"
+  },
+  "Day 8 — homework": {
+    "vi": "Ngày 8 — Bài tập về nhà",
+    "zh": "第 8 天 — 作业",
+    "ko": "8일차 — 과제"
+  },
+  "Topic 04 — Shipping (continued)": {
+    "vi": "Chủ đề 04 — Vận chuyển (tiếp theo)",
+    "zh": "主题 04 — 运输（续）",
+    "ko": "주제 04 — 배송(계속)"
+  },
+  "Listening homework": {
+    "vi": "Bài nghe về nhà",
+    "zh": "听力作业",
+    "ko": "듣기 과제"
+  },
+  "Drive homework (self-practice) · AI-generated answers · read the passage and choose the best answer.": {
+    "vi": "Bài trên Drive (tự luyện) · đáp án do AI · đọc bài và chọn đáp án đúng nhất.",
+    "zh": "Drive 作业（自练）· AI 答案 · 阅读文章并选择最佳答案。",
+    "ko": "Drive 과제(자율 연습) · AI 정답 · 지문을 읽고 가장 알맞은 답을 고르세요."
   }
 }

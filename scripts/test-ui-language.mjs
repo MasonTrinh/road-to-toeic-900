@@ -5,6 +5,11 @@ import { englishLabel, englishMetadata } from '../shared/lib/englishLabels.js';
 import { buildPaper, paperSummary } from '../features/exam/buildExam.js';
 
 const vietnamese = /[àáảãạăâđèéẻẽẹêìíỉĩịòóỏõọôơùúủũụưỳýỷỹỵ]/i;
+// English titles can contain loanwords with accents.
+const hasVietnamese = (label) => vietnamese.test(label.replace(/(?<!\p{L})(?:café|résumé)(?!\p{L})/giu, ''));
+assert.equal(hasVietnamese('International Café menu'), false);
+assert.equal(hasVietnamese('Send your résumé'), false);
+assert.equal(hasVietnamese('Café và đồ uống'), true);
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 let lessons = 0;
 
@@ -20,13 +25,13 @@ for (const slug of readdirSync('content').filter((name) => /^day-\d+$/.test(name
     const metadata = englishMetadata(item);
     for (const key of ['title', 'subtitle', 'group']) {
       if (typeof metadata[key] === 'string') {
-        assert.ok(!vietnamese.test(metadata[key]), `${slug}: untranslated ${key}: ${metadata[key]}`);
+        assert.ok(!hasVietnamese(metadata[key]), `${slug}: untranslated ${key}: ${metadata[key]}`);
       }
     }
   }
   for (const block of day.theory) {
     for (const label of [...(block.columns || []), ...(block.items || []).map((item) => item.title), ...Object.keys(block.groups || {})]) {
-      assert.ok(!vietnamese.test(englishLabel(label)), `${slug}: untranslated theory label: ${label}`);
+      assert.ok(!hasVietnamese(englishLabel(label)), `${slug}: untranslated theory label: ${label}`);
     }
   }
   // Display labels must not mutate source content or translate learning material.

@@ -63,7 +63,7 @@ assert.deepEqual(planPush(s, older, ['vocab/d1-v01']), ['vocab/d1-v01']);
 
 // 8) id làm tên doc: không được có "/" (sẽ thành đường dẫn khác) ở bất kỳ nội dung nào.
 const bad = [];
-if (existsSync('content/library')) {
+if (!process.argv.includes('--code-only') && existsSync('content/library')) {
   for (const col of readdirSync('content/library')) {
     for (const f of readdirSync(`content/library/${col}`)) {
       const { items } = JSON.parse(readFileSync(`content/library/${col}/${f}`, 'utf8'));

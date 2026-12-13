@@ -50,8 +50,10 @@ assert.equal(translate('zh', 'Finish {0}', [translate('zh', 'Listening')]), '结
 assert.equal(translate('ko', 'Question {0}{1}', [12, translate('ko', ', answered')]), '문제 12, 응답함');
 
 // Check every generated lesson heading, set description, and category rather than a few sample labels.
+const untranslated = new Set();
 const learningLabels = new Set(['wear vs put on', 'A2', 'B1', 'B2', 'C1']);
-for (const slug of readdirSync('content').filter((name) => /^day-\d+$/.test(name))) {
+const lessons = process.argv.includes('--code-only') ? [] : readdirSync('content').filter((name) => /^day-\d+$/.test(name));
+for (const slug of lessons) {
   const lessonFiles = Object.fromEntries(readdirSync(`content/${slug}`).filter((name) => name.endsWith('.json'))
     .map((name) => [name.slice(0, -5), JSON.parse(readFileSync(`content/${slug}/${name}`, 'utf8'))]));
   const day = assemble(slug, lessonFiles);
@@ -62,10 +64,14 @@ for (const slug of readdirSync('content').filter((name) => /^day-\d+$/.test(name
   }
   for (const label of labels.filter((label) => typeof label === 'string' && label.trim() && !learningLabels.has(label))) {
     for (const locale of ['vi', 'zh', 'ko']) {
-      assert.notEqual(translate(locale, label), label, `${slug}: untranslated ${locale} metadata: ${label}`);
+      if (translate(locale, label) === label) untranslated.add(`${slug} (${locale}) ${label}`);
     }
   }
 }
+assert.equal(untranslated.size, 0, [
+  'Missing lesson translations: ' + untranslated.size,
+  ...[...untranslated].slice(0, 15),
+].join('\n'));
 for (const locale of LANGUAGES.map((language) => language.code)) {
   assert.equal(translate(locale, 'Employees must let ______ supervisors know before taking time off work.'), 'Employees must let ______ supervisors know before taking time off work.');
   assert.equal(translate(locale, 'an unknown new label'), 'an unknown new label');

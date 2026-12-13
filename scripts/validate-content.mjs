@@ -213,7 +213,7 @@ const targets = process.argv[2] ? [process.argv[2]] : index.days;
 
 for (const slug of targets) {
   if (!index.days.includes(slug))
-    warn('content/days.json', `${slug} chưa được khai trong days.json — app sẽ không thấy buổi này`);
+    warn('content/days.json', `${slug} chưa được khai trong days.json — push-content toàn bộ sẽ bỏ qua buổi này`);
   await validateDay(slug);
 }
 

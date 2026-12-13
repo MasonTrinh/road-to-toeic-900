@@ -11,7 +11,16 @@ const slugs = readDayIndex(ROOT);
 
 // 1) Mọi buổi trong days.json có manifest, và mọi id trong manifest có trong thư viện.
 const files = Object.fromEntries(slugs.map((slug) => [slug, buildDayFiles(lib, readManifest(ROOT, slug))]));
-assert.equal(readdirSync(path.join(ROOT, 'content', 'days')).length, slugs.length, 'content/days/ khớp content/days.json');
+const manifests = readdirSync(path.join(ROOT, 'content', 'days')).filter((file) => file.endsWith('.json'));
+assert.deepEqual(manifests.sort(), slugs.map((slug) => slug + '.json').sort(), 'content/days/ khớp content/days.json');
+const displayNumbers = new Map();
+for (const slug of slugs) {
+  const { day } = files[slug];
+  assert.equal(day.slug, slug, 'Sai slug trong content/days/' + slug + '.json');
+  assert.ok(Number.isInteger(day.no) && day.no > 0, slug + ' thiếu số buổi hợp lệ');
+  assert.ok(!displayNumbers.has(day.no), `Trùng Ngày ${day.no}: ${displayNumbers.get(day.no)} và ${slug}`);
+  displayNumbers.set(day.no, slug);
+}
 
 // 2) Id dùng được làm tên doc Firestore (không "/", không rỗng) ở MỌI collection.
 for (const [collection, items] of lib) {

@@ -47,7 +47,7 @@ console.log('✓ phòng thi lấy cấu trúc từ shared/constants/toeic');
 const counts = new Map();
 let sets = 0;
 const unknown = [];
-if (existsSync('content')) {
+if (!process.argv.includes('--code-only') && existsSync('content')) {
   for (const dir of readdirSync('content').filter((d) => d.startsWith('day-'))) {
     for (const collection of ['listening', 'exercises']) {
       const file = `content/${dir}/${collection}.json`;
@@ -65,7 +65,7 @@ if (existsSync('content')) {
   assert.deepEqual(unknown, [], `Bộ chưa phân loại được: ${unknown.join(', ')}`);
   console.log(`✓ ${sets} bộ bài đều có type — ${[...counts].sort().map(([k, v]) => `${k}:${v}`).join(' ')}`);
 } else {
-  console.log('• bỏ qua phân loại content/ (không có thư mục content/ trên máy này)');
+  console.log('• bỏ qua phân loại dữ liệu riêng trong content/');
 }
 
 // 5. Suy luận type từ dữ liệu, kể cả khi dữ liệu tự khai.
