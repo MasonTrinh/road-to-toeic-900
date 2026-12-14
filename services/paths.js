@@ -8,6 +8,7 @@
 //   days/{slug}/collections/{name}      dữ liệu dự phòng khi chưa có bundle
 //   exam/{form}                         một đề thi trọn vẹn
 //   progress/{uid}/vocabulary/{wordId}  sao + trạng thái nhớ của MỘT từ
+//   progress/{uid}/words/{wordId}       nội dung một từ người học tự lưu
 //   progress/{uid}/answers/{questionId} một câu nghe / ngữ pháp đã trả lời
 //   progress/{uid}/dictation/{id}       một câu chép chính tả
 //   progress/{uid}/exams/{attemptId}    một lượt thi đã nộp
@@ -23,6 +24,7 @@ export const paths = {
   days: () => ['days'],
   exams: () => ['exam'],
   progressVocabulary: (uid) => ['progress', uid, 'vocabulary'],
+  progressWords: (uid) => ['progress', uid, 'words'],
   progressAnswers: (uid) => ['progress', uid, 'answers'],
   progressDictation: (uid) => ['progress', uid, 'dictation'],
   progressExams: (uid) => ['progress', uid, 'exams'],

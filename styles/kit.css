@@ -1,0 +1,12 @@
+/* Chỉ cho trang /kit. */
+.kit { display:flex; flex-direction:column; gap:var(--space-4); }
+.kit-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); gap:var(--space-4); }
+.kit-name { margin:0; font-size:16px; }
+.kit-from { display:block; font-size:11px; color:var(--text-muted); overflow-wrap:anywhere; }
+.kit-demo { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-top:var(--space-3); }
+.kit-demo > .card, .kit-demo > .stack, .kit-demo > .empty-state, .kit-demo > .undo-bar, .kit-demo > .setting-row, .kit-demo > .progress, .kit-demo > .pagination { width:100%; }
+.kit-swatches { display:flex; flex-wrap:wrap; gap:var(--space-3); }
+.kit-swatches span { display:block; width:96px; height:44px; border:1px solid var(--border); border-radius:10px; }
+.kit-swatches code, .kit-spaces code { font-size:11px; color:var(--text-muted); }
+.kit-spaces div { display:flex; align-items:center; gap:var(--space-3); }
+.kit-spaces span { display:block; height:12px; border-radius:3px; background:var(--brand); }

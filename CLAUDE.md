@@ -6,6 +6,8 @@ Use the [development guide](docs/README.md) to select the feature entry point an
 the smallest check that reproduces the issue. Read [the data model](docs/data-model.md)
 before changing persistent IDs, progress or cloud paths.
 
+- Before any UI work, read [the UI kit](docs/ui-kit.md): reuse its components and
+  patterns, and add new shared components to `/kit` and that file.
 - Run `npm test` for code changes. Use the failing command printed by the runner
   to isolate a regression. Report checks that require unavailable data separately.
 - For private content changes, edit the library and manifests. Read

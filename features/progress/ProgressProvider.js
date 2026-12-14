@@ -157,6 +157,9 @@ export function ProgressProvider({ children }) {
        */
       setStar: (id, on) => update([['star', id, Boolean(on)]]),
 
+      /** Lưu một từ người học tự tra; `null` là xoá (bia mộ, như các mục khác). */
+      saveWord: (id, entry) => update([['word', id, entry]]),
+
       /**
        * Học lại từ đầu các từ `ids`. Ghi `null` cho từng id thay vì xóa: xóa thì lần gộp sau bản trên
        * cloud lại dựng hết dậy; `null` là bia mộ, đè được lên giá trị cũ. KHÔNG đụng tới sao.

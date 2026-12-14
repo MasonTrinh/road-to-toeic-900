@@ -1,0 +1,39 @@
+// Giữ giao diện đi theo bộ kit (docs/ui-kit.md, /kit).
+//   npm run test:ui-kit
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
+const filesIn = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? filesIn(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
+
+// Hình trang trí: ghi trong tài liệu, không cần bày trên /kit.
+const DECOR = ['EventGreeting', 'LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene'];
+// Ngoại lệ đã có lý do. Đừng thêm vào đây để né test.
+const HEX_ALLOWED = [
+  'features/appearance/palettes.js', // chính là nơi khai bảng màu
+  'features/game/WordBlast.js', // tranh SVG của game
+];
+const RAW_BUTTON_ALLOWED = ['features/vocabulary/CopyUnknown.js']; // có từ trước bộ kit
+
+const kit = read('features/kit/KitScreen.js');
+const doc = read('docs/ui-kit.md');
+const problems = [];
+
+for (const file of ['atoms', 'molecules', 'organisms'].flatMap((layer) => filesIn(`shared/ui/${layer}`))) {
+  const name = path.basename(file, '.js');
+  if (!doc.includes('`' + name + '`')) problems.push(`${name}: thiếu trong docs/ui-kit.md`);
+  if (!DECOR.includes(name) && !kit.includes(`'@/${file.slice(0, -3)}'`)) problems.push(`${name}: thiếu trên trang /kit`);
+}
+
+for (const file of [...filesIn('features'), ...filesIn('app')]) {
+  const text = read(file);
+  if (/<select[\s>]/.test(text)) problems.push(`${file}: <select> thuần, dùng Select`);
+  if (!HEX_ALLOWED.includes(file) && /['"]#(?:[0-9a-fA-F]{3}){1,2}['"]/.test(text)) problems.push(`${file}: mã màu trong JS, dùng var(--…)`);
+  if (!RAW_BUTTON_ALLOWED.includes(file) && /className=["'`{ ]*btn[ "'`-]/.test(text)) problems.push(`${file}: nút tự chế, dùng Button`);
+}
+
+assert.deepEqual(problems, [], `Lệch bộ kit:\n${problems.join('\n')}`);
+console.log('✓ mọi component nằm trong kit; không select thuần, mã màu hay nút tự chế');

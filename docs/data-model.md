@@ -46,11 +46,13 @@ bỏ slug khỏi `content/days.json` vẫn có thể để lại thẻ trùng tr
 
 ```
 progress/{uid}/vocabulary/{wordId}  { status?, statusAt?, star?, starAt?, updatedAt, syncedAt }
+progress/{uid}/words/{wordId}       { word, pos, ipa, meaningVi, example, voice, context, createdAt, deleted, updatedAt, syncedAt }
 progress/{uid}/answers/{questionId} { picked, correct, tries, updatedAt, syncedAt }
 progress/{uid}/dictation/{id}       { lines, updatedAt, syncedAt }
 progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 ```
 
+- `words` chỉ giữ NỘI DUNG từ người học tự lưu (id `my-<từ>`, `context` là câu lúc tra, xoá ghi `deleted: true`). Đã biết / gắn sao của từ đó vẫn nằm ở `vocabulary/{wordId}` như mọi từ. Không tính vào điểm xếp hạng. Tra qua `app/api/words/lookup` (cần đăng nhập và `GEMINI_API_KEY`).
 - **Không có trường `day`**: chuyển một item sang buổi khác không mất tiến độ của ai.
 - `updatedAt` = giờ máy (để quyết ai thắng khi gộp). `syncedAt` = giờ server (để máy khác chỉ kéo phần mới: `where syncedAt > cursor`).
 - Không xoá: bỏ sao ghi `star:false`, học lại ghi `status:null` (bia mộ) để bản cũ không sống lại.
@@ -65,6 +67,8 @@ Theo **từng mục**: mục nào có mốc `at` mới hơn thắng; hoà thì s
 3. Khi đã đăng nhập, app gom các mục thay đổi trong 1,2 giây rồi ghi theo lô tối đa 400 tài liệu. Ghi lỗi thì giữ các mục chờ đồng bộ.
 4. Khi ẩn tab hoặc có mạng trở lại, app thử ghi phần còn chờ. Khi quay lại tab sau hơn 5 phút kể từ lần đồng bộ gần nhất, app kéo lại dữ liệu.
 5. Nếu bước đọc thất bại, lượt đồng bộ đó dừng trước bước ghi. Khi đăng nhập bằng UID khác với chủ kho cục bộ, app xoá kho cũ. Tiến độ khách chưa có chủ được gộp vào tài khoản.
+
+**Thứ tự deploy:** thêm collection mới thì deploy `firestore.rules` TRƯỚC code. Ngược lại, lượt kéo tiến độ bị từ chối và cả đồng bộ dừng.
 
 ## 3. Kiểm tra
 

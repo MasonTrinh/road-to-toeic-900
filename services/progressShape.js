@@ -5,6 +5,9 @@
 // chuyển item sang buổi khác không mất tiến độ:
 //
 //   progress/{uid}/vocabulary/{wordId}  { status?, statusAt?, star?, starAt?, updatedAt, syncedAt }
+//   progress/{uid}/words/{wordId}       NỘI DUNG từ người học tự lưu, id `my-<từ>`:
+//     { word, pos, ipa{uk,us}, meaningVi, example{en,vi}, voice{us?,uk?}, context, createdAt,
+//       deleted, updatedAt, syncedAt }  — trạng thái nhớ và sao của nó vẫn ở `vocabulary/{wordId}`
 //   progress/{uid}/answers/{questionId} { picked, correct, tries, updatedAt, syncedAt }
 //   progress/{uid}/dictation/{id}       { lines, updatedAt, syncedAt }
 //   progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
@@ -17,8 +20,10 @@
 // answers where correct == false · exams orderBy startedAt.
 
 /** Bucket của kho phẳng → collection trên Firestore. `vocab` và `star` cùng nằm trong doc từ. */
-export const COLLECTION_OF = { vocab: 'vocabulary', star: 'vocabulary', listen: 'answers', dictation: 'dictation', exams: 'exams' };
-export const COLLECTIONS = ['vocabulary', 'answers', 'dictation', 'exams'];
+export const COLLECTION_OF = { vocab: 'vocabulary', star: 'vocabulary', word: 'words', listen: 'answers', dictation: 'dictation', exams: 'exams' };
+export const COLLECTIONS = ['vocabulary', 'words', 'answers', 'dictation', 'exams'];
+
+const WORD_FIELDS = ['word', 'pos', 'ipa', 'meaningVi', 'example', 'voice', 'context', 'createdAt'];
 
 const split = (key) => {
   const i = key.indexOf('/');
@@ -28,7 +33,7 @@ const later = (a, b) => (a && b ? (a > b ? a : b) : a || b || '');
 
 /** Mọi khoá của một kho tiến độ: ["vocab/d1-v01", "star/d1-v01", …]. */
 export function allKeys(state) {
-  return ['vocab', 'star', 'listen', 'dictation', 'exams'].flatMap((bucket) => Object.keys(state[bucket] || {}).map((id) => `${bucket}/${id}`));
+  return ['vocab', 'star', 'word', 'listen', 'dictation', 'exams'].flatMap((bucket) => Object.keys(state[bucket] || {}).map((id) => `${bucket}/${id}`));
 }
 
 /**
@@ -55,6 +60,9 @@ export function docsFor(state, keys) {
     } else if (bucket === 'star') {
       const d = doc('vocabulary', id);
       Object.assign(d, { star: Boolean(value), starAt: at, updatedAt: later(d.updatedAt, at) });
+    } else if (bucket === 'word') {
+      // Xoá là bia mộ `deleted: true`, để máy khác không dựng từ dậy.
+      Object.assign(doc('words', id), { ...value, deleted: !value, updatedAt: at });
     } else if (bucket === 'listen') {
       if (!value) continue;
       Object.assign(doc('answers', id), { picked: value.picked ?? null, correct: Boolean(value.correct), tries: value.tries || 0, updatedAt: at });
@@ -72,13 +80,18 @@ export function docsFor(state, keys) {
  * Dựng một kho tiến độ (từng phần) từ các doc đọc được: `{ vocabulary: [{id,…}], answers, dictation, exams }`.
  * Mỗi mục mang mốc `at` riêng để gộp đúng khi hai máy sửa hai thứ khác nhau.
  */
-export function stateFromDocs({ vocabulary = [], answers = [], dictation = [], exams = [] } = {}) {
-  const state = { vocab: {}, star: {}, listen: {}, dictation: {}, exams: {}, at: {}, updatedAt: '' };
+export function stateFromDocs({ vocabulary = [], words = [], answers = [], dictation = [], exams = [] } = {}) {
+  const state = { vocab: {}, star: {}, word: {}, listen: {}, dictation: {}, exams: {}, at: {}, updatedAt: '' };
   const seen = (stamp) => { state.updatedAt = later(state.updatedAt, stamp); };
 
   for (const d of vocabulary) {
     if ('status' in d) { state.vocab[d.id] = d.status; state.at[`vocab/${d.id}`] = d.statusAt || d.updatedAt; }
     if ('star' in d) { state.star[d.id] = d.star; state.at[`star/${d.id}`] = d.starAt || d.updatedAt; }
+    seen(d.updatedAt);
+  }
+  for (const d of words) {
+    state.word[d.id] = d.deleted ? null : Object.fromEntries(WORD_FIELDS.filter((field) => field in d).map((field) => [field, d[field]]));
+    state.at[`word/${d.id}`] = d.updatedAt;
     seen(d.updatedAt);
   }
   for (const d of answers) {

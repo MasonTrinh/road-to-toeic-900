@@ -12,6 +12,7 @@ import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
+import { SelectionLookup } from '@/features/words/SelectionLookup';
 
 /** Shared workspace: persistent navigation on desktop, an overlay on mobile. */
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
@@ -62,6 +63,7 @@ export function AppShell({ children, initialPalette }) {
           <SettingsDialog initialPalette={initialPalette} />
         </div>
         <main className="app-shell">{children}</main>
+        <SelectionLookup />
       </div>
     </div>
   );

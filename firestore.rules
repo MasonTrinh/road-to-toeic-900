@@ -52,14 +52,14 @@ service cloud.firestore {
     // điểm; mở /progress ra là phơi luôn từng chữ người ta gõ sai lúc chép chính
     // tả và sai mấy lần — thứ không ai cần thấy để biết ai đang dẫn đầu.
     // Tiến độ là các collection phẳng khoá theo id item, không theo buổi (xem services/progressShape.js):
-    // vocabulary (sao, trạng thái nhớ), answers (câu nghe/ngữ pháp), dictation (chép chính tả) và exams
+    // vocabulary (sao, trạng thái nhớ), words (từ tự lưu), answers (câu nghe/ngữ pháp), dictation (chép chính tả) và exams
     // (lượt thi). `days` là dạng cũ theo buổi, giữ tới khi chạy migrate-progress --delete-old.
     // Cùng một luật: chỉ chính chủ, và phải đã đăng nhập thật.
     match /progress/{uid}/{collection}/{id} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
         && request.auth.token.email != null
-        && collection in ['vocabulary', 'answers', 'dictation', 'exams', 'days'];
+        && collection in ['vocabulary', 'words', 'answers', 'dictation', 'exams', 'days'];
     }
 
     // NGƯỜI HỌC — `customer/{uid}`: hồ sơ xếp hạng cộng tuỳ chọn riêng.

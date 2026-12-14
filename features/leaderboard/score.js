@@ -19,7 +19,8 @@
 export function scoreOfProgress(progress) {
   if (!progress) return 0;
 
-  const known = Object.values(progress.vocab || {}).filter((s) => s === 'known').length;
+  // Từ tự lưu (`my-…`) không tính điểm: ai cũng thêm được bao nhiêu tuỳ ý.
+  const known = Object.entries(progress.vocab || {}).filter(([id, s]) => s === 'known' && !id.startsWith('my-')).length;
   const listen = Object.values(progress.listen || {}).filter((a) => a?.correct).length;
 
   return known + listen;

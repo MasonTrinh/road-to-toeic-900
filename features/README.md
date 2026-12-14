@@ -15,6 +15,7 @@ for reusable UI and TOEIC classifications.
 | `exercises/` | Grammar, reading and sentence rewriting |
 | `exam/` | Exam selection, timed runs, grading and review |
 | `customer/`, `leaderboard/` | Preferences, score calculation and rankings |
+| `words/` | Select text to look up a word and save it to the learner's own list |
 | `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
 | `navigation/`, `dev/` | Navigation and site event controls |
 | `theory/` | Theory blocks, one renderer per block type |

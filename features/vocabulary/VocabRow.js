@@ -1,12 +1,13 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
+import { Icon } from '@/shared/ui/atoms/Icon';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { StarToggle } from '@/shared/ui/atoms/StarToggle';
 import { Speak } from '@/shared/ui/molecules/Speak';
 
 /** Một dòng trong bảng tra cứu. Bấm vào nhãn trạng thái để đổi đã biết / chưa học. */
-export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar }) {
+export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar, onRemove }) {
   const t = useTranslation();
   return (
     <tr className={starred ? 'is-starred' : ''}>
@@ -25,7 +26,10 @@ export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar }) 
       </td>
       <td className="ipa">{word.ipa.uk}</td>
       <td className="ipa">{word.ipa.us}</td>
-      <td>{word.meaningVi}</td>
+      <td>
+        {word.meaningVi}
+        {word.own && word.example && <span className="caption vocab-example">{word.example.en}</span>}
+      </td>
       <td>
         <button
           type="button"
@@ -39,7 +43,14 @@ export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar }) 
       <td>
         {/* Bảng tra cứu chỉ có một nút, lấy giọng Mỹ — cột IPA ở đây không
             tách UK/US nên bày hai nút là bày thêm việc phải chọn. */}
-        <Speak text={word.word} src={word.voice?.us} />
+        <div className="vocab-actions">
+          <Speak text={word.word} src={word.voice?.us} />
+          {onRemove && (
+            <button type="button" className="icon-btn" onClick={onRemove} aria-label={t('Remove {0}', [word.word])} title={t('Remove')}>
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </div>
       </td>
     </tr>
   );

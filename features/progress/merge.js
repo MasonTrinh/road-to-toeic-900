@@ -7,6 +7,7 @@
 // Tiến độ là MỘT kho phẳng của người học, khoá theo id của từng item (không theo buổi):
 //
 //   { vocab:  { "d1-v06": "known" | "unknown" | null },
+//     word:   { "my-reluctant": { word, pos, ipa, meaningVi, example, voice, createdAt } | null },
 //     star:   { "d1-v06": true },
 //     listen: { "<qid>": { picked, correct, tries } },   (cả câu trắc nghiệm ngữ pháp)
 //     dictation: { "<id>": ["dòng 1", …] },
@@ -18,12 +19,13 @@
 export const EMPTY = {
   vocab: {},
   star: {},
+  word: {},
   listen: {},
   dictation: {},
   exams: {},
   at: {},
 };
-export const BUCKETS = ['vocab', 'star', 'listen', 'dictation', 'exams'];
+export const BUCKETS = ['vocab', 'star', 'word', 'listen', 'dictation', 'exams'];
 
 /** Khoá của một mục trong `at`: "vocab/d1-v06". */
 export const keyOf = (bucket, id) => `${bucket}/${id}`;

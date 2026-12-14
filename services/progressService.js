@@ -12,6 +12,7 @@ import { COLLECTIONS, docsFor, stateFromDocs } from './progressShape';
 const BATCH = 400; // trần của Firestore là 500 thao tác mỗi lô
 const PATH_OF = {
   vocabulary: paths.progressVocabulary,
+  words: paths.progressWords,
   answers: paths.progressAnswers,
   dictation: paths.progressDictation,
   exams: paths.progressExams,

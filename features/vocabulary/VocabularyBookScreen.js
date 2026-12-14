@@ -8,13 +8,13 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { VocabularyGames } from '@/features/game/GameScreen';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
-import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { filterVocabulary, isKnown } from './filters';
-import { REVIEW, STARRED, useVocabularyBook } from './useVocabularyBook';
+import { MINE, REVIEW, STARRED, useVocabularyBook } from './useVocabularyBook';
 import { VocabRow } from './VocabRow';
+import { VocabTableSkeleton } from './VocabTableSkeleton';
 
 export function VocabularyBookScreen() {
   const t = useTranslation();
@@ -23,15 +23,22 @@ export function VocabularyBookScreen() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
-  const { ready, error, words, phases, progress, setStar, setVocab } = useVocabularyBook(source);
+  const { ready, error, words, phases, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
+  const [removed, setRemoved] = useState(null);
   useEffect(() => setPage(0), [query, source]);
+  useEffect(() => setRemoved(null), [source]);
+
+  function remove(word) {
+    setRemoved({ id: word.id, entry: progress.word[word.id] });
+    saveWord(word.id, null);
+  }
 
   const rows = useMemo(
     () => filterVocabulary(words, { vocabState: progress.vocab, starState: progress.star, query, filter: 'all' }),
     [words, progress, query],
   );
   const currentPage = Math.min(page, Math.max(0, Math.ceil(rows.length / pageSize) - 1));
-  const sources = [[STARRED, t('★ Starred')], [REVIEW, t('To review')], ...phases.map((p) => [p, t('Phase {0}', [p])])];
+  const sources = [[STARRED, t('★ Starred')], [REVIEW, t('To review')], [MINE, t('My words')], ...phases.map((p) => [p, t('Phase {0}', [p])])];
   const day = useMemo(() => ({ title: t('Vocabulary'), vocabulary: words }), [words, t]);
 
   if (playing && ready) {
@@ -78,10 +85,23 @@ export function VocabularyBookScreen() {
         ))}
       </div>
 
-      {!ready && <LoadingBlock label={t('Loading words')}><div /></LoadingBlock>}
+      {removed && (
+        <div className="undo-bar" role="status">
+          <span>{t('Removed “{0}”.', [removed.entry.word])}</span>
+          <Button size="sm" onClick={() => { saveWord(removed.id, removed.entry); setRemoved(null); }}>{t('Undo')}</Button>
+        </div>
+      )}
+      {!ready && <VocabTableSkeleton rows={pageSize} />}
       {ready && error && <p className="section-lead" role="alert">{t('Could not load the words.')}</p>}
 
-      {ready && !error && (
+      {ready && !error && source === MINE && !words.length && (
+        <div className="empty-state">
+          <h3>{t('No saved words yet')}</h3>
+          <p>{t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}</p>
+        </div>
+      )}
+
+      {ready && !error && !(source === MINE && !words.length) && (
         <>
           <div className="table-wrap vocab-table">
             <table>
@@ -109,6 +129,7 @@ export function VocabularyBookScreen() {
                       starred={starred}
                       onToggleKnown={() => setVocab(w.id, known ? 'unknown' : 'known')}
                       onToggleStar={() => setStar(w.id, !starred)}
+                      onRemove={w.own ? () => remove(w) : undefined}
                     />
                   );
                 })}

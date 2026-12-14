@@ -5758,5 +5758,90 @@
     "vi": "Luyện nghe: audio phát hết thì tự phát lại.",
     "zh": "听力：音频结束后自动重播。",
     "ko": "듣기: 오디오가 끝나면 다시 재생합니다."
+  },
+  "My words": {
+    "vi": "Từ của tôi",
+    "zh": "我的单词",
+    "ko": "내 단어"
+  },
+  "Save word": {
+    "vi": "Lưu từ",
+    "zh": "保存单词",
+    "ko": "단어 저장"
+  },
+  "New word": {
+    "vi": "Từ mới",
+    "zh": "新单词",
+    "ko": "새 단어"
+  },
+  "Sign in with Google to look up and save words.": {
+    "vi": "Đăng nhập Google để tra và lưu từ.",
+    "zh": "使用 Google 登录后即可查询和保存单词。",
+    "ko": "Google로 로그인하면 단어를 찾고 저장할 수 있습니다."
+  },
+  "The lookup limit is reached. Try again later.": {
+    "vi": "Đã hết lượt tra. Thử lại sau.",
+    "zh": "查询次数已用完，请稍后再试。",
+    "ko": "조회 한도에 도달했습니다. 나중에 다시 시도하세요."
+  },
+  "Could not look up this word.": {
+    "vi": "Không tra được từ này.",
+    "zh": "无法查询该单词。",
+    "ko": "이 단어를 찾을 수 없습니다."
+  },
+  "This word is already in your lessons, so it was starred.": {
+    "vi": "Từ này đã có trong bài học nên đã được gắn sao.",
+    "zh": "课程中已有该单词，已为其加星。",
+    "ko": "수업에 이미 있는 단어라 별표를 표시했습니다."
+  },
+  "Saved to My words.": {
+    "vi": "Đã lưu vào Từ của tôi.",
+    "zh": "已保存到我的单词。",
+    "ko": "내 단어에 저장했습니다."
+  },
+  "Removed from My words.": {
+    "vi": "Đã xoá khỏi Từ của tôi.",
+    "zh": "已从我的单词中删除。",
+    "ko": "내 단어에서 삭제했습니다."
+  },
+  "Remove": {
+    "vi": "Xoá",
+    "zh": "删除",
+    "ko": "삭제"
+  },
+  "Save": {
+    "vi": "Lưu",
+    "zh": "保存",
+    "ko": "저장"
+  },
+  "Looking up the word": {
+    "vi": "Đang tra từ",
+    "zh": "正在查询单词",
+    "ko": "단어를 찾는 중"
+  },
+  "Remove {0}": {
+    "vi": "Xoá {0}",
+    "zh": "删除 {0}",
+    "ko": "{0} 삭제"
+  },
+  "Removed “{0}”.": {
+    "vi": "Đã xoá “{0}”.",
+    "zh": "已删除“{0}”。",
+    "ko": "“{0}”을(를) 삭제했습니다."
+  },
+  "Undo": {
+    "vi": "Hoàn tác",
+    "zh": "撤销",
+    "ko": "실행 취소"
+  },
+  "No saved words yet": {
+    "vi": "Chưa có từ nào",
+    "zh": "还没有保存的单词",
+    "ko": "저장한 단어가 없습니다"
+  },
+  "Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.": {
+    "vi": "Bôi đen một từ tiếng Anh trong bài học bất kỳ, rồi bấm “Lưu từ” để xem nghĩa và giữ ở đây.",
+    "zh": "在任意课程中选中一个英文单词，然后点击“保存单词”查看释义并收藏到这里。",
+    "ko": "아무 수업에서나 영어 단어를 선택한 뒤 “단어 저장”을 누르면 뜻을 보고 여기에 보관할 수 있습니다."
   }
 }

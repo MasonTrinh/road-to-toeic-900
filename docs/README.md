@@ -5,6 +5,7 @@ Chọn dòng gần nhất với thay đổi của bạn để tìm điểm bắt
 
 | Việc cần làm | Đọc trước | Kiểm tra tập trung |
 | --- | --- | --- |
+| Làm hoặc sửa giao diện | [Bộ kit](ui-kit.md) | `npm run test:ui-kit`, xem `/kit` ở khổ 390px và 1280px |
 | Sửa màn hình, thêm route | [Phân chia tính năng](../features/README.md), [UI dùng chung](../shared/README.md), [layout](../app/%28site%29/layout.js) | `npm run test:architecture`, mở route vừa sửa trên màn hình rộng và hẹp |
 | Thêm chữ trên UI | [Hàm dịch](../features/language/translate.js), [từ điển](../features/language/messages.json) | `npm run test:i18n -- --code-only` kiểm tra chuỗi tĩnh và biến thay thế |
 | Sửa tiến độ, đăng nhập | [Luồng đồng bộ](data-model.md), [provider](../features/progress/ProgressProvider.js), [engine](../features/progress/engine.js) | `npm run test:merge`, `npm run test:progress-shape`, `npm run test:progress-engine` |
