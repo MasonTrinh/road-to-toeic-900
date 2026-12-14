@@ -3,7 +3,10 @@
 import { Children, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-/** Menu riêng, đặt theo ô chọn để không bị cắt bởi thẻ hoặc tràn mép màn hình. */
+/**
+ * Menu riêng, đặt theo ô chọn để không bị cắt bởi thẻ hoặc tràn mép màn hình.
+ * Trong <dialog> thì gắn vào chính dialog: gắn ra body là nằm dưới lớp của dialog.
+ */
 export function Select({ children, className = '', value, onChange, disabled, name, ...props }) {
   const options = Children.toArray(children).map((option) => ({ value: String(option.props.value), label: option.props.children, disabled: option.props.disabled }));
   const selected = Math.max(0, options.findIndex((option) => option.value === String(value)));
@@ -90,6 +93,6 @@ export function Select({ children, className = '', value, onChange, disabled, na
       {options.map((option, index) => <div key={option.value} id={`${id}-${index}`} role="option" aria-selected={index === selected} aria-disabled={option.disabled || undefined} className={`select-option ${index === active ? 'is-active' : ''}`} onPointerMove={() => !option.disabled && setActive(index)} onClick={() => choose(index)}>
         <span>{option.label}</span>{index === selected && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}
       </div>)}
-    </div>, document.body)}
+    </div>, trigger.current.closest('dialog') || document.body)}
   </span>;
 }

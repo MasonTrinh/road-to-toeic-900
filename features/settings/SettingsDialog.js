@@ -1,17 +1,21 @@
 'use client';
 
 // Một hộp Cài đặt gom hai thứ trước đây nằm hai chỗ riêng trên thanh trên cùng:
-// Giao diện (bảng màu) và Ngôn ngữ. Mỗi thứ một tab.
+// Giao diện (bảng màu) và Ngôn ngữ. Mỗi thứ một tab, cộng tab General cho các cài đặt lẻ.
 
 import { useRef, useState } from 'react';
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { Select } from '@/shared/ui/atoms/Select';
+import { Switch } from '@/shared/ui/atoms/Switch';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { LANGUAGES } from '@/features/language/translate';
 import { PALETTES, applyPalette, currentPalette } from '@/features/appearance/palettes';
 import { useCustomer } from '@/features/customer/CustomerProvider';
+import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from './listening';
 
 const FLAGS = { en: '🇬🇧', vi: '🇻🇳', zh: '🇨🇳', ko: '🇰🇷' };
 const TABS = [
+  { id: 'general', label: 'General' },
   { id: 'appearance', label: 'Appearance' },
   { id: 'language', label: 'Language' },
 ];
@@ -88,11 +92,43 @@ function LanguageTab() {
   );
 }
 
+// Các cài đặt lẻ, mỗi cái một dòng: tên bên trái, ô chọn bên phải.
+function GeneralTab() {
+  const { t } = useLanguage();
+  const delay = useAutoNext();
+  const replay = useAutoReplay();
+
+  return (
+    <div className="setting-list">
+      <div className="setting-row">
+        <div>
+          <strong>{t('Auto replay')}</strong>
+          <small>{t('Listening: play the audio again when it ends.')}</small>
+        </div>
+        <Switch checked={replay} onChange={() => setAutoReplay(!replay)}>
+          <span className="visually-hidden">{t('Auto replay')}</span>
+        </Switch>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>{t('Auto next question')}</strong>
+          <small>{t('Listening: after a correct answer, once the audio ends.')}</small>
+        </div>
+        <Select value={delay} onChange={(e) => setAutoNext(Number(e.target.value))} aria-label={t('Auto next question')}>
+          {AUTO_NEXT_CHOICES.map((seconds) => (
+            <option key={seconds} value={seconds}>{seconds ? t('{0} seconds', [seconds]) : t('Off')}</option>
+          ))}
+        </Select>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsDialog({ initialPalette }) {
   const { t } = useLanguage();
   const dialog = useRef(null);
   const tabs = useRef([]);
-  const [tab, setTab] = useState('appearance');
+  const [tab, setTab] = useState('general');
   // Mỗi lần mở dựng lại tab màu để nó đọc đúng màu đang áp (cloud có thể vừa đổi nó).
   const [opened, setOpened] = useState(0);
 
@@ -145,7 +181,9 @@ export function SettingsDialog({ initialPalette }) {
         </div>
 
         <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
-          {tab === 'appearance' ? <AppearanceTab key={opened} initialPalette={initialPalette} /> : <LanguageTab />}
+          {tab === 'general' && <GeneralTab />}
+          {tab === 'appearance' && <AppearanceTab key={opened} initialPalette={initialPalette} />}
+          {tab === 'language' && <LanguageTab />}
         </div>
       </dialog>
     </>

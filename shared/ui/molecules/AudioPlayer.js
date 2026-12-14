@@ -30,7 +30,7 @@ const phut = (s) => {
  * Và hiện thời gian, vì không có nó thì "chỗ lúc nãy" là một khái niệm mơ hồ —
  * người học không có cách nào nói với chính mình là cần quay lại chỗ nào.
  */
-export function AudioPlayer({ src, onEnded, shortcuts }) {
+export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlayingChange }) {
   const t = useTranslation();
   const ref = useRef(null);
   const seekRef = useRef(null);
@@ -47,7 +47,12 @@ export function AudioPlayer({ src, onEnded, shortcuts }) {
     setPlaying(false);
     setCur(0);
     setDur(NaN);
+    // Trình duyệt có thể chặn tự phát: khi đó nút ▶ vẫn bấm được như thường.
+    if (autoPlay) ref.current?.play().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ phát khi đổi bài
   }, [src]);
+
+  useEffect(() => { onPlayingChange?.(playing); }, [playing, onPlayingChange]);
 
   const toggle = () => {
     const el = ref.current;
@@ -210,13 +215,18 @@ export function AudioPlayer({ src, onEnded, shortcuts }) {
         ref={ref}
         src={src}
         preload="metadata"
+        loop={loop}
         onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
         onDurationChange={(e) => setDur(e.currentTarget.duration)}
         onTimeUpdate={(e) => {
           // Đang kéo thì bỏ qua: không thì con trỏ giật về chỗ audio đang phát.
           if (!keo) setCur(e.currentTarget.currentTime);
         }}
-        onPlay={() => setPlaying(true)}
+        onPlay={(e) => {
+          // Đổi src làm tốc độ về 1×, nên đặt lại tốc độ đang chọn.
+          e.currentTarget.playbackRate = rate;
+          setPlaying(true);
+        }}
         onPause={() => setPlaying(false)}
         onEnded={() => {
           setPlaying(false);

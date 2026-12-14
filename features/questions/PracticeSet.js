@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
+import { useAutoNext, useAutoReplay } from '@/features/settings/listening';
 import { Button } from '@/shared/ui/atoms/Button';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
@@ -13,13 +14,13 @@ import { questionGroups, questionRange } from './groups';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';
 
-function Player({ group, hideScript }) {
+function Player({ group, hideScript, autoPlay, loop, onPlayingChange }) {
   const t = useTranslation();
   const [open, setOpen] = useState(false);
   const transcript = transcriptText(group.questions.find(q => q.transcript)?.transcript);
   return (
     <div className="clip-player">
-      <AudioPlayer src={group.src} shortcuts />
+      <AudioPlayer src={group.src} shortcuts autoPlay={autoPlay} loop={loop} onPlayingChange={onPlayingChange} />
       {!hideScript && transcript && (
         <>
           <Button size="sm" onClick={() => setOpen(true)}>{t('Transcript')}</Button>
@@ -38,6 +39,11 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   const [index, setIndex] = useState(0);
   const [retry, setRetry] = useState(null);
   const start = useRef(null);
+  const delay = useAutoNext();
+  const replay = useAutoReplay();
+  const [solvedNow, setSolvedNow] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
   const single = Boolean(renderResponse);
   const groups = useMemo(() => questionGroups(set.questions, set.part, single), [set, single]);
   const group = groups[index];
@@ -47,9 +53,20 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   const graded = questions.filter(q => q.answer);
   const correct = graded.filter(q => resultOf(q)?.correct).length;
 
-  function go(i) {
+  const movingNext = solvedNow && delay > 0 && index < groups.length - 1;
+
+  // Đếm giây chỉ khi audio đang dừng; nghe lại giữa chừng thì đếm lại từ đầu.
+  useEffect(() => {
+    if (!movingNext || playing) return undefined;
+    const timer = setTimeout(() => go(index + 1, true), delay * 1000);
+    return () => clearTimeout(timer);
+  }, [movingNext, delay, playing, index]);
+
+  function go(i, auto = false) {
     setIndex(i);
     setRetry(null);
+    setSolvedNow(false);
+    setAutoPlay(auto);
     start.current.scrollIntoView({ block: 'start' });
   }
 
@@ -60,11 +77,13 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     // Replaying a solved question must never erase earned progress.
     if (!saved(q)?.correct) answer(q.id, picked, correct);
     if (retry) setRetry({ ...retry, [q.id]: { picked, correct, tries: retry[q.id].tries + 1 } });
+    // Chỉ lượt trả lời vừa xong mới kích hoạt: quay lại câu đã đúng thì không nhảy.
+    if (correct && group.src && graded.every(other => other === q || resultOf(other)?.correct)) setSolvedNow(true);
   }
 
   const controls = (
     <>
-      {group.src ? <Player group={group} hideScript={single} /> : (
+      {group.src ? <Player group={group} hideScript={single} autoPlay={autoPlay} loop={replay && !movingNext} onPlayingChange={setPlaying} /> : (
         <div className="question-label">{set.part ? t('Part {0}', [set.part]) : t('Questions')} · {questionRange(group)}</div>
       )}
       {modeSwitch}
@@ -91,7 +110,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
         <div className="practice-footer">
           <Button disabled={!index} onClick={() => go(index - 1)}>{t('Previous')}</Button>
           {!renderResponse && graded.length > 0 && <span>{t('{0} correct', [correct + '/' + graded.length])}</span>}
-          {!renderResponse && <Button variant="quiet" onClick={() => setRetry(Object.fromEntries(questions.map(q => [q.id, { tries: 0 }])))}>
+          {!renderResponse && <Button variant="quiet" onClick={() => { setSolvedNow(false); setRetry(Object.fromEntries(questions.map(q => [q.id, { tries: 0 }]))); }}>
             {t('Retry')}
           </Button>}
           {index < groups.length - 1

@@ -5723,5 +5723,40 @@
     "vi": "Bài trên Drive (tự luyện) · đáp án do AI · đọc bài và chọn đáp án đúng nhất.",
     "zh": "Drive 作业（自练）· AI 答案 · 阅读文章并选择最佳答案。",
     "ko": "Drive 과제(자율 연습) · AI 정답 · 지문을 읽고 가장 알맞은 답을 고르세요."
+  },
+  "{0} seconds": {
+    "vi": "{0} giây",
+    "zh": "{0} 秒",
+    "ko": "{0}초"
+  },
+  "Off": {
+    "vi": "Tắt",
+    "zh": "关闭",
+    "ko": "끄기"
+  },
+  "General": {
+    "vi": "Chung",
+    "zh": "通用",
+    "ko": "일반"
+  },
+  "Auto next question": {
+    "vi": "Tự chuyển câu",
+    "zh": "自动下一题",
+    "ko": "자동으로 다음 문제"
+  },
+  "Listening: after a correct answer, once the audio ends.": {
+    "vi": "Luyện nghe: sau khi trả lời đúng và audio phát xong.",
+    "zh": "听力：答对且音频播放完毕后。",
+    "ko": "듣기: 정답을 고르고 오디오가 끝난 뒤."
+  },
+  "Auto replay": {
+    "vi": "Tự phát lại",
+    "zh": "自动重播",
+    "ko": "자동 다시 재생"
+  },
+  "Listening: play the audio again when it ends.": {
+    "vi": "Luyện nghe: audio phát hết thì tự phát lại.",
+    "zh": "听力：音频结束后自动重播。",
+    "ko": "듣기: 오디오가 끝나면 다시 재생합니다."
   }
 }
