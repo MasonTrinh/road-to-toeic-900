@@ -1,10 +1,10 @@
 const join = (...names) => names.filter(Boolean).join(' ');
 
 /**
- * Hai cột: tài liệu bên trái (`aside`), việc cần làm bên phải. Trong ScreenLayout mỗi cột lăn
- * riêng; màn hẹp thì xếp dọc. Không có `aside` thì còn một cột.
+ * Two columns: reference on the left (`aside`), the task on the right. Inside ScreenLayout each
+ * column scrolls on its own; narrow screens stack them. Without `aside` there is one column.
  *
- * `contentKey` đổi (sang câu khác) thì cột phải quay về đầu.
+ * When `contentKey` changes (next question) the right column goes back to the top.
  */
 export function SplitPane({ aside, ratio = 'narrow', contentKey, className, asideClassName, mainClassName, children }) {
   return (

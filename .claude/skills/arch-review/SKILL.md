@@ -11,7 +11,7 @@ Two axes. They are not the same axis, and mixing them is the failure this skill 
 
 | Axis | Where | Rule |
 |---|---|---|
-| **UI composition** — Atomic Design | `shared/ui/{atoms,molecules,organisms}` | Presentation only. Knows nothing about TOEIC. Never fetches. |
+| **UI composition** — Atomic Design | `shared/ui/{atoms,molecules,organisms,templates}` | Presentation only. Knows nothing about TOEIC. Never fetches. |
 | **Application logic** — feature modules | `features/*` | Owns state, data access, screens, and the components tied to them. |
 
 Routes, layouts and API handlers live in `app/`. Screens and domain state live in
@@ -43,9 +43,10 @@ Run the repository checks and inspect the changed imports.
 
 ```bash
 npm run test:architecture
+npm run test:ui-kit
 npm run test:merge
 npm run test:progress-shape
-node scripts/test-progress-engine.mjs
+npm run test:progress-engine
 npm run build
 ```
 
@@ -73,6 +74,7 @@ Mechanical checks cannot answer this. For every **added or moved** component in 
    | atom | basic controls or visual elements | can it be explained without naming another component? |
    | molecule | atoms | is it one small job made of a few atoms? |
    | organism | atoms + molecules | does it stand alone as a region of a page? |
+   | template | layout slots | does it only arrange content passed in? |
 
 4. **Is the file doing two jobs?** That is what the refactor undid — `days.js` was schema plus
    bundled data plus counters. A new file mixing data access with a hook, or a hook with a
@@ -83,7 +85,7 @@ Then check the smaller conventions:
 - Prefer direct component imports. The shared TOEIC constants expose an index module.
 - **`'use client'` only where earned** — a file using hooks, browser APIs or `next/navigation`.
   Pure atoms stay directive-free so a server component can still render them.
-- **A header comment saying WHY**, in Vietnamese, matching the surrounding files. A file that only
+- **A header comment saying WHY**, in English. A file that only
   restates its own code in a comment is worse than no comment.
 - **No import cycles between files.** The allowed direction across auth and progress is
   `progress/ProgressProvider` → `auth/AuthProvider` → `progress/localStore`. Adding an edge back from

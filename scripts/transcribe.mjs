@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Chép lời audio bằng whisper.cpp chạy hoàn toàn ở máy — không gọi API, không tốn tiền.
+// Transcribes audio with whisper.cpp running fully on this machine: no API calls, no cost.
 //
-//   node scripts/transcribe.mjs day-1              chép mọi bộ bài chưa có transcript
-//   node scripts/transcribe.mjs day-1 --set hw1    chỉ một bộ
-//   node scripts/transcribe.mjs day-1 --force      chép lại cả những câu đã có
+//   node scripts/transcribe.mjs day-1              transcribe every question that has no transcript
+//   node scripts/transcribe.mjs day-1 --set hw1    one set only
+//   node scripts/transcribe.mjs day-1 --force      redo questions that already have one
 //
-// Kết quả ghi thẳng vào content/library/listening/<slug>.json:
-//   Chép chính tả thường lưu chuỗi. Câu lựa chọn và Part 2 có thể lưu từng phần
-//   đã tách hoặc bản raw cần soát. Script bỏ qua Part 3 dạng choice.
+// Results are written straight into content/library/listening/<slug>.json:
+//   Dictation usually stores a string. Choice questions and Part 2 may store the split
+//   parts, or a raw string to review. Part 3 choice sets are skipped.
 //
-// LƯU Ý: whisper SẼ SAI ở từ hiếm và giọng nhanh. Mọi field ghi ra đều mang
-// source 'whisper' = bản nháp chờ người soát, KHÔNG phải đáp án chính thức.
+// NOTE: whisper WILL get rare words and fast voices wrong. Everything written carries
+// source 'whisper' = a draft awaiting review, NOT an official answer.
 
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -22,19 +22,19 @@ import { getLocalMediaFilePath } from './lib/media.mjs';
 const run = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-// Đặt mặc định ngay trong script: npm script không đặt được biến môi trường theo
-// kiểu `VAR=x lệnh` trên Windows (cmd.exe không hiểu cú pháp đó).
+// Default set inside the script: an npm script cannot set env variables as
+// `VAR=x command` on Windows (cmd.exe does not understand that syntax).
 const MODEL_ENV = process.env.WHISPER_MODEL || '.cache/models/ggml-small.en.bin';
 
-/** whisper-cpp cài qua brew có tên binary khác nhau tuỳ bản. */
+/** whisper-cpp installed via brew has different binary names depending on the version. */
 async function findWhisper() {
   for (const bin of ['whisper-cli', 'whisper-cpp', 'main']) {
     try {
-      // Gọi thẳng binary thay vì hỏi `which` — Windows không có `which`.
+      // Run the binary instead of asking `which`: Windows has no `which`.
       await run(bin, ['--help']);
       return bin;
     } catch (e) {
-      if (e.code !== 'ENOENT') return bin; // chạy được nhưng --help trả mã khác 0
+      if (e.code !== 'ENOENT') return bin; // runs, but --help exits non-zero
     }
   }
   throw new Error(
@@ -43,7 +43,7 @@ async function findWhisper() {
   );
 }
 
-/** whisper.cpp chỉ nhận WAV 16kHz mono, nên phải chuyển qua ffmpeg trước. */
+/** whisper.cpp only takes 16kHz mono WAV, so convert with ffmpeg first. */
 async function toWav(mp3, wav) {
   await run('ffmpeg', ['-y', '-i', mp3, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav]);
 }
@@ -57,13 +57,13 @@ async function transcribe(bin, wav, model) {
 }
 
 /**
- * Audio của câu trắc nghiệm đọc liền các phương án: "(A) … (B) … (C) … (D) …".
- * Whisper chép ra một chuỗi dài, ở đây cắt lại theo dấu hiệu A/B/C/D.
- * Cắt không được thì trả null — thà để trống còn hơn cắt sai rồi hiện đáp án lệch.
+ * A choice question's audio reads the options in a row: "(A) … (B) … (C) … (D) …".
+ * Whisper returns one long string, split here on the A/B/C/D markers.
+ * Returns null when it cannot split: better empty than a wrong split showing wrong answers.
  *
- * `letters` là phương án của bộ: A–D, hoặc A–C ở Part 2. Part 2 còn đọc câu
- * hỏi TRƯỚC phương án A — phần đứng trước dấu "A" được giữ vào `Q` (bỏ số
- * hiệu câu "Number 7." / "7." ở đầu).
+ * `letters` are the set's options: A–D, or A–C for Part 2. Part 2 also reads the question
+ * BEFORE option A: the text ahead of the "A" marker is kept in `Q` (without the leading
+ * question number "Number 7." / "7.").
  */
 function splitChoices(text, letters, withQuestion) {
   const marks = [...text.matchAll(/\(?\b([A-D])[)\].:]\s+/g)];
@@ -108,8 +108,8 @@ async function main() {
   try {
     for (const set of data.items) {
       if (onlySet && set.code !== onlySet) continue;
-      // Bộ câu hỏi Part 3: phương án in sẵn trong đề, audio là cả đoạn hội
-      // thoại — lời thoại đó nằm ở bộ chép hội thoại đi kèm, không chép lại ở đây.
+      // Part 3 question sets: options are printed in the test and the audio is the whole
+      // conversation; its text belongs to the matching conversation dictation set, not here.
       if (set.part === 3 && set.mode === 'choice') continue;
 
       for (const q of set.questions) {
@@ -129,8 +129,8 @@ async function main() {
           await toWav(mp3, wav);
           const text = await transcribe(bin, wav, MODEL_ENV);
 
-          // Part 2 luôn là câu hỏi + ba phương án, kể cả khi bộ đó luyện bằng
-          // cách chép lại — chép thì vẫn cần biết ranh giới câu hỏi/phương án.
+          // Part 2 is always a question plus three options, even when the set practices
+          // by dictation: dictation still needs the question/option boundaries.
           const isPart2 = set.part === 2;
           if (set.mode === 'choice' || isPart2) {
             const letters = set.choices || ['A', 'B', 'C', 'D'];
@@ -139,12 +139,12 @@ async function main() {
               q.transcript = split;
               console.log(`${isPart2 ? 'câu hỏi + ' : ''}${letters.length} phương án ✓`);
             } else if (set.mode === 'dictation') {
-              // Bộ chép chấm theo cả chuỗi, không cần ranh giới phương án — và
-              // nhiều bài luyện Part 2 vốn không đọc "A, B, C". Giữ nguyên chuỗi.
+              // Dictation grades the whole string and needs no option boundaries, and many
+              // Part 2 drills never read "A, B, C". Keep the string.
               q.transcript = text.replace(/^\s*(Number|No\.?|Question)?\s*\d+[.:]?\s*/i, '');
               console.log('chuỗi liền (không đọc A/B/C) ✓');
             } else {
-              // Không cắt được thì giữ nguyên văn để người soát tự cắt.
+              // Cannot split: keep the raw text for the reviewer to split.
               q.transcript = { raw: text };
               unsplit.push(q.id);
               console.log(`⚠ không tách được ${letters.join('/')}`);

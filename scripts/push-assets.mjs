@@ -52,7 +52,7 @@ async function rewriteContentRefs(manifest) {
   let refs = 0;
   for (const relFile of await listFiles(path.join(ROOT, 'content'))) {
     if (!relFile.endsWith('.json')) continue;
-    // Các bản dựng sẽ được tạo lại từ thư viện khi chạy build-content.
+    // Meant to skip the built day views: build-content recreates them from the library.
     if (/^day-d+[\/]/.test(relFile)) continue;
     const file = path.join(ROOT, 'content', relFile);
     const before = await readFile(file, 'utf8');

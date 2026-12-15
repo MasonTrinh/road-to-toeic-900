@@ -1,34 +1,34 @@
 # UI kit
 
-Đọc trước khi thêm hoặc sửa giao diện. Xem chạy thật ở `http://localhost:3000/kit` (chỉ có khi chạy local). Mỗi component một trang: xem thử, code, thuộc tính. Thêm component mới thì thêm một mục vào `features/kit/registry.js`.
+Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to `features/kit/registry.js`.
 
-## Luật
+## Rules
 
-1. Cần gì thì tìm trong bảng dưới trước. Thiếu một biến thể thì thêm prop vào component đó, đừng chép ra bản riêng.
-2. Màu, khoảng cách, bo góc lấy từ `styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). Không viết mã màu trong JS.
-3. Nút chữ dùng `Button`, không tự viết `className="btn …"`. Mỗi màn chỉ một `variant="primary"`.
-4. Chọn một trong nhiều dùng `Select`, không dùng `<select>` thuần.
-5. Màn có tải dữ liệu phải đủ: skeleton cao đúng bằng nội dung thật, màn trống nói bước tiếp theo, lỗi có nút thử lại.
-6. Xoá thì cho hoàn tác (`.undo-bar`), không bật hộp xác nhận.
-7. Chữ cho người học đi qua `t()` và có trong `features/language/messages.json`.
-8. `shared/ui` chỉ trình bày: không tải dữ liệu, không biết về TOEIC.
-9. Kiểm ở khổ 390px và 1280px.
+1. Look in the table below first. If a variant is missing, add a prop to that component instead of copying it.
+2. Colors, spacing and radii come from `styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
+3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
+4. Choosing one of many uses `Select`, not a plain `<select>`.
+5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button.
+6. Deleting offers undo (`.undo-bar`), not a confirm dialog.
+7. Text for learners goes through `t()` and exists in `features/language/messages.json`.
+8. `shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
+9. Check at 390px and 1280px widths.
 
-## Cần gì → dùng gì
+## What you need → what to use
 
-| Cần | Dùng | Thư mục |
+| Need | Use | Folder |
 | --- | --- | --- |
-| Nút, link dạng nút | `Button`, `ButtonGroup` | `shared/ui/atoms` |
-| Nút chỉ có icon, gắn sao | `IconButton`, `StarToggle`, `Icon` | `shared/ui/atoms` |
-| Nhập liệu | `Input`, `Textarea`, `Select`, `Switch` | `shared/ui/atoms` |
-| Trạng thái | `Badge`, `Progress`; `CountBadge` cho xong/tổng | `atoms`, `molecules` |
-| Khung chứa, thông báo | `Card`, `Section`, `Callout`, `Notice` | `shared/ui/atoms` |
-| Đang tải | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
-| Màn trống, hoàn tác, một dòng cài đặt | `.empty-state`, `.undo-bar`, `.setting-row` | `styles/` |
-| Đầu trang, danh sách, số câu, phân trang | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `shared/ui/molecules` |
-| Âm thanh | `Speak` (một từ), `AudioPlayer` (bài nghe) | `shared/ui/molecules` |
-| Lớp phủ | `Modal`, `Drawer` | `shared/ui/organisms` |
-| Bố cục màn làm việc (đầu và chân đứng yên, hai cột lăn riêng) | `ScreenLayout`, `SplitPane` | `shared/ui/templates` |
-| Trang trí, không dùng cho chức năng | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `EventGreeting`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene` | `shared/ui` |
+| Button, button-style link | `Button`, `ButtonGroup` | `shared/ui/atoms` |
+| Icon-only button, star | `IconButton`, `StarToggle`, `Icon` | `shared/ui/atoms` |
+| Input | `Input`, `Textarea`, `Select`, `Switch` | `shared/ui/atoms` |
+| Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
+| Container, message | `Card`, `Section`, `Callout`, `Notice` | `shared/ui/atoms` |
+| Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
+| Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `styles/` |
+| Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `shared/ui/molecules` |
+| Audio | `Speak` (one word), `AudioPlayer` (listening) | `shared/ui/molecules` |
+| Overlay | `Modal`, `Drawer` | `shared/ui/organisms` |
+| Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `shared/ui/templates` |
+| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `EventGreeting`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene` | `shared/ui` |
 
-`npm run test:ui-kit` chặn: component mới chưa vào kit, `<select>` thuần, mã màu trong JS, nút tự chế.
+`npm run test:ui-kit` blocks: a new component missing from the kit or this file, a plain `<select>`, color codes in JS, hand-made buttons.

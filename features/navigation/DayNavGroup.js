@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { lessonActivities } from '@/features/lesson/activities';
 
 /**
- * Một buổi trong drawer: bấm vào tên buổi thì xổ danh sách hoạt động.
+ * One lesson in the drawer: clicking its name expands its activities.
  *
- * Buổi đang học tự xổ sẵn, buổi khác thu lại — mười buổi mà xổ hết thì phải
- * cuộn mới thấy được cái đang cần.
+ * The current lesson starts expanded and the rest collapsed: with all lessons
+ * open you would have to scroll to find the one you need.
  */
 export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }) {
   const t = useTranslation();

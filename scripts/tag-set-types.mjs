@@ -1,11 +1,11 @@
-// Ghi trường `type` (và `relatedPart` nếu có) vào từng bộ nghe / bộ bài tập trong
-// content/, theo shared/constants/toeic. Chạy lại được nhiều lần (idempotent).
+// Writes `type` (and `relatedPart` if any) into each listening / exercise set in
+// content/library/, using shared/constants/toeic. Idempotent.
 //
-//   node scripts/tag-set-types.mjs          # ghi
-//   node scripts/tag-set-types.mjs --dry    # chỉ đếm
+//   node scripts/tag-set-types.mjs          # write
+//   node scripts/tag-set-types.mjs --dry    # count only
 //
-// `type` là 'part-1'…'part-7' hoặc một practice type (xem practiceTypes.js). Bộ nào
-// suy không ra thì để nguyên và in ra — KHÔNG đoán.
+// `type` is 'part-1'…'part-7' or a practice type (see practiceTypes.js). Sets that
+// cannot be classified are left as is and printed; NO guessing.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FAMILY, classifySet } from '../shared/constants/toeic/index.js';
@@ -15,7 +15,7 @@ const counts = new Map();
 const unknown = [];
 let changed = 0;
 
-// Sửa thẳng ở thư viện (content/library/), không phải bản dựng content/<slug>/.
+// Edit the library (content/library/) directly, not the built content/<slug>/.
 for (const collection of ['listening', 'exercises']) {
   const libDir = `content/library/${collection}`;
   if (!existsSync(libDir)) continue;

@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-// Đẩy nội dung lên Firestore. Nguồn: content/library/ (item) + content/days/ (danh sách buổi).
+// Pushes content to Firestore. Source: content/library/ (items) + content/days/ (lesson lists).
 //
-//   npm run push-content           đẩy mọi buổi trong content/days.json
-//   npm run push-content day-2     đẩy một buổi
-//   npm run push-content -- --dry  dựng file cục bộ và xem trước, không ghi Firestore
+//   npm run push-content           push every lesson in content/days.json
+//   npm run push-content day-2     push one lesson
+//   npm run push-content -- --dry  build local files and preview, no Firestore writes
 //
-// Trên Firestore (xem services/paths.js):
+// In Firestore (see services/paths.js):
 //
 //   vocabulary/{id} theory/{id} listening/{id} exercises/{id} grammar/{id} quiz/{id}
-//                                   MỖI ITEM MỘT DOC — để xem, tìm, truy vấn xuyên buổi. App KHÔNG đọc.
-//   manifests/{slug}                danh sách có thứ tự của buổi: { sections: { <collection>: { items: [id…] } } }
-//   days/{slug}                     thông tin buổi + counts (trang chủ đọc cả bộ này, nên giữ nhẹ)
-//   bundles/{slug}                  BẢN ĐÓNG GÓI cả buổi, ráp sẵn: app đọc đúng 1 doc này để mở buổi
-//   meta/vocabulary-{phase}         chỉ mục từ vựng cả Phase cho game xuyên buổi
-//   meta/vocabulary-phase           bảng { phases: { wordId: phase } } để biết phải tải chỉ mục Phase nào
+//                                   ONE DOC PER ITEM, to browse, search and query across lessons. Not read by the app.
+//   manifests/{slug}                the lesson's ordered list: { sections: { <collection>: { items: [id…] } } }
+//   days/{slug}                     lesson info + counts (the home page reads them all, so keep it light)
+//   bundles/{slug}                  the whole lesson PACKED and assembled: the app reads just this doc to open it
+//   meta/vocabulary-{phase}         vocabulary index of a whole Phase, for cross-lesson games
+//   meta/vocabulary-phase           map { phases: { wordId: phase } }, to know which Phase index to load
 //   meta/days                       { days: [slug…] }
-//   days/{slug}/collections/{name}  bản tương thích, app đọc khi thiếu bundle (bỏ ghi bằng --no-legacy)
+//   days/{slug}/collections/{name}  compatibility copy, read when the bundle is missing (skip with --no-legacy)
 //
-// Bundle và chỉ mục là thứ SINH RA từ item + danh sách: đừng sửa tay trên console, lần push sau sẽ ghi đè.
+// Bundles and indexes are GENERATED from items + lists: do not hand-edit them, the next push overwrites.
 //
-// Cần service account key ở .cache/firebase-admin.json (đã gitignore, TUYỆT ĐỐI không commit).
+// Needs a service account key at .cache/firebase-admin.json (gitignored, NEVER commit it).
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync } from 'node:fs';
@@ -31,12 +31,12 @@ import { buildVocabularyIndex } from './lib/vocabulary-index.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');
-const LIMIT = 900_000; // Firestore giới hạn 1 MB mỗi doc
+const LIMIT = 900_000; // Firestore limits a doc to 1 MB
 
 const kb = (data) => `${(Buffer.byteLength(JSON.stringify(data)) / 1024).toFixed(0)} KB`;
 
-// Số lượng của một buổi, ghi kèm vào `days/<slug>`: trang chủ cần tổng số từ và câu nghe của MỌI
-// buổi mà không được tải nội dung của từng buổi.
+// Counts for one lesson, stored in `days/<slug>`: the home page needs total words and
+// listening questions of EVERY lesson without loading each lesson's content.
 const countQuestions = (c) => (c?.items || []).reduce((n, set) => n + (set.questions || []).length, 0);
 const countsOf = (files) => ({
   vocabulary: (files.vocabulary?.items || []).length,
@@ -78,7 +78,7 @@ async function main() {
     }
     const manifest = readManifest(ROOT, slug);
     const files = buildDayFiles(lib, manifest);
-    writeView(ROOT, slug, files); // bản dựng luôn khớp với thứ vừa đẩy
+    writeView(ROOT, slug, files); // the built view always matches what was just pushed
     const counts = countsOf(files);
     const { day } = files;
 
@@ -113,7 +113,7 @@ async function main() {
     }
   }
 
-  // Chỉ mục từ theo Phase: dựng lại từ MỌI buổi của Phase đó, kể cả khi chỉ đẩy một buổi.
+  // Phase vocabulary index: rebuilt from EVERY lesson of the Phase, even when pushing one.
   const everySlug = Array.from(new Set([...index, ...(only ? [only] : [])]));
   const vocabIndex = await buildVocabularyIndex(ROOT, everySlug);
   const touched = only ? [...vocabIndex].filter(([, words]) => words.some((w) => w.day === only)) : [...vocabIndex];

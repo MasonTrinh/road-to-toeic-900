@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Notice } from '@/shared/ui/atoms/Notice';
 
-/** Form mật khẩu của Dev zone. Đúng mật khẩu thì server đặt cookie phiên (nhớ 30 ngày), rồi tải lại trang. */
+/** Dev zone password form. On the right password the server sets a session cookie (30 days), then the page refreshes. */
 export function DevLogin() {
   const router = useRouter();
   const [password, setPassword] = useState('');

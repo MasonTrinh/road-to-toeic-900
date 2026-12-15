@@ -1,14 +1,14 @@
 'use client';
 
 import { useLanguage, useTranslation } from '@/features/language/LanguageProvider';
-// Chọn ĐỀ, rồi thi cả đề hoặc thi riêng một Part.
+// Pick a TEST, then take all of it or a single Part.
 //
-// Một đề TOEIC là 200 câu làm liền một mạch: Listening (Part 1-4) rồi vào
-// thẳng Reading (Part 5-7). "Thi cả đề" chạy đúng như vậy.
+// A TOEIC test is 200 questions in one sitting: Listening (Parts 1-4) then straight
+// into Reading (Parts 5-7). "Take full test" runs exactly like that.
 //
-// Vẫn cho thi riêng từng Part, vì đây là app luyện: ngồi đủ hai tiếng mỗi lần
-// thì không ai luyện nổi, và người học thường yếu ở một Part cụ thể. Thi riêng
-// vẫn giữ nguyên luật của Part đó.
+// Single Parts are still allowed because this is a practice app: nobody can sit two
+// hours every time, and learners are usually weak at one specific Part. A single
+// Part keeps that Part's rules.
 
 import { useEffect, useRef, useState } from 'react';
 import { Select } from '@/shared/ui/atoms/Select';
@@ -82,7 +82,7 @@ export function ExamPicker({ papers, history, onStart }) {
   );
 }
 
-/** Một đề: thi cả đề, hoặc thi riêng từng Part. */
+/** One test: take it all, or one Part at a time. */
 function PaperCard({ paper, history, onStart }) {
   const t = useTranslation();
   const title = useRef(null);
@@ -121,7 +121,7 @@ function PaperCard({ paper, history, onStart }) {
   );
 }
 
-/** Một Part của đề: thi riêng được. */
+/** One Part of a test, can be taken on its own. */
 function PartRow({ part, history, paperId, onStart }) {
   const t = useTranslation();
   return (
@@ -144,7 +144,7 @@ function PartRow({ part, history, paperId, onStart }) {
   );
 }
 
-/** Điểm lần thi gần nhất của đúng bài này. Không có thì không hiện gì. */
+/** Score of the latest attempt at exactly this item. Renders nothing if there is none. */
 function LastScore({ history, paperId, only }) {
   const t = useTranslation();
   const { dateLocale } = useLanguage();

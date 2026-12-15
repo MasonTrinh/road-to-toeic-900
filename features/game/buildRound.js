@@ -1,17 +1,17 @@
-// Sinh một lượt chơi. Thuần hàm, không React — đưa vào cùng bộ từ vựng thì
-// chỉ khác nhau ở chỗ ngẫu nhiên, nên soi được bằng node khi nghi ngờ.
+// Builds one quiz round. Pure functions, no React: with the same word list, rounds
+// differ only by randomness.
 
 import { pick, shuffle } from '@/shared/lib/shuffle';
 
 export const ROUND = 20;
 const DISTRACTORS = 3;
 
-/** Ba đáp án nhiễu bốc từ chính bộ từ vựng của buổi — luôn đúng nghĩa, không bịa. */
+/** Three distractors drawn from the same word list, so they are all real meanings, nothing made up. */
 const distractorsFor = (vocab, word) => pick(vocab.filter((v) => v.id !== word.id), DISTRACTORS);
 
 const optionsFor = (vocab, word) => shuffle([word, ...distractorsFor(vocab, word)]);
 
-/** Cả hai chiều của một từ: nhìn tiếng Anh đoán nghĩa, và ngược lại. */
+/** Both directions for a word: English to meaning, and back. */
 function bothDirections(vocab, word) {
   const ipa = [word.ipa.uk, word.ipa.us !== word.ipa.uk ? word.ipa.us : null]
     .filter(Boolean)
@@ -39,7 +39,7 @@ function bothDirections(vocab, word) {
   ];
 }
 
-/** Câu từ ngân hàng quiz.json: điền từ vào chỗ trống trong câu ví dụ. */
+/** Questions from the quiz.json bank: fill the word into the blank of an example sentence. */
 function clozeQuestions(vocab, bank) {
   return (bank || [])
     .filter((q) => vocab.some((v) => v.id === q.wordId))
@@ -58,8 +58,8 @@ function clozeQuestions(vocab, bank) {
 }
 
 /**
- * Một lượt = 20 câu bốc từ kho gồm cả hai chiều Anh→Việt và Việt→Anh trộn lẫn,
- * nên không đoán trước được câu sau hỏi chiều nào.
+ * A round is up to 20 questions drawn from a mixed pool of English→Vietnamese,
+ * Vietnamese→English and fill-in-the-blank, so the next kind cannot be predicted.
  */
 export function buildRound(vocab, bank) {
   const pool = [...vocab.flatMap((word) => bothDirections(vocab, word)), ...clozeQuestions(vocab, bank)];

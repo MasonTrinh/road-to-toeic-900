@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Chặn đầu mỗi màn con: chờ nội dung tải xong rồi mới render.
-// Gom vào một chỗ để 9 màn không phải lặp lại đoạn kiểm tra loading/không tìm thấy.
+// Gate for each lesson screen: render only after the content has loaded.
+// In one place so 9 screens do not repeat the loading / not found check.
 
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { LessonSkeleton } from './LessonSkeleton';

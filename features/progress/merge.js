@@ -1,21 +1,22 @@
-// LUẬT GỘP hai bản tiến độ. Không import gì cả — cố ý, để `node` chạy thẳng
-// được file này trong scripts/test-merge.mjs mà không phải dựng cả bundler.
+// MERGE RULES for two copies of progress. Imports nothing, on purpose, so `node`
+// can run this file directly from scripts/test-merge.mjs without a bundler.
 //
-// Đây là chỗ dễ mất dữ liệu nhất trong app, nên nó có test riêng:
+// This is where data is easiest to lose, so it has its own test:
 //   npm run test:merge
 //
-// Tiến độ là MỘT kho phẳng của người học, khoá theo id của từng item (không theo buổi):
+// Progress is ONE flat store per learner, keyed by item id (not by lesson):
 //
 //   { vocab:  { "d1-v06": "known" | "unknown" | null },
 //     word:   { "my-reluctant": { word, pos, ipa, meaningVi, example, voice, createdAt } | null },
 //     star:   { "d1-v06": true },
-//     listen: { "<qid>": { picked, correct, tries } },   (cả câu trắc nghiệm ngữ pháp)
-//     dictation: { "<id>": ["dòng 1", …] },
-//     exams:  { "<thời điểm bắt đầu>": { lượt thi đã nộp } },
-//     at:     { "vocab/d1-v06": "<ISO>", … },            lúc từng mục được sửa lần cuối
+//     listen: { "<qid>": { picked, correct, tries } },   (grammar multiple choice too)
+//     dictation: { "<id>": ["line 1", …] },
+//     exams:  { "<submission time>": { submitted attempt } },
+//     at:     { "vocab/d1-v06": "<ISO>", … },            when each entry was last changed
 //     updatedAt }
 //
-// `exams` là các LƯỢT THI, bất biến sau khi nộp: gộp hai máy chỉ là hợp hai tập id.
+// `exams` holds ATTEMPTS, immutable once submitted: merging two devices is just a
+// union of ids.
 export const EMPTY = {
   vocab: {},
   star: {},
@@ -27,31 +28,31 @@ export const EMPTY = {
 };
 export const BUCKETS = ['vocab', 'star', 'word', 'listen', 'dictation', 'exams'];
 
-/** Khoá của một mục trong `at`: "vocab/d1-v06". */
+/** Key of an entry in `at`: "vocab/d1-v06". */
 export const keyOf = (bucket, id) => `${bucket}/${id}`;
 
 const has = (obj, id) => Object.prototype.hasOwnProperty.call(obj || {}, id);
 
-/** Lúc một mục được sửa: mốc riêng của nó, không có thì rơi về mốc của cả bản (dữ liệu cũ). */
+/** When an entry changed: its own stamp, else the whole store's (old data). */
 const stampOf = (state, bucket, id) => state.at?.[keyOf(bucket, id)] || state.updatedAt || '';
 
 /**
- * Gộp hai bản tiến độ.
+ * Merges two copies of progress.
  *
- * Gộp theo TỪNG MỤC (không phải cả bản):
- *   - mục chỉ có ở một bên            → giữ
- *   - mục có ở cả hai bên             → lấy của bên SỬA SAU (so `at` của mục đó)
- *   - riêng cái ĐÃ ĐẠT thì dính luôn  → listen.correct không bao giờ bị bản cũ hơn gỡ xuống,
- *                                       listen.tries lấy max
+ * Merged ENTRY by entry (not whole copies):
+ *   - entry on one side only  → kept
+ *   - entry on both sides     → the side CHANGED LATER wins (by that entry's `at`)
+ *   - achievements stick      → listen.correct is never unset by the other copy,
+ *                               listen.tries takes the max
  *
- * `star` cố ý KHÔNG dính: nó là công tắc do người học tự bật tắt, gỡ sao ở máy
- * này thì máy kia cũng phải mất sao, nên bản sửa sau thắng là đúng.
+ * `star` is deliberately NOT sticky: it is a toggle, and unstarring on one device
+ * must unstar on the other, so the later change winning is correct.
  *
- * `null` là bia mộ (xem resetVocab): nó là một giá trị hợp lệ, bản sửa sau ghi
- * `null` đè lên là xóa thật, nhờ vậy bấm "học lại từ đầu" mới đồng bộ được.
+ * `null` is a tombstone (see resetVocab): a valid value, and a later `null` really
+ * deletes, which is how "start over" can sync.
  *
- * Hàm này ĐỐI XỨNG: mergeDay(a, b) cho kết quả y hệt mergeDay(b, a). Bằng thời điểm thì
- * so nội dung, để cả hai thứ tự đều ra cùng một kết quả.
+ * SYMMETRIC: mergeDay(a, b) equals mergeDay(b, a). On equal times the contents are
+ * compared so both orders give the same result.
  */
 export function mergeDay(a = EMPTY, b = EMPTY) {
   const out = { at: {} };

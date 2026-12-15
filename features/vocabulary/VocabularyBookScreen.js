@@ -1,7 +1,7 @@
 'use client';
 
-// Sổ từ vựng xuyên buổi: xem lại từ có sao / từ cần ôn / cả một Phase, và chơi game trên đúng
-// những từ đó. Dữ liệu lấy ở useVocabularyBook.
+// Cross-lesson vocabulary book: review starred words, words to revise, your own saved words or
+// a whole Phase, and play games on exactly those. Data comes from useVocabularyBook.
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';

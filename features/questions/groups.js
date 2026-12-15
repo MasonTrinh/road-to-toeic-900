@@ -1,5 +1,5 @@
-// Chỉ ghép các câu liền kề trong cùng bộ. Một file dùng lại ở cuối bài
-// vẫn là một lượt phát khác. Dữ liệu cũ dùng URL khi chưa có groupId.
+// Only adjacent questions of the same set are grouped. A file reused later in the
+// lesson is a separate playback. Old data without groupId is matched by URL.
 export function questionGroups(questions, part, single = false) {
   const groups = [];
   let previousKey;

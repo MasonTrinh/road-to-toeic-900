@@ -3,13 +3,13 @@
 import { useEffect } from 'react';
 
 /**
- * Ngăn kéo bên trái. Chỉ lo CHUYỆN MỞ ĐÓNG, không biết bên trong là gì.
+ * Left drawer. Only handles OPEN/CLOSE and knows nothing about its content.
  *
- * Màn rộng: nằm cố định, đẩy nội dung sang phải, thu gọn thì biến mất hẳn.
- * Màn hẹp: đè lên nội dung, có lớp mờ phía sau, bấm ra ngoài hoặc Esc là đóng.
+ * Wide screens: fixed, pushes content right, fully hidden when collapsed.
+ * Narrow screens: overlays content with a scrim; click outside or Esc closes.
  */
 export function Drawer({ open, onClose, label, children }) {
-  // Esc để đóng — trên màn hẹp ngăn kéo che gần hết trang, phải luôn có đường ra.
+  // Esc closes: on narrow screens the drawer covers most of the page, so there must be a way out.
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();

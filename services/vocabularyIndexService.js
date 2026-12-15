@@ -1,8 +1,8 @@
 'use client';
 
-// Chỉ mục từ vựng theo Phase: `meta/vocabulary-{phase}` chứa từ của các buổi trong Phase
-// đó (ít trường hơn nội dung đầy đủ). Game xuyên buổi cần cả trăm từ mà không thể tải
-// nội dung từng buổi — một Phase là MỘT lần đọc. Sinh bởi scripts/push-content.mjs.
+// Per-Phase vocabulary index: `meta/vocabulary-{phase}` holds the words of that Phase's
+// lessons (fewer fields than full content). The vocabulary book, its games and word lookup
+// need many lessons' words, so a Phase is ONE read. Built by scripts/push-content.mjs.
 
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
@@ -10,7 +10,7 @@ import { paths } from './paths';
 
 const cache = new Map();
 
-/** Các từ của một Phase: [{ id, day, no, word, pos, ipa, meaningVi, voice, group }]. */
+/** A Phase's words: [{ id, day, no, word, pos, ipa, meaningVi, voice, group }]. */
 export function getVocabularyIndex(phase) {
   if (!cache.has(phase)) {
     const request = (async () => {
@@ -19,7 +19,7 @@ export function getVocabularyIndex(phase) {
       const snap = await getDoc(doc(store, ...paths.vocabularyIndex(phase)));
       return snap.exists() ? snap.data().words || [] : [];
     })().catch((e) => {
-      cache.delete(phase); // lỗi thì lần sau thử lại
+      cache.delete(phase); // on error, retry next time
       throw e;
     });
     cache.set(phase, request);
@@ -29,7 +29,7 @@ export function getVocabularyIndex(phase) {
 
 let phases = null;
 
-/** Bảng "từ nào thuộc Phase nào": { [wordId]: phase } — để biết phải tải chỉ mục Phase nào cho một tập từ. */
+/** Word → Phase map { [wordId]: phase }, to know which Phase indexes a set of words needs. */
 export function getVocabularyPhases() {
   if (!phases) {
     phases = (async () => {

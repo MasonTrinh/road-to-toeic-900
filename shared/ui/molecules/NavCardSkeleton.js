@@ -1,6 +1,6 @@
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 
-/** Bản giữ chỗ của NavCard — cùng khung, cùng chiều cao, chỉ chưa có chữ. */
+/** Placeholder for NavCard: same frame and height, no text yet. */
 export function NavCardSkeleton({ lines = 2 }) {
   return (
     <div className="nav-card nav-card-skeleton">

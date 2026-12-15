@@ -1,41 +1,42 @@
-# Hướng dẫn phát triển
+# Development guide
 
-Sau khi [cài đặt](../README.md), chạy `npm test` để kiểm tra code trên máy mới.
-Chọn dòng gần nhất với thay đổi của bạn để tìm điểm bắt đầu và cách kiểm tra sâu hơn.
+After [setup](../README.md), run `npm test` to check the code on a new machine.
+Pick the row closest to your change to find where to start and what to check next.
 
-| Việc cần làm | Đọc trước | Kiểm tra tập trung |
+| Task | Read first | Focused check |
 | --- | --- | --- |
-| Làm hoặc sửa giao diện | [Bộ kit](ui-kit.md) | `npm run test:ui-kit`, xem `/kit` ở khổ 390px và 1280px |
-| Sửa màn hình, thêm route | [Phân chia tính năng](../features/README.md), [UI dùng chung](../shared/README.md), [layout](../app/%28site%29/layout.js) | `npm run test:architecture`, mở route vừa sửa trên màn hình rộng và hẹp |
-| Thêm chữ trên UI | [Hàm dịch](../features/language/translate.js), [từ điển](../features/language/messages.json) | `npm run test:i18n -- --code-only` kiểm tra chuỗi tĩnh và biến thay thế |
-| Sửa tiến độ, đăng nhập | [Luồng đồng bộ](data-model.md), [provider](../features/progress/ProgressProvider.js), [engine](../features/progress/engine.js) | `npm run test:merge`, `npm run test:progress-shape`, `npm run test:progress-engine` |
-| Sửa điểm và hồ sơ | [Công thức điểm](../features/leaderboard/score.js), [dịch vụ hồ sơ](../services/customerService.js), [quyền đọc ghi](../firestore.rules) | `npm run test:score`, kiểm tra lúc khách đăng nhập và lúc đổi tài khoản |
-| Sửa game, chép chính tả | [Luật luyện từ](../features/game/practice.js), [chấm chính tả](../features/listening/dictation.js) | `npm run test:blocks`, `npm run test:blast-motion`, `npm run test:dictation`. Test `npm run test:practice` cần dữ liệu Day 10 |
-| Sửa cách tải bài hoặc chia Phase | [API bài học](../features/lesson/api.js), [truy vấn Firestore](../services/contentService.js), [phân Phase](../features/lesson/phases.js) | `npm run test:content-library` kiểm tra nguồn, `npm run test:lesson-phases` kiểm tra bản dựng |
-| Sửa bài thi | [Ghép đề](../features/exam/buildExam.js), [quy tắc](../features/exam/rules.js) | `npm run test:exam` cần đề riêng. Thử chọn một Part, nộp và xem lại kết quả |
-| Sửa sự kiện toàn trang | [Dịch vụ theme](../services/themeService.js), [danh sách sự kiện](../shared/lib/event.js) | `npm run test:dev-zone` |
+| Build or change UI | [UI kit](ui-kit.md) | `npm run test:ui-kit`, view `/kit` at 390px and 1280px |
+| Change a screen, add a route | [Feature ownership](../features/README.md), [shared UI](../shared/README.md), [layout](../app/%28site%29/layout.js) | `npm run test:architecture`, open the route on a wide and a narrow screen |
+| Add UI text | [Translate function](../features/language/translate.js), [messages](../features/language/messages.json) | `npm run test:i18n -- --code-only` checks static strings and placeholders |
+| Change progress or sign-in | [Sync flow](data-model.md), [provider](../features/progress/ProgressProvider.js), [engine](../features/progress/engine.js) | `npm run test:merge`, `npm run test:progress-shape`, `npm run test:progress-engine` |
+| Change score and profile | [Score formula](../features/leaderboard/score.js), [profile service](../services/customerService.js), [access rules](../firestore.rules) | `npm run test:score`, check as a guest and while switching accounts |
+| Change word lookup and saved words | [Lookup rules](../features/words/words.js), [lookup service](../services/wordLookupService.js), [API route](../app/api/words/lookup/route.js) | `node scripts/test-words.mjs` |
+| Change games or dictation | [Practice rules](../features/game/practice.js), [dictation grading](../features/listening/dictation.js) | `npm run test:blocks`, `npm run test:blast-motion`, `npm run test:dictation`. `npm run test:practice` needs Day 10 data |
+| Change lesson loading or Phases | [Lesson API](../features/lesson/api.js), [Firestore queries](../services/contentService.js), [Phases](../features/lesson/phases.js) | `npm run test:content-library` checks the source, `npm run test:lesson-phases` checks the built views |
+| Change the exam | [Paper assembly](../features/exam/buildExam.js), [rules](../features/exam/rules.js) | `npm run test:exam` needs the private papers. Try one Part, submit and review |
+| Change site-wide events | [Theme service](../services/themeService.js), [event list](../shared/lib/event.js) | `npm run test:dev-zone` |
 
-## Chọn bộ kiểm tra
+## Choosing a test suite
 
-- **Code** — `npm test` chạy các kiểm tra cục bộ bằng Node 22+. Các test dùng chung với phần dữ liệu nhận cờ `--code-only`. Sau khi sửa route, import hoặc ranh giới server/client, chạy thêm `npm run build` trong workspace có thư mục `.next` riêng với dev server đang chạy.
-- **Dữ liệu riêng** — `npm run check:content` cần bản sao đầy đủ của `content/`. Lệnh dựng lại `content/<slug>/` rồi chạy các test thư viện, bản dịch, game, đề và từng ngày. Các test media đọc danh sách file trên Hugging Face nếu cache đã cũ. Trước khi xuất bản, chạy thêm `npm run validate` để kiểm tra cấu trúc, đường dẫn media và trường cần duyệt.
-- **Tài liệu** — `npm run test:docs` kiểm tra đích của link file Markdown, tên lệnh npm và đường dẫn script Node. Khi đổi tên file hoặc lệnh, sửa luôn link trong tài liệu và hướng dẫn agent.
+- **Code**: `npm test` runs the local checks on Node 22+. Tests shared with the data suite get the `--code-only` flag. After changing routes, imports or server/client boundaries, also run `npm run build`. If a dev server is running, give the build its own directory (`NEXT_BUILD_DIR`) so the two do not share `.next`.
+- **Private data**: `npm run check:content` needs a full copy of `content/`. It rebuilds `content/<slug>/`, then runs the library, translation, game, exam and per-day tests. Media tests read the file list on Hugging Face when the cache is stale. Before publishing, also run `npm run validate` to check structure, media paths and fields that need review.
+- **Docs**: `npm run test:docs` checks Markdown file link targets, npm script names and Node script paths. When you rename a file or command, update the links in the docs and agent instructions.
 
-Cả hai bộ code và dữ liệu in lại lệnh chạy từng test lỗi và trả mã thoát khác 0 khi có lỗi.
-Khi thêm test, đăng ký trong [trình chạy](../scripts/check.mjs) theo dữ liệu cần dùng.
-File `scripts/test-day-N.mjs` được tìm tự động. Test logic nên dùng dữ liệu mẫu nhỏ tự tạo.
+Both suites print the command to rerun each failing test and exit non-zero on failure.
+Register a new test in the [runner](../scripts/check.mjs) according to the data it needs.
+`scripts/test-day-N.mjs` files are picked up automatically. Logic tests should use small fixtures of their own.
 
-## Lần theo lỗi
+## Tracing problems
 
-| Triệu chứng | Cách kiểm tra |
+| Symptom | How to check |
 | --- | --- |
-| Trang chủ trống | Kiểm tra cấu hình web Firebase và kết quả đọc collection `days`. File JSON trên máy phục vụ script tạo bài. |
-| Có hai thẻ cùng số ngày | So sánh `slug` và `no` trong manifest. Nếu test thư viện qua, kiểm tra cả `days/{slug}` đã xuất bản. Test cục bộ chỉ thấy dữ liệu trên máy. |
-| Sửa JSON rồi bị mất | Kiểm tra thay đổi có nằm trong `content/library/` hoặc `content/days/` trước khi chạy lại trình dựng. Xem [quy trình audio](publishing.md) nếu vừa sinh giọng đọc. |
-| Tiến độ lệch giữa hai máy | Theo một ID từ [kho cục bộ](../features/progress/localStore.js) qua [dạng tài liệu](../services/progressShape.js) đến [đồng bộ](../services/progressService.js). Đối chiếu UID, thời điểm sửa, con trỏ và mục chờ ghi. |
+| Home page is empty | Check the Firebase web config and whether the `days` collection can be read. The local JSON files only feed the lesson scripts. |
+| Two cards with the same day number | Compare `slug` and `no` in the manifests. If the library test passes, also check the published `days/{slug}` documents. Local tests only see local data. |
+| JSON edits disappeared | Check that the edit was made in `content/library/` or `content/days/` before running the builder again. See the [audio steps](publishing.md) if you just generated voices. |
+| Progress differs between devices | Follow one ID from the [local store](../features/progress/localStore.js) through the [document shape](../services/progressShape.js) to [sync](../services/progressService.js). Compare UID, edit time, cursor and pending writes. |
 
-## Tài liệu theo mục đích
+## Documents by purpose
 
-- [Mô hình dữ liệu](data-model.md) và [sơ đồ Firestore](db-design.html) mô tả tài liệu, quyền truy cập và quy tắc gộp.
-- [Nhập và xuất bản](publishing.md) mô tả các bước thay đổi dữ liệu. Xem thêm hướng dẫn [nhập buổi](../.claude/skills/toeic-import/SKILL.md) và [nhập đề](../.claude/skills/toeic-exam-import/SKILL.md).
-- [Góc học tập](design/study-workspace.html) và [game từ vựng](design/vocabulary-arcade.html) là bản mẫu thiết kế. Đối chiếu với màn hình trong `features/` khi sửa giao diện đang chạy.
+- The [data model](data-model.md) and [Firestore diagram](db-design.html) describe documents, access and merge rules. The diagram does not include saved words (`progress/{uid}/words`).
+- [Import and publishing](publishing.md) describes the steps that change data. See also the skills for [importing a session](../.claude/skills/toeic-import/SKILL.md) and [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).
+- [Study workspace](design/study-workspace.html) and [vocabulary arcade](design/vocabulary-arcade.html) are design prototypes. Compare them with the screens in `features/` before changing the live UI.

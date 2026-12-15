@@ -1,6 +1,6 @@
-// Tra một từ. CHỈ chạy trên server: giữ khoá GEMINI_API_KEY.
-// Nghĩa, phiên âm, ví dụ lấy từ Gemini; file phát âm lấy từ dictionaryapi.dev (không có thì
-// client tự đọc bằng trình duyệt).
+// Looks up one word. Server ONLY: it holds GEMINI_API_KEY.
+// Meaning, IPA and example come from Gemini; the pronunciation file comes from
+// dictionaryapi.dev (without one, the client uses the browser's speech).
 
 const MODEL = 'gemini-3.1-flash-lite';
 const FIELDS = ['word', 'pos', 'ipaUk', 'ipaUs', 'meaningVi', 'exampleEn', 'exampleVi'];
@@ -12,7 +12,7 @@ export class LookupError extends Error {
   }
 }
 
-/** Email của người gọi, hoặc null. Hỏi thẳng Firebase nên không cần service account. */
+/** Caller's email, or null. Asks Firebase directly, so no service account is needed. */
 export async function signedInEmail(idToken) {
   if (!idToken) return null;
   const key = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
@@ -22,7 +22,7 @@ export async function signedInEmail(idToken) {
     body: JSON.stringify({ idToken }),
     signal: AbortSignal.timeout(8000),
   });
-  if (res.status === 400) return null; // token sai hoặc hết hạn
+  if (res.status === 400) return null; // invalid or expired token
   if (!res.ok) throw new LookupError(502, `identitytoolkit ${res.status}`);
   return (await res.json()).users?.[0]?.email || null;
 }
@@ -74,14 +74,14 @@ async function askGemini(text, sentence) {
 
   const raw = (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text;
   let entry = null;
-  try { entry = JSON.parse(raw); } catch { /* Kiểm tra ở dòng dưới. */ }
+  try { entry = JSON.parse(raw); } catch { /* Checked on the next line. */ }
   if (!entry || !FIELDS.every((field) => typeof entry[field] === 'string') || !entry.word || !entry.meaningVi) {
     throw new LookupError(502, `Gemini trả sai dạng: ${String(raw).slice(0, 200)}`);
   }
   return entry;
 }
 
-/** File phát âm nếu có. Lỗi thì thôi: thẻ từ vẫn dùng được. */
+/** Pronunciation files if any. Failure is fine: the word card still works. */
 async function findVoice(word) {
   try {
     const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { signal: AbortSignal.timeout(4000) });

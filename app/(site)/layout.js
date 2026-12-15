@@ -8,8 +8,8 @@ export const metadata = {
   description: 'TOEIC listening and reading practice — theory, vocabulary, and listening drills',
 };
 
-// Màu thanh địa chỉ phải đi theo --bg của sự kiện đang chạy, không thì nó lệch
-// hẳn so với trang trên điện thoại.
+// The address bar colour must follow the active event's --bg, or it clashes with
+// the page on phones.
 export async function generateViewport() {
   const themeColor = themeColorOf(await getActiveEvent());
   return {

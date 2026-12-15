@@ -1,4 +1,4 @@
-// Luật "Từ của tôi": đoạn nào tra được, id, câu ngữ cảnh, và việc lưu qua Firestore không mất dữ liệu.
+// "My words" rules: what can be looked up, ids, context sentence, lossless Firestore round trip.
 //   node scripts/test-words.mjs
 import assert from 'node:assert/strict';
 import { lookupText, sentenceAround, wordId } from '../features/words/words.js';

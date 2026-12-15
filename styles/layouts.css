@@ -1,4 +1,4 @@
-/* Khung dùng chung: ScreenLayout và SplitPane (shared/ui/templates). */
+/* Shared layouts: ScreenLayout and SplitPane (shared/ui/templates). */
 .screen-layout { display:flex; flex-direction:column; gap:14px; min-width:0; scroll-margin-top:72px; }
 .screen-layout > .page-head { padding:0; }
 .screen-body { min-width:0; }

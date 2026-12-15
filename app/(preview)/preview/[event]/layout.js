@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation';
 import { SiteDocument } from '@/features/navigation/SiteDocument';
 import { eventFromKey } from '@/shared/lib/event';
 
-// Bản xem thử của Dev zone: ĐÚNG app thật, chỉ ép sự kiện theo đường dẫn
-// (/preview/ha-giang, /preview/none…) để thấy nền và bố cục của từng theme trước khi
-// lưu. Không đọc hay ghi gì của Firestore `meta/theme`.
+// Dev zone preview: the real app with the event forced by the path
+// (/preview/ha-giang, /preview/none…), to check each theme's background and layout
+// before saving. Never reads or writes Firestore `meta/theme`.
 export const metadata = { title: 'Theme preview', robots: { index: false, follow: false } };
 
 export default async function PreviewLayout({ children, params }) {

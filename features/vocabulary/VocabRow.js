@@ -6,7 +6,7 @@ import { Badge } from '@/shared/ui/atoms/Badge';
 import { StarToggle } from '@/shared/ui/atoms/StarToggle';
 import { Speak } from '@/shared/ui/molecules/Speak';
 
-/** Một dòng trong bảng tra cứu. Bấm vào nhãn trạng thái để đổi đã biết / chưa học. */
+/** One row of the reference table. Click the status badge to toggle known / to learn. */
 export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar, onRemove }) {
   const t = useTranslation();
   return (
@@ -41,8 +41,8 @@ export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar, on
         </button>
       </td>
       <td>
-        {/* Bảng tra cứu chỉ có một nút, lấy giọng Mỹ — cột IPA ở đây không
-            tách UK/US nên bày hai nút là bày thêm việc phải chọn. */}
+        {/* One speaker button, US voice: two buttons in a reference table would only
+            add a choice to make. */}
         <div className="vocab-actions">
           <Speak text={word.word} src={word.voice?.us} />
           {onRemove && (

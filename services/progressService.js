@@ -1,15 +1,15 @@
 'use client';
 
-// Tiến độ học trên Firestore. Hình dạng doc nằm ở services/progressShape.js: mỗi từ / câu / bài chép /
-// lượt thi là một doc riêng dưới progress/{uid}/…, khoá theo id item. Luật gộp ở features/progress/merge.js,
-// luồng đồng bộ ở features/progress/engine.js — file này chỉ đọc/ghi thô.
+// Study progress in Firestore. Doc shapes are in services/progressShape.js: each word / question / dictation /
+// attempt is its own doc under progress/{uid}/…, keyed by item id. Merge rules are in features/progress/merge.js,
+// the sync flow in features/progress/engine.js: this file only does raw reads and writes.
 
 import { Timestamp, collection, doc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { paths } from './paths';
 import { COLLECTIONS, docsFor, stateFromDocs } from './progressShape';
 
-const BATCH = 400; // trần của Firestore là 500 thao tác mỗi lô
+const BATCH = 400; // Firestore caps a batch at 500 operations
 const PATH_OF = {
   vocabulary: paths.progressVocabulary,
   words: paths.progressWords,
@@ -18,7 +18,7 @@ const PATH_OF = {
   exams: paths.progressExams,
 };
 
-// Con trỏ đồng bộ lưu thành chuỗi "giây.nano" để không mất độ chính xác của Timestamp.
+// The sync cursor is stored as a "seconds.nanos" string to keep the Timestamp's precision.
 const encode = (ts) => `${ts.seconds}.${String(ts.nanoseconds).padStart(9, '0')}`;
 const decode = (cursor) => {
   const [seconds, nanos] = cursor.split('.');
@@ -26,8 +26,8 @@ const decode = (cursor) => {
 };
 
 /**
- * Kéo các doc tiến độ MỚI hơn `cursor` (giờ server lúc ghi). Cursor null thì kéo hết.
- * @returns {{ state, cursor }} kho tiến độ (từng phần) và con trỏ mới
+ * Pulls progress docs NEWER than `cursor` (server time of the write). A null cursor pulls all.
+ * @returns {{ state, cursor }} partial progress store and the new cursor
  */
 export async function pullProgress(uid, cursor) {
   const store = db();
@@ -50,7 +50,7 @@ export async function pullProgress(uid, cursor) {
   return { state: stateFromDocs(rows), cursor: max ? encode(max) : cursor };
 }
 
-/** Ghi các mục đã sửa (theo khoá "bucket/id") lên Firestore, kèm giờ server để máy khác chỉ kéo phần mới. */
+/** Writes the edited items (by "bucket/id" key) with server time, so other devices pull only what is new. */
 export async function pushProgress(uid, state, keys) {
   const store = db();
   if (!store || !uid) return false;

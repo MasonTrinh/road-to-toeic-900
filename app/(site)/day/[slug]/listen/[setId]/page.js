@@ -8,9 +8,9 @@ export default function Page({ params }) {
   const { slug, setId } = use(params);
   return (
     <DayGate slug={slug}>
-      {/* key={setId}: đổi bộ bài là dựng lại màn từ đầu. Không có nó thì đi từ
-          câu cuối bộ này sang bộ sau vẫn nằm nguyên trong một route segment,
-          React giữ lại state cũ và bộ mới mở ra ở đúng câu cuối. */}
+      {/* key={setId}: a new set rebuilds the screen. Without it, going from the last
+          question of one set to the next stays in the same route segment, React
+          keeps the old state and the new set opens at its last question. */}
       {(day) => <ListenSetScreen key={setId} slug={slug} setId={setId} day={day} />}
     </DayGate>
   );

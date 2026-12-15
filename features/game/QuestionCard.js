@@ -15,7 +15,7 @@ const DIR_LABEL = {
 
 const DIR_TONE = { 'en-vi': 'brand', 'vi-en': 'accent', cloze: 'warning' };
 
-/** Một câu hỏi: đề, bốn phương án, và phần chữa sau khi đã chọn. */
+/** One question: prompt, four options, and the correction once answered. */
 export function QuestionCard({ question, index, total, score, picked, onPick, onNext }) {
   const t = useTranslation();
   const answered = Boolean(picked);

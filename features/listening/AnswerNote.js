@@ -2,15 +2,14 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 /**
- * Nói thẳng đáp án ở đây từ đâu ra.
+ * Says plainly where the answers here come from.
  *
- * Cô không phát đáp án chính thức cho phần này, nên đáp án dùng để chấm là do
- * máy nghe lại audio rồi chép ra — sai vài từ là chuyện bình thường. Người học
- * phải biết điều đó TRƯỚC khi bị báo sai, nếu không họ sẽ tự sửa bài đúng của
- * mình thành bài sai theo máy.
+ * There is no official answer key for this section, so grading uses a machine
+ * transcription of the audio, and a few wrong words are normal. The learner must
+ * know that BEFORE being marked wrong, or they will "fix" a correct answer to
+ * match the machine.
  *
- * Dùng ở cả hai panel chép nên để chung một chỗ: hai bản chữ khác nhau thì
- * kiểu gì cũng có một bản bị bỏ quên.
+ * DictationPanel shows it unless the transcript came from Drive.
  */
 export function AnswerNote() {
   const t = useTranslation();

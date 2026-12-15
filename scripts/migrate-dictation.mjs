@@ -1,21 +1,20 @@
 #!/usr/bin/env node
-// MỘT LẦN: chuyển tiến độ bài chép từ dạng cũ (mỗi câu ba ô, mỗi ô chép phần
-// nối sau chủ ngữ cho sẵn) sang dạng mới (mỗi câu MỘT ô, chép cả câu).
+// ONE-OFF: converts dictation progress from the old shape (three boxes per question, each
+// holding the part after a given subject) to the new one (ONE box per question, whole sentence).
 //
-//   node scripts/migrate-dictation.mjs           xem trước, KHÔNG ghi
-//   node scripts/migrate-dictation.mjs --write   ghi thật
+//   node scripts/migrate-dictation.mjs           preview, writes NOTHING
+//   node scripts/migrate-dictation.mjs --write   really write
 //
-// Ví dụ một câu được chuyển:
-//   cũ  ["typing on the keyboard", "sitting at his desk", "wearing gloves"]
+// Example of one converted question:
+//   old  ["typing on the keyboard", "sitting at his desk", "wearing gloves"]
 //        + prompts ["He's", "He's", "He's"]
-//   mới ["He's typing on the keyboard. He's sitting at his desk. He's wearing gloves."]
+//   new  ["He's typing on the keyboard. He's sitting at his desk. He's wearing gloves."]
 //
-// Chỉ sửa trên Firestore, không đụng tới localStorage — và không cần đụng: luật
-// gộp (features/progress/merge.js) lấy bản updatedAt mới hơn cho từng id, nên
-// bản vừa migrate sẽ thắng bản cũ còn nằm trong trình duyệt ngay lần mở sau.
+// Edits only the legacy per-day docs `progress/{uid}/days/{slug}` in Firestore, not localStorage.
+// The app no longer reads those docs; migrate-progress.mjs copies them into the current ones.
 //
-// AN TOÀN: hàm chuyển là idempotent (chạy lại không hỏng thêm), và luôn ghi một
-// bản sao lưu ra .cache/ trước khi sửa bất cứ thứ gì.
+// SAFETY: the conversion is idempotent (running again does no more harm), and a backup is
+// always written to .cache/ before anything is changed.
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -32,17 +31,17 @@ const readJson = async (p) => JSON.parse(await readFile(p, 'utf8'));
 const norm = (s) => (s || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 
 /**
- * Ghép các ô cũ của một câu thành một chuỗi.
+ * Joins the old boxes of one question into one string.
  *
- * Trả về null khi KHÔNG cần đụng vào — đã là dạng mới, hoặc rỗng. Trả về null
- * chứ không trả chuỗi cũ, để bên gọi phân biệt được "đã chuyển" và "khỏi chuyển".
+ * Returns null when nothing needs touching (already the new shape, or empty). null rather
+ * than the old string lets the caller tell "converted" from "nothing to do".
  */
 export function toSingleLine(lines, prompts) {
   if (!Array.isArray(lines) || !lines.length) return null;
   if (!lines.some((l) => norm(l))) return null;
 
-  // Một ô duy nhất và nó đã mở đầu bằng chủ ngữ cho sẵn → coi như đã là dạng
-  // mới, để yên. Nhờ nhánh này mà chạy lại script lần hai không ghép chồng lên.
+  // A single box already starting with the given subject counts as the new shape: leave
+  // it. This keeps a second run from stacking the subject again.
   if (lines.length === 1 && prompts[0]?.prefix) {
     const only = norm(lines[0]);
     if (only.toLowerCase().startsWith(norm(prompts[0].prefix).toLowerCase())) return null;
@@ -51,17 +50,17 @@ export function toSingleLine(lines, prompts) {
   const parts = [];
   lines.forEach((raw, i) => {
     const body = norm(raw);
-    if (!body) return; // ô bỏ trống thì bỏ hẳn, đừng đẻ ra "He's ."
+    if (!body) return; // drop an empty box, do not produce "He's ."
 
     const prefix = norm(prompts[i]?.prefix || '');
     const suffix = norm(prompts[i]?.suffix || '');
 
-    // Người học có thể đã tự gõ cả chủ ngữ vào ô — đừng nhân đôi nó.
+    // The learner may have typed the subject into the box too: do not double it.
     const hasPrefix = prefix && body.toLowerCase().startsWith(prefix.toLowerCase());
 
-    // Chủ ngữ cho sẵn đã nuốt sẵn động từ ("He's" = "He is"), mà nhiều ô lại
-    // được gõ như thể chủ ngữ chỉ là "He" — nối thẳng thì ra "He's is typing".
-    // Bỏ động từ thừa ở đầu phần gõ tay.
+    // The given subject already contains the verb ("He's" = "He is"), but many boxes were
+    // typed as if the subject were just "He": joining gives "He's is typing".
+    // Drop the extra verb at the start of the typed part.
     let tail = body;
     if (!hasPrefix) {
       if (/'s$/i.test(prefix)) tail = tail.replace(/^is\s+/i, '');
@@ -80,22 +79,22 @@ export function toSingleLine(lines, prompts) {
 }
 
 /**
- * Bóc ghi chú trên lớp thành bài chép.
+ * Turns class notes into dictation text.
  *
- * Bộ trắc nghiệm không có đáp án chính thức trước đây là một ô ghi chú tự do,
- * người học tự gõ theo khuôn "A. câu / B. câu / …" kèm một dòng chỉ có chữ cái
- * là phương án mình chọn. Giờ ô đó là ô CHÉP và được chấm, nên phải bỏ ký hiệu
- * phương án đi — để lại thì từ nào cũng lệch và câu nào cũng báo sai.
+ * Multiple-choice sets without an official key used to be a free notes box, typed as
+ * "A. sentence / B. sentence / …" plus a line with just the letter of the chosen option.
+ * The box is now a graded DICTATION box, so the option markers must go, or every word
+ * shifts and every question grades as wrong.
  *
- * Trả về { text, boLai } — `boLai` là chữ cái đã chọn, cố ý in ra cho người
- * dùng thấy vì chấm không dùng tới nó nữa mà nó vẫn là bài của họ.
+ * Returns { text, boLai } where `boLai` holds the chosen letters, deliberately printed
+ * for the user: grading no longer uses them but they are still the learner's work.
  */
 export function cleanNote(lines) {
   const raw = (lines || []).join('\n');
   if (!raw.trim()) return null;
 
   const rows = raw.split('\n').map(norm).filter(Boolean);
-  // Đã bóc rồi thì thôi: một dòng, không còn ký hiệu "A." nào ở đầu.
+  // Already cleaned: one line, with no leading "A." marker.
   if (rows.length === 1 && !/^[A-D][.)]\s/i.test(rows[0])) return null;
 
   const boLai = [];
@@ -103,7 +102,7 @@ export function cleanNote(lines) {
 
   for (const row of rows) {
     if (/^[A-D]$/i.test(row)) {
-      boLai.push(row.toUpperCase()); // dòng chỉ có chữ cái = phương án đã chọn
+      boLai.push(row.toUpperCase()); // a letter-only line = the chosen option
       continue;
     }
     const body = norm(row.replace(/^[A-D][.)]\s*/i, ''));
@@ -116,8 +115,8 @@ export function cleanNote(lines) {
 
 /**
  * questionId → { prompts, transcript, kieu }.
- *   kieu "chep"   bộ mode="dictation", cần ghép ba ô thành một
- *   kieu "ghichu" bộ trắc nghiệm không có key, cần bóc ký hiệu A–D
+ *   kieu "chep"   mode="dictation" set, three boxes to join into one
+ *   kieu "ghichu" multiple-choice set without a key, A–D markers to strip
  */
 async function dictationQuestions() {
   const index = await readJson(path.join(ROOT, 'content', 'days.json'));
@@ -162,8 +161,8 @@ for (const user of await db.collection('progress').listDocuments()) {
     const boLai = {};
 
     for (const [qid, lines] of Object.entries(dict)) {
-      // Bộ trắc nghiệm CÓ đáp án chính thức không nằm trong map — ô của nó là
-      // ô chép mới tinh, chưa ai gõ gì theo khuôn cũ, không có gì để chuyển.
+      // Multiple-choice sets WITH an official key are not in the map: their box is a
+      // new dictation box with nothing typed the old way, so nothing to convert.
       if (!questions.has(qid)) continue;
       const q = questions.get(qid);
 
@@ -180,8 +179,8 @@ for (const user of await db.collection('progress').listDocuments()) {
 
       if (merged !== null) {
         changes[qid] = [merged];
-        // Bài đã chép đúng thì sau khi chuyển phải chấm ra "đúng" — nếu không,
-        // migration đã bẻ mất công của người học.
+        // Work that was right must still grade "correct" after conversion, otherwise
+        // the migration has destroyed the learner's work.
         graded[qid] = checkLine(merged, spokenText(q.transcript)).status;
       }
     }
@@ -203,7 +202,7 @@ for (const p of plan) {
     console.log(`   ${qid}  ${p.graded[qid] === 'correct' ? '✓ chấm ra ĐÚNG' : '· vốn đã sai từ trước'}`);
     console.log(`     cũ  ${JSON.stringify(p.before[qid])}`);
     console.log(`     mới "${after}"`);
-    // In ra chứ không nuốt: chấm không dùng tới nữa nhưng nó vẫn là bài họ làm.
+    // Print instead of swallowing: grading ignores it but it is still their work.
     if (p.boLai?.[qid]) console.log(`     ⚠ bỏ lại phương án đã chọn: ${p.boLai[qid].join(', ')}`);
   }
   console.log('');
@@ -227,7 +226,7 @@ const backupPath = path.join(ROOT, '.cache', `progress-backup-${Date.now()}.json
 await writeFile(backupPath, `${JSON.stringify(backup, null, 2)}\n`);
 console.log(`Sao lưu nguyên trạng: ${path.relative(ROOT, backupPath)}`);
 
-// updatedAt mới là thứ khiến bản này thắng bản cũ còn trong localStorage.
+// A fresh updatedAt marks this copy as newer; the merge uses it for items with no `at` stamp of their own.
 const stamp = new Date().toISOString();
 
 for (const p of plan) {

@@ -6,9 +6,9 @@ import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
 
 /**
- * Khung chờ của một màn trong buổi học: nhãn nhỏ, tiêu đề, thanh tiến độ, rồi
- * mấy khối nội dung. Không khớp từng pixel với mọi màn — nhưng đúng thứ tự và
- * đúng khoảng, nên lúc nội dung về mắt không phải tìm lại chỗ cũ.
+ * Placeholder for a lesson screen: eyebrow, title, progress bar, then a few content
+ * blocks. Not pixel-exact for every screen, but the order and spacing match, so the
+ * eye does not have to search again when content arrives.
  */
 export function LessonSkeleton({ blocks = 4 }) {
   const t = useTranslation();

@@ -1,11 +1,11 @@
-// So khớp chuỗi người học gõ vào. Người học gõ " Cap " thì vẫn phải tính là "cap".
+// Matching what the learner types. " Cap " must still count as "cap".
 
-/** Chuẩn hoá để so sánh: bỏ khoảng trắng thừa, về chữ thường. */
+/** Normalise for comparison: trim and lower-case. */
 export const norm = (s) => (s || '').trim().toLowerCase();
 
-/** `value` có khớp bất kỳ cách viết nào được chấp nhận không. */
+/** Does `value` match any accepted spelling. */
 export const matchesAny = (value, accepted) =>
   accepted.filter(Boolean).some((a) => norm(a) === norm(value));
 
-/** Chuỗi `haystack` có chứa `needle` không, đã chuẩn hoá hai bên. */
+/** Does `haystack` contain `needle`, both normalised. */
 export const includesNorm = (haystack, needle) => norm(haystack).includes(norm(needle));

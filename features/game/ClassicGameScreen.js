@@ -9,7 +9,7 @@ import { ROUND, buildRound } from './buildRound';
 import { GameResult } from './GameResult';
 import { QuestionCard } from './QuestionCard';
 
-/** Trạng thái một lượt chơi. Gom vào một hook để màn hình chỉ còn phần bày biện. */
+/** State of one game round, kept in a hook so the screen only does layout. */
 function useGameRound(day, onMiss) {
   const [round, setRound] = useState([]);
   const [idx, setIdx] = useState(0);
@@ -61,10 +61,10 @@ function useGameRound(day, onMiss) {
 export function ClassicGameScreen({ day, ready, onMiss }) {
   const t = useTranslation();
 
-  // Sai thì đẩy từ về nhóm chưa học — thẻ từ vựng hiện lại ngay.
+  // A wrong answer moves the word back to "to learn", so its flashcard shows up again.
   const game = useGameRound(day, onMiss);
 
-  // Câu hỏi sinh ngẫu nhiên nên chỉ dựng được ở client, không render trên server.
+  // Questions are random, so build them on the client only, not during server render.
   useEffect(() => {
     if (ready && game.round.length === 0) game.start();
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,13 +1,13 @@
-// Hình dạng của một buổi học và cách ghép các file collection lại.
-// Không phụ thuộc nguồn: bản dựng cục bộ trong test và dữ liệu Firestore đều dùng chung.
+// Shape of a lesson and how its collection files are assembled. Source-agnostic:
+// local builds in tests and Firestore data share it.
 
 import { englishMetadata } from '../../shared/lib/englishLabels.js';
 
 export const SCHEMA_VERSION = 1;
 
 /**
- * Gộp các file collection của một buổi thành object phẳng cho component dùng.
- * `has()` để màn tổng quan ẩn hoạt động mà buổi đó không có.
+ * Merges a lesson's collection files into one flat object for components.
+ * `has()` lets the overview hide activities the lesson does not have.
  */
 export function assemble(slug, files) {
   if (!files?.day) return null;

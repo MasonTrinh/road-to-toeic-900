@@ -1,11 +1,11 @@
-// Hai phần của bài thi TOEIC Listening & Reading (định dạng hiện hành, 200 câu).
-// Không React, không import gì — để node chạy thẳng được trong test.
+// The two sections of the TOEIC Listening & Reading test (current format, 200 questions).
+// No React, no imports, so node can run it directly in tests.
 
 export const SECTION_KEYS = Object.freeze({ LISTENING: 'listening', READING: 'reading' });
 
 /**
- *   Listening: 100 câu, ~45 phút, băng chạy một lần, không quay lại — Part 1-4
- *   Reading:   100 câu,  75 phút, tự phân bổ giờ — Part 5-7
+ *   Listening: 100 questions, ~45 minutes, audio plays once, no going back: Parts 1-4
+ *   Reading:   100 questions,  75 minutes, you manage the time: Parts 5-7
  */
 export const TOEIC_SECTIONS = Object.freeze({
   listening: { key: 'listening', label: 'Listening', parts: [1, 2, 3, 4], questions: 100, minutes: 45, timedByAudio: true },

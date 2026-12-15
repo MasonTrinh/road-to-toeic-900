@@ -1,10 +1,10 @@
 'use client';
 
-// Ai đang học, gọn trên thanh trên cùng: avatar, tên, và nút đăng nhập/đăng xuất.
+// Who is studying, compact in the top bar: avatar, name, and the sign-in/out button.
 //
-// Ẩn danh không phải là "chưa đăng nhập" — nó vẫn học và vẫn lưu bình thường,
-// chỉ là gắn với đúng trình duyệt này. Câu giải thích đầy đủ nằm ở `title` (di
-// chuột vào là thấy) vì thanh trên cùng không đủ chỗ cho một đoạn văn.
+// Anonymous is not "no account": the guest still studies and progress is still saved,
+// just tied to this one browser. The full explanation is in `title` (shown on
+// hover) because the top bar has no room for a paragraph.
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -22,9 +22,9 @@ function Mark({ children, on }) {
 
 export function AccountMenu() {
   const t = useTranslation();
-  // name/photo/email lấy từ hồ sơ Google do AuthProvider dựng sẵn — KHÔNG đọc
-  // user.displayName / user.photoURL: tài khoản nâng cấp từ phiên ẩn danh để trống hai
-  // trường đó, hồ sơ thật nằm ở providerData.
+  // name/photo/email come from the Google profile AuthProvider builds. Do NOT read
+  // user.displayName / user.photoURL: an account upgraded from an anonymous session has both
+  // empty; the real profile is in providerData.
   const { cloud, ready, anonymous, busy, error, name, photo, email, signIn, signOut } = useAuth();
 
   if (!cloud) {
@@ -36,7 +36,7 @@ export function AccountMenu() {
     );
   }
 
-  // Chưa biết ai đang đăng nhập: giữ đúng khung, đừng đổi bề ngang khi tên thật hiện ra.
+  // Not yet known who is signed in: hold the layout so the width does not jump when the name appears.
   if (!ready) {
     return (
       <div className="account-menu" role="status" aria-busy="true">

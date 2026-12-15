@@ -1,19 +1,18 @@
 'use client';
 
-// Cảnh 20/10 — Ngày Phụ nữ Việt Nam: nhiều mảnh Lottie xếp lớp, không phải một
-// file trọn gói.
+// The 20/10 scene (Vietnamese Women's Day): several layered Lottie pieces, not one
+// all-in-one file.
 //
-// Xếp lớp chứ không dùng một cảnh dựng sẵn vì mỗi mảnh khi đó có vị trí, kích
-// thước, tốc độ riêng — và thay một mảnh không phải làm lại cả bức. Ảnh do hoạ
-// sĩ vẽ, tải ở lottiefiles.com, đã qua `node scripts/prep-lottie.mjs women-day`
-// để đổi màu về tông thiệp kem + hoa hồng.
+// Layered rather than one ready-made scene so each piece has its own position, size and
+// speed, and one can be replaced without redoing the picture. The art is by illustrators,
+// from lottiefiles.com, run through `node scripts/prep-lottie.mjs women-day` to recolour
+// it to a cream-card and rose tone.
 //
-// MỘT tầng duy nhất, ở z-index -1, nằm SAU mọi nội dung. Không có mảnh nào
-// chạy trước nội dung: thứ duy nhất từng ở đó là một con bướm bay ngang, và
-// mảnh nằm trước nội dung thì bay ở độ cao nào cũng che chữ ở độ cao đó.
+// A SINGLE layer at z-index -1, BEHIND all content. Nothing runs in front of the content:
+// a piece there covers the text at whatever height it flies.
 //
-// Trang trí thuần: không đọc tiến độ, không fetch nội dung bài học, không biết
-// TOEIC là gì — nên nó ở `shared/`.
+// Pure decoration: reads no progress, fetches no lesson content, knows nothing about
+// TOEIC, which is why it lives in `shared/`.
 
 import { MEDIA_BASE } from '@/shared/lib/media';
 import { LottiePiece } from '@/shared/ui/molecules/LottiePiece';
@@ -21,22 +20,21 @@ import { LottiePiece } from '@/shared/ui/molecules/LottiePiece';
 const A = `${MEDIA_BASE}event/women-day`;
 
 /**
- * Cánh hoa rơi kín màn.
+ * Petals falling across the whole screen.
  *
- * [x%, rộng px, thời lượng s, độ trễ s, độ mờ, có chạy Lottie không]
+ * [x%, width px, duration s, delay s, opacity, runs Lottie]
  *
- * Vì sao PHẦN LỚN không chạy Lottie: mỗi player đang chạy là một vòng vẽ lại
- * theo từng khung hình. Hai mươi hai cái cùng chạy thì máy yếu quay như chong
- * chóng, mà mắt cũng không phân biệt nổi cánh nào đang tự động đậy. Cánh bị
- * `goToAndStop` thì Lottie thôi vẽ hẳn — coi như một bức tranh SVG tĩnh — còn
- * việc rơi và xoay giao cho CSS, thứ chạy thẳng trên compositor. Kết quả: 22
- * cánh hoa nhưng chỉ 3 vòng vẽ, cộng 3 cho bó hoa, hồng và bướm.
+ * Why MOST do not run Lottie: each running player is a redraw loop on every frame.
+ * Twenty-two at once would make a weak machine struggle, and the eye cannot tell which
+ * petal is moving anyway. A petal held with `goToAndStop` is no longer redrawn (it is a
+ * static SVG), and CSS does the falling and spinning on the compositor. Result: 22 petals
+ * but only 3 draw loops; the bouquet, rose and gifts are still.
  *
- * `--delay` ÂM là điểm mấu chốt: ở khung hình ĐẦU TIÊN hoa đã rơi kín màn ở đủ
- * mọi độ cao, không phải chờ chúng lần lượt rơi xuống từ mép trên.
+ * The NEGATIVE `--delay` is the key: on the very first frame petals already fill the
+ * screen at every height instead of arriving one by one from the top.
  *
- * Cánh nhỏ + mờ đọc ra là "ở xa", cánh to + rõ là "ở gần" — đó là cách duy nhất
- * tạo được chiều sâu khi tất cả đều nằm trên một mặt phẳng.
+ * Small + faint reads as "far", large + clear as "near": the only way to get depth when
+ * everything is on one plane.
  */
 const PETALS = [
   [1, 64, 41, -14, 0.8],
@@ -80,30 +78,28 @@ export function WomenDayScene() {
               '--op': op,
             }}
             still={!live}
-            // Khung nghỉ lệch nhau theo vị trí: 22 cánh cùng đỗ ở một khung thì
-            // chúng thành 22 bản sao y hệt, nhìn ra ngay là máy rải.
+            // Rest frames differ by position: 22 petals frozen on the same frame are
+            // 22 identical copies, obviously machine-scattered.
             rest={0.2 + (i % 5) * 0.15}
             speed={0.5}
           />
         ))}
 
 
-        {/* Màn đặt NGAY SAU cánh hoa, không phải ở cuối: phần tử sau vẽ đè lên
-            phần tử trước, nên màn ở cuối sẽ rửa trắng luôn cả bó hoa và bông
-            hồng ở đáy. Ở đây nó chỉ làm mờ thứ duy nhất đi ngang qua chữ là
-            cánh hoa, còn mấy mảnh nằm ngoài cột chữ thì giữ nguyên màu. */}
+        {/* The veil sits RIGHT AFTER the petals, not at the end: later elements paint over
+            earlier ones, so a veil at the end would also wash out the bouquet and rose
+            at the bottom. Here it only dims what crosses the text (the petals), while
+            pieces outside the text column keep their colour. */}
         <div className="ev-veil" />
 
-        {/* Bó hoa và bông hồng ĐỨNG YÊN ở một khung: file gốc là hoạt cảnh "nở
-            ra rồi biến mất", chạy vòng lặp thì hai góc màn hình cứ chớp tắt
-            suốt buổi học. Lottie chỉ đóng vai bức vẽ, việc đung đưa nhè nhẹ
-            giao cho CSS. */}
+        {/* Bouquet and rose stay STILL on one frame: the source files are "bloom then
+            vanish" animations, and looping them makes two screen corners blink through
+            the whole lesson. Lottie only draws; CSS does the gentle sway. */}
         <LottiePiece src={`${A}/bouquet.json`} className="ev-wd-bouquet" still rest={0.45} />
         <LottiePiece src={`${A}/rose.json`} className="ev-wd-rose" still rest={0.8} />
 
-        {/* Hộp quà cũng ĐỨNG YÊN, cùng lý do như bó hoa: file gốc là hoạt
-            cảnh nảy lên theo vòng lặp, để chạy thì hai góc màn hình nhún nhảy
-            suốt buổi học. */}
+        {/* The gifts are STILL too, for the same reason: the source file bounces in a
+            loop, and playing it makes two corners jump through the whole lesson. */}
         <LottiePiece src={`${A}/gift.json`} className="ev-wd-gift-1" still rest={0.5} />
         <LottiePiece src={`${A}/gift.json`} className="ev-wd-gift-2" still rest={0.5} />
       </div>

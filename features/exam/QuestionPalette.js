@@ -2,12 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Ô chọn câu: lưới số câu, câu nào đã chọn đáp án thì tô đậm.
+// Question picker: a grid of question numbers, answered ones highlighted.
 //
-// Đây không phải tiện ích thêm thắt, nó là cách làm bài mà chính ETS hướng
-// dẫn cho phần Đọc: "if you do not know the answer to a question, come back
-// to it later" (Examinee Handbook). Không có ô này thì "quay lại sau" nghĩa là
-// bấm Câu trước hai chục lần.
+// Not a nice-to-have: it is how ETS itself advises working through Reading:
+// "if you do not know the answer to a question, come back to it later"
+// (Examinee Handbook). Without it, "come back later" means pressing Previous
+// twenty times.
 //
 
 export function QuestionPalette({ marks, onGo }) {

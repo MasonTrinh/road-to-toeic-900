@@ -56,7 +56,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
 
   const movingNext = solvedNow && delay > 0 && index < groups.length - 1;
 
-  // Đếm giây chỉ khi audio đang dừng; nghe lại giữa chừng thì đếm lại từ đầu.
+  // Count down only while audio is stopped; replaying restarts the count.
   useEffect(() => {
     if (!movingNext || playing) return undefined;
     const timer = setTimeout(() => go(index + 1, true), delay * 1000);
@@ -78,11 +78,11 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     // Replaying a solved question must never erase earned progress.
     if (!saved(q)?.correct) answer(q.id, picked, correct);
     if (retry) setRetry({ ...retry, [q.id]: { picked, correct, tries: retry[q.id].tries + 1 } });
-    // Chỉ lượt trả lời vừa xong mới kích hoạt: quay lại câu đã đúng thì không nhảy.
+    // Only the answer just given triggers it: revisiting a solved question does not advance.
     if (correct && group.src && graded.every(other => other === q || resultOf(other)?.correct)) setSolvedNow(true);
   }
 
-  // Không có gì để đặt ở cột trái thì bỏ hẳn cột (QuestionStage dàn một cột).
+  // Nothing for the left column: drop it (QuestionStage then uses one column).
   const controls = (group.src || modeSwitch || set.fullAudio) ? (
     <>
       {group.src && <Player group={group} hideScript={single} autoPlay={autoPlay} loop={replay && !movingNext} onPlayingChange={setPlaying} />}

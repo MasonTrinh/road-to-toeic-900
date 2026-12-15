@@ -6,11 +6,11 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { EVENTS, eventKey } from '@/shared/lib/event';
 
-// Kích thước giả lập của màn hình trong khung xem thử; khung được thu nhỏ vừa chỗ.
+// Simulated screen size of the preview frame; the frame is scaled down to fit.
 const VIEW_WIDTH = 1280;
 const VIEW_HEIGHT = 800;
 
-/** Hệ số thu nhỏ để khung VIEW_WIDTH vừa với bề ngang thật của phần tử. */
+/** Scale that fits a VIEW_WIDTH frame into the element's real width. */
 function useFitScale(ref) {
   const [scale, setScale] = useState(0.5);
   useEffect(() => {
@@ -26,9 +26,9 @@ function useFitScale(ref) {
 }
 
 /**
- * Bảng điều khiển Dev zone: chọn sự kiện (theme) đang chạy cho MỌI người dùng.
- * Chọn một mục là khung bên phải hiện ngay đúng app thật với theme đó (nền, cảnh phủ,
- * màu) — chưa lưu gì cho tới khi bấm Save.
+ * Dev zone panel: pick the event (theme) that runs for EVERY user.
+ * Picking an option shows the real app with that theme on the right (background,
+ * scene, colours). Nothing is saved until Save is clicked.
  */
 export function DevPanel({ current }) {
   const router = useRouter();
@@ -48,7 +48,7 @@ export function DevPanel({ current }) {
         body: JSON.stringify({ event: selected }),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 401) return router.refresh(); // phiên hết hạn → về form mật khẩu
+      if (res.status === 401) return router.refresh(); // session expired → back to the password form
       if (!res.ok) return setState({ busy: false, error: body.error || 'Could not save.', done: false });
       setSaved(selected);
       setState({ busy: false, error: null, done: true });

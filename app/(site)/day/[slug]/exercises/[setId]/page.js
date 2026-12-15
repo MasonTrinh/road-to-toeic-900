@@ -8,7 +8,7 @@ export default function Page({ params }) {
   const { slug, setId } = use(params);
   return (
     <DayGate slug={slug}>
-      {/* key={setId}: sang bài khác thì dựng lại màn, không giữ vị trí câu của bài cũ. */}
+      {/* key={setId}: another set remounts the screen, so the old question position is not kept. */}
       {(day) => <ExerciseSetScreen key={setId} slug={slug} setId={setId} day={day} />}
     </DayGate>
   );

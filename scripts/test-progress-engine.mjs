@@ -1,12 +1,12 @@
-// Động cơ đồng bộ tiến độ (features/progress/engine.js) chạy với một "cloud" giả trong bộ nhớ:
-// hai máy, mất mạng, xung đột, đổi tài khoản.
+// Progress sync engine (features/progress/engine.js) against a fake in-memory "cloud":
+// two devices, offline, conflicts, account switch.
 //   node scripts/test-progress-engine.mjs
 import assert from 'node:assert/strict';
 import { EMPTY } from '../features/progress/merge.js';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from '../features/progress/engine.js';
 import { docsFor, stateFromDocs } from '../services/progressShape.js';
 
-/** Cloud giả: mỗi lần ghi nhận một `syncedAt` tăng dần, như giờ server. */
+/** Fake cloud: each write gets an increasing `syncedAt`, like server time. */
 function fakeCloud() {
   const docs = new Map(); // "uid|collection/id" → data
   let clock = 0;
@@ -43,7 +43,7 @@ function fakeCloud() {
   };
 }
 
-/** Một máy: kho + meta + các thao tác như app thật. */
+/** A device: store + meta + the same operations as the app. */
 function device(cloud, uid) {
   const d = { state: { ...EMPTY, updatedAt: '' }, meta: { ...EMPTY_META }, uid, t: 0 };
   d.set = (bucket, id, value, at) => {
@@ -56,11 +56,11 @@ function device(cloud, uid) {
 }
 const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
 
-// 1) Khách học xong rồi đăng nhập: toàn bộ tiến độ ở máy lên tài khoản; máy thứ hai kéo về đủ.
+// 1) A guest studies then signs in: all local progress goes up; a second device gets it all.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u1');
-  a.state = setEntry(setEntry(a.state, 'vocab', 'd1-v01', 'known', T(1)), 'star', 'd1-v01', true, T(1)); // làm lúc là khách: không dirty
+  a.state = setEntry(setEntry(a.state, 'vocab', 'd1-v01', 'known', T(1)), 'star', 'd1-v01', true, T(1)); // done as a guest: not dirty
   a.state = setEntry(a.state, 'listen', 'd1-hw1-01', { picked: 'B', correct: true, tries: 1 }, T(1));
   await a.sync();
   assert.equal(cloud.size('u1'), 2, 'vocab+star chung một doc, câu nghe một doc');
@@ -72,7 +72,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ khách đăng nhập: tiến độ ở máy lên tài khoản, máy khác kéo về đủ');
 }
 
-// 2) Hai máy sửa hai thứ khác nhau → hội tụ, không ai làm mất của ai.
+// 2) Two devices change different things → they converge, nothing is lost.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u'); const b = device(cloud, 'u');
@@ -84,23 +84,23 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ hai máy học hai phần khác nhau: hội tụ về cùng một kho');
 }
 
-// 3) Cùng một mục: bản sửa SAU thắng, kể cả khi máy kia vừa sửa chỗ khác (mốc của cả bản mới hơn).
+// 3) Same entry: the LATER change wins, even if the other store's overall stamp is newer.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u'); const b = device(cloud, 'u');
   await a.sync(); await b.sync();
-  a.set('star', 'w', true, T(1));                 // A gắn sao lúc 1
-  b.set('star', 'w', false, T(3));                // B bỏ sao lúc 3 → B thắng
-  b.set('vocab', 'other', 'known', T(5));         // B sửa chỗ khác muộn hơn nhiều (mốc cả bản của B = 5)
+  a.set('star', 'w', true, T(1));                 // A stars at 1
+  b.set('star', 'w', false, T(3));                // B unstars at 3 → B wins
+  b.set('vocab', 'other', 'known', T(5));         // B changes something else much later (B's overall stamp = 5)
   await a.flush(); await b.flush(); await a.sync(); await b.sync();
   assert.equal(a.state.star.w, false); assert.equal(b.state.star.w, false);
-  // đảo lại: A sửa sau thì A thắng dù mốc cả bản của B lớn hơn
+  // reversed: if A changes later, A wins although B's overall stamp is newer
   a.set('star', 'w', true, T(6)); await a.flush(); await b.sync();
   assert.equal(b.state.star.w, true, 'sửa sau thắng, không phụ thuộc mốc của cả bản');
   console.log('✓ xung đột theo từng mục: sửa sau thắng, bỏ sao truyền được');
 }
 
-// 4) Đồng bộ lần sau chỉ kéo phần MỚI.
+// 4) The next sync only pulls what is NEW.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u'); const b = device(cloud, 'u');
@@ -114,7 +114,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ đồng bộ tăng dần: lần sau chỉ kéo phần mới (1 doc thay vì 51)');
 }
 
-// 5) Mất mạng: giữ dirty, có mạng lại thì lên.
+// 5) Offline: stays dirty, uploads once back online.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u'); await a.sync();
@@ -130,7 +130,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ mất mạng: giữ lại, có mạng thì tự lên');
 }
 
-// 6) Đọc hỏng thì không ghi đè lên cloud.
+// 6) A failed read does not overwrite the cloud.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u'); a.set('vocab', 'x', 'known', T(1)); await a.sync();
@@ -143,7 +143,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ đọc hỏng thì không ghi đè cloud');
 }
 
-// 7) Đổi tài khoản trên cùng một máy → coi như lần đầu: không trộn tiến độ hai người.
+// 7) Another account on the same device → a first sync: two people's progress is not mixed.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'alice'); a.set('vocab', 'x', 'known', T(1)); await a.sync();
@@ -152,7 +152,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ mỗi tài khoản một kho riêng');
 }
 
-// 8) Thi: hai máy thi khác nhau thì giữ đủ cả hai lượt.
+// 8) Exams: attempts on two devices are both kept.
 {
   const cloud = fakeCloud();
   const a = device(cloud, 'u'); const b = device(cloud, 'u'); await a.sync(); await b.sync();
@@ -163,7 +163,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ hai lượt thi ở hai máy: giữ đủ cả hai');
 }
 
-// 9) Item chuyển sang buổi khác: tiến độ KHÔNG đổi vì khoá chỉ theo id (không có khái niệm buổi).
+// 9) An item moved to another lesson keeps its progress: the key is only the id (no lesson).
 {
   const doc = docsFor(setEntry({ ...EMPTY }, 'vocab', 'd1-v01', 'known', T(1)), ['vocab/d1-v01'])[0];
   assert.deepEqual(Object.keys(doc.data).sort(), ['status', 'statusAt', 'updatedAt']);

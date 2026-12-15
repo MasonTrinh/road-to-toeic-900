@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-// Cài đặt khi luyện nghe, lưu ở máy.
+// Listening practice settings, stored locally.
 function storedSetting(key, choices, fallback) {
   const listeners = new Set();
   let current = null;
@@ -10,7 +10,7 @@ function storedSetting(key, choices, fallback) {
   function read() {
     if (current === null) {
       let stored = null;
-      try { stored = window.localStorage.getItem(key); } catch { /* Đọc không được thì dùng mặc định. */ }
+      try { stored = window.localStorage.getItem(key); } catch { /* Unreadable: use the default. */ }
       current = choices.find((choice) => String(choice) === stored) ?? fallback;
     }
     return current;
@@ -23,16 +23,16 @@ function storedSetting(key, choices, fallback) {
 
   function set(value) {
     current = value;
-    try { window.localStorage.setItem(key, String(value)); } catch { /* Vẫn giữ được trong lượt mở này. */ }
+    try { window.localStorage.setItem(key, String(value)); } catch { /* Still kept for this visit. */ }
     listeners.forEach((listener) => listener());
   }
 
   return [set, () => useSyncExternalStore(subscribe, read, () => fallback)];
 }
 
-// Số giây chờ sau khi trả lời đúng rồi mới sang câu, 0 là tắt.
+// Seconds to wait after a correct answer before moving on; 0 is off.
 export const AUTO_NEXT_CHOICES = [0, 2, 3, 5];
 export const [setAutoNext, useAutoNext] = storedSetting('toeic900:auto-next', AUTO_NEXT_CHOICES, 0);
 
-// Phát hết một lượt thì tự phát lại.
+// Replay the audio automatically when it finishes.
 export const [setAutoReplay, useAutoReplay] = storedSetting('toeic900:auto-replay', [true, false], true);

@@ -1,7 +1,7 @@
 'use client';
 
-// Bôi đen 1–4 từ tiếng Anh ở bất cứ màn học nào → nút "Lưu từ" ngay dưới chỗ bôi → thẻ tra nghĩa.
-// Phải đăng nhập Google mới tra và lưu. Tắt trong phòng thi.
+// Select 1–4 English words on any study screen → "Save word" button below them → lookup card.
+// Looking up and saving need Google sign-in. Off in the exam room.
 
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -17,7 +17,7 @@ import { Speak } from '@/shared/ui/molecules/Speak';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { lookupText, sentenceAround, wordId } from './words';
 
-// Chỗ bôi đen không tính: ô nhập, thanh điều hướng, và chính thẻ tra từ.
+// Selections here are ignored: inputs, navigation bars, dialogs and the lookup card itself.
 const IGNORED = 'input, textarea, nav, .workspace-bar, .word-card, dialog';
 
 function readSelection() {
@@ -33,7 +33,7 @@ function readSelection() {
   return {
     text,
     sentence: sentenceAround(block.textContent, text),
-    // Đặt dưới chữ: điện thoại bày menu chép/dán ở phía trên.
+    // Below the text: phones show the copy/paste menu above it.
     top: rect.bottom + 8,
     left: Math.max(8, Math.min(rect.left, window.innerWidth - 140)),
   };
@@ -51,7 +51,7 @@ export function SelectionLookup() {
     let timer;
     const refresh = () => {
       clearTimeout(timer);
-      // Đợi người học kéo xong vùng chọn.
+      // Wait until the user finishes dragging the selection.
       timer = setTimeout(() => setPicked(readSelection()), 300);
     };
     const hide = () => setPicked(null);
@@ -183,7 +183,7 @@ function WordCard({ query, onDone }) {
   );
 }
 
-/** Khung chờ cao đúng bằng thẻ thật, để nghĩa về thì hộp không nhảy. */
+/** Placeholder shaped like the real card, so the box does not jump when the meaning arrives. */
 function WordCardSkeleton({ text }) {
   return (
     <div className="word-card">
@@ -204,7 +204,7 @@ function WordCardSkeleton({ text }) {
   );
 }
 
-/** Id của từ này nếu bài học đã có, để gắn sao thay vì tạo bản trùng. Không đọc được thì coi như chưa có. */
+/** This word's id if a lesson already has it, so it gets starred instead of duplicated. If unreadable, treat as absent. */
 async function findInLessons(word) {
   try {
     const phases = [...new Set(Object.values(await getVocabularyPhases()))];

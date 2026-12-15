@@ -1,22 +1,24 @@
 /* =============================================================================
-   THEME — HÀ GIANG, DU LỊCH (không gắn ngày lễ)
-   Bật/tắt ở Dev zone (/dev), không phải ở đây.
+   THEME — HÀ GIANG, TRAVEL (not tied to a holiday)
+   Turned on/off in the Dev zone (/dev), not here.
 
-   Khối 1-3  override token tier-2 (+ vài biến --ev-* cho lớp phủ)
-   Khối 4    nền: đưa lên <html> để lớp phủ z-index:-1 nằm đúng chỗ
-   Khối 5    lớp phủ: mây, chim, núi đá, xe máy (một tầng, nằm sau nội dung)
+   Blocks 1-3  override tier-2 tokens (+ a few --ev-* variables for the overlay)
+   Block 4     background: moved to <html> so the z-index:-1 overlay sits right
+   Block 5     overlay: clouds, birds, mountains, people, scooter (one layer,
+               behind the content)
 
-   Ba khối token viết đủ như women-day.css, cùng lý do: `:root[data-event]` hoà
-   specificity với `:root[data-theme='dark']`. Mọi biến ở khối 1 PHẢI có mặt ở
-   khối 2 và 3, không thì giá trị ban ngày rò xuống ban đêm.
+   The three token blocks are written in full like women-day.css, for the same
+   reason: `:root[data-event]` ties in specificity with `:root[data-theme='dark']`.
+   Every variable in block 1 MUST also be in blocks 2 and 3, or the day value leaks
+   into the night.
 
-   Mọi selector đứng sau :root[data-event='ha-giang'] vì .event-overlay và
-   .ev-veil trùng tên với hai file sự kiện kia.
+   Every selector starts with :root[data-event='ha-giang'] because .event-overlay
+   and .ev-veil share names with the other two event files.
    ========================================================================== */
 
-/* -------------------------------------------------------------- 1. BAN NGÀY */
-/* "Sương sớm trên núi đá" — nền xanh ngọc rất nhạt, thương hiệu xanh ngọc đậm
-   của đá tai mèo, điểm nhấn hồng tam giác mạch. */
+/* -------------------------------------------------------------- 1. DAY */
+/* "Early mist on the karst" — very pale jade background, deep jade-stone brand,
+   buckwheat-flower pink accent. */
 :root[data-event='ha-giang'],
 :root[data-event='ha-giang'][data-theme='light'] {
   --bg: #f3f7f4;
@@ -30,8 +32,8 @@
 
   --text: #13231f;
   --text-muted: #3d554e;
-  /* Đậm hơn thang gốc: nhãn phụ nằm thẳng trên --bg, mà đáy màn hình là dãy
-     núi nhạt chứ không phải nền phẳng. */
+  /* Darker than the base scale: secondary labels sit on --bg, and the bottom of the
+     screen is pale mountains, not a flat background. */
   --text-subtle: #4a615a;
   --text-on-brand: #ffffff;
 
@@ -40,7 +42,7 @@
   --brand-surface: rgba(13, 107, 100, 0.1);
   --brand-border: rgba(13, 107, 100, 0.32);
 
-  /* Hồng tam giác mạch, đủ tối để chữ 12px trên huy hiệu accent đạt AA. */
+  /* Buckwheat pink, dark enough for 12px text on the accent badge to pass AA. */
   --accent: #96305f;
   --accent-surface: rgba(150, 48, 95, 0.12);
 
@@ -52,9 +54,9 @@
   --photo-bg: #ffffff;
   color-scheme: light;
 
-  /* --- biến riêng của lớp phủ --- */
-  /* Núi pha rất nhạt về phía --bg: đáy màn hình luôn là dãy núi (lớp phủ cố
-     định), nên chữ phụ đặt trên đồi gần vẫn phải đọc được. */
+  /* --- overlay-only variables --- */
+  /* Mountains are tinted very close to --bg: the fixed overlay always puts them at
+     the bottom of the screen, so text over the near hill must stay readable. */
   --ev-hg-far: #e3ece6;
   --ev-hg-mid: #d6e4dc;
   --ev-hg-near: #cddfd3;
@@ -68,8 +70,8 @@
   --ev-scrim: rgba(19, 35, 31, 0.5);
 }
 
-/* ------------------------------------------------- 2. BAN ĐÊM theo hệ điều hành */
-/* Đêm trên đèo: núi chìm vào xanh đen, hoa chỉ còn đốm hồng mờ. */
+/* ------------------------------------------------- 2. NIGHT, from the OS */
+/* Night on the pass: mountains sink into blue-black, flowers are faint pink dots. */
 @media (prefers-color-scheme: dark) {
   :root[data-event='ha-giang']:not([data-theme='light']) {
     --bg: #0b1513;
@@ -116,8 +118,8 @@
   }
 }
 
-/* ------------------------------------------------------ 3. BAN ĐÊM ép cứng */
-/* Lặp nguyên khối 2, như tokens.css và women-day.css. */
+/* ------------------------------------------------------ 3. NIGHT, forced */
+/* Repeats block 2, like tokens.css and women-day.css. */
 :root[data-event='ha-giang'][data-theme='dark'] {
   --bg: #0b1513;
   --bg-subtle: #101d1a;
@@ -155,7 +157,7 @@
   --ev-scrim: rgba(4, 10, 9, 0.62);
 }
 
-/* ----------------------------------------------------------------- 4. NỀN */
+/* ----------------------------------------------------------------- 4. BACKGROUND */
 :root[data-event='ha-giang'] {
   background: var(--bg);
 }
@@ -163,8 +165,8 @@
   background: transparent;
 }
 
-/* Ngăn kéo nhìn xuyên sang cảnh nền: làm mờ hậu cảnh để chữ điều hướng không
-   nằm thẳng trên mây hay sườn núi. */
+/* The drawer shows the scene through it: blur the backdrop so navigation text does
+   not sit directly on clouds or slopes. */
 :root[data-event='ha-giang'] .drawer {
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   backdrop-filter: blur(16px) saturate(1.1);
@@ -174,9 +176,9 @@
   background: var(--ev-scrim);
 }
 
-/* ================================================= 5. LỚP PHỦ / CẢNH VẬT === */
-/* z-index ÂM vì cùng lý do như women-day.css: z-index dương trên .shell-main
-   nhốt .modal-scrim lại bên trong. */
+/* ================================================= 5. OVERLAY / SCENE === */
+/* NEGATIVE z-index for the same reason as women-day.css: a positive z-index on
+   .shell-main traps .modal-scrim inside it. */
 :root[data-event='ha-giang'] .event-overlay {
   position: fixed;
   inset: 0;
@@ -190,7 +192,7 @@
   position: absolute;
 }
 
-/* --- mây trôi từ phải sang trái ------------------------------------------ */
+/* --- clouds drifting right to left --------------------------------------- */
 :root[data-event='ha-giang'] .ev-hg-cloud {
   left: 100vw;
   top: var(--y);
@@ -200,7 +202,7 @@
   animation: ev-hg-drift var(--dur) linear var(--delay) infinite;
 }
 
-/* --- đàn chim ở góc trên phải --------------------------------------------- */
+/* --- flock of birds, top right -------------------------------------------- */
 :root[data-event='ha-giang'] .ev-hg-birds {
   right: 2vw;
   top: 4vh;
@@ -209,15 +211,15 @@
   opacity: var(--ev-hg-bird-op);
 }
 
-/* Màn che giữa màn: mây và chim chỉ ở nửa trên, nên màn tan dần từ trên
-   xuống và đậm nhất ở giữa, chỗ có chữ. Núi vẽ SAU màn nên không bị rửa. */
+/* Veil over the clouds and birds: fades from clear at the top to solid --bg from
+   32% down, where the text is. Mountains are drawn AFTER it, so not washed out. */
 :root[data-event='ha-giang'] .ev-veil {
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, var(--ev-veil-0) 0%, var(--bg) 32%, var(--bg) 100%);
 }
 
-/* --- dãy núi ở đáy ------------------------------------------------------- */
+/* --- mountains at the bottom --------------------------------------------- */
 :root[data-event='ha-giang'] .ev-hg-mountains {
   left: 0;
   bottom: 0;
@@ -251,7 +253,7 @@
   fill: var(--ev-hg-yellow);
 }
 
-/* --- người H'Mông trên đồi: màu trang phục cố định, đêm thì hạ sáng ------ */
+/* --- Hmong people on the hill: fixed outfit colours, dimmed at night ----- */
 :root[data-event='ha-giang'][data-theme='dark'] .ev-hg-people {
   opacity: 0.6;
   filter: brightness(0.75) saturate(0.8);
@@ -263,7 +265,7 @@
   }
 }
 
-/* --- xe máy chạy dọc chân núi, trái sang phải ---------------------------- */
+/* --- scooter along the foot of the mountains, left to right -------------- */
 :root[data-event='ha-giang'] .ev-hg-scooter {
   left: -140px;
   bottom: 1.5vh;
@@ -288,8 +290,8 @@
     transform: translate3d(calc(-100vw - 300px), 0, 0);
   }
 }
-/* Nảy nhẹ như đang đi đường đèo, cùng lúc chạy ngang. Một phần tử chỉ có một
-   `transform`, nên hai chuyển động gộp chung một keyframes. */
+/* A gentle bounce, like riding a mountain pass, while moving across. An element has
+   only one `transform`, so both motions share one keyframes. */
 @keyframes ev-hg-ride {
   0% {
     transform: translate3d(0, 0, 0);
@@ -308,9 +310,9 @@
   }
 }
 
-/* Giảm chuyển động: base.css cho animation chạy trong 0,01ms nên mọi thứ đỗ ở
-   khung cuối — mây và xe sẽ đỗ ngoài mép màn hình. Tắt hẳn rồi đặt chúng ở chỗ
-   nhìn thấy được. Khối này phải đứng SAU khối đặt vị trí. */
+/* Reduced motion: base.css runs animations in 0.01ms, so everything ends at the last
+   frame and the clouds and scooter would park off screen. Turn animation off and
+   place them where visible. This block must come AFTER the positioning rules. */
 @media (prefers-reduced-motion: reduce) {
   :root[data-event='ha-giang'] .event-overlay > div {
     animation: none !important;
@@ -335,7 +337,7 @@
   }
 }
 
-/* --------------------------------------------------- 6. MÀN NHỎ / DỌC ===== */
+/* --------------------------------------------------- 6. SMALL / NARROW SCREENS */
 @media (max-width: 900px) {
   :root[data-event='ha-giang'] .ev-hg-birds {
     width: 260px;
@@ -351,7 +353,7 @@
 }
 
 @media (max-width: 640px) {
-  /* Cột chữ chiếm hết bề ngang: chim rơi thẳng vào tiêu đề trang, bỏ. */
+  /* The text column takes the full width: birds would sit on the page title, so drop them. */
   :root[data-event='ha-giang'] .ev-hg-birds {
     display: none;
   }

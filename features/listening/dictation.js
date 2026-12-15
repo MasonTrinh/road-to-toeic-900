@@ -1,17 +1,17 @@
-// Chấm bài chép chính tả, theo từng TỪ. Thuần hàm — màn hình chỉ việc hỏi.
+// Dictation grading, WORD by WORD. Pure functions; the screen just asks.
 //
-// Vì sao chấm từng từ chứ không so cả dòng: chép sai một chữ mà bị báo "sai"
-// gọn lỏn thì không học được gì. Người học cần biết sai CHỖ NÀO.
+// Why word by word, not the whole line: one wrong letter answered with a bare
+// "wrong" teaches nothing. The learner needs to know WHERE it is wrong.
 //
-// Và vì sao đáp án lộ DẦN chứ không lộ hết: xem hết là mất luôn cơ hội tự nghe
-// ra. Mỗi lần bấm chấm chỉ mở thêm đúng một từ — từ đầu tiên bị sai. Gõ đúng
-// từ đó rồi chấm lại thì mở tiếp từ sau. Bí tới đâu gỡ tới đó, không mất cả câu.
+// And why the answer is revealed GRADUALLY: showing it all removes the chance to
+// work it out by ear. Each check opens just one more word, the first wrong one.
+// Type it right, check again, and the next one opens. No need to give up the line.
 
-// Đuôi .js là BẮT BUỘC, không phải thừa: file này còn được `node` chạy thẳng
-// trong scripts/test-dictation.mjs, mà Node ESM không tự đoán đuôi như webpack.
+// The .js extension is REQUIRED: scripts/test-dictation.mjs runs this file with
+// plain `node`, and Node ESM does not guess extensions like webpack does.
 import { CHOICES } from './rules.js';
 
-/** Bỏ dấu câu ở hai đầu và chuẩn hoá nháy đơn. "keyboard." và "keyboard" là một. */
+/** Trim punctuation at both ends and normalise apostrophes: "keyboard." equals "keyboard". */
 const clean = (w) =>
   w
     .toLowerCase()
@@ -20,18 +20,18 @@ const clean = (w) =>
 
 const words = (s) => (s || '').trim().split(/\s+/).filter(Boolean);
 
-/** Che một từ bằng dấu sao, giữ nguyên độ dài để lộ ra từ đó dài mấy chữ. */
+/** Mask a word with asterisks, keeping its length visible. */
 const mask = (w) => '*'.repeat(w.length);
 
 /**
- * Chấm một dòng.
+ * Grade one line.
  *
- * Trả về:
- *   status  'empty' chưa gõ gì | 'correct' đúng cả dòng | 'wrong'
- *   typed   từng từ người học gõ, kèm cờ ok — để gạch chân từ sai ngay trong ô
- *   reveal  đáp án lộ dần: các từ đã đúng + từ sai đầu tiên hiện chữ thật,
- *           phần còn lại che bằng sao
- *   firstWrong  vị trí từ sai đầu tiên, -1 nếu không có
+ * Returns:
+ *   status  'empty' nothing typed (or no answer) | 'correct' whole line | 'wrong'
+ *   typed   each typed word with an ok flag, to underline wrong words in the box
+ *   reveal  the answer so far: correct words + the first wrong one in clear,
+ *           the rest masked
+ *   firstWrong  index of the first wrong word, -1 if none
  */
 export function checkLine(typed, answer) {
   const got = words(typed);
@@ -42,7 +42,7 @@ export function checkLine(typed, answer) {
 
   const marked = got.map((w, i) => ({ text: w, ok: clean(w) === clean(want[i] || '') }));
 
-  // Thiếu từ cũng là sai, không chỉ gõ nhầm: gõ đúng 3/5 từ không phải là xong.
+  // Missing words are wrong too, not only typos: 3 of 5 words right is not done.
   let firstWrong = marked.findIndex((w) => !w.ok);
   if (firstWrong === -1 && got.length < want.length) firstWrong = got.length;
   if (firstWrong === -1 && got.length > want.length) firstWrong = want.length;
@@ -57,22 +57,21 @@ export function checkLine(typed, answer) {
   return { status: correct ? 'correct' : 'wrong', typed: marked, reveal, firstWrong };
 }
 
-/** Đáp án đầy đủ của một dòng, cho nút "chịu thua". */
+/** The full answer of a line, for the "give up" button. */
 export const fullLine = (answer) => words(answer).map((w) => ({ text: w, shown: true }));
 
 /**
- * Đáp án để chấm bài chép CHÍNH LÀ transcript — chép là chép lại đúng cái nghe
- * được, không phải điền vào chỗ trống.
+ * The dictation answer IS the transcript: you write down what you hear, not fill
+ * in blanks.
  *
- * Transcript có hai dạng, cùng quy về một chuỗi:
- *   chuỗi        bài chép ba câu tả tranh
- *   {A,B,C,D}    bài trắc nghiệm, audio đọc liền cả bốn phương án
- *   {Q,A,B,C}    Part 2: câu hỏi đọc trước, rồi ba phương án — chép cả câu hỏi
+ * Transcripts come in these forms, all reduced to one string:
+ *   string       picture-description dictation
+ *   {A,B,C,D}    multiple choice, the audio reads all four options
+ *   {Q,A,B,C}    Part 2: the question, then three options (the question is typed too)
  *
- * Bỏ "Unit 3." ở đầu vì đó là số hiệu bài đọc lên trong audio — không ai đi
- * chép lại số hiệu, mà để đó thì gõ đúng cả câu vẫn bị báo sai. Cũng KHÔNG
- * chèn "(A)", "(B)" vào giữa: bắt gõ cả ký hiệu phương án là bắt chép thứ
- * không phải tiếng Anh.
+ * A leading "Unit 3." is dropped: it is the item number read in the audio, nobody
+ * types it, and keeping it would fail an otherwise correct line. "(A)", "(B)" are
+ * NOT inserted either: option labels are not English to be transcribed.
  */
 export function spokenText(transcript) {
   if (!transcript) return '';
@@ -84,5 +83,5 @@ export function spokenText(transcript) {
     .trim();
 }
 
-/** Có transcript thì chấm được. Chưa chạy whisper thì chịu. */
+/** Gradable once there is a transcript (e.g. from a whisper run). */
 export const canGrade = (item) => Boolean(item.transcript);

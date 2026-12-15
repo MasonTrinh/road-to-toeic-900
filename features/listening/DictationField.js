@@ -7,16 +7,16 @@ import { Switch } from '@/shared/ui/atoms/Switch';
 import { checkLine, fullLine } from './dictation';
 
 /**
- * Ô chép có chấm.
+ * A graded dictation box.
  *
- * Gạch chân từ sai NGAY TRONG Ô NHẬP, không phải ở dòng thông báo bên dưới:
- * chỗ cần sửa và chỗ đang gõ phải là một, nếu không thì vừa đọc vừa dò lại.
- * <textarea> không tô được từng chữ, nên chữ thật để trong suốt và một lớp
- * "gương" phía dưới vẽ lại đúng nội dung đó, có gạch chân. Gương nằm trong
- * luồng nên nó quyết định chiều cao — gõ dài thì ô tự cao lên theo.
+ * Wrong words are underlined INSIDE THE INPUT, not in a message below: the place to fix
+ * and the place you type must be the same, otherwise you read and search back and forth.
+ * A <textarea> cannot style single words, so its text is transparent and a "mirror"
+ * layer underneath redraws the same content with underlines. The mirror is in the normal
+ * flow, so it sets the height: the box grows as you type.
  *
- * Gõ tiếp là gạch chân biến mất (nó nói về bản đã chấm, không phải bản đang
- * gõ), nhưng đáp án đã lộ thì giữ nguyên — đang cần nó để gõ nốt.
+ * Typing on removes the underlines (they describe the checked text, not the current one),
+ * but a revealed answer stays: it is needed to finish typing.
  */
 export function DictationField({ answer, translation, value, onChange, minHeight }) {
   const t = useTranslation();
@@ -33,11 +33,11 @@ export function DictationField({ answer, translation, value, onChange, minHeight
   const reveal = gaveUp ? fullLine(answer) : result?.reveal;
   const done = !stale && result.status === 'correct';
 
-  // Mở cả câu là CÔNG TẮC, không phải cửa một chiều: lỡ tay bật thì tắt lại
-  // được, và tắt xong quay về đúng mức lộ dần đang có chứ không mất sạch.
-  // Chỉ hiện sau khi đã chấm ít nhất một lần — chưa thử mà đã cho xem thì
-  // không ai thử nữa. Bám vào `checked` chứ không phải `stale`, để gõ tiếp
-  // thì công tắc vẫn nằm đó thay vì nhấp nháy biến mất.
+  // Showing the full sentence is a TOGGLE, not one-way: a mistaken flip can be undone,
+  // returning to the current partial reveal instead of losing everything.
+  // Offered only after at least one check, or nobody would try first. Tied to
+  // `checked`, not `stale`, so the toggle stays while typing instead of
+  // flickering away.
   const canReveal = Boolean(checked) && result.status !== 'correct';
 
   return (
@@ -60,8 +60,8 @@ export function DictationField({ answer, translation, value, onChange, minHeight
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
-              // Enter chấm luôn; xuống dòng thì Shift+Enter. Chấm là việc làm
-              // liên tục nhất ở màn này nên nó được phím dễ bấm hơn.
+              // Enter checks; Shift+Enter adds a line. Checking is the most frequent
+              // action on this screen, so it gets the easier key.
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 check();

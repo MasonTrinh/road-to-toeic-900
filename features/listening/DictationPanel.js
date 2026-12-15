@@ -8,16 +8,17 @@ import { canGrade, spokenText } from './dictation';
 import { CHOICES } from './rules';
 
 /**
- * Bài chép: nghe rồi chép lại ĐÚNG NHỮNG GÌ NGHE ĐƯỢC, vào một ô duy nhất.
+ * Dictation: listen and type EXACTLY WHAT YOU HEAR, into a single box.
  *
- * Dùng cho cả hai chỗ, vì luật giống hệt nhau — chỉ khác câu dẫn:
- *   bộ chép      audio đọc ba câu tả tranh
- *   bộ homework  audio đọc liền bốn phương án A–D
- *   bộ Part 2    audio đọc câu hỏi rồi ba phương án A–C
+ * One panel for every dictation item because the rules are identical; only the
+ * lead text differs with the transcript shape:
+ *   string      plain audio, e.g. sentences describing a picture
+ *   {A,B,C,D}   the audio reads the four choices in a row
+ *   {Q,A,B,C}   Part 2: the question, then three choices
  *
- * MỘT ô chứ không phải mỗi câu một ô. Chia nhỏ ra thì phải bấm chấm từng ô,
- * màn hình dài ngoằng, và quan trọng hơn: ranh giới giữa các câu chính là thứ
- * phải tự nghe ra. Chia sẵn ô là làm hộ mất phần đó.
+ * ONE box, not one per sentence. Splitting would mean checking each box, a very
+ * long screen and, worse, the learner has to hear where sentences end. Ready-made
+ * boxes would do that part for them.
  */
 export function DictationPanel({ item, slug, value, onChange }) {
   const t = useTranslation();

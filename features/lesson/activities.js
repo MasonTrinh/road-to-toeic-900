@@ -1,11 +1,11 @@
-// Các hoạt động trong một buổi học, và thứ tự nên làm.
+// The activities in a lesson, in the recommended order.
 //
-// MỘT nguồn duy nhất: màn tổng quan và drawer bên trái đều đọc từ đây, nên
-// thêm hoạt động mới cho buổi sau chỉ phải sửa đúng file này.
+// The ONE source: the overview screen and the left drawer both read it, so adding
+// a new activity only means editing this file.
 //
-// `needs` là tên collection (hoặc mảng tên, có MỘT là đủ) phải có trong buổi
-// thì hoạt động mới xuất hiện —
-// buổi nào không có bài dịch thì không hiện mục Bài tập ngữ pháp.
+// `needs` is a collection name (or a list, any ONE is enough) the lesson must have
+// for the activity to appear. A lesson without listening, for example, has no
+// Listening practice entry.
 
 const ACTIVITIES = [
   { key: 'theory', path: 'theory', label: 'Theory', needs: ['grammar', 'theory'] },
@@ -17,8 +17,8 @@ const ACTIVITIES = [
 ];
 
 /**
- * Hoạt động của một buổi. Nhận buổi đầy đủ hay bản rút gọn ở drawer đều được —
- * chỉ cần có `slug` và mảng `collections`.
+ * The activities of a lesson. Takes a full lesson or the drawer's short one;
+ * only `slug` and the `collections` array are needed.
  */
 export function lessonActivities(day) {
   const have = day?.collections || [];

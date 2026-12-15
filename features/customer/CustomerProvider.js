@@ -1,22 +1,22 @@
 'use client';
 
-// Tuỳ chọn gắn với NGƯỜI HỌC chứ không gắn với trình duyệt: Phase đang học, ngôn
-// ngữ, bảng màu. Người đã đăng nhập thì lưu ở `customer/{uid}`, nên đổi máy vẫn thấy
-// đúng như cũ.
+// Preferences tied to the LEARNER, not the browser: current Phase, language,
+// palette. Signed-in learners store them in `customer/{uid}`, so they follow them
+// to another machine.
 //
-// CHƯA ĐĂNG NHẬP (phiên ẩn danh) thì CHỈ lưu ở máy, không chạm Firestore: mỗi trình
-// duyệt đẻ một uid ẩn danh riêng nên doc ghi lên chỉ là rác không ai dùng lại. Đăng nhập
-// xong mới đẩy tuỳ chọn đang có ở máy lên tài khoản (xem effect nạp doc bên dưới).
+// NOT SIGNED IN (anonymous session): stored locally only, Firestore is not touched. Each
+// browser creates its own anonymous uid, so the doc would be junk nobody reuses. The local
+// preferences go to the account after sign-in (see the doc-loading effect below).
 //
-// Bản ở máy (localStorage / cookie) luôn giữ làm BỘ ĐỆM: server cần cookie để dựng
-// trang đúng ngôn ngữ và màu ngay lần vẽ đầu, và trang chủ cần biết Phase ngay mà
-// không đợi mạng. Cloud là nguồn đúng — khi doc về thì nó thắng bản ở máy.
+// The local copy (localStorage / cookie) stays as a CACHE: the server needs the cookie to
+// render the right language and colors on first paint, and the home page needs the Phase
+// without waiting for the network. Cloud is the source of truth and wins when the doc arrives.
 //
-// GHI RẤT ÍT, và chỉ ở đúng chỗ người học ra quyết định, không ở effect nào cả:
-//   · Phase — `setLastPhase`, gọi khi bấm tab Phase, và chỉ ghi khi giá trị đổi
-//   · ngôn ngữ, bảng màu — `savePreference`, gọi từ hộp Cài đặt khi chọn
-// Bấm vào một buổi KHÔNG ghi gì: buổi nào cũng nằm trong Phase đang mở, đã được
-// lưu từ lúc chọn tab.
+// Writes are RARE: where the learner makes a choice, plus a one-time seed when the doc
+// is loaded and lacks a preference.
+//   · Phase: `setLastPhase`, on a Phase tab click, only if the value changes
+//   · language, palette: `savePreference`, from the Settings dialog
+// Opening a lesson writes nothing.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -43,7 +43,7 @@ function writeCache(phase) {
   try {
     if (phase) window.localStorage.setItem(CACHE_KEY, JSON.stringify({ lastPhase: phase }));
     else window.localStorage.removeItem(CACHE_KEY);
-  } catch { /* Chỉ là bộ đệm — mất cũng không sao. */ }
+  } catch { /* Only a cache, losing it is fine. */ }
 }
 
 export function CustomerProvider({ children }) {
@@ -53,11 +53,11 @@ export function CustomerProvider({ children }) {
   const [lastPhase, setLastPhaseState] = useState(null);
   const [cacheRead, setCacheRead] = useState(false);
 
-  // Giá trị mới nhất cho closure bất đồng bộ, không phải dựng lại effect.
+  // Latest values for async closures, without re-running the effect.
   const phaseRef = useRef(null);
   const localeRef = useRef(locale);
   localeRef.current = locale;
-  // Người học đã tự chọn Phase ở lượt mở này: doc cloud về muộn thì không được đè lên.
+  // The learner already picked a Phase this visit: a late cloud doc must not override it.
   const touched = useRef(false);
   const lastUid = useRef(null);
 
@@ -75,13 +75,13 @@ export function CustomerProvider({ children }) {
     writeCache(null);
   }, []);
 
-  // Nạp doc của người học khi biết là ai và đã đăng nhập thật. Đổi người hoặc đăng
-  // xuất thì bỏ Phase của người cũ trước.
+  // Load the learner's doc once we know who it is and they are really signed in. On user
+  // change or sign-out, drop the previous learner's Phase first.
   useEffect(() => {
     if (!cloud || !authReady || !uid) return undefined;
 
     if (anonymous) {
-      if (lastUid.current) forgetPhase(); // vừa đăng xuất
+      if (lastUid.current) forgetPhase(); // just signed out
       lastUid.current = null;
       return undefined;
     }
@@ -114,7 +114,7 @@ export function CustomerProvider({ children }) {
           seed.lastPhase = phaseRef.current;
         }
 
-        // Người học mới (hoặc doc cũ chưa có tuỳ chọn): đẩy bản ở máy lên MỘT lần.
+        // New learner (or an old doc without preferences): push the local values up ONCE.
         if (Object.keys(seed).length) saveCustomer(uid, seed).catch(() => {});
       })
       .catch((e) => console.warn('[customer] không đọc được tuỳ chọn:', e.message));
@@ -125,14 +125,14 @@ export function CustomerProvider({ children }) {
   }, [cloud, authReady, uid, anonymous, setLocale, forgetPhase]);
 
   const savePreference = useCallback((patch) => {
-    if (!cloud || !uid || anonymous) return; // chưa đăng nhập: chỉ lưu ở máy
+    if (!cloud || !uid || anonymous) return; // not signed in: local only
     saveCustomer(uid, patch).catch((e) => console.warn('[customer] không ghi được tuỳ chọn:', e.message));
   }, [cloud, uid, anonymous]);
 
   const setLastPhase = useCallback((phase) => {
     if (!validPhase(phase)) return;
     touched.current = true;
-    if (phase === phaseRef.current) return; // không đổi thì không ghi
+    if (phase === phaseRef.current) return; // unchanged, so no write
     phaseRef.current = phase;
     setLastPhaseState(phase);
     writeCache(phase);

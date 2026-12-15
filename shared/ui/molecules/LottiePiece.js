@@ -1,11 +1,10 @@
 'use client';
 
-// Một mảnh Lottie. Không biết lễ hội nào, không biết đặt ở đâu — bên gọi lo
-// việc đó bằng class. Ở đây chỉ có: nạp file, chạy, dừng, dọn.
+// One Lottie piece. Knows no festival or placement; the caller handles that with a
+// class. Here: load the file, play, stop, clean up.
 //
-// Thư viện được import ĐỘNG và dùng bản `lottie_light` (chỉ renderer SVG, bỏ
-// canvas với html). Nhờ vậy trang nào không dựng mảnh nào thì không tải byte
-// nào của lottie.
+// The library is imported DYNAMICALLY, using `lottie_light` (SVG renderer only, no
+// canvas or html), so pages with no piece download no lottie bytes.
 
 import { useCallback, useEffect, useRef } from 'react';
 
@@ -14,10 +13,10 @@ const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * @param src    đường dẫn file .json trong public/
- * @param still  đứng yên thay vì chạy (màn cần tập trung, hoặc mảnh cố ý bất động)
- * @param speed  hệ số tốc độ, 1 là như file gốc
- * @param rest   khung hình đứng lại khi dừng, tính theo tỉ lệ 0-1 của thời lượng
+ * @param src    path to the .json file
+ * @param still  stay still instead of playing (focus screens, or deliberately static pieces)
+ * @param speed  speed factor, 1 = as authored
+ * @param rest   frame to hold when stopped, as a 0-1 fraction of the duration
  */
 export function LottiePiece({
   src,
@@ -30,9 +29,8 @@ export function LottiePiece({
   const hostRef = useRef(null);
   const animRef = useRef(null);
 
-  // Giữ tham số mới nhất trong ref: hàm `apply` bên dưới được gọi lại từ sự kiện
-  // DOMLoaded xảy ra SAU khi effect đã chạy xong, nên nó không đọc được biến
-  // đóng gói của lần render cũ.
+  // Latest params in a ref: `apply` is also called by the DOMLoaded event, AFTER the
+  // effect has run, so it cannot rely on values captured in an old render.
   const wantRef = useRef({ still, speed, rest });
   wantRef.current = { still, speed, rest };
 
@@ -60,21 +58,21 @@ export function LottiePiece({
           container: hostRef.current,
           renderer: 'svg',
           loop: true,
-          // Tự quyết định chạy hay dừng, đừng để nó tự chạy rồi mới đi tắt —
-          // người bật "giảm chuyển động" sẽ thấy giật một nhịp.
+          // Decide play/stop ourselves; autoplaying then stopping would flicker for
+          // people with "reduce motion" on.
           autoplay: false,
           path: src,
           rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
         });
         animRef.current = anim;
 
-        // PHẢI gọi từ đây. `totalFrames` chỉ có sau khi tải xong, mà lúc effect
-        // điều khiển bên dưới chạy lần đầu thì animation còn chưa tồn tại —
-        // import động vẫn đang chờ.
+        // MUST call from here. `totalFrames` exists only after loading, and when the
+        // control effect below first runs the animation does not exist yet (the
+        // dynamic import is still pending).
         anim.addEventListener('DOMLoaded', apply);
       } catch {
-        // Sai đường dẫn, file hỏng, chặn mạng — bỏ qua trong im lặng.
-        // Một thứ trang trí không được phép làm sập màn hình học.
+        // Bad path, broken file, blocked network: ignore silently.
+        // Decoration must not break a study screen.
       }
     })();
 
@@ -86,14 +84,14 @@ export function LottiePiece({
   }, [src, apply]);
 
   /**
-   * Đổi trạng thái sau khi đã nạp — ví dụ điều hướng sang màn cần tập trung.
+   * Update after loading, e.g. when navigating to a focus screen.
    *
-   * CSS không với tới được: luật `prefers-reduced-motion` trong base.css chỉ tắt
-   * CSS animation, còn Lottie tự vẽ từng khung bằng JS nên nó cứ thế chạy tiếp.
+   * CSS cannot reach it: the `prefers-reduced-motion` rule in base.css only stops CSS
+   * animations, while Lottie draws each frame with JS and would keep going.
    *
-   * Dừng thì đứng ở giữa chừng chứ không phải khung số 0: khung đầu của gần như
-   * mọi file Lottie là trạng thái trước khi mọi thứ xuất hiện, tức gần như trống
-   * trơn. Giảm chuyển động là bớt động, không phải xoá nội dung đi.
+   * Stopping holds a middle frame, not frame 0: the first frame of nearly every Lottie
+   * is the state before anything appears, nearly blank. Reducing motion means less
+   * movement, not removing content.
    */
   useEffect(() => {
     if (animRef.current?.isLoaded) apply();

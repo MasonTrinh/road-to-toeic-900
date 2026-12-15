@@ -1,11 +1,11 @@
 /* =============================================================================
-   TẦNG 1 — GLOBAL TOKEN (primitive)
-   Giá trị thô, không mang ý nghĩa. Không dùng trực tiếp trong component.
-   Quy tắc: spacing theo lưới 4/8, type scale chọn tay chứ không nhân công thức.
+   TIER 1: GLOBAL TOKENS (primitives)
+   Raw values with no meaning. Not used directly in components.
+   Rule: spacing on the 4/8 grid, type scale picked by hand, not by formula.
    ========================================================================== */
 
 :root {
-  /* --- thang giãn cách: bội số 4/8, giãn dần ở phía trên --- */
+  /* --- spacing scale: multiples of 4/8, wider steps at the top --- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -16,7 +16,7 @@
   --space-8: 64px;
   --space-9: 96px;
 
-  /* --- thang cỡ chữ: sít ở cỡ nhỏ, thưa dần ở cỡ lớn --- */
+  /* --- type scale: tight at small sizes, wider at large ones --- */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -27,26 +27,26 @@
   --text-4xl: 36px;
   --text-5xl: 48px;
 
-  /* --- chỉ 3 mức đậm. Nhiều hơn là mất kiểm soát phân cấp --- */
+  /* --- only 3 weights. More and the hierarchy gets out of hand --- */
   --weight-normal: 400;
   --weight-medium: 500;
   --weight-bold: 600;
 
-  --leading-tight: 1.2;   /* tiêu đề */
-  --leading-snug: 1.45;   /* nhãn, meta */
-  --leading-normal: 1.6; /* nội dung đọc dài */
+  --leading-tight: 1.2;   /* headings */
+  --leading-snug: 1.45;   /* labels, meta */
+  --leading-normal: 1.6; /* long reading text */
 
   --tracking-tight: -0.02em;
   --tracking-wide: 0.06em;
 
-  /* --- bo góc --- */
+  /* --- corner radius --- */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-full: 999px;
 
-  /* --- dải màu trung tính: hơi ngả xanh cho bớt "chết" --- */
+  /* --- neutral ramp: slightly green-tinted so it feels less dead --- */
   --slate-50:  #fbfcf8;
   --slate-100: #eef2e8;
   --slate-200: #dfe6d9;
@@ -60,13 +60,13 @@
   --slate-900: #182b27;
   --slate-950: #101c19;
 
-  /* --- màu thương hiệu: một sắc độ duy nhất, đủ 3 bậc --- */
+  /* --- brand colors: one brand hue in 3 steps --- */
   --brand-400: #8ad7bd;
   --brand-500: #1c6642;
   --brand-600: #24754d;
   --accent-500: #8b6cf6;
 
-  /* --- màu trạng thái --- */
+  /* --- status colors --- */
   --green-400: #3ddc97;
   --green-600: #237447;
   --amber-400: #ffb843;
@@ -74,7 +74,7 @@
   --red-400: #ff7a7a;
   --red-600: #b53535;
 
-  /* --- chuyển động: ngắn, một đường cong duy nhất --- */
+  /* --- motion: short, one single curve --- */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --fast: 120ms;
   --normal: 200ms;
@@ -85,9 +85,9 @@
 }
 
 /* =============================================================================
-   TẦNG 2 — SEMANTIC TOKEN (alias)
-   Có ý nghĩa, không có giá trị thô. Component CHỈ được dùng tầng này.
-   Đổi theme = đổi bảng này, không đụng vào component.
+   TIER 2: SEMANTIC TOKENS (aliases)
+   Meaningful, with no raw values. Components use ONLY this tier.
+   Changing theme = changing this table, not the components.
    ========================================================================== */
 
 :root,
@@ -102,13 +102,13 @@
   --border-strong: var(--slate-300);
 
   --text: var(--slate-900);
-  /* Chữ phụ vẫn đủ đậm để đọc trên nền giấy và bề mặt trắng. */
+  /* Secondary text is still dark enough to read on the paper background and white surfaces. */
   --text-muted: var(--slate-600);
   --text-subtle: var(--slate-500);
   --text-on-brand: #ffffff;
 
-  /* Huy chương. Chỉ dùng làm VIỀN và nền nhạt, không bao giờ làm nền cho chữ —
-     ba màu này đều quá nhạt để chữ trắng đọc được trên đó. */
+  /* Medals. Only for BORDERS and light fills, never behind text: all three are
+     too pale for white text to be readable on them. */
   --medal-1: #c9971b;
   --medal-2: #8a97a8;
   --medal-3: #b0713f;
@@ -128,7 +128,7 @@
   --danger: var(--red-600);
   --danger-surface: rgba(217, 65, 65, 0.1);
 
-  /* Bóng đổ nhẹ và thấp — nâng nhẹ, không "nổi lềnh bềnh" */
+  /* Soft, low shadows: a slight lift, not floating */
   --shadow-sm: 0 1px 2px rgba(20, 27, 39, 0.06);
   --shadow-md: 0 2px 6px rgba(20, 27, 39, 0.07), 0 8px 20px rgba(20, 27, 39, 0.05);
   --shadow-lg: 0 4px 12px rgba(20, 27, 39, 0.09), 0 18px 44px rgba(20, 27, 39, 0.08);
@@ -154,7 +154,7 @@
     --text-subtle: #9aaca1;
     --text-on-brand: #102e24;
 
-  /* Sáng hơn bản nền sáng, để viền huy chương còn nổi trên nền tối. */
+  /* Lighter than in the light theme, so medal borders still stand out on dark. */
   --medal-1: #e8b93f;
   --medal-2: #a9b5c4;
   --medal-3: #cf8f5c;
@@ -197,7 +197,7 @@
   --text-subtle: #9aaca1;
   --text-on-brand: #102e24;
 
-  /* Sáng hơn bản nền sáng, để viền huy chương còn nổi trên nền tối. */
+  /* Lighter than in the light theme, so medal borders still stand out on dark. */
   --medal-1: #e8b93f;
   --medal-2: #a9b5c4;
   --medal-3: #cf8f5c;

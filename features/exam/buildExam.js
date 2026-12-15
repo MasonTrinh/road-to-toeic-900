@@ -1,17 +1,17 @@
-// Dựng một lượt thi từ một đề. Không React — có test riêng: npm run test:exam.
+// Builds an exam run from a paper. No React; tested by: npm run test:exam.
 
-// Đuôi .js là BẮT BUỘC và đường dẫn phải tương đối: file này còn được `node`
-// chạy thẳng trong scripts/test-exam.mjs, mà Node ESM không hiểu alias `@/`.
+// The .js extension is REQUIRED and the path must be relative: `node` also runs
+// this file directly from scripts/test-exam.mjs, and Node ESM has no `@/` alias.
 import { PARTS, READING_SECONDS_PER_QUESTION, SECTIONS, partSpec, partTitle } from './rules.js';
 import { questionGroups } from '../questions/groups.js';
 
 /**
- * Mọi câu của đề theo đúng thứ tự đề, mỗi câu mang theo thứ nó cần để hiện ra
- * mà không phải tra ngược về bộ của nó:
- *   - audio: file của chính câu (Part 1-2) hoặc của cả bài nói (Part 3-4)
- *   - graphic: hình minh hoạ của bài nói (Part 3-4, "Look at the graphic")
- *   - passage: đoạn văn của bộ (Part 6-7)
- *   - choices: Part 2 chỉ có A-C, các Part khác A-D
+ * Every question of the paper in order, each carrying what it needs to render
+ * without looking its set up again:
+ *   - audio: the question's own file (Part 1-2) or the talk's file (Part 3-4)
+ *   - graphic: the talk's illustration (Part 3-4, "Look at the graphic")
+ *   - passage: the set's passage (Part 6-7)
+ *   - choices: A-C for Part 2, A-D for the other Parts
  */
 export function formQuestions(form) {
   const out = [];
@@ -40,28 +40,28 @@ export function formQuestions(form) {
 }
 
 /**
- * Các đoạn băng của một chặng, theo thứ tự phát: mỗi đoạn kèm câu đầu và câu
- * cuối nó phủ. Part 3-4 một đoạn phủ ba câu.
+ * The audio clips of a section in playing order, each with the first and last
+ * question it covers. A Part 3-4 clip covers three questions.
  */
 export function tapeOf(questions) {
   return questionGroups(questions).filter((group) => group.src)
     .map(({ src, seconds, from, to }) => ({ src, seconds, from, to }));
 }
 
-/** Giờ của một chặng: Listening dài đúng bằng băng, Reading 45 giây một câu. */
+/** Section time: Listening is exactly the tape length, Reading 45 s per question. */
 function sectionSeconds(kind, questions) {
   if (kind === 'listening') return Math.ceil(tapeOf(questions).reduce((n, u) => n + u.seconds, 0));
   return questions.length * READING_SECONDS_PER_QUESTION;
 }
 
 /**
- * Dựng một lượt thi.
+ * Builds an exam run.
  *
- * `only` = null thi cả đề: Listening rồi vào thẳng Reading, đúng đề thật — hai
- * chặng, hai đồng hồ, sang Reading rồi không quay lại Listening.
+ * `only` = null takes the whole paper: Listening then straight into Reading, as
+ * in the real test: two sections, two clocks, no going back to Listening.
  *
- * `only` = số Part (1-7) để luyện riêng một Part, vẫn giữ nguyên luật của
- * Part đó: Part nghe chạy theo băng, Part đọc tự chia giờ.
+ * `only` = a Part number (1-7) practises that Part alone under the same rules:
+ * a listening Part follows the tape, a reading Part is timed per question.
  */
 export function buildPaper(form, only = null) {
   const all = formQuestions(form);
@@ -92,8 +92,8 @@ export function buildPaper(form, only = null) {
     id: form.form,
     no: form.no,
     only,
-    // Mốc riêng cho MỖI lần dựng, kể cả dựng lại cùng một đề: màn thi dùng nó
-    // làm `key` để "Thi lại" là làm lại từ đầu thật.
+    // Unique per build, even for the same paper: the exam screen uses it as `key`
+    // so that a retake really starts over.
     startedAt: new Date().toISOString(),
     label: only ? `${title} · ${partTitle(only)}` : title,
     sections,
@@ -102,7 +102,7 @@ export function buildPaper(form, only = null) {
   };
 }
 
-/** Tóm tắt một đề cho màn chọn đề: số câu và giờ của cả đề và từng Part. */
+/** Summary for the paper picker: question count and time, total and per Part. */
 export function paperSummary(form) {
   const all = formQuestions(form);
   const parts = PARTS.map((p) => {
@@ -124,20 +124,20 @@ export function paperSummary(form) {
 }
 
 /**
- * Một lượt thi để lưu lại. Id là thời điểm bắt đầu theo ISO: hai máy gần như
- * không thể trùng mili-giây, nên gộp hai máy chỉ là hợp hai tập id.
+ * An attempt to save. It is built at submit time and its id is that ISO time: two
+ * devices can hardly collide to the millisecond, so merging them is a union of ids.
  */
 export function newAttempt(paper, learner = null) {
   const questions = paper.sections.flatMap((s) => s.questions);
   return {
     id: new Date().toISOString(),
-    // Đề nào, thi cả đề hay một Part — để "Thi lại" dựng đúng bài cũ, và
-    // "Lần gần nhất" ở màn chọn đề khớp đúng dòng.
+    // Which paper, whole or one Part: needed to retake the same thing and to
+    // show "Last attempt" on the matching row of the picker.
     paperId: paper.id,
     only: paper.only ?? null,
     label: paper.label,
-    // Tên lưu cùng lượt thi: đổi tên tài khoản sau này thì bảng điểm cũ vẫn
-    // đúng tên lúc thi.
+    // The name is stored with the attempt, so renaming the account later does
+    // not change old results.
     learner,
     total: questions.length,
     sections: paper.sections.map((s) => ({ kind: s.kind, label: s.label, count: s.questions.length })),

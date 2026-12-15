@@ -1,9 +1,9 @@
-// Lọc và tìm trong bảng từ vựng. Thuần hàm nên đổi luật lọc không phải mở màn hình ra.
+// Filtering and search for the vocabulary table. Pure functions, so rules change without touching screens.
 
 import { includesNorm, norm } from '@/shared/lib/text';
 
-// 'star' nằm ngoài trục chưa học / đã biết, cố ý: từ gắn sao thường CHÍNH LÀ từ
-// đã đánh dấu "đã biết" — nhớ nghĩa rồi nhưng nhìn mặt chữ vẫn ngờ ngợ.
+// 'star' is deliberately outside the to-learn / known axis: starred words are often
+// ones ALREADY marked "known" (meaning remembered, spelling still shaky).
 export const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'unknown', label: 'To learn' },
@@ -13,11 +13,11 @@ export const FILTERS = [
 
 export const isKnown = (vocabState, id) => vocabState[id] === 'known';
 
-/** Những từ còn phải học — bộ thẻ, và danh sách chép sang skill sinh câu hỏi. */
+/** Words still to learn: the card deck, and the list copied out to generate more quiz questions. */
 export const notKnownYet = (vocabulary, vocabState) =>
   vocabulary.filter((v) => !isKnown(vocabState, v.id));
 
-/** Tìm theo từ, nghĩa, hoặc phiên âm — gõ "keyboard" hay "kiː" đều ra. */
+/** Search by word, meaning or IPA: "keyboard" and "kiː" both work. */
 function matchesQuery(word, query) {
   if (!norm(query)) return true;
   return (

@@ -152,7 +152,7 @@ button { touch-action: manipulation; }
 .theory-reading .section-title { font-size: 20px; margin-bottom: 16px; }
 .theory-reading .compare img { max-height: 200px; }
 .formula { border-radius: 12px; padding: 16px; font-size: 22px; background: var(--brand-surface); }
-/* Practice pages keep the question navigator and next action close to the task. */
+/* Practice pages: audio player, answer options and feedback. */
 .listening-workspace { margin-top: 12px !important; gap: 20px; }
 .listening-workspace .photo { max-height: calc(100dvh - 260px); width: 100%; object-fit: contain; background: var(--photo-bg); border-radius: 16px; }
 .listening-workspace .stack-lg { gap: 12px; }
@@ -344,7 +344,7 @@ button { touch-action: manipulation; }
   .arcade-session-footer { font-size: 12px; }
   .arcade-match-tile { min-height: 118px; font-size: 14px; padding: 30px 10px 12px; }
 }
-/* Final alignment: selectors and actions sit on the same baseline. */
+/* Later overrides: exam picker, flashcards, theory, games, navigation and home. */
 .exam-picker .paper { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 24px; }
 .exam-picker .paper-head, .exam-picker .paper > .caption { grid-column: 1 / -1; }
 .exam-picker .paper-head { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -390,11 +390,11 @@ button { touch-action: manipulation; }
 }
 @media (min-width:1101px) {
   .home-dashboard { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 24px; align-items: stretch; }
-  /* Thẻ bên trái dài bằng cả trang: chữ ở trên, hình minh hoạ dồn xuống đáy. */
+  /* The left card is as tall as the page: text on top, illustration pushed down. */
   .home-summary { display: flex; flex-direction: column; gap: 16px; }
   .home-summary .hero.home-intro { flex: 1; margin-bottom: 0; flex-direction: column; align-items: stretch; justify-content: space-between; padding: 22px; gap: 16px; }
   .home-summary .hero.home-intro h1 { font-size: 25px; margin: 10px 0 24px; }
-  /* Thẻ dài bằng cả trang thì dùng hình dọc, lấp phần còn lại dưới chữ. */
+  /* In that tall card use the portrait art, filling the space under the text. */
   .home-summary .study-art { display: none; }
   .home-summary .road-art { display: block; flex: 1 1 0; width: 100%; height: 0; min-height: 220px; }
   .home-summary .stat { padding: 0 12px; }
@@ -440,7 +440,6 @@ button { touch-action: manipulation; }
 @media(max-width:700px) {
  .exam-result .exam-sections { grid-template-columns: 1fr; }
 }
-/* Non-photo listening and two-step grammar use the available desktop width. */
 @media(min-width: 900px) {
  .listening-panel-wide { display: grid; grid-template-columns: minmax(280px,.8fr) minmax(0,1.2fr); gap: 20px; align-items: start; }
  .listening-panel-wide .listening-controls { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }

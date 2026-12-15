@@ -18,8 +18,8 @@ import { useDayList } from './useDayList';
 import { lessonPhases } from './phases';
 
 /**
- * Một con số ở đầu trang. Lúc chưa tải xong thì để ô trống chứ KHÔNG hiện 0 —
- * "0 từ vựng" là một câu sai, và người đọc kịp tin nó trước khi số thật nhảy vào.
+ * One number at the top of the page. While loading, show a placeholder, NOT 0:
+ * "0 words" is false, and the reader may believe it before the real number arrives.
  */
 function Stat({ value, label, loading }) {
   return (
@@ -32,15 +32,15 @@ function Stat({ value, label, loading }) {
 
 export function HomeScreen() {
   const t = useTranslation();
-  // Danh sách rút gọn của MỌI buổi (chỉ tên và số lượng) để dựng tab Phase và các con số
-  // ở đầu trang; nội dung đầy đủ chỉ tải cho Phase đang mở.
+  // Light list of ALL lessons (name and counts only) for the Phase tabs and the header
+  // numbers; full content is loaded only for the open Phase.
   const { days: index, loading: indexLoading } = useDayIndex();
   const { lastPhase, ready: customerReady, setLastPhase } = useCustomer();
   const [selectedPhase, setSelectedPhase] = useState(null);
   const phases = lessonPhases(index);
   const latest = phases.at(-1);
-  // Phase vừa bấm, rồi Phase đã lưu (localStorage khi chưa đăng nhập, customer khi đã có). Không
-  // xác định được thì vào Phase 1 — không đoán là Phase mới nhất.
+  // The Phase just clicked, then the saved one (localStorage, or the customer doc when
+  // signed in). If neither matches, open Phase 1: do not guess the latest Phase.
   const active = phases.find((group) => group.phase === (selectedPhase ?? lastPhase)) || phases[0];
   const { days, loading: listLoading } = useDayList(customerReady && active ? active.days.map((d) => d.slug) : null);
   const loading = indexLoading || !customerReady;
@@ -103,8 +103,8 @@ export function HomeScreen() {
           <div className="lesson-grid">
           {days.map((d) => <DayRow key={d.slug} day={d} />)}
 
-          {/* Thẻ "buổi tiếp theo" chỉ hiện khi đã biết có bao nhiêu buổi — lúc
-              đang tải nó sẽ đánh số 01 rồi nhảy sang 02, trông như lỗi. */}
+          {/* The "next lesson" card only appears once the lesson count is known: while
+              loading it would be numbered 01 and then jump, looking like a bug. */}
           {active && active.phase === latest.phase && (
             <NavCard
               empty

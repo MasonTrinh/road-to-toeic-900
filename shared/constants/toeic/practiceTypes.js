@@ -1,16 +1,15 @@
-// Những bài tập trong app KHÔNG phải là một Part của đề TOEIC. Mỗi loại có type
-// riêng, mang đúng nghĩa của nó, để không ai phải nhét chúng vào "Part n" cho đủ chỗ.
+// Exercises in the app that are NOT a Part of the TOEIC test. Each kind has its own
+// type, named for what it is, so none has to be squeezed into "Part n".
 //
-// Phân biệt với parts.js: một bộ Part 3 làm trắc nghiệm vẫn là Part 3 (kể cả khi
-// lấy từ bài giảng trên lớp). Còn "nghe rồi chép lại" là một KỸ NĂNG luyện tập —
-// đề thật không bao giờ hỏi như vậy — nên nó là type riêng, chỉ ghi lại nó luyện
-// cho Part nào (`relatedPart`).
+// Versus parts.js: a multiple-choice Part 3 set is still Part 3 (even when it comes
+// from a class lesson). "Listen and transcribe" is a practice SKILL the real test never
+// asks, so it is its own type that only records which Part it trains (`relatedPart`).
 //
-// Không React, không import — chạy thẳng bằng node.
+// No React, no imports: runs directly in node.
 
 export const PRACTICE_TYPES = Object.freeze({
-  // Nghe rồi chép lại nguyên văn. Dùng audio kiểu Part 1–4 nhưng không có câu hỏi
-  // hay phương án: chấm theo chữ, không chấm theo đáp án A–D.
+  // Listen and write it down word for word. Uses Part 1–4 style audio but has no options
+  // to pick: graded on the text, not on an A–D key.
   'listening-dictation': {
     key: 'listening-dictation',
     family: 'skill-drill',
@@ -19,10 +18,10 @@ export const PRACTICE_TYPES = Object.freeze({
     skill: 'listening',
     scoring: 'text-diff',
     hasChoices: false,
-    relatesToPart: true, // luyện cho Part nào thì `relatedPart` ghi Part đó
+    relatesToPart: true, // `relatedPart` records which Part it trains
   },
 
-  // Nghe từng từ/cụm từ rồi gõ lại — luyện chính tả từ vựng, không gắn Part nào.
+  // Hear a word or phrase and type it: vocabulary spelling practice, tied to no Part.
   'vocabulary-dictation': {
     key: 'vocabulary-dictation',
     family: 'skill-drill',
@@ -34,22 +33,21 @@ export const PRACTICE_TYPES = Object.freeze({
     relatesToPart: false,
   },
 
-  // Bộ nghe ở các buổi đầu (Practice / Homework) chưa ghi nhận Part. KHÔNG đoán:
-  // nội dung là Part 1–2 nhưng không có số Part trong dữ liệu gốc, nên để một type
-  // riêng cho đến khi ai đó gán đúng Part.
+  // Listening set with no recorded Part. Do NOT guess one: it stays in this type until
+  // someone assigns the right Part.
   'legacy-listening': {
     key: 'legacy-listening',
     family: 'unclassified',
     label: 'Class listening (Part not recorded)',
     labelVi: 'Nghe trên lớp (chưa ghi Part)',
     skill: 'listening',
-    scoring: 'mixed', // tuỳ bộ: trắc nghiệm hoặc chép lại
+    scoring: 'mixed', // depends on the set: multiple choice or dictation
     hasChoices: null,
     relatesToPart: false,
   },
 
-  // Trắc nghiệm ngữ pháp theo chủ điểm (thì, bị động, điều kiện…). Hình thức giống
-  // Part 5 nhưng được nhóm theo chủ điểm học trên lớp chứ không theo đề thi.
+  // Grammar multiple choice by topic (tenses, passive, conditionals…). Looks like Part 5
+  // but is grouped by class topic, not by test structure.
   'grammar-drill': {
     key: 'grammar-drill',
     family: 'skill-drill',
@@ -61,7 +59,7 @@ export const PRACTICE_TYPES = Object.freeze({
     relatesToPart: false,
   },
 
-  // Viết lại câu (chủ động ↔ bị động). Đề TOEIC không có dạng tự luận này.
+  // Rewrite a sentence (active ↔ passive). TOEIC has no such written task.
   'sentence-rewrite': {
     key: 'sentence-rewrite',
     family: 'skill-drill',

@@ -1,10 +1,11 @@
-// Đăng nhập Dev zone: mật khẩu nằm ở biến môi trường DEV_ZONE_PASSWORD, phiên là một
-// cookie ký bằng HMAC, nhớ 30 ngày để khỏi nhập lại. Cookie httpOnly chứ không phải
-// localStorage: server phải tự xác thực được người gọi API ghi theme, mà một cờ ở
-// localStorage thì ai cũng tự đặt được — còn cookie này chỉ server mới ký ra. Không React, không Next — chỉ node:crypto, nên test được thẳng.
+// Dev zone sign-in: the password is in the DEV_ZONE_PASSWORD env var, the session
+// is an HMAC-signed cookie kept for 30 days. An httpOnly cookie, not
+// localStorage: the server must authenticate whoever calls the theme API, anyone
+// can set a localStorage flag, and only the server can sign this cookie. No
+// React, no Next, only node:crypto, so it can be tested directly.
 //
-// Khoá ký chính là mật khẩu: đổi mật khẩu là mọi phiên cũ hết hiệu lực. Token chứa giờ
-// hết hạn, nên cookie lộ ra cũng chỉ dùng được tới lúc đó.
+// The signing key is the password itself: changing it ends every old session. The
+// token carries its expiry, so a leaked cookie only works until then.
 
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
@@ -14,10 +15,10 @@ export const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const digest = (value) => createHash('sha256').update(String(value)).digest();
 const sign = (secret, exp) => createHmac('sha256', secret).update(`dev-zone:${exp}`).digest('hex');
 
-// So sánh thời gian không đổi: băm trước để hai bên luôn dài bằng nhau.
+// Constant-time comparison: hash first so both sides always have equal length.
 const same = (a, b) => timingSafeEqual(digest(a), digest(b));
 
-/** Đúng mật khẩu không. Chưa cấu hình mật khẩu thì KHÔNG BAO GIỜ đúng (đóng cửa). */
+/** Is the password correct? With no password configured it NEVER is (closed). */
 export function passwordMatches(secret, given) {
   return Boolean(secret) && typeof given === 'string' && given.length > 0 && same(secret, given);
 }

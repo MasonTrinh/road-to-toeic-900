@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Nối project với Vercel, đẩy biến môi trường từ .env.local lên, rồi deploy.
+# Links the project to Vercel, pushes env vars from .env.local, then deploys.
 #
-#   vercel login          (chạy một lần, mở trình duyệt)
+#   vercel login          (once, opens the browser)
 #   bash scripts/setup-vercel.sh
 #
-# Chạy lại được nhiều lần: biến nào đã có sẵn trên Vercel thì bỏ qua, không nhân đôi.
+# Safe to run again: variables already on Vercel are not added twice.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -29,7 +29,7 @@ fi
 
 echo "→ Đăng nhập với: $(vercel whoami)"
 
-# --- 1. Nối thư mục này với project trên Vercel ---
+# --- 1. Link this folder to the Vercel project ---
 if [ ! -f .vercel/project.json ]; then
   echo "→ Nối project…"
   vercel link --yes
@@ -37,9 +37,9 @@ else
   echo "→ Đã nối sẵn với project trên Vercel"
 fi
 
-# --- 2. Đẩy từng biến lên cả 3 môi trường ---
-# Bỏ qua dòng trống và dòng chú thích. Giá trị lấy nguyên sau dấu = đầu tiên,
-# để những giá trị có chứa dấu = (như appId) không bị cắt.
+# --- 2. Push each variable to all 3 environments ---
+# Skips blank and comment lines. The value is everything after the first =, so
+# values containing = (such as appId) are not cut.
 existing=$(vercel env ls 2>/dev/null || true)
 
 while IFS= read -r line; do

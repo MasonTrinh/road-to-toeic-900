@@ -1,7 +1,7 @@
 'use client';
 
-// Nạp một buổi học một lần ở layout rồi chia cho mọi màn con qua context.
-// Nếu để từng màn tự gọi Firestore thì mỗi lần điều hướng lại tải lại nội dung.
+// Loads a lesson once in the layout and shares it with child screens via context.
+// If each screen queried Firestore itself, every navigation would reload it.
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { fetchDay } from './api';
@@ -27,7 +27,7 @@ export function DayProvider({ slug, children }) {
   return <DayContext.Provider value={state}>{children}</DayContext.Provider>;
 }
 
-/** Trả về buổi học đang mở. `null` khi đang tải hoặc không tìm thấy. */
+/** Returns `{ day, loading, error }`; `day` is null while loading or if not found. */
 export function useDay() {
   const ctx = useContext(DayContext);
   if (!ctx) throw new Error('useDay phải nằm trong <DayProvider>');

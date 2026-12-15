@@ -11,7 +11,8 @@ for reusable UI and TOEIC classifications.
 | `progress/` | Progress: localStorage, Firestore, and the rules for merging two copies |
 | `vocabulary/` | Flashcards, the lookup table, and the filters behind both |
 | `game/` | Vocabulary practice, matching, puzzles and quiz modes |
-| `listening/` | Listening sets — three panels, because dictation, class-notes and multiple-choice follow different rules |
+| `listening/` | Listening sets: multiple-choice and dictation |
+| `questions/` | Shared question practice screen, cards and question grouping |
 | `exercises/` | Grammar, reading and sentence rewriting |
 | `exam/` | Exam selection, timed runs, grading and review |
 | `customer/`, `leaderboard/` | Preferences, score calculation and rankings |
@@ -19,6 +20,7 @@ for reusable UI and TOEIC classifications.
 | `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
 | `navigation/`, `dev/` | Navigation and site event controls |
 | `theory/` | Theory blocks, one renderer per block type |
+| `kit/` | The local-only `/kit` UI catalogue |
 
 Use `services/` for Firebase access. The architecture test checks client SDK imports
 and allows only `isConfigured` from `services/firebase.js` outside services.

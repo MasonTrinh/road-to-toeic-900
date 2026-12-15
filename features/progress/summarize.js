@@ -2,20 +2,20 @@
 
 import { countExercises, countQuestions } from '@/features/lesson/stats';
 
-/** Số câu đã làm đúng trong các bộ — chỉ đếm id của đúng những bộ đó. */
+/** Number of questions answered correctly in these sets, counting only their ids. */
 const countCorrectIn = (sets, answers) =>
   sets.reduce((n, set) => n + set.questions.filter((q) => answers[q.id]?.correct).length, 0);
 
-/** Đếm tiến độ để hiện ở trang chủ và màn tổng quan. */
+/** Progress counts for the home page and the lesson overview. */
 export function summarize(progress, day) {
-  // Tiến độ là một kho phẳng của cả người học, nên đếm theo id của ĐÚNG những từ trong buổi này.
+  // Progress is one flat store for the learner, so count by the ids of THIS lesson's words.
   const known = day.vocabulary.filter((w) => progress.vocab?.[w.id] === 'known').length;
   const starred = day.vocabulary.filter((w) => progress.star?.[w.id]).length;
   const total = day.vocabulary.length;
   const listenTotal = countQuestions(day);
-  // Câu nghe và câu trắc nghiệm ngữ pháp cùng lưu ở `progress.listen` (cùng
-  // dạng picked/correct/tries), nên phải đếm theo id của từng loại — đếm cả
-  // ngăn thì thanh Luyện nghe ăn luôn cả câu ngữ pháp.
+  // Listening and exercise choice questions are both stored in `progress.listen` (same
+  // picked/correct/tries shape), so count by each kind's ids: counting the whole bucket
+  // would add exercise questions to the listening bar.
   const listenDone = countCorrectIn(day.listening, progress.listen || {});
   const drillTotal = countExercises(day);
   const drillDone = countCorrectIn(day.exercises, progress.listen || {});

@@ -1,29 +1,29 @@
 'use client';
 
-// Đọc nội dung (bài học và đề thi) từ Firestore. Trả về dữ liệu THÔ — lắp ráp
-// thành bài học, lọc đề hợp lệ là việc của features/, không phải của đây.
+// Reads content (lessons and tests) from Firestore. Returns RAW data: assembling
+// lessons and filtering valid tests is the job of features/, not of this file.
 //
-// Nội dung CHỈ có ở Firestore: không bundle trong app, không nằm trong git, vì
-// bundle sẽ phơi đáp án, lời thoại và đề cho bất kỳ ai tải JS về. Chưa cấu hình
-// Firebase hoặc mất mạng thì các hàm dưới trả về rỗng.
+// Content exists ONLY in Firestore: not bundled in the app, not in git, because a bundle
+// would expose answers, transcripts and tests to anyone who downloads the JS. Without
+// Firebase config the functions below return empty; on read errors too, except fetchExamDocs, which throws.
 
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { db } from './firebase';
 import { paths } from './paths';
 
 /**
- * Các tài liệu thô của một buổi: `{ day, <collection>: data, … }`, hoặc null nếu
- * không có. Chỉ nhận những collection nằm trong \`allowed\`.
+ * The raw documents of one lesson: `{ day, <collection>: data, … }`, or null if
+ * there are none. Only collections listed in \`allowed\` are taken.
  */
-// Đọc `bundles/<slug>` — cả buổi trong MỘT doc, một lần đọc. Chưa có bundle (chưa push bằng bản
-// mới) thì rơi về bản cũ `days/<slug>` + `collections/*`.
+// Reads `bundles/<slug>`: the whole lesson in ONE doc, one read. Without a bundle (not yet pushed
+// by the new version) it falls back to the old `days/<slug>` + `collections/*`.
 export async function fetchDayFiles(slug, allowed) {
   const store = db();
   if (!store) return null;
   try {
     const bundle = await getDoc(doc(store, ...paths.bundle(slug)));
     if (bundle.exists()) {
-      // builtAt / sourceHash là dấu vết nguồn, không phải một collection.
+      // builtAt / sourceHash are build provenance, not a collection.
       const { builtAt, sourceHash, ...files } = bundle.data();
       return Object.fromEntries(Object.entries(files).filter(([name]) => name === 'day' || allowed.includes(name)));
     }
@@ -42,7 +42,7 @@ export async function fetchDayFiles(slug, allowed) {
   }
 }
 
-/** Siêu dữ liệu của mọi buổi (không kèm nội dung) — đủ để dựng cây điều hướng. */
+/** Metadata of every lesson (no content), enough to build the navigation tree. */
 export async function listDayMeta() {
   const store = db();
   if (!store) return [];
@@ -55,7 +55,7 @@ export async function listDayMeta() {
   }
 }
 
-/** Mọi tài liệu đề thi thô. Ném lỗi nếu đọc hỏng, để bên gọi tự quyết. */
+/** All raw test documents. Throws if the read fails, so the caller decides. */
 export async function fetchExamDocs() {
   const store = db();
   if (!store) return [];

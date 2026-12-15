@@ -5,10 +5,10 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 
 /**
- * Vùng đang tải: skeleton cho người nhìn, một câu cho trình đọc màn hình.
+ * Loading area: a skeleton for sighted users, a sentence for screen readers.
  *
- * `role="status"` + `aria-busy` để người dùng screen reader biết trang đang
- * chờ — skeleton là hình ảnh thuần, với họ nó im lặng hoàn toàn.
+ * `role="status"` + `aria-busy` tell screen reader users the page is waiting; a
+ * skeleton is purely visual and silent to them.
  */
 export function LoadingBlock({ label, children }) {
   const t = useTranslation();

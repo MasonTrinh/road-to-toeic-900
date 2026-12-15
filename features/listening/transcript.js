@@ -1,11 +1,10 @@
-// Lời thoại có hai dạng: một câu (bài chép chính tả), hoặc các phương án A-D
-// (bài trắc nghiệm, audio đọc đúng các câu đó). Part 2 còn có thêm `Q` — câu
-// hỏi audio đọc trước ba phương án. Màn hình không nên phải biết mình đang cầm
-// dạng nào.
+// A transcript is either one string (dictation) or options A–D (multiple choice,
+// the audio reads exactly those). Part 2 adds `Q`, the question read before three
+// options. Screens should not need to know which form they hold.
 
 import { CHOICES } from './rules';
 
-/** Đưa cả hai dạng về một chuỗi đọc được. */
+/** Turn either form into one readable string. */
 export function transcriptText(transcript) {
   if (!transcript) return '';
   if (typeof transcript === 'string') return transcript;
@@ -16,6 +15,6 @@ export function transcriptText(transcript) {
   return transcript.Q ? `${transcript.Q}   ${options}` : options;
 }
 
-/** Lời thoại của riêng một phương án, cho màn trắc nghiệm. */
+/** The text of one option, for the multiple-choice screen. */
 export const choiceText = (transcript, letter) =>
   (typeof transcript === 'object' && transcript?.[letter]) || null;

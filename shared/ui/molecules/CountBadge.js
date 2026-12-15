@@ -4,8 +4,8 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 
 /**
- * Nhãn "xong / đang làm / chưa bắt đầu" tính từ hai con số.
- * Trước đây mỗi màn tự viết lại chuỗi if này, và mỗi chỗ lại chọn tone khác nhau.
+ * "complete / in progress / not started" badge from two numbers.
+ * Screens used to repeat this if chain, each picking different tones.
  */
 export function CountBadge({ done, total, emptyLabel = 'none yet', startLabel = 'start' }) {
   const t = useTranslation();

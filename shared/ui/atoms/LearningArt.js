@@ -1,4 +1,4 @@
-/** Minh hoạ cùng nét vẽ và bảng màu với bộ trò chơi, dùng cho các thẻ học. */
+/** Illustrations for the learning cards, all in one drawing style. */
 export function LearningArt({ kind = 'book', className = '' }) {
   return <svg className={`learning-art ${className}`} viewBox="0 0 180 140" fill="none" aria-hidden="true">
     <circle cx="90" cy="70" r="54" fill="currentColor" opacity=".09" />

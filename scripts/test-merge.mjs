@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Test luật gộp tiến độ (features/progress/merge.js) — chỗ dễ mất dữ liệu nhất trong app.
+// Tests the progress merge rules (features/progress/merge.js), where data is easiest to lose.
 //   npm run test:merge
 
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ const OLD = '2026-09-01T00:00:00.000Z';
 const NEW = '2026-09-02T00:00:00.000Z';
 const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
 
-// 1. Hợp nhất id chỉ có ở một bên — kịch bản 2 máy học 2 phần khác nhau
+// 1. Union of ids present on one side only: two devices studying different parts
 {
   const laptop  = { ...base, vocab:{ 'd1-v01':'known' }, updatedAt: NEW };
   const desktop = { ...base, vocab:{ 'd1-v02':'known' }, updatedAt: OLD };
@@ -18,7 +18,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ union: máy cũ hơn không đè mất máy mới');
 }
 
-// 2. Cùng id, bản mới hơn thắng
+// 2. Same id, the newer copy wins
 {
   const a = { ...base, vocab:{ 'd1-v01':'unknown' }, updatedAt: NEW };
   const b = { ...base, vocab:{ 'd1-v01':'known'   }, updatedAt: OLD };
@@ -26,7 +26,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ conflict: bản updatedAt mới hơn thắng');
 }
 
-// 3. listen: correct dính, tries lấy max
+// 3. listen: correct sticks, tries takes the max
 {
   const a = { ...base, listen:{ q:{ picked:'A', correct:true,  tries:3 } }, updatedAt: OLD };
   const b = { ...base, listen:{ q:{ picked:'B', correct:false, tries:1 } }, updatedAt: NEW };
@@ -37,7 +37,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ listen: correct dính, tries=max, picked theo bản mới');
 }
 
-// 5. bia mộ: reset ở bản mới hơn phải xóa được ở bản cũ
+// 5. Tombstone: a newer reset must delete the value in the older copy
 {
   const cloud = { ...base, vocab:{ 'd1-v01':'known', 'd1-v02':'known' }, updatedAt: OLD };
   const reset = { ...base, vocab:{ 'd1-v01':null,    'd1-v02':null    }, updatedAt: NEW };
@@ -47,7 +47,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ tombstone: reset truyền được sang máy khác');
 }
 
-// 6. bia mộ cũ KHÔNG xóa cái vừa học lại
+// 6. An old tombstone does NOT delete what was relearned since
 {
   const reset = { ...base, vocab:{ 'd1-v01':null }, updatedAt: OLD };
   const again = { ...base, vocab:{ 'd1-v01':'known' }, updatedAt: NEW };
@@ -55,7 +55,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ tombstone cũ không đè lên lần học lại');
 }
 
-// 8. gộp với bản rỗng (tài khoản Google lần đầu) — giữ nguyên tất cả
+// 8. Merge with an empty copy (first time on a Google account): keep everything
 {
   const local = { ...base, vocab:{ 'd1-v01':'known' }, listen:{ q:{picked:'A',correct:true,tries:1} }, updatedAt: NEW };
   const m = mergeDay(local, { vocab:{}, listen:{}, dictation:{} });
@@ -64,7 +64,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ gộp vào tài khoản trống: không mất gì');
 }
 
-// 9. đối xứng — đổi thứ tự tham số cho kết quả như nhau
+// 9. Symmetry: swapping the arguments gives the same result
 {
   const a = { ...base, vocab:{x:'known'}, listen:{q:{picked:'A',correct:true,tries:2}}, updatedAt: NEW };
   const b = { ...base, vocab:{y:'unknown'}, listen:{q:{picked:'B',correct:false,tries:5}}, updatedAt: OLD };
@@ -72,7 +72,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ đối xứng: mergeDay(a,b) === mergeDay(b,a)');
 }
 
-// 10. sao KHÔNG dính: gỡ sao ở máy này thì máy kia cũng phải mất sao
+// 10. Stars do NOT stick: unstarring on one device must unstar on the other
 {
   const cu  = { ...base, star:{ 'd1-v01':true  }, updatedAt: OLD };
   const moi = { ...base, star:{ 'd1-v01':false }, updatedAt: NEW };
@@ -81,7 +81,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ star: bỏ sao truyền được sang máy khác');
 }
 
-// 11. sao độc lập với known/unknown — đúng cái ca dùng: nhớ nghĩa rồi vẫn gắn sao
+// 11. Stars are independent of known/unknown: the use case is knowing a word but still starring it
 {
   const a = { ...base, vocab:{ 'd1-v01':'known' }, star:{ 'd1-v01':true }, updatedAt: NEW };
   const b = { ...base, vocab:{ 'd1-v01':'known' }, updatedAt: OLD };
@@ -91,7 +91,7 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ star sống độc lập với trạng thái đã biết');
 }
 
-// 12. bản cũ không có bucket star (dữ liệu ghi trước khi có tính năng)
+// 12. Old copy without a star bucket (written before the feature existed)
 {
   const cu = { vocab:{ 'd1-v01':'known' }, listen:{}, dictation:{}, updatedAt: OLD };
   const moi = { ...base, star:{ 'd1-v01':true }, updatedAt: NEW };
@@ -101,9 +101,9 @@ const base = { vocab:{}, star:{}, listen:{}, dictation:{} };
   console.log('✓ doc cũ chưa có bucket star vẫn gộp được');
 }
 
-// --- lượt thi: hợp hai tập, không lượt nào đè lượt nào -----------------------
-// Thi trên laptop rồi thi trên desktop thì phải còn CẢ HAI, kể cả khi bản kia
-// cũ hơn. Đây là chỗ mà luật "bản mới hơn thắng cả document" từng làm mất dữ liệu.
+// --- exam attempts: union of both sets, no attempt overwrites another ---------
+// An exam on the laptop and one on the desktop must BOTH survive, even when one copy is
+// older. A "newer document wins" rule would lose data here.
 {
   const laptop = {
     ...base,

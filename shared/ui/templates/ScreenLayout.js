@@ -1,8 +1,8 @@
 /**
- * Khung màn làm việc: đầu trang + thanh công cụ + thân + thanh dưới.
- * Trên máy tính cả trang đứng yên, chỉ thân lăn (styles/layouts.css).
+ * Working screen frame: header + toolbar + body + footer.
+ * On desktop the page stays still and only the body scrolls (styles/layouts.css).
  *
- * Thuần bố cục: không biết nội dung là câu hỏi hay gì khác.
+ * Layout only: it does not know whether the content is a question or anything else.
  */
 export function ScreenLayout({ header, toolbar, footer, rootRef, className = '', children }) {
   return (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Chỉ hiển thị đáp án sau khi nộp bài.
+// ExamQuestion reveals the answer: only for review after submitting.
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Passage } from '@/features/exercises/Passage';
@@ -50,15 +50,14 @@ export function ExamQuestion({ question, picked }) {
 }
 
 /**
- * Băng của phần Listening: phát đúng một đoạn, một lần, rồi báo `onEnded`.
+ * Listening audio: plays one clip once, then calls `onEnded`.
  *
- * Bên gọi đặt `key` theo đoạn băng, nên sang đoạn mới là component dựng lại
- * và tự phát. Không `controls`, không `loop`: phòng thi không có nút tua.
+ * The caller sets `key` per clip, so a new clip remounts the component and
+ * autoplays. No `controls`, no `loop`: an exam room has no seek button.
  *
- * Trình duyệt chặn tự phát khi trang chưa được bấm vào. Thường không xảy ra —
- * muốn vào màn này phải bấm "Thi" — nhưng nếu vẫn bị chặn thì hiện MỘT nút
- * "Bắt đầu phát". Đó là nút bắt đầu, không phải nút nghe lại: phát xong rồi
- * thì nút không bao giờ hiện lại.
+ * Browsers block autoplay until the page has been clicked. That is unlikely here
+ * (reaching this screen takes a click), but if it happens ONE "Start audio"
+ * button appears. It starts, it does not replay: once playback works it is gone.
  */
 export function Tape({ src, onEnded }) {
   const t = useTranslation();

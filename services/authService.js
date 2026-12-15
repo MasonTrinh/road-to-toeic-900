@@ -1,6 +1,6 @@
 'use client';
 
-// Đăng nhập — chỗ duy nhất của app nói chuyện với Firebase Auth.
+// Sign-in: the only place the app talks to Firebase Auth.
 
 import {
   onAuthStateChanged,
@@ -14,8 +14,9 @@ import {
 import { auth } from './firebase';
 
 /**
- * Lấy lại ID token ngay sau khi đăng nhập. Firestore rules đòi claim `email` (khách không
- * có), mà token cũ của phiên ẩn danh chưa có nó — ghi tiến độ lên ngay sẽ bị từ chối.
+ * Refreshes the ID token right after sign-in. Firestore rules require the `email`
+ * claim (guests have none) and the old anonymous token lacks it, so writing
+ * progress immediately would be refused.
  */
 async function refreshClaims(user) {
   try {
@@ -26,13 +27,14 @@ async function refreshClaims(user) {
 }
 
 /**
- * Theo dõi người dùng hiện tại.
+ * Watches the current user.
  *
- * Chưa ai đăng nhập thì tự đăng nhập ẩn danh — vào app là học được ngay, không
- * bắt tạo tài khoản. Tài khoản ẩn danh gắn với ĐÚNG trình duyệt này, nên muốn
- * học chung một tiến độ trên nhiều máy thì phải nâng cấp lên Google.
+ * With nobody signed in it signs in anonymously, so studying starts without an
+ * account. An anonymous account is tied to THIS browser, so sharing progress
+ * across devices needs an upgrade to Google.
  *
- * Trả về hàm hủy theo dõi. Gọi `cb(null)` khi chưa cấu hình Firebase.
+ * Returns the unsubscribe function. Calls `cb(null)` if Firebase is not
+ * configured or anonymous sign-in fails.
  */
 export function watchUser(cb) {
   const a = auth();
@@ -43,8 +45,8 @@ export function watchUser(cb) {
 
   return onAuthStateChanged(a, (user) => {
     if (user) return cb(user);
-    // Chưa có ai: tạo phiên ẩn danh. Thành công thì onAuthStateChanged tự bắn
-    // lại lần nữa với user mới, nên ở đây không cần gọi cb.
+    // Nobody yet: create an anonymous session. On success onAuthStateChanged
+    // fires again with the new user, so cb is not needed here.
     signInAnonymously(a).catch((e) => {
       console.warn('[firebase] đăng nhập ẩn danh lỗi:', e.message);
       cb(null);
@@ -53,15 +55,15 @@ export function watchUser(cb) {
 }
 
 /**
- * Đăng nhập Google. Hai đường đi, khác nhau ở chỗ uid có đổi hay không:
+ * Google sign-in. Two paths, differing in whether the uid changes:
  *
- *   'linked'   đang ẩn danh và tài khoản Google này CHƯA từng dùng app
- *              → nâng cấp phiên ẩn danh tại chỗ, uid GIỮ NGUYÊN.
+ *   'linked'   anonymous and this Google account has NEVER used the app
+ *              → the anonymous session is upgraded in place, uid KEPT.
  *
- *   'switched' đăng nhập vào UID của tài khoản Google đã có hoặc đăng nhập trực tiếp.
+ *   'switched' signed in to an existing Google account's uid, or directly.
  *
- * ProgressProvider theo dõi thay đổi phiên và gọi engine.sync để gộp tiến độ
- * khách ở máy với từng mục trong tài khoản.
+ * ProgressProvider watches the session change and calls engine.sync to merge the
+ * local guest progress with the account, entry by entry.
  */
 export async function signInWithGoogle() {
   const a = auth();
@@ -79,8 +81,8 @@ export async function signInWithGoogle() {
       const taken = e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use';
       if (!taken) throw e;
 
-      // Tài khoản Google đã tồn tại. Lấy credential ra từ chính lỗi đó rồi
-      // đăng nhập thẳng — không cần bật popup lần hai.
+      // The Google account already exists. Take the credential from the error and
+      // sign in directly, without a second popup.
       const credential = GoogleAuthProvider.credentialFromError(e);
       if (!credential) throw e;
       const cred = await signInWithCredential(a, credential);
@@ -94,7 +96,7 @@ export async function signInWithGoogle() {
   return { uid: cred.user.uid, kind: 'switched' };
 }
 
-/** Đăng xuất. watchUser sẽ tự dựng lại một phiên ẩn danh mới ngay sau đó. */
+/** Sign out. watchUser then creates a new anonymous session. */
 export async function signOutUser() {
   const a = auth();
   if (a) await signOut(a);

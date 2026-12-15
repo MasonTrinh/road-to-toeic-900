@@ -2,16 +2,16 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 
-// Dải chúc của sự kiện đang chạy, đặt ở đầu trang chủ.
+// Greeting banner of the active event, at the top of the home page.
 //
-// Tự quyết định có hiện hay không, thay vì bắt bên gọi kiểm tra sự kiện đang chạy:
-// trang chủ chỉ việc dựng nó ra, sự kiện nào không có lời chúc thì nó trả về
-// `null`. Thêm một sự kiện có lời chúc về sau là sửa đúng shared/lib/event.js.
+// It decides for itself whether to show, so callers do not check the event: the home
+// page just renders it, and events without a greeting get `null`. To add a greeting
+// later, edit only shared/lib/event.js.
 //
-// Ghép từ HTML thuần, không dùng component nào khác — nên là atom, nằm cạnh
-// Callout và Notice, chứ không phải molecule.
+// Plain HTML with no other components, so it is an atom next to Callout and Notice,
+// not a molecule.
 //
-// Không biết TOEIC là gì, không đọc tiến độ, không fetch — nên nó ở `shared/`.
+// Knows nothing about TOEIC, reads no progress, fetches nothing, so it is in `shared/`.
 
 import { greetingOf } from '@/shared/lib/event';
 import { useActiveEvent } from '@/shared/lib/EventProvider';

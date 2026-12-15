@@ -10,7 +10,7 @@ export async function POST(request) {
 
   const { password } = await request.json().catch(() => ({}));
   if (!passwordMatches(secret, password)) {
-    // Chậm lại một nhịp: đoán mật khẩu bằng máy sẽ không nhanh được.
+    // Delay a wrong answer to slow down password guessing.
     await new Promise((resolve) => setTimeout(resolve, 600));
     return NextResponse.json({ error: 'Wrong password.' }, { status: 401 });
   }

@@ -1,15 +1,15 @@
 'use client';
 
-// Khởi tạo Firebase phía client.
+// Client-side Firebase setup.
 //
-// Config này là PUBLIC, để lộ không sao — bảo mật nằm ở Firestore security rules
-// chứ không nằm ở apiKey. Xem firestore.rules.
+// This config is PUBLIC and safe to expose: security is in the Firestore security rules,
+// not in the apiKey. See firestore.rules.
 //
-// Chưa cấu hình Firebase thì app vẫn mở được: tiến độ ở localStorage, còn nội dung
-// bài học và đề thi (chỉ có trên Firestore) sẽ trống.
+// Without Firebase config the app still opens: progress is in localStorage, while lessons
+// and tests (only in Firestore) are empty.
 //
-// File này CHỈ khởi tạo client. Mọi nghiệp vụ gọi Firestore/Auth nằm ở các
-// *Service cùng thư mục — ngoài services/ không ai được import 'firebase/*'.
+// This file ONLY initialises the client. All Firestore/Auth logic is in the *Service files
+// in this folder; nothing outside services/ may import 'firebase/*'.
 
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';

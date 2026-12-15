@@ -4,8 +4,8 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
 
 /**
- * Nút. Mỗi màn chỉ nên có ĐÚNG MỘT variant="primary".
- * Có `href` thì render thành <Link>, còn lại là <button>.
+ * Button. Each screen should have exactly ONE variant="primary".
+ * With `href` it renders a <Link>, otherwise a <button>.
  */
 export function Button({ variant = 'default', size, as, href, className = '', children, ...props }) {
   const t = useTranslation();

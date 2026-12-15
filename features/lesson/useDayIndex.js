@@ -1,7 +1,7 @@
 'use client';
 
-// Danh sách buổi cho drawer. Tách khỏi useDayList (thứ tải nội dung đầy đủ cho
-// trang chủ) vì drawer chỉ cần tên buổi và buổi đó có gì.
+// Light lesson list (names and counts) for the drawer and the home page. Kept apart
+// from useDayList, which loads full lesson content.
 
 import { useEffect, useState } from 'react';
 import { fetchDayIndex } from './api';

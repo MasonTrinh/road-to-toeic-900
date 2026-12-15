@@ -1,21 +1,21 @@
 #!/usr/bin/env node
-// Sinh audio phần Nghe cho một đề thi, từ script có sẵn trong đề.
+// Generates the Listening audio of an exam paper from the script stored in it.
 //
-//   npm run voice-exam                       đề ets-full-1
-//   npm run voice-exam -- ets-full-2         đề khác
-//   npm run voice-exam -- --force            đọc lại cả file đã có
+//   npm run voice-exam                       paper ets-full-1
+//   npm run voice-exam -- ets-full-2         another paper
+//   npm run voice-exam -- --force            regenerate existing files too
 //
-// Đề ETS miễn phí có script mà không có băng, nên máy đọc lại script bằng giọng
-// có sẵn của macOS (`say`) — cùng cách với voice-vocab.mjs. Mỗi người nói trong
-// script có nhãn giọng (`M-Au` nam Úc, `W-Br` nữ Anh…) và được gán một giọng
-// riêng, để nghe ra ai đang nói như băng thật.
+// The free ETS test has a script but no recording, so macOS built-in voices (`say`)
+// read it, like voice-vocab.mjs --macos. Each speaker tag in the script (`M-Au`
+// Australian man, `W-Br` British woman…) maps to a voice, so you can tell who is
+// talking.
 //
-// Khoảng nghỉ của băng thật (`[8 seconds]` sau mỗi câu hỏi Part 3-4, 5 giây
-// sau mỗi câu Part 1-2) được giữ NGUYÊN trong file. Nhờ vậy đồng hồ phần Nghe
-// chỉ cần cộng độ dài các file là ra đúng nhịp đề thật.
+// The real tape's pauses (`[8 seconds]` after each Part 3-4 question, 5 seconds
+// after each Part 1-2 question) are kept in the files, so the Listening clock only
+// has to add up file lengths to get the real pacing.
 //
-// Ghi lại đường dẫn và độ dài từng file vào chính file đề (`audio`,
-// `audioSeconds`), rồi commit cả hai. Máy khác chỉ việc phát.
+// Each file's path and length (`audio`, `audioSeconds`) are written back into the
+// paper's JSON.
 
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-// --- cấu hình -----------------------------------------------------------------
+// --- config -------------------------------------------------------------------
 const FORM_ID = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'ets-full-1';
 const FORCE = process.argv.includes('--force');
 const FORM_FILE = `content/exam/${FORM_ID}.json`;
@@ -32,19 +32,19 @@ const AUDIO_DIR = `public/assets/exam/${FORM_ID}/audio`;
 const AUDIO_URL = `/assets/exam/${FORM_ID}/audio`;
 const TMP_DIR = `.cache/voice-${FORM_ID}`;
 
-// Nhãn giọng trong script ETS → giọng macOS.
+// Speaker tag in the ETS script → macOS voice.
 //
-// CHỈ dùng nhóm giọng Samantha / Daniel / Karen / Moira. Nhóm "Eloquence"
-// (Reed, Eddy, Shelley…) đọc rời từng chữ, nghe như máy đời cũ — bản đầu dùng
-// chúng cho 2/3 số chữ của đề và bị chê "tách nhau, không rõ ràng".
+// ONLY the Samantha / Daniel / Karen / Moira group. The "Eloquence" group (Reed,
+// Eddy, Shelley…) sounds like old synthesis, word by word; the first version used
+// it for 2/3 of the text and was called "choppy, unclear".
 //
-// Máy chỉ có MỘT giọng nam dùng được (Daniel), nên nam Úc và nam Canada đọc
-// chung. Không lẫn người nói: trong đề không bài nào có cả hai giọng nam này.
+// There is only ONE usable male voice (Daniel), so all male tags share it. In
+// ets-full-1 no talk has two men, but some Part 2 questions do (e.g. question 11).
 //
-// Tải giọng "Premium" trong System Settings → Accessibility → Spoken Content
-// rồi sửa tên ở đây là nghe tự nhiên hơn hẳn; chạy lại với --force.
+// Download "Premium" voices in System Settings → Accessibility → Spoken Content
+// and rename them here to sound much more natural; rerun with --force.
 const VOICES = {
-  N: 'Karen', // người dẫn — khác hẳn giọng hai người nữ trong hội thoại
+  N: 'Karen', // narrator, unlike the W-Am and W-Br voices
   'M-Am': 'Daniel',
   'M-Cn': 'Daniel',
   'M-Au': 'Daniel',
@@ -54,26 +54,26 @@ const VOICES = {
   'W-Br': 'Moira',
   'W-Au': 'Karen',
 };
-// Tốc độ đọc mục tiêu (từ/phút), ĐO từ audio thật của khoá học —
-// chỉ tính thời gian có tiếng, bỏ khoảng lặng:
-//   Part 2 (d5-ex1, 26 câu, có transcript):          155 từ/phút
-//   Part 3 (32-34, 35-37 của day-4, chép bằng whisper): 189 và 164 từ/phút
-// Để mặc định thì máy đọc Part 2 ở 193 từ/phút — nhanh hơn băng thật ~25%.
-// Part 3-4 lấy bài chậm nhất đo được.
+// Target speaking rate (words/minute), MEASURED on the course's real audio,
+// speech only, silence excluded:
+//   Part 2 (d5-ex1, 26 questions, with transcript):          155 wpm
+//   Part 3 (32-34, 35-37 of day-4, transcribed by whisper):  189 and 164 wpm
+// By default `say` reads Part 2 at 193 wpm, ~25% faster than the real tape.
+// Part 3-4 use the slowest measured talk.
 //
-// Làm chậm bằng `atempo` của ffmpeg (giữ cao độ), KHÔNG bằng cờ `-r` của
-// `say`: cờ đó nhảy theo nấc — đo được `-r 164` ra file dài đúng bằng khi để
-// mặc định, nên Part 3-4 không chậm đi chút nào.
+// Slowed with ffmpeg `atempo` (keeps pitch), NOT `say -r`: that flag moves in
+// steps (`-r 164` gave a file exactly as long as the default), so Part 3-4 did
+// not slow down at all.
 const WORDS_PER_MINUTE = { 1: 155, 2: 155, 3: 164, 4: 164 };
-const GAP_SECONDS = 0.5; // khoảng lặng giữa hai lượt nói
-const SAMPLE_RATE = 22050; // tần số gốc `say` xuất ra — nâng lên không thêm chi tiết nào
-// Độ to chuẩn cho giọng nói phát trên mạng (−16 LUFS, đỉnh −1,5 dBTP). Mỗi
-// giọng macOS to nhỏ khác nhau; không cân thì đoạn này nhỏ, đoạn kia gắt.
+const GAP_SECONDS = 0.5; // silence between two turns
+const SAMPLE_RATE = 22050; // native rate of `say` output; raising it adds no detail
+// Standard loudness for online speech (−16 LUFS, peak −1.5 dBTP). macOS voices
+// differ in volume; without this some clips are quiet and others harsh.
 const LOUDNESS = 'loudnorm=I=-16:TP=-1.5:LRA=11';
 const CONCURRENCY = 4;
 
 async function main() {
-  // Bước 1: đọc đề, gom mọi đoạn cần đọc (câu Part 1-2, bài Part 3-4).
+  // Step 1: read the paper, collect every clip (Part 1-2 questions, Part 3-4 talks).
   const form = JSON.parse(readFileSync(FORM_FILE, 'utf8'));
   const units = audioUnits(form);
   const missing = Object.keys(Object.fromEntries(units.flatMap((u) => u.owner.script.map((l) => [l.voice])))).filter(
@@ -84,7 +84,7 @@ async function main() {
   mkdirSync(AUDIO_DIR, { recursive: true });
   mkdirSync(TMP_DIR, { recursive: true });
 
-  // Bước 2: đọc từng đoạn ra mp3 (bỏ qua file đã có, trừ khi --force).
+  // Step 2: voice each clip to mp3 (skip existing files unless --force).
   let made = 0;
   await pool(units, CONCURRENCY, async (u) => {
     if (FORCE || !existsSync(u.file)) {
@@ -95,7 +95,7 @@ async function main() {
     u.owner.audioSeconds = await duration(u.file);
   });
 
-  // Bước 3: ghi đường dẫn + độ dài vào đề.
+  // Step 3: write path + length into the paper.
   writeFileSync(FORM_FILE, `${JSON.stringify(form, null, 2)}\n`);
   rmSync(TMP_DIR, { recursive: true, force: true });
 
@@ -104,7 +104,7 @@ async function main() {
   console.log(`  tổng phần Nghe: ${Math.floor(total / 60)} phút ${Math.round(total % 60)} giây`);
 }
 
-/** Câu Part 1-2 mỗi câu một file; bài Part 3-4 mỗi bài một file cho cả ba câu. */
+/** One file per Part 1-2 question; one per Part 3-4 talk for all three questions. */
 function audioUnits(form) {
   const units = [];
   for (const set of form.sets) {
@@ -115,13 +115,13 @@ function audioUnits(form) {
 }
 
 /**
- * Đọc từng lượt nói ra PCM, nối lại kèm khoảng lặng, rồi nén một lần ra mp3.
- * Nối ở dạng PCM thô chứ không qua bộ lọc concat của ffmpeg: khoảng lặng chỉ
- * là một đoạn byte 0, đúng tới từng mẫu, không lệch nhịp.
+ * Voices each turn to PCM, joins them with silences, then encodes one mp3.
+ * Joined as raw PCM rather than ffmpeg's concat filter: a silence is just a run
+ * of zero bytes, exact to the sample, with no drift.
  */
 async function speak(lines, file, name, rate) {
-  // Đọc ở tốc độ gốc, đo xem đoạn này đang nói bao nhiêu từ/phút, rồi giãn
-  // đúng phần có tiếng về `rate`. Khoảng nghỉ của đề không bị giãn theo.
+  // Voice at native speed, measure the words/minute, then stretch only the speech
+  // down to `rate`. The script's pauses are not stretched.
   const aiffs = [];
   let spoken = 0;
   for (const [i, l] of lines.entries()) {
@@ -131,7 +131,7 @@ async function speak(lines, file, name, rate) {
     spoken += await duration(aiff);
   }
   const words = lines.reduce((n, l) => n + (l.text.match(/[A-Za-z0-9’'-]+/g) || []).length, 0);
-  // Chỉ làm CHẬM, không bao giờ tăng tốc một đoạn vốn đã chậm hơn mục tiêu.
+  // Only ever SLOW down, never speed up a clip already slower than the target.
   const tempo = Math.min(1, rate / ((words / spoken) * 60));
 
   const chunks = [];
@@ -163,7 +163,7 @@ async function duration(file) {
 
 const silence = (seconds) => Buffer.alloc(Math.round(seconds * SAMPLE_RATE) * 2);
 
-/** Chạy `fn` cho mọi phần tử, tối đa `n` việc cùng lúc. */
+/** Runs `fn` over all items, at most `n` at once. */
 async function pool(items, n, fn) {
   let next = 0;
   const worker = async () => {

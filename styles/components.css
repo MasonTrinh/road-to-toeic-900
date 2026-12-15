@@ -1,6 +1,6 @@
 /* =============================================================================
-   COMPONENT — mỗi khối là một component, đặt tên theo vai trò.
-   Quy tắc: chỉ đọc semantic token. Không có giá trị px lẻ ngoài lưới 4/8.
+   COMPONENTS: each block is one component, named by role.
+   Rule: read semantic tokens only; spacing stays on the 4/8 grid.
    ========================================================================== */
 
 /* ---------------------------------------------------------------- layout */
@@ -35,7 +35,7 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-/* Khoảng cách giữa các section: đủ lớn để mắt biết đây là nhóm mới. */
+/* Gap between sections: big enough to read as a new group. */
 .section {
   margin-top: var(--space-7);
 }
@@ -97,10 +97,10 @@
   border-left-color: var(--warning);
   background: var(--warning-surface);
 }
-/* Dải chúc của sự kiện. Chỉ đọc token nên bảng màu của sự kiện đang chạy tự
-   lo phần màu — không có hex nào ở đây, và một sự kiện mới không phải thêm CSS.
-   Viền quanh chứ không phải viền trái như .callout: nó là một lời chúc đứng
-   riêng, không phải chú thích đi kèm đoạn nào. */
+/* Event greeting banner. Reads tokens only, so the running event's palette handles
+   the colors: no hex here, and a new event needs no new CSS.
+   A full border, not a left one like .callout: it is a standalone greeting,
+   not a note attached to some paragraph. */
 .event-greeting {
   display: flex;
   flex-direction: column;
@@ -136,8 +136,8 @@
   color: var(--text-subtle);
   line-height: var(--leading-snug);
 }
-/* Link nằm trong chữ mờ phải gạch chân sẵn: chỉ đổi màu thôi thì lọt thỏm,
-   không ai nhận ra là bấm được. */
+/* A link inside muted text is underlined already: color alone sinks in and
+   nobody sees that it is clickable. */
 .caption a {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -150,7 +150,7 @@
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  min-height: 40px; /* vùng chạm tối thiểu */
+  min-height: 40px; /* minimum touch target */
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -173,7 +173,7 @@
   cursor: not-allowed;
 }
 
-/* Chỉ MỘT nút chính trên mỗi màn. Còn lại phải nhẹ hơn nó. */
+/* Only ONE primary button per screen. Everything else must be lighter. */
 .btn-primary {
   background: var(--brand);
   border-color: var(--brand);
@@ -184,7 +184,7 @@
   background: var(--brand-hover);
   border-color: var(--brand-hover);
 }
-/* Nút phụ: nhấn bằng cách LÀM MỜ cái phụ, không phải tô đậm cái chính. */
+/* Secondary button: emphasis comes from FADING it, not from bolding the primary. */
 .btn-quiet {
   background: transparent;
   border-color: transparent;
@@ -209,8 +209,8 @@
   font-size: var(--text-xs);
 }
 
-/* Cụm nút. Khoảng cách nhỏ hơn --space-3 của hàng thường: nút trong cùng cụm
-   phải trông như một nhóm, tách khỏi thứ bên cạnh rõ hơn là tách khỏi nhau. */
+/* Button cluster. Gap smaller than a normal row's --space-3: buttons in a cluster
+   must read as a group, separated from neighbours more than from each other. */
 .btn-group {
   display: flex;
   align-items: center;
@@ -237,8 +237,8 @@
   font-size: var(--text-sm);
   transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
-/* Sao chưa bật để mờ hẳn: một bảng 50 từ mà cái nào cũng sáng thì nhìn như
-   nhau cả, mất luôn tác dụng đánh dấu. Bật rồi mới có màu và có nền. */
+/* An unset star is very faint: if all 50 words in a table glow they look alike
+   and marking is lost. Color and background appear only once set. */
 .star-toggle {
   font-size: var(--text-base);
   line-height: 1;
@@ -259,9 +259,9 @@
   color: var(--brand);
   border-color: var(--brand-border);
 }
-/* Nút loa khi đọc hỏng. Đổi cả màu lẫn biểu tượng (🔊 → ⚠️) chứ không chỉ đổi
-   màu: người phân biệt màu kém vẫn phải thấy là có chuyện. Lý do cụ thể nằm ở
-   thuộc tính title và aria-label. */
+/* Speaker button when playback fails. Both color and icon (speaker → !) change,
+   not only color: people with weak color vision must still see it. The reason is
+   in title and aria-label. */
 .icon-btn.is-error {
   color: var(--danger);
   border-color: color-mix(in srgb, var(--danger) 45%, transparent);
@@ -407,8 +407,8 @@
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);
 }
-/* Cột nội dung: title và meta là <span> nên PHẢI ép về block,
-   nếu không hai dòng dính liền nhau thành một cục. */
+/* Content column: title and meta are <span>s, so they MUST be made block,
+   or the two lines run together. */
 .nav-card .body {
   flex: 1;
   min-width: 0;
@@ -492,7 +492,7 @@
   }
 }
 
-/* Thanh tài khoản: tiến độ đang nằm ở đâu, và đổi được chỗ đó. */
+/* Account bar: where progress lives, and how to change that. */
 .account-menu {
   position: relative;
   display: flex;
@@ -547,7 +547,7 @@
   width: max-content;
   max-width: min(320px, 90vw);
 }
-/* Chật chỗ thì bỏ tên đi, còn avatar và nút. */
+/* Short on space: drop the name, keep avatar and button. */
 @media (max-width: 1100px) {
   .account-name {
     display: none;
@@ -618,9 +618,9 @@
   transform: rotateY(180deg);
   background: linear-gradient(165deg, var(--surface-raised), var(--surface-sunken));
 }
-/* Góc trên phải của cả hai mặt thẻ. Nằm ngoài luồng flex nên không đẩy chữ
-   xuống, và mặt sau tuy bị rotateY(180deg) nhưng sao vẫn hiện đúng góc phải
-   vì cả mặt thẻ quay cùng nhau. */
+/* Top-right corner of both card faces. Out of the flex flow so it does not push
+   text down; the back face is rotateY(180deg) but the star still shows top right
+   because the whole face turns. */
 .card-star {
   position: absolute;
   top: var(--space-3);
@@ -648,10 +648,10 @@
   font-size: var(--text-xs);
   color: var(--text-subtle);
 }
-/* UK và US mỗi giọng một dòng, không bao giờ ngắt bừa.
-   `.ipa-line` là display:contents nên cả hai dòng dùng CHUNG bộ cột của
-   .ipa-row — nhãn thẳng nhãn, phiên âm thẳng phiên âm, nút loa thẳng nút loa.
-   Gói theo dòng như vậy thì nút loa luôn dính với đúng phiên âm của nó. */
+/* UK and US on one line each, never wrapped randomly.
+   `.ipa-line` is display:contents so both lines SHARE the .ipa-row columns:
+   labels, transcriptions and speaker buttons all line up, and each speaker
+   button stays with its own transcription. */
 .ipa-row {
   display: grid;
   grid-template-columns: auto minmax(0, auto) auto;
@@ -706,7 +706,7 @@
   margin-top: var(--space-2);
   font-weight: var(--weight-normal);
 }
-/* Luôn 2 cột — 4 phương án thành lưới 2×2 cân đối, không bị 3+1 lệch hàng. */
+/* Two columns, so four choices make an even 2×2 (no 3+1); one column when narrow or stacked. */
 .options {
   display: grid;
   gap: var(--space-4);
@@ -739,7 +739,7 @@
     border-color var(--fast) var(--ease),
     background var(--fast) var(--ease);
 }
-/* Phương án bài nghe là câu dài nên giữ cỡ chữ đọc dài, không phóng to. */
+/* Stacked options hold long sentences: keep the reading size, do not enlarge. */
 .options-stacked .option {
   min-height: 60px;
   font-size: var(--text-sm);
@@ -821,9 +821,8 @@
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
   cursor: pointer;
-  /* Liệt kê đúng ba thuộc tính thật sự đổi, không dùng `all`: `all` bắt trình
-     duyệt theo dõi mọi thuộc tính, nên thêm một dòng CSS bất kỳ vào .step sau
-     này là tự dưng nó cũng được animate mà không ai định thế. */
+  /* List exactly the three properties that change, not `all`: `all` would also
+     animate any CSS line added to .step later without anyone intending it. */
   transition:
     background var(--fast) var(--ease),
     border-color var(--fast) var(--ease),
@@ -881,20 +880,20 @@
   min-width: 0;
 }
 
-/* Vùng bắt chuột cao 20px, rãnh nhìn thấy chỉ 6px vẽ ở giữa.
-   Bản cũ để cả phần tử cao 6px — ngắm trúng đã khó, kéo còn khó hơn, mà kéo
-   tới lui một đoạn mới là việc chính ở màn chép chính tả. */
+/* The pointer target is much taller than the visible 6px rail in its middle.
+   A 6px-tall element was hard to hit and harder to drag, and scrubbing back and
+   forth is the main action on the dictation screen. */
 .seek {
   position: relative;
   display: flex;
   align-items: center;
   height: 24px;
-  /* Thụt vào đúng bán kính núm lúc to nhất, để núm ở mốc 0 và mốc cuối vẫn
-     nằm trọn trong thanh thay vì thò ra đâm vào nút phát. */
+  /* Inset by the thumb radius at its largest, so at both ends the thumb stays
+     inside the bar instead of poking into the play button. */
   padding: 0 9px;
   cursor: pointer;
-  /* Bắt buộc cho kéo bằng ngón tay: không có nó thì trình duyệt cuộn trang
-     thay vì để mình kéo. */
+  /* Required for finger dragging: without it the browser scrolls the page
+     instead of letting you drag. */
   touch-action: none;
 }
 .seek-rail {
@@ -910,8 +909,8 @@
   border-radius: var(--radius-full);
   background: var(--brand);
 }
-/* Núm LUÔN hiện, không chỉ khi rê chuột: nó là thứ duy nhất nói cho người dùng
-   biết thanh này kéo được. Giấu đi thì lại quay về chỗ cũ. */
+/* The thumb is ALWAYS visible, not only on hover: it is the only sign that the
+   bar can be dragged. */
 .seek-thumb {
   position: absolute;
   top: 50%;
@@ -935,10 +934,10 @@
   box-shadow: 0 0 0 2px var(--surface), var(--ring);
 }
 
-/* Thời gian: đang ở đâu bên trái, tổng bài bên phải. Không có nó thì "chỗ lúc
-   nãy" là khái niệm mơ hồ, người học không có cách nào tự nhắc mình quay lại
-   đúng chỗ nào. tabular-nums để số không nhảy ngang khi giây đổi.
-   Thẳng hàng với hai đầu rãnh, nên cùng padding với .seek. */
+/* Time: current position left, total right. Without it "where I just was" is
+   vague and the learner cannot find the spot again. tabular-nums keeps digits
+   from jumping as seconds change.
+   Aligned with the rail ends, so the same padding as .seek. */
 .track-time {
   display: flex;
   justify-content: space-between;
@@ -947,13 +946,13 @@
   color: var(--text-subtle);
   font-variant-numeric: tabular-nums;
 }
-/* Số đang chạy là số người ta nhìn; tổng bài chỉ để đối chiếu. */
+/* The running number is what people watch; the total is only for reference. */
 .track-now {
   color: var(--text-muted);
   font-weight: var(--weight-medium);
 }
-/* Chọn tốc độ. Là <select> thật của trình duyệt: trên điện thoại nó mở bánh xe
-   chọn quen tay, và người dùng bàn phím có sẵn mũi tên lên xuống. */
+/* Speed picker. A real native <select>: phones open their familiar wheel and
+   keyboard users get arrow keys. */
 .rate-select {
   flex: 0 0 auto;
   min-height: 32px;
@@ -1041,15 +1040,15 @@ tbody tr:last-child td {
 tbody tr:hover {
   background: var(--bg-subtle);
 }
-/* Cột sao: hẹp nhất có thể, để nó không ăn chỗ của cột Nghĩa. */
+/* Star column: as narrow as possible so it takes no room from the Meaning column. */
 .col-star {
   width: 1%;
   padding-right: var(--space-2);
   text-align: center;
   color: var(--text-subtle);
 }
-/* Dòng gắn sao: một dải mảnh ở mép trái. Không tô nền cả dòng vì đụng với
-   nền hover có sẵn của bảng, mà chồng hai nền lên nhau thì chữ khó đọc. */
+/* Starred row: a thin strip on the left edge. The row is not filled because the
+   table already has a hover background, and two stacked make text hard to read. */
 tr.is-starred td:first-child {
   box-shadow: inset 3px 0 0 var(--warning);
 }
@@ -1164,7 +1163,7 @@ th {
   padding: var(--space-4);
 }
 
-/* ------------------------------------------------------ chép chính tả */
+/* ------------------------------------------------------ dictation */
 .dictation-row {
   display: flex;
   align-items: flex-start;
@@ -1172,11 +1171,11 @@ th {
   font-size: var(--text-base);
 }
 
-/* Ô gõ có gạch chân từng từ.
-   <textarea> không tô được từng chữ, nên chữ thật để trong suốt và lớp "gương"
-   phía dưới vẽ lại đúng nội dung đó. Hai lớp BẮT BUỘC cùng font, cùng padding,
-   cùng border và cùng kiểu xuống dòng — lệch một thứ là chữ chạy khỏi con trỏ.
-   Gương nằm trong luồng nên nó quyết định chiều cao: dòng dài thì ô tự cao lên. */
+/* Input with per-word underlines.
+   A <textarea> cannot style single words, so its text is transparent and a "mirror"
+   layer underneath redraws it. Both layers MUST share font, padding, border and
+   wrapping: any mismatch and the text drifts from the caret.
+   The mirror is in the flow so it sets the height: long lines grow the box. */
 .dictation-field {
   position: relative;
   flex: 1;
@@ -1223,7 +1222,7 @@ th {
   border-color: color-mix(in srgb, var(--success) 45%, transparent);
   background: var(--success-surface);
 }
-/* Gạch chân chứ không tô đỏ chữ: chữ vẫn phải đọc được để mà so với đáp án. */
+/* Underline, not red text: the text must stay readable to compare with the answer. */
 .dictation-bad {
   text-decoration: underline wavy var(--warning);
   text-underline-offset: 3px;
@@ -1250,8 +1249,8 @@ th {
   color: var(--warning);
 }
 
-/* Đáp án lộ dần. Từ đã mở hiện chữ thật, phần còn lại là dấu sao đúng bằng độ
-   dài từ — đủ để biết còn mấy từ và mỗi từ dài bao nhiêu, chưa đủ để chép lại. */
+/* Gradual answer reveal. Revealed words show as text, the rest as asterisks of the
+   same length: enough to know how many words and how long, not enough to copy. */
 .dictation-reveal {
   margin: 0;
   font-size: var(--text-sm);
@@ -1267,9 +1266,9 @@ th {
 }
 
 /* --------------------------------------------------------------- skeleton */
-/* Thay cho dòng chữ "đang tải": người học thấy ngay TRANG sắp có hình dạng
-   gì, và khi nội dung về thì nó thế chỗ đúng khối đó chứ không nhảy dựng lên.
-   Ô skeleton luôn cao đúng bằng thứ nó đại diện, nếu không thì vẫn giật. */
+/* Replaces a "loading" line: the learner sees the shape of the coming page, and
+   content drops into the same block instead of jumping.
+   A skeleton is as tall as what it stands for, otherwise it still jumps. */
 .skeleton {
   display: block;
   position: relative;
@@ -1292,16 +1291,16 @@ th {
   }
 }
 
-/* Không chỉ làm chậm animation mà TẮT HẲN: base.css ép mọi animation về
-   0.01ms, mà vệt sáng này lặp vô hạn — để nguyên thành ra nhấp nháy liên tục,
-   đúng thứ mà "giảm chuyển động" muốn tránh. */
+/* Not slowed but turned OFF: base.css forces every animation to 0.01ms, and this
+   sweep loops forever, so it would flicker nonstop, exactly what reduced motion
+   is meant to avoid. */
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after {
     display: none;
   }
 }
 
-/* Khối giả một thẻ điều hướng — trùng khớp .nav-card để không đổi chiều cao. */
+/* Placeholder for a nav card: matches .nav-card so the height does not change. */
 .nav-card-skeleton {
   pointer-events: none;
   box-shadow: none;
@@ -1311,10 +1310,10 @@ th {
   border-color: var(--border);
 }
 
-/* ------------------------------------------------------- drawer điều hướng */
-/* Màn rộng: ngăn kéo ĐẨY nội dung sang phải, không đè lên.
-   Màn hẹp: ẩn hẳn, mở ra thì trượt lên trên nội dung kèm lớp mờ.
-   Cùng một biến `is-open` cho cả hai, chỉ khác cách CSS hiểu nó. */
+/* ------------------------------------------------------- navigation drawer */
+/* Wide screens: the drawer PUSHES content right instead of covering it.
+   Narrow screens: hidden, and slides over the content with a scrim.
+   Both use the same `is-open`; only the CSS reads it differently. */
 .shell {
   min-height: 100vh;
 }
@@ -1437,8 +1436,8 @@ th {
 .nav-activities {
   list-style: none;
   margin: var(--space-1) 0 var(--space-2);
-  /* Đường kẻ dọc nối các mục con về đúng buổi của nó — nhìn là biết cái nào
-     thuộc buổi nào mà không cần thụt lề sâu thêm. */
+  /* The vertical line ties sub-items to their lesson, so ownership is clear
+     without deeper indentation. */
   padding: 0 0 0 var(--space-5);
   border-left: 1px solid var(--border);
   margin-left: var(--space-5);
@@ -1466,7 +1465,7 @@ th {
 }
 
 
-/* Màn rộng: ngăn kéo là một cột thật, không phải lớp phủ. */
+/* Wide screens: the drawer gets its own column, not an overlay. */
 @media (min-width: 1024px) {
   .drawer-scrim {
     display: none;
@@ -1479,10 +1478,8 @@ th {
   }
 }
 
-/* Nút đóng/mở ngăn kéo. Một hình dáng, hai chỗ đứng:
-   - mở: nằm trong đầu ngăn kéo, mũi tên « để thu vào
-   - đóng: dính vào mép trái màn hình, mũi tên » để bung ra
-   Không có thanh tiêu đề riêng nữa nên nó phải tự nổi lên trên nội dung. */
+/* Drawer close button, in the drawer head. The workspace bar button opens the drawer;
+   the floating variant below is not rendered anywhere. */
 .drawer-handle {
   display: grid;
   place-items: center;
@@ -1506,7 +1503,7 @@ th {
   border-color: var(--brand-border);
 }
 
-/* Lúc đóng: bám mép trái, ngang tầm mắt với tiêu đề trang. */
+/* Floating variant: a handle outside the drawer head, pinned top left. */
 .drawer-handle:not(.drawer-handle-in) {
   position: fixed;
   top: var(--space-4);
@@ -1515,7 +1512,7 @@ th {
   box-shadow: var(--shadow-sm);
 }
 
-/* Chừa chỗ cho nút nổi, không thì nó đè lên chữ đầu trang. */
+/* Overridden by the .app-shell padding in workspace.css. */
 .shell:not(.drawer-open) .app-shell {
   padding-top: var(--space-8);
 }
@@ -1524,8 +1521,8 @@ th {
 }
 
 /* ----------------------------------------------------------------- modal */
-/* Đáp án nằm thẳng trong trang thì nó chiếm chỗ, và chỉ cần còn đó lúc chuyển
-   câu là đập vào mắt. Đưa vào hộp thoại: xem xong đóng lại, trang sạch. */
+/* Answers shown inline take space and are still in view on the next question.
+   In a dialog: read, close, and the page is clean. */
 .modal-scrim {
   position: fixed;
   inset: 0;
@@ -1585,7 +1582,7 @@ th {
   }
 }
 
-/* Màn hẹp: hộp thoại trượt lên từ đáy, nút đóng nằm trong tầm ngón cái. */
+/* Narrow screens: the dialog slides up from the bottom, near the thumb. */
 @media (max-width: 640px) {
   .modal-scrim {
     align-items: flex-end;
@@ -1606,12 +1603,12 @@ th {
 }
 
 
-/* ---------------------------------------------------------- bảng xếp hạng */
-/* Thứ hạng phải ĐỌC ĐƯỢC BẰNG MẮT trước khi đọc bằng số. Càng lên cao thì hàng
-   càng nặng ký: avatar to hơn, điểm to hơn, viền huy chương, nền đậm hơn. Một
-   danh sách phẳng đều tăm tắp thì phải dò từng dòng mới biết ai hơn ai.
-   Mỗi hàng là một thẻ rời chứ không phải dòng trong bảng — để hàng top nở ra
-   được mà không xô lệch hàng dưới. */
+/* ---------------------------------------------------------- leaderboard */
+/* Rank must be VISIBLE before the number is read. The higher, the heavier the row:
+   bigger avatar, bigger score, medal border, stronger background. A uniform list
+   has to be read line by line to see who is ahead.
+   Each row is a separate card, not a table row, so top rows can grow without
+   skewing the rows below. */
 .board {
   list-style: none;
   margin: 0;
@@ -1631,13 +1628,13 @@ th {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
-  /* Chặn dải nền tràn ra ngoài góc bo. */
+  /* Keeps the bar fill inside the rounded corners. */
   overflow: hidden;
   isolation: isolate;
 }
 
-/* Dải chạy sau lưng, dài theo điểm so với người dẫn đầu. Con số nói CHÍNH XÁC
-   bao nhiêu, dải nói CÁCH BIỆT bao xa — không phải trừ nhẩm trong đầu. */
+/* Bar behind the row, as long as the score relative to the leader. The number says
+   EXACTLY how much, the bar says HOW BIG the gap is, no mental subtraction. */
 .board-bar {
   position: absolute;
   inset: 0 auto 0 0;
@@ -1678,8 +1675,8 @@ th {
   min-width: 0;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  /* Tên dài thì cắt chứ không xuống dòng — hàng giữ đúng một dòng để mắt quét
-     cột điểm bên phải cho thẳng. */
+  /* Long names are cut, not wrapped: each row stays one line so the score column
+     scans straight. */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1705,7 +1702,7 @@ th {
   color: var(--text-muted);
 }
 
-/* --- ba hạng đầu: nở ra --- */
+/* --- top three: bigger --- */
 .board-row.is-top {
   padding: var(--space-3) var(--space-4);
 }
@@ -1724,7 +1721,7 @@ th {
   font-size: var(--text-xl);
 }
 
-/* Viền huy chương: 2px để nó là đường viền thật sự chứ không phải sợi chỉ. */
+/* Medal border: 2px so it reads as a border, not a hairline. */
 .board-row.is-top1,
 .board-row.is-top2,
 .board-row.is-top3 {
@@ -1740,7 +1737,7 @@ th {
   border-color: var(--medal-3);
 }
 
-/* Quán quân được thêm một nấc: avatar to nhất, điểm to nhất, nền ánh vàng. */
+/* The champion goes one step further: biggest avatar and score, gold tint. */
 .board-row.is-top1 {
   padding: var(--space-4);
   box-shadow: var(--shadow-sm);
@@ -1775,16 +1772,16 @@ th {
   );
 }
 
-/* Hàng của chính mình: viền thương hiệu nét đứt. Không tô đậm chữ — đậm lên là
-   nó tranh nhấn mạnh với người dẫn đầu, mà người dẫn đầu mới là nội dung chính
-   của bảng. Nét đứt đủ để mắt tìm ra mình mà không cướp spotlight. */
+/* Your own row: dashed brand border. Text is not bolded, which would compete with
+   the leader, and the leader is the board's main content. The dashes are enough to
+   find yourself without stealing the spotlight. */
 .board-row.is-me {
   border-style: dashed;
   border-color: var(--brand);
 }
 
-/* ====================================================== PHÒNG THI ======== */
-/* Chỉ đọc token, không có hex nào — nên bảng màu sự kiện đang chạy tự lo màu. */
+/* ====================================================== EXAM ROOM ======== */
+/* Tokens only, no hex, so the running event palette handles the colors. */
 
 .exam-group-title {
   font-size: var(--text-sm);
@@ -1816,11 +1813,9 @@ th {
   flex-wrap: wrap;
 }
 
-/* --- thanh trạng thái lúc đang thi --- */
-/* Dính trên đỉnh: đồng hồ là thứ người thi liếc liên tục, cuộn xuống câu dài
-   mà mất đồng hồ thì phải cuộn ngược lên để xem còn bao lâu. */
-/* Không cần `sticky` nữa: cả màn thi không cuộn, chỉ khối câu hỏi cuộn bên
-   trong nó, nên thanh giờ luôn nằm nguyên chỗ. */
+/* --- status bar during the test --- */
+/* The clock must always be in view. No `sticky` needed: the exam screen does not
+   scroll, only the question block does, so the bar stays put. */
 .exam-bar {
   display: flex;
   gap: var(--space-4);
@@ -1837,17 +1832,16 @@ th {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
-/* Ba mươi giây cuối đổi màu. Đổi MÀU chứ không nhấp nháy: nhấp nháy ở đúng lúc
-   căng nhất chỉ làm người ta cuống, mà còn vi phạm giảm chuyển động. */
+/* The last thirty seconds change color. COLOR, not blinking: blinking at the
+   tensest moment only flusters people and breaks reduced motion. */
 .exam-clock.is-low {
   color: var(--danger);
 }
 
-/* MỘT MÀN HÌNH, không cuộn trang. Đang tính giờ mà phải cuộn mới thấy ô chọn
-   câu thì ô đó vô dụng: người thi cần thấy cùng lúc còn bao lâu, còn câu nào
-   trống, và câu đang làm.
-   `dvh` chứ không phải `vh`: trên điện thoại thanh địa chỉ co vào giãn ra, dùng
-   `vh` thì đáy màn bị thanh đó ăn mất và nút Câu sau nằm ngoài tầm với. */
+/* ONE SCREEN, no page scroll. A question picker you must scroll to during a timed
+   test is useless: time left, blank questions and the current one must be seen together.
+   `dvh`, not `vh`: on phones the address bar shrinks and grows, and with `vh` it eats
+   the bottom of the screen and puts the Next button out of reach. */
 .exam-run {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -1864,8 +1858,8 @@ th {
   gap: var(--space-3);
   min-height: 0;
 }
-/* Khối câu hỏi tự cuộn BÊN TRONG nó. Bài đọc Part 7 dài hơn màn hình, nhưng
-   cuộn cả trang thì mất thanh giờ và ô chọn câu. */
+/* The question block scrolls INSIDE itself. A Part 7 passage is longer than the
+   screen, but scrolling the page would lose the timer and the question picker. */
 .exam-main {
   min-height: 0;
   overflow: auto;
@@ -1896,7 +1890,7 @@ th {
   padding: var(--space-4);
   background: var(--surface-sunken);
   border-radius: var(--radius-md);
-  /* Bài đọc dài thì cuộn trong khung, để khối phương án không bị đẩy khuất. */
+  /* A long passage scrolls in its box so the options are not pushed out of view. */
   max-height: 44vh;
   overflow: auto;
 }
@@ -1906,13 +1900,13 @@ th {
   background: var(--photo-bg);
   border-radius: var(--radius-sm);
 }
-/* Bộ nhiều đoạn (e-mail + bảng + biểu mẫu) xếp ảnh nối nhau, có khe để thấy
-   đâu là chỗ hết đoạn này sang đoạn kia. */
+/* Multi-passage sets (e-mail + table + form) stack their images, with a gap to
+   show where one passage ends and the next starts. */
 .exam-passage img + img {
   margin-top: var(--space-3);
 }
-/* Hình minh hoạ Part 3-4 (bảng giá, lịch, bản đồ): nhỏ, giữ nguyên tỉ lệ, đủ
-   đọc chữ trong bảng mà không chiếm chỗ của câu hỏi. */
+/* Part 3-4 graphic (price list, schedule, map): small, original ratio, readable
+   without taking room from the question. */
 .exam-graphic {
   align-self: flex-start;
   width: 100%;
@@ -1937,8 +1931,8 @@ th {
   align-items: baseline;
   text-align: left;
   width: 100%;
-  /* 44px chứ không phải 40px tối thiểu của repo: đây là thứ bấm liên tục dưới
-     sức ép thời gian, bấm trượt là mất câu. */
+  /* Above the repo's 40px minimum (workspace.css raises it to 48px): pressed
+     constantly under time pressure, and a miss costs the question. */
   min-height: 44px;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
@@ -1960,7 +1954,7 @@ th {
   border-color: var(--brand);
   background: var(--brand-surface);
 }
-/* Chữ cái phương án: ô vuông cố định để bốn dòng thẳng hàng dù chữ dài ngắn. */
+/* Option letter: fixed width so the rows line up whatever the text length. */
 .exam-option-letter {
   flex: 0 0 auto;
   width: 24px;
@@ -1977,7 +1971,7 @@ th {
   justify-content: flex-end;
 }
 
-/* --- kết quả --- */
+/* --- result --- */
 .exam-score {
   display: flex;
   flex-direction: column;
@@ -2044,22 +2038,22 @@ th {
   width: 100%;
 }
 
-/* --- màn hẹp: xếp dọc, vẫn gói trong một màn hình --- */
+/* --- narrow screens: stacked, still within one screen --- */
 @media (max-width: 900px) {
   .exam-run {
     grid-template-columns: minmax(0, 1fr);
-    /* bốn hàng: thanh giờ · ô chọn câu · câu hỏi (co giãn) · nút bấm */
+    /* four rows: timer bar · question picker · question (flexible) · buttons */
     grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
-  /* Ô chọn câu lên trên câu hỏi, nút bấm xuống dưới cùng — ngón cái với tới
-     được, và không phải cuộn để bấm Câu sau. */
+  /* Picker above the question, buttons at the bottom: within thumb reach, and no
+     scrolling to press Next. */
   .exam-side {
     display: contents;
   }
   .palette {
     grid-row: 2;
-    /* Dải ngang cuộn được, cao tối đa hai hàng ô: chiếm quá nữa thì không còn
-       chỗ cho chính câu hỏi. */
+    /* Overridden in exam-workspace.css, which makes the picker a one-row sideways
+       strip so it does not crowd out the question. */
     max-height: 128px;
   }
   .exam-main {
@@ -2094,7 +2088,7 @@ th {
   }
 }
 
-/* --- đề thi: một đề gồm hai phần --- */
+/* --- test card: one test has two sections --- */
 .paper {
   display: flex;
   flex-direction: column;
@@ -2134,7 +2128,7 @@ th {
   border-top: 1px dashed var(--border);
 }
 
-/* --- ô chọn câu --- */
+/* --- question picker --- */
 .palette {
   display: flex;
   flex-direction: column;
@@ -2143,8 +2137,8 @@ th {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
-  /* Cột trái cao bằng màn hình; lưới 100 ô của đề đầy đủ thì tự cuộn trong
-     khung này chứ không đẩy nút bấm xuống dưới đáy. */
+  /* The left column is screen height; the 100 cells of a full section scroll inside
+     this box instead of pushing the buttons off the bottom. */
   min-height: 0;
   overflow: auto;
 }
@@ -2156,9 +2150,9 @@ th {
 }
 .palette-grid {
   display: grid;
-  /* Ô cố định chứ không co giãn: lưới số mà mỗi ô một cỡ thì đếm câu bằng mắt
-     rất mệt, và ô hẹp thì bấm trượt. 40px là mức tối thiểu repo đặt cho vùng
-     bấm, giữ nguyên cả trên cột hẹp. */
+  /* Fixed cells, not flexible: a number grid with uneven cells is tiring to count,
+     and narrow cells are easy to miss. 40px is the repo's minimum tap target
+     (workspace.css raises the cells to 44px). */
   grid-template-columns: repeat(auto-fill, 40px);
   gap: var(--space-2);
   justify-content: start;
@@ -2177,8 +2171,8 @@ th {
 .palette-cell:hover:not(:disabled) {
   border-color: var(--border-strong);
 }
-/* Đã chọn đáp án: tô nền. Khác với "đang ở câu này" — một cái là tiến độ, một
-   cái là vị trí, và người thi cần đọc được cả hai cùng lúc. */
+/* Answered: filled. Different from "current question": one is progress, the other
+   position, and the test taker must read both at once. */
 .palette-cell.is-picked {
   background: var(--brand-surface);
   border-color: var(--brand-border);
@@ -2194,7 +2188,7 @@ th {
   opacity: 0.75;
 }
 
-/* --- kết quả theo phần --- */
+/* --- result by section --- */
 .exam-sections {
   display: flex;
   flex-direction: column;
@@ -2224,8 +2218,6 @@ th {
   }
 }
 
-/* Lưới đề: hai cột trên màn rộng. Mỗi đề là một thẻ ngắn, nên xếp một cột thì
-   phải cuộn nhiều mà hai phần ba bề ngang bỏ trống. */
 .paper-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));

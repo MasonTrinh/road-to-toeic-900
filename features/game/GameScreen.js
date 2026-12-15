@@ -28,16 +28,16 @@ function warmGame(id) {
   void load().catch(() => {});
 }
 
-/** Game của MỘT buổi: tra tiến độ trong kho chung bằng ID từ. */
+/** Games for ONE lesson: progress is looked up in the shared store by word ID. */
 export function GameScreen({ slug, day }) {
   const { ready, progress, setVocab, setStar } = useProgress();
   return <VocabularyGames day={day} ready={ready} progress={progress} setVocab={setVocab} setStar={setStar} />;
 }
 
 /**
- * Bộ game từ vựng cho một mảng từ bất kỳ (`day.vocabulary`) — của một buổi, hoặc xuyên
- * nhiều buổi (xem features/vocabulary/VocabularyBookScreen). Tiến độ và hai hàm ghi do
- * bên gọi đưa vào, dùng chung ID từ ở cả hai chế độ.
+ * The vocabulary games for any word list (`day.vocabulary`): one lesson's, or across
+ * lessons (see features/vocabulary/VocabularyBookScreen). The caller passes progress and
+ * the two write functions; both modes use the same word IDs.
  */
 export function VocabularyGames({ day, ready, progress, setVocab, setStar, subtitle, onExit }) {
   const t = useTranslation();

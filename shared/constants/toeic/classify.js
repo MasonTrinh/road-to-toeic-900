@@ -1,11 +1,11 @@
-// Một bộ bài (set) trong app thuộc loại nào? Hai họ:
+// What kind is a set in the app? Two families:
 //
-//   family 'toeic-part'   đúng một Part 1–7 của đề thật   (xem parts.js)
-//   family 'practice'     bài tập tự luyện, không phải Part  (xem practiceTypes.js)
+//   family 'toeic-part'   exactly one Part 1–7 of the real test   (see parts.js)
+//   family 'practice'     self-practice, not a Part               (see practiceTypes.js)
 //
-// Dữ liệu có thể nói thẳng bằng trường `type` ('part-3', 'grammar-drill'…); không
-// có thì suy từ `part`, `mode`, `kind`. Suy không ra thì trả 'unknown' chứ KHÔNG
-// đoán — để test bắt được chỗ dữ liệu còn thiếu.
+// Data may say so with `type` ('part-3', 'grammar-drill'…); otherwise it is derived
+// from `part`, `mode`, `kind`, `code`. If that fails the result is 'unknown', NOT a
+// guess, so tests can catch incomplete data.
 
 import { PRACTICE_TYPES } from './practiceTypes.js';
 import { TOEIC_PARTS, getPart } from './parts.js';
@@ -18,14 +18,14 @@ const partResult = (part, extra = {}) => ({
 const practiceResult = (key, extra = {}) => ({ family: FAMILY.PRACTICE, type: key, part: null, section: null, ...extra });
 
 /**
- * @param {object} set  bộ nghe (`listening`) hoặc bộ bài tập (`exercises`)
- * @param {'listening'|'exercises'} collection  bộ nằm ở collection nào
+ * @param {object} set  a `listening` set or an `exercises` set
+ * @param {'listening'|'exercises'} collection  which collection it is in
  * @returns {{ family: string, type: string, part: number|null, section: string|null, relatedPart?: number|null }}
  */
 export function classifySet(set, collection) {
   if (!set) return { family: FAMILY.UNKNOWN, type: 'unknown', part: null, section: null };
 
-  // 1) Dữ liệu tự khai: `type: 'part-5'` hoặc tên một practice type.
+  // 1) The data declares it: `type: 'part-5'` or a practice type name.
   if (typeof set.type === 'string') {
     const m = /^part-([1-7])$/.exec(set.type);
     if (m) return partResult(Number(m[1]));

@@ -1,9 +1,9 @@
 'use client';
 
-// Ai đang học — một chỗ duy nhất cho cả app.
+// Who is studying: one place for the whole app.
 //
-// Provider chứ không để mỗi màn tự lo: ai đang học là chuyện của cả app. Việc đồng bộ tiến độ
-// khi đăng nhập nằm ở features/progress/ProgressProvider, phản ứng theo uid ở đây.
+// A provider rather than per-screen state, because the signed-in user concerns the whole app.
+// Progress sync on sign-in lives in features/progress/ProgressProvider and reacts to the user here.
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { isConfigured } from '@/services/firebase';
@@ -14,12 +14,12 @@ import { isCancelled, messageFor } from './authErrors';
 const AuthContext = createContext(null);
 
 /**
- * Tên và ảnh của người đăng nhập.
+ * Name, photo and email of the signed-in user.
  *
- * Phải đọc từ `providerData`, KHÔNG phải từ `user.displayName`: app đăng nhập
- * bằng `linkWithPopup` lên phiên ẩn danh, mà Firebase không tự chép hồ sơ Google
- * lên cấp tài khoản. Nhìn `user.displayName` sẽ thấy null và tưởng Google không
- * trả tên về — thực ra tên nằm ở providerData[0].
+ * `user.displayName` alone is not enough, so fall back to `providerData`: the app signs in
+ * with `linkWithPopup` on top of an anonymous session, and Firebase does not copy the
+ * Google profile to the account. `user.displayName` is then null, which looks as if Google
+ * sent no name, but the name is in `providerData`.
  */
 function profileOf(user) {
   if (!user || user.isAnonymous) return { name: null, photo: null, email: null };
@@ -49,8 +49,8 @@ export function AuthProvider({ children }) {
     setBusy('in');
     setError(null);
     try {
-      // Tiến độ của khách (chỉ ở máy) được ProgressProvider đưa lên tài khoản ngay khi uid đổi —
-      // dù uid giữ nguyên ('linked') hay đổi sang tài khoản cũ ('switched').
+      // ProgressProvider syncs guest (local-only) progress to the account after sign-in,
+      // whether the uid stays the same ('linked') or changes ('switched').
       await signInWithGoogle();
     } catch (e) {
       if (!isCancelled(e)) setError(messageFor(e));
@@ -63,8 +63,8 @@ export function AuthProvider({ children }) {
     setBusy('out');
     setError(null);
     try {
-      // Xóa trước rồi mới đăng xuất: phiên ẩn danh mới dựng lên ngay sau đó
-      // không được thừa hưởng tiến độ của tài khoản vừa thoát.
+      // Clear before signing out: the new anonymous session created right after
+      // must not inherit the progress of the account just left.
       clearLocal();
       await signOutUser();
     } catch (e) {

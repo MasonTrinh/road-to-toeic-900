@@ -6,7 +6,7 @@ import { KitShell } from '@/features/kit/KitShell';
 
 export const metadata = { title: 'TOEIC 900 UI kit', robots: { index: false, follow: false } };
 
-// Khung riêng cho bộ kit: không menu bài học, không đăng nhập, không tiến độ.
+// The UI kit's own shell: no lesson menu, no sign-in, no progress.
 export default async function KitLayout({ children }) {
   const palette = paletteOf((await cookies()).get(PALETTE_COOKIE)?.value);
   return (

@@ -1,10 +1,10 @@
-/* Điểm vào duy nhất của style. Thứ tự import là có chủ đích:
-   token → sự kiện → base → component. Component chỉ đọc token, không định nghĩa
-   token; file sự kiện chỉ ghi đè bảng alias tier-2, đặt ngay sau tokens.css.
+/* The single entry point for styles. Import order is deliberate:
+   tokens → events → base → components. Components only read tokens and define
+   none; event files override the tier-2 aliases (and style their own scenery), right after tokens.css.
 
-   Mọi file sự kiện đều được nạp, kể cả sự kiện đang tắt: chúng chỉ khớp khi
-   <html data-event> mang đúng tên, nên file nằm đó cũng không làm gì cả. Nhờ
-   vậy bật lại một sự kiện cũ chỉ là chọn nó ở Dev zone, không phải sửa cả đây. */
+   Every event file is loaded, including inactive ones: they only match when
+   <html data-event> has their name, so otherwise they do nothing. Bringing an
+   old event back only means picking it in the Dev zone, not editing this file. */
 @import '../styles/tokens.css';
 @import '../styles/events/mid-autumn.css';
 @import '../styles/events/women-day.css';

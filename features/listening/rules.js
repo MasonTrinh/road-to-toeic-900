@@ -1,11 +1,11 @@
-// Luật của bài nghe: câu nào mở, bộ nào xong. Tách khỏi màn hình vì màn danh
-// sách và màn làm bài đều cần, và vì đây là chỗ dễ sai nhất khi thêm dạng bài.
+// Listening rules: which choices a set has, when it counts. Outside the screens
+// because list and exercise screens both need them, and new question types break here.
 
 export const CHOICES = ['A', 'B', 'C', 'D'];
 
 /**
- * Các phương án của một bộ. Part 1 và Part 3 có bốn (A–D), Part 2 chỉ có ba
- * (A–C) — bày ô D ra ở Part 2 là bày một phương án không tồn tại.
+ * A set's choices. Part 1 and Part 3 have four (A–D), Part 2 only three (A–C):
+ * showing D on Part 2 would offer an option that does not exist.
  */
 export const choicesOf = (set) => set?.choices || CHOICES;
 
@@ -13,12 +13,12 @@ export const choicesOf = (set) => set?.choices || CHOICES;
 export const usesDictation = (set, writing) => writing || (!set.hasKey && set.mode !== 'choice');
 
 /**
- * Bộ này có tranh đề bài không. Chỉ Part 1 là tả tranh; Part 2 hỏi-đáp và
- * Part 3 hội thoại không có tranh, nên không được hiện ô "chưa có ảnh".
- * Bộ cũ không khai `part` đều là Part 1.
+ * Whether the set has a prompt photo. Only Part 1 describes pictures; Part 2 (Q&A)
+ * and Part 3 (conversations) have none, so no "missing image" box there.
+ * Sets with no `part` count as Part 1.
  */
 export const hasPhoto = (set) => set?.showPhoto !== false && (set?.part || 1) === 1;
 
-/** Số câu đã trả lời đúng trong một bộ. */
+/** Number of correctly answered questions in a set. */
 export const countCorrect = (set, listen) =>
   set.questions.filter((q) => listen[q.id]?.correct).length;

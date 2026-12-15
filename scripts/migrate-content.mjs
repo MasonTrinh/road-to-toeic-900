@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Chuyển nội dung từ dạng cũ (content/<slug>/<collection>.json, item nằm trong mảng của buổi)
-// sang thư viện item + danh sách buổi. Chạy một lần, và dùng lại để "nhận" một buổi vừa import.
+// Converts content from the old shape (content/<slug>/<collection>.json, items inside
+// the lesson's arrays) to the item library plus lesson lists. Run once, and again to
+// "adopt" a freshly imported lesson.
 //
-//   node scripts/migrate-content.mjs --dry        kiểm tra, không ghi gì
-//   node scripts/migrate-content.mjs              chuyển mọi buổi chưa có content/days/<slug>.json
-//   node scripts/migrate-content.mjs day-30       chuyển một buổi
+//   node scripts/migrate-content.mjs --dry        check only, write nothing
+//   node scripts/migrate-content.mjs              every listed lesson without content/days/<slug>.json
+//   node scripts/migrate-content.mjs day-30       one lesson
 //
-// An toàn: với mỗi buổi, dựng lại từ thư viện + danh sách rồi SO SÁNH với file cũ; khác một chữ thì
-// dừng, không ghi. Buổi đã có manifest thì bỏ qua (không đè lên thứ bạn đã sắp xếp lại).
+// Safety: each lesson is rebuilt from library + lists and COMPARED with the old files
+// (voiceGeneration ignored); any other difference aborts before writing it. Lessons
+// that already have a manifest are skipped, so your reordering is not overwritten.
 
 import { existsSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -42,7 +44,7 @@ for (const slug of slugs) {
   const { collections: _c, ...info } = day;
   const manifest = { ...info, sections };
 
-  // Dựng lại từ đúng thứ sắp ghi ra và so với file cũ.
+  // Rebuild from exactly what will be written and compare with the old files.
   const lib = new Map(COLLECTIONS.map((c) => [c, new Map()]));
   for (const [file, data] of libraryFiles) for (const item of data.items) lib.get(data.collection).set(item.id, { item, file });
   const rebuilt = buildDayFiles(lib, manifest);

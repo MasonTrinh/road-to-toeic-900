@@ -1,6 +1,6 @@
 .word-pick { position:fixed; z-index:70; box-shadow:var(--shadow-lg); }
 
-/* Thẻ tra từ và khung chờ của nó dùng chung bố cục. */
+/* The word lookup card and its loading state share this layout. */
 .word-card, .word-card > .stack { display:flex; flex-direction:column; gap:14px; }
 .word-card p, .word-card blockquote { margin:0; line-height:1.6; }
 .word-head { display:flex; align-items:center; gap:10px; min-height:34px; }
@@ -14,7 +14,7 @@
 .word-example span { display:block; margin-top:4px; color:var(--text-muted); font-size:13px; }
 .word-actions { display:flex; gap:10px; }
 
-/* Sổ từ: ví dụ dưới nghĩa, nút xoá. Màn trống và dòng hoàn tác dùng chung (xem /kit). */
+/* Word book: example under the meaning, delete button. Empty state and undo bar are shared patterns (see /kit). */
 .vocab-example { display:block; max-width:44ch; }
 .vocab-actions { display:flex; gap:8px; justify-content:flex-end; }
 .empty-state { padding:40px 20px; text-align:center; border:2px dashed var(--border); border-radius:16px; }

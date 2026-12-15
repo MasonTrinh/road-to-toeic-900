@@ -20,7 +20,7 @@ export function CardsScreen({ slug, day }) {
   const [flipped, setFlipped] = useState(false);
   const [cursor, setCursor] = useState(0);
 
-  // Bộ thẻ của phiên này: từ nào chưa đánh dấu "known" thì còn phải học.
+  // This session's deck: words not marked "known" are still to learn.
   const deck = useMemo(
     () => notKnownYet(day.vocabulary, state.vocab),
     [day.vocabulary, state.vocab],
@@ -35,7 +35,7 @@ export function CardsScreen({ slug, day }) {
     (status) => {
       if (!card) return;
       setFlipped(false);
-      // Đánh dấu "known" thì thẻ biến khỏi deck, giữ nguyên cursor là đã sang thẻ kế tiếp.
+      // Marking "known" removes the card, so keeping the cursor already shows the next one.
       setVocab(card.id, status);
       if (status !== 'known') setCursor((c) => c + 1);
     },
@@ -46,7 +46,7 @@ export function CardsScreen({ slug, day }) {
     if (card) setStar(card.id, !state.star[card.id]);
   }, [card, state.star, setStar]);
 
-  // Phím tắt — kéo chuột trên máy tính rất khó chịu.
+  // Keyboard shortcuts: dragging with a mouse on desktop is tiring.
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.closest?.('input, textarea, select, button, a, [contenteditable="true"]')) return;

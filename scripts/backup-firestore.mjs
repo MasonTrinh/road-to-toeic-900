@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Sao lưu toàn bộ Firestore + thư mục content/ về máy, trước khi đổi cấu trúc dữ liệu.
+// Backs up all of Firestore plus the content/ folder to this machine, before changing the data structure.
 //
-//   node scripts/backup-firestore.mjs            → .cache/backup-<ngày>/ (firestore.json + content/)
+//   node scripts/backup-firestore.mjs            → .cache/backup-<date>/ (firestore.json + content/)
 //
-// content/ không nằm trong git (tài liệu có bản quyền), nên đây là bản sao duy nhất ngoài Firestore.
-// Cần service account key ở .cache/firebase-admin.json (xem push-content.mjs).
+// content/ is not in git (copyrighted material), so this is the only copy besides Firestore.
+// Needs a service account key at .cache/firebase-admin.json (see push-content.mjs).
 
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -20,7 +20,7 @@ const store = getFirestore();
 const out = path.join(ROOT, '.cache', `backup-${new Date().toISOString().slice(0, 10)}`);
 mkdirSync(out, { recursive: true });
 
-/** Chạy song song, tối đa `n` việc một lúc. */
+/** Runs in parallel, at most `n` at a time. */
 async function pool(items, n, fn) {
   const results = new Array(items.length);
   let next = 0;
@@ -30,7 +30,7 @@ async function pool(items, n, fn) {
   return results;
 }
 
-/** Đọc một document cùng mọi collection con của nó, đệ quy. */
+/** Reads a document and all its subcollections, recursively. */
 async function dump(ref) {
   const [snap, subs] = await Promise.all([ref.get(), ref.listCollections()]);
   const node = { data: snap.exists ? snap.data() : null, collections: {} };
@@ -43,7 +43,7 @@ async function dumpCollection(col) {
   return Object.fromEntries(refs.map((r, i) => [r.id, nodes[i]]));
 }
 
-// content/ trước: không nằm trong git nên đây là bản sao duy nhất ngoài Firestore.
+// content/ first: it is not in git, so this is the only copy besides Firestore.
 if (existsSync(path.join(ROOT, 'content'))) {
   cpSync(path.join(ROOT, 'content'), path.join(out, 'content'), { recursive: true });
   console.log('  content/ đã chép');

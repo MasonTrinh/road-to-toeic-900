@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Test cách tính điểm xếp hạng (features/leaderboard/score.js).
+// Tests leaderboard scoring (features/leaderboard/score.js).
 //   npm run test:score
 
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { scoreOfProgress as scoreOfDay, displayNameOf } from '../features/leader
 
 const empty = { vocab: {}, star: {}, listen: {}, dictation: {} };
 
-// 1. Đếm đúng hai nguồn điểm
+// 1. Counts both score sources
 {
   const day = {
     ...empty,
@@ -18,25 +18,25 @@ const empty = { vocab: {}, star: {}, listen: {}, dictation: {} };
   console.log('✓ đếm từ đã thuộc + câu nghe đúng');
 }
 
-// 2. Chỉ 'known' mới tính. 'unknown' và null là chưa thuộc, không phải trừ điểm.
+// 2. Only 'known' counts. 'unknown' and null mean not learned, not a penalty.
 {
   assert.equal(scoreOfDay({ ...empty, vocab: { a: 'unknown', b: null, c: 'known' } }), 1);
   console.log("✓ chỉ 'known' được tính, 'unknown' và null thì không");
 }
 
-// 3. Sao đánh dấu KHÔNG phải điểm — nó là công cụ của người học, không phải thành tích
+// 3. Stars are NOT points: they are a study tool, not an achievement
 {
   assert.equal(scoreOfDay({ ...empty, star: { a: true, b: true } }), 0);
   console.log('✓ gắn sao không đẻ ra điểm');
 }
 
-// 4. Bài chép chưa tính điểm — chưa có khái niệm "xong"
+// 4. Dictation scores nothing yet: there is no notion of "done"
 {
   assert.equal(scoreOfDay({ ...empty, dictation: { x: ['abc'] } }), 0);
   console.log('✓ bài chép chưa vào điểm');
 }
 
-// 5. Doc thiếu bucket (ghi từ bản cũ trước khi có tính năng) không làm vỡ
+// 5. A doc missing buckets (written before the feature existed) does not break it
 {
   assert.equal(scoreOfDay({ vocab: { a: 'known' } }), 1);
   assert.equal(scoreOfDay({}), 0);
@@ -44,7 +44,7 @@ const empty = { vocab: {}, star: {}, listen: {}, dictation: {} };
   console.log('✓ doc thiếu bucket hoặc rỗng vẫn tính được');
 }
 
-// 6. Tên hiển thị: có tên thì dùng tên, không thì lấy phần trước @
+// 6. Display name: the name if present, else the part before @
 {
   assert.equal(displayNameOf({ name: 'Minh Hoàng Trịnh' }), 'Minh Hoàng Trịnh');
   assert.equal(displayNameOf({ name: '   ', email: 'abc@gmail.com' }), 'abc');

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Test phòng thi: luật (features/exam/rules.js + buildExam.js) và chính các đề
-// trong content/exam/.
+// Exam room test: the rules (features/exam/rules.js + buildExam.js) and the papers
+// in content/exam/ themselves.
 //   npm run test:exam
 
 import assert from 'node:assert/strict';
@@ -14,18 +14,18 @@ const forms = readdirSync('content/exam')
   .map((f) => JSON.parse(readFileSync(`content/exam/${f}`, 'utf8')));
 const onDisk = await mediaChecker();
 
-// --- 1. Cấu trúc đề thật: 200 câu, 7 Part, Listening 100 + Reading 100 -------
+// --- 1. Real test structure: 200 questions, 7 Parts, Listening 100 + Reading 100
 {
   assert.deepEqual(PARTS.map((p) => p.questions), [6, 25, 39, 30, 30, 16, 54]);
   const sum = (kind) => PARTS.filter((p) => p.section === kind).reduce((n, p) => n + p.questions, 0);
   assert.equal(sum('listening'), 100);
   assert.equal(sum('reading'), 100);
-  // 75 phút cho 100 câu đọc
+  // 75 minutes for 100 reading questions
   assert.equal(READING_SECONDS_PER_QUESTION * 100, 75 * 60);
   console.log('✓ cấu trúc đề: 7 Part, 100 câu nghe + 100 câu đọc');
 }
 
-// --- 2. Từng đề trong content/exam là một đề trọn vẹn ------------------------
+// --- 2. Every paper in content/exam is a complete test ------------------------
 assert.ok(forms.length > 0, 'content/exam chưa có đề nào');
 for (const form of forms) {
   const qs = formQuestions(form);
@@ -58,7 +58,7 @@ for (const form of forms) {
     if (q.part === 5) assert.ok(q.stem?.includes('___'), `${tag} câu ${q.no}: Part 5 phải có chỗ trống`);
   }
 
-  // Part 3 có 13 bài, Part 4 có 10 bài, mỗi bài 3 câu chung một audio.
+  // Part 3 has 13 talks, Part 4 has 10; each has 3 questions sharing one audio.
   for (const [part, talks] of [[3, 13], [4, 10]]) {
     const units = tapeOf(qs.filter((q) => q.part === part));
     assert.equal(units.length, talks, `${tag}: Part ${part} có ${units.length} bài`);
@@ -67,7 +67,7 @@ for (const form of forms) {
   console.log(`✓ ${tag}: 200 câu, đủ 7 Part, đủ audio / tranh / đoạn văn trên đĩa`);
 }
 
-// --- 3. Hai đề không bao giờ chung câu --------------------------------------
+// --- 3. Two papers never share a question ------------------------------------
 {
   const ids = forms.flatMap((f) => formQuestions(f).map((q) => q.id));
   assert.equal(new Set(ids).size, ids.length, 'có câu trùng id giữa các đề');
@@ -76,7 +76,7 @@ for (const form of forms) {
   console.log(`✓ ${forms.length} đề, không đề nào chung câu, không trùng số đề`);
 }
 
-// --- 4. Dựng lượt thi cả đề: Listening rồi Reading --------------------------
+// --- 4. Full exam run: Listening then Reading --------------------------------
 {
   const form = forms[0];
   const paper = buildPaper(form);
@@ -85,12 +85,12 @@ for (const form of forms) {
   assert.equal(paper.total, 200);
   assert.equal(paper.sections[1].seconds, 75 * 60);
 
-  // Giờ Listening = đúng độ dài băng
+  // Listening time = exactly the tape length
   const tape = tapeOf(paper.sections[0].questions);
   assert.equal(tape.length, 31 + 13 + 10, 'băng: 31 câu Part 1-2 + 23 bài Part 3-4');
   assert.equal(paper.sections[0].seconds, Math.ceil(tape.reduce((n, u) => n + u.seconds, 0)));
 
-  // Tóm tắt cho màn chọn đề khớp với lượt thi thật
+  // The picker summary matches the real exam run
   const sum = paperSummary(form);
   assert.equal(sum.total, 200);
   assert.equal(sum.seconds, paper.seconds);
@@ -98,7 +98,7 @@ for (const form of forms) {
   console.log(`✓ thi cả đề: Listening ${paper.sections[0].seconds}s theo băng, Reading 75 phút`);
 }
 
-// --- 5. Thi riêng một Part ----------------------------------------------------
+// --- 5. A single Part ---------------------------------------------------------
 {
   const form = forms[0];
   const p3 = buildPaper(form, 3);
@@ -115,7 +115,7 @@ for (const form of forms) {
   console.log('✓ thi riêng Part: đúng câu, đúng luật của Part');
 }
 
-// --- 6. Lượt thi lưu đủ để "Thi lại" và chấm theo Part -----------------------
+// --- 6. A saved attempt has enough to retake and to score by Part ------------
 {
   const form = forms[0];
   const a = newAttempt(buildPaper(form, 5), 'Test');

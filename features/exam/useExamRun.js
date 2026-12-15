@@ -1,15 +1,16 @@
 'use client';
 
-// Trạng thái MỘT lượt thi đang chạy.
+// State of ONE exam run in progress.
 //
-// Một đề có HAI CHẶNG — Listening rồi Reading — và hai chặng có luật khác
-// nhau, nên không gộp thành một đồng hồ duy nhất:
-//   - Listening chạy theo BĂNG: audio phát nối liền từ đầu tới cuối, người thi
-//     không điều khiển nhịp. Hết băng là sang Reading.
-//   - Reading 75 phút riêng, tự chia giờ. Hết giờ là nộp.
+// A full test has TWO SECTIONS, Listening then Reading, with different rules, so
+// they do not share one clock:
+//   - Listening follows the TAPE: clips play back to back and the test taker does
+//     not control the pace. When the tape ends the section ends.
+//   - Reading has its own time (45 s per question, 75 minutes for a full test),
+//     self-paced. Time up means submit.
 //
-// Tách khỏi màn hình vì đây là chỗ dễ sai nhất: đồng hồ phải chạy tiếp khi đổi
-// câu, phải tự chuyển chặng, và không được chạy lại từ đầu mỗi lần render.
+// Kept out of the screen because this is the easiest part to get wrong: the clock
+// must keep running across questions, switch sections itself and not restart on render.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { tapeOf } from './buildExam';
@@ -17,11 +18,11 @@ import { questionGroups } from '../questions/groups';
 
 /**
  * @param paper  { sections: [{ kind, label, seconds, questions }] }
- * @param onDone gọi đúng một lần khi nộp cả đề, nhận mảng lựa chọn theo thứ tự
- *               câu của cả đề
+ * @param onDone called exactly once when the whole test is submitted, with the picks
+ *               in question order
  */
 export function useExamRun(paper, onDone) {
-  // Danh sách phẳng, kèm chặng của từng câu — màn hình chỉ cần một chỉ số.
+  // Flat list with each question's section, so the screen needs only one index.
   const flat = useMemo(
     () =>
       paper.sections.flatMap((s, si) =>
@@ -48,31 +49,31 @@ export function useExamRun(paper, onDone) {
   const section = paper.sections[sectionIndex];
   const last = sectionIndex === paper.sections.length - 1;
 
-  // Giữ bản mới nhất trong ref: đồng hồ nằm trong effect chạy mỗi khi đổi
-  // chặng, nên nó không đọc được state của lần render sau.
+  // Keep the latest picks in a ref: the clock effect only re-runs on section
+  // change, so it cannot read state from later renders.
   const pickedRef = useRef(picked);
   pickedRef.current = picked;
   const doneRef = useRef(false);
 
   const submit = useCallback(() => {
-    if (doneRef.current) return; // hết giờ và bấm nộp cùng lúc thì chỉ tính một
+    if (doneRef.current) return; // time-up and Submit at the same moment count once
     doneRef.current = true;
     setDone(true);
     onDone(pickedRef.current);
   }, [onDone]);
 
-  /** Sang chặng sau; đang ở chặng cuối thì nộp cả đề. */
+  /** Go to the next section; on the last one, submit the test. */
   const nextSection = useCallback(() => {
     if (last) return submit();
     setIndex(firstOf[sectionIndex + 1]);
   }, [last, submit, firstOf, sectionIndex]);
 
-  // BĂNG của chặng Listening: các đoạn audio theo thứ tự đề, phát nối nhau.
+  // The TAPE of the Listening section: audio clips in test order, played back to back.
   //
-  // Băng tách khỏi câu đang xem. Người thi được quay lại câu trước để sửa đáp
-  // án — phiếu trả lời nằm trên bàn — nhưng băng vẫn chạy tiếp, không dừng,
-  // không phát lại. Hết một đoạn thì màn hình nhảy tới câu đầu của đoạn sau,
-  // như loa đọc "Number 8" là ai cũng lật sang câu 8.
+  // The tape is independent of the question on screen. The test taker may go back
+  // to change an answer (the answer sheet is on the desk) but the tape keeps
+  // running, no pause, no replay. When a clip ends the screen jumps to the first
+  // question of the next one, as everyone turns to 8 on hearing "Number 8".
   const tape = useMemo(
     () => (section.kind === 'listening' ? tapeOf(section.questions) : []),
     [section],
@@ -82,19 +83,19 @@ export function useExamRun(paper, onDone) {
 
   const tapeEnded = useCallback(() => {
     const next = tapePos + 1;
-    if (next >= tape.length) return nextSection(); // hết băng là hết phần nghe
+    if (next >= tape.length) return nextSection(); // end of tape is end of Listening
     setTapePos(next);
     setIndex(firstOf[sectionIndex] + tape[next].from);
   }, [tapePos, tape, nextSection, firstOf, sectionIndex]);
 
-  // Đồng hồ của CHẶNG đang chạy. Đếm theo mốc thời gian thật chứ không trừ dần
-  // mỗi giây: tab bị ẩn thì trình duyệt bóp nhịp setInterval, trừ dần sẽ cho
-  // người thi thêm giờ.
+  // Clock of the running SECTION. It counts from a real timestamp, not by
+  // decrementing each second: hidden tabs throttle setInterval, which would give
+  // the test taker extra time.
   //
-  // Chặng Listening: đồng hồ chỉ để XEM. Nó dài đúng bằng băng, nhưng mỗi đoạn
-  // băng tải mất vài phần mười giây, cộng dồn 50 đoạn thì đồng hồ về 0 trước
-  // khi băng hết — cắt ngang khoảng nghỉ của câu cuối. Băng mới là thứ quyết
-  // định hết phần nghe (`tapeEnded`).
+  // Listening: the clock is DISPLAY ONLY. It is exactly as long as the tape, but
+  // each clip takes a moment to load, so over about 50 clips the clock hits 0
+  // before the tape ends and would cut off the last question's pause. The tape
+  // decides when Listening ends (`tapeEnded`).
   useEffect(() => {
     if (doneRef.current) return undefined;
     const current = paper.sections[sectionIndex];
@@ -108,8 +109,8 @@ export function useExamRun(paper, onDone) {
       }
     }, 250);
     return () => clearInterval(t);
-    // Chỉ chạy lại khi ĐỔI CHẶNG, không phải khi đổi câu — nếu không thì mỗi
-    // lần bấm "Câu sau" là đồng hồ được đặt lại từ đầu.
+    // Re-run only on SECTION change, not question change, or every "Next" click
+    // would reset the clock.
   }, [sectionIndex, paper.sections, nextSection]);
 
   const choose = useCallback(
@@ -123,19 +124,19 @@ export function useExamRun(paper, onDone) {
   );
 
   /**
-   * Đi tới câu khác, TRONG chặng đang thi.
+   * Go to another question WITHIN the current section.
    *
-   * Không bao giờ nhảy sang chặng khác. Handbook của ETS xếp việc đó vào hành
-   * vi vi phạm: "Referring to, looking through, or working on any test or test
-   * section when not authorized to do so".
+   * Never jumps to another section. The ETS handbook lists that as a violation:
+   * "Referring to, looking through, or working on any test or test section when
+   * not authorized to do so".
    *
-   * TRONG một chặng thì đi lại tự do, kể cả chặng Listening. Giống phòng thi
-   * thật: phiếu trả lời nằm trên bàn, muốn tô lại ô nào trong phần đang thi
-   * cũng được. Thứ không quay lại được là BĂNG, không phải tờ phiếu — băng
-   * chạy riêng, đi lại giữa các câu không làm nó dừng hay phát lại.
+   * Within a section movement is free, Listening included, as in a real exam: the
+   * answer sheet is on the desk, so any bubble of the current section can be
+   * changed. What cannot be rewound is the TAPE, not the sheet: the tape runs on
+   * its own, and moving between questions neither stops nor replays it.
    *
-   * Và chính ETS khuyên làm vậy ở phần Đọc: "if you do not know the answer to
-   * a question, come back to it later".
+   * ETS itself advises this for Reading: "if you do not know the answer to a
+   * question, come back to it later".
    */
   const go = useCallback(
     (to) => {
@@ -149,7 +150,7 @@ export function useExamRun(paper, onDone) {
 
   const inSection = index - firstOf[sectionIndex];
   const sectionTotal = section.questions.length;
-  // Phiếu có thể đang mở ở đoạn khác với băng đang chạy.
+  // The question on screen may be in a different clip from the one playing.
   const groups = useMemo(() => questionGroups(section.questions), [section]);
   const groupIndex = groups.findIndex(({ from, to }) => from <= inSection && inSection <= to);
   const { from, to, questions } = groups[groupIndex];
@@ -160,12 +161,12 @@ export function useExamRun(paper, onDone) {
     clipQuestions: questions,
     clipStart: firstOf[sectionIndex] + from,
     section,
-    /** Đoạn băng đang phát (chặng Listening), và báo khi nó phát xong. */
+    /** The clip playing (Listening section), and the callback for when it ends. */
     tape: tape[tapePos] ? { src: tape[tapePos].src, key: `${sectionIndex}-${tapePos}` } : null,
     tapeEnded,
-    /** Trạng thái từng câu TRONG chặng, cho ô chọn câu. */
-    // `no` là số câu IN TRONG ĐỀ (Part 3 bắt đầu từ 32), không đếm lại từ 1:
-    // loa đọc "Number 32" thì ô phải ghi 32. `at` là vị trí trong chặng.
+    /** Per-question state within the section, for the question picker. */
+    // `no` is the number PRINTED in the test (Part 3 starts at 32), not recounted
+    // from 1: the speaker says "Number 32". `at` is the position in the section.
     marks: section.questions.map((q, i) => ({
       no: q.no,
       at: i,
@@ -193,9 +194,9 @@ export function useExamRun(paper, onDone) {
 }
 
 /**
- * "02:34" — phút:giây, luôn hai chữ số để con số không nhảy qua nhảy lại.
- * Từ một tiếng trở lên thì "1:56:51": cả đề dài gần hai tiếng, "116:51" phải
- * nhẩm mới ra.
+ * "02:34": minutes:seconds, always two digits so the width does not jump.
+ * From one hour up it is "1:56:51": a full test is about two hours, and "116:51"
+ * needs mental arithmetic.
  */
 export function clock(s) {
   const pad = (n) => String(n).padStart(2, '0');

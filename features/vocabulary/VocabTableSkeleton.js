@@ -3,10 +3,10 @@
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 
-// Bề rộng từng cột: sao, số, từ, UK, US, nghĩa, trạng thái, nút loa.
+// Column widths: star, number, word, UK, US, meaning, status, speaker.
 const CELLS = [[44, 44], [16, 14], [110, 34], [90, 14], [90, 14], [150, 16], [68, 24], [44, 44]];
 
-/** Khung chờ của bảng từ: cùng thẻ bảng nên màn hẹp tự xếp như bảng thật. */
+/** Placeholder for the word table: same table classes, so narrow screens lay it out the same way. */
 export function VocabTableSkeleton({ rows }) {
   return (
     <LoadingBlock label="Loading words">

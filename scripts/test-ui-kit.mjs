@@ -1,4 +1,4 @@
-// Giữ giao diện đi theo bộ kit (docs/ui-kit.md, /kit).
+// Keeps the UI in step with the UI kit (docs/ui-kit.md, /kit).
 //   npm run test:ui-kit
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -9,14 +9,14 @@ const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 const filesIn = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true })
   .flatMap((e) => (e.isDirectory() ? filesIn(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
 
-// Hình trang trí: ghi trong tài liệu, không cần bày trên /kit.
+// Decorative art: listed in the doc, no need to show on /kit.
 const DECOR = ['EventGreeting', 'LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene'];
-// Ngoại lệ đã có lý do. Đừng thêm vào đây để né test.
+// Exceptions with a reason. Do not add here to dodge the test.
 const HEX_ALLOWED = [
-  'features/appearance/palettes.js', // chính là nơi khai bảng màu
-  'features/game/WordBlast.js', // tranh SVG của game
+  'features/appearance/palettes.js', // this is where the palettes are declared
+  'features/game/WordBlast.js', // the game's SVG art
 ];
-const RAW_BUTTON_ALLOWED = ['features/vocabulary/CopyUnknown.js']; // có từ trước bộ kit
+const RAW_BUTTON_ALLOWED = ['features/vocabulary/CopyUnknown.js']; // predates the kit
 
 const kit = read('features/kit/registry.js');
 const doc = read('docs/ui-kit.md');

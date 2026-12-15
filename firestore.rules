@@ -1,22 +1,22 @@
 rules_version = '2';
 
-// Bảo mật nằm ở đây, không nằm ở apiKey — apiKey của Firebase vốn là public.
+// Security lives here, not in the apiKey: a Firebase apiKey is public anyway.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // NỘI DUNG BÀI HỌC — ai mở app cũng đọc được, KHÔNG ai ghi được từ trình duyệt.
-    // Chỉ script push-content dùng service account (Admin SDK) mới ghi được;
-    // Admin SDK đi vòng qua rules nên không cần khai gì thêm ở đây.
+    // LESSON CONTENT: anyone using the app can read it, NOBODY can write it from a browser.
+    // Only server code with a service account can write (the push-content script; the Dev zone
+    // writes meta/theme). The Admin SDK bypasses rules, so nothing needs declaring here.
     //
-    // Lưu ý: tài liệu là của trung tâm. Rule đọc mở nghĩa là ai có URL app đều
-    // đọc được nội dung. Muốn kín thì đổi thành `allow read: if request.auth != null`
-    // và bỏ anonymous auth, bắt đăng nhập bằng Google.
+    // Note: the material belongs to the learning center. Open reads mean anyone with the app URL
+    // can read it. To close it, change to `allow read: if request.auth != null`,
+    // drop anonymous auth and require Google sign-in.
     match /meta/{doc} {
       allow read: if true;
       allow write: if false;
     }
-    // Bản đóng gói, danh sách buổi và item riêng: cùng luật với nội dung — ai đọc cũng được, chỉ
-    // script push-content (Admin SDK) ghi. App chỉ đọc `bundles`; phần còn lại để xem và truy vấn.
+    // Bundles, lesson lists and single items: same rule as content. Anyone reads, only the
+    // push-content script (Admin SDK) writes. The app reads `bundles`; the rest is for browsing and queries.
     match /{collection}/{id} {
       allow read: if collection in ['bundles', 'manifests', 'vocabulary', 'theory', 'listening', 'exercises', 'grammar', 'quiz'];
       allow write: if false;
@@ -31,30 +31,29 @@ service cloud.firestore {
       }
     }
 
-    // ĐỀ THI — cùng luật với nội dung bài học: ai cũng đọc, không ai ghi từ
-    // trình duyệt. Nằm NGANG HÀNG với /days chứ không nằm trong, vì đề thi
-    // không thuộc buổi học nào. Chỉ script push-exam (Admin SDK) ghi được.
+    // EXAMS: same rule as lesson content, anyone reads, nobody writes from a browser.
+    // They sit BESIDE /days, not inside it, because an exam belongs to no lesson.
+    // Only the push-exam script (Admin SDK) writes.
     //
-    // Mỗi document là MỘT đề trọn vẹn 200 câu. Nội dung là đề luyện thi ETS
-    // phát hành miễn phí — vẫn có bản quyền của ETS, nên giữ app ở chế độ
-    // riêng tư (xem README).
+    // Each document is ONE full 200-question test. The tests are copyrighted material
+    // (e.g. an ETS practice test), so keep the app private (see README).
     match /exam/{form} {
       allow read: if true;
       allow write: if false;
     }
 
-    // TIẾN ĐỘ HỌC — chỉ chính chủ uid đó đọc và ghi được, và chỉ khi đã đăng nhập thật
-    // (có email trong token). Khách (phiên ẩn danh) chỉ lưu tiến độ ở localStorage: mỗi
-    // trình duyệt đẻ một uid ẩn danh mới, doc ghi lên sẽ là rác không ai dùng lại.
-    // Người khác biết uid của bạn cũng không đọc được, vì phải đăng nhập đúng uid đó.
+    // STUDY PROGRESS: only the owner of the uid can read and write, and only when really signed in
+    // (the token has an email). Guests (anonymous sessions) keep progress in localStorage only: every
+    // browser creates a new anonymous uid, so those docs would be junk nobody reuses.
+    // Knowing someone's uid is not enough, you must be signed in as that uid.
     //
-    // Rule này CỐ Ý không nới ra cho bảng xếp hạng. Bảng xếp hạng chỉ cần tên và
-    // điểm; mở /progress ra là phơi luôn từng chữ người ta gõ sai lúc chép chính
-    // tả và sai mấy lần — thứ không ai cần thấy để biết ai đang dẫn đầu.
-    // Tiến độ là các collection phẳng khoá theo id item, không theo buổi (xem services/progressShape.js):
-    // vocabulary (sao, trạng thái nhớ), words (từ tự lưu), answers (câu nghe/ngữ pháp), dictation (chép chính tả) và exams
-    // (lượt thi). `days` là dạng cũ theo buổi, giữ tới khi chạy migrate-progress --delete-old.
-    // Cùng một luật: chỉ chính chủ, và phải đã đăng nhập thật.
+    // This rule is deliberately NOT widened for the leaderboard. The board only needs names and
+    // scores; opening /progress would expose every mistyped dictation word and every attempt
+    // count, which nobody needs in order to see who is ahead.
+    // Progress is flat collections keyed by item id, not by lesson (see services/progressShape.js):
+    // vocabulary (stars, memory status), words (saved words), answers (listening/exercise questions),
+    // dictation and exams (attempts). `days` is the old per-lesson layout, kept until
+    // migrate-progress --delete-old is run.
     match /progress/{uid}/{collection}/{id} {
       allow read, write: if request.auth != null
         && request.auth.uid == uid
@@ -62,23 +61,23 @@ service cloud.firestore {
         && collection in ['vocabulary', 'words', 'answers', 'dictation', 'exams', 'days'];
     }
 
-    // NGƯỜI HỌC — `customer/{uid}`: hồ sơ xếp hạng cộng tuỳ chọn riêng.
+    // LEARNER: `customer/{uid}`, the ranking profile plus the learner's preferences.
     //
-    //   công khai, ai cũng đọc:  name, photo, score, updatedAt   (để dựng bảng xếp hạng)
-    //   tuỳ chọn đọc công khai:  lastPhase, locale, palette      (Phase đang học, ngôn ngữ, màu)
+    //   public, anyone reads:     name, photo, score, updatedAt   (to build the leaderboard)
+    //   preferences, also public: lastPhase, locale, palette      (current Phase, language, color)
     //
-    // Đọc phải mở cho mọi người vì bảng xếp hạng truy vấn cả collection. Hệ quả: ba
-    // tuỳ chọn cũng đọc được chéo. Chúng không nhạy cảm (một số Phase, mã ngôn
-    // ngữ, tên màu) nên chấp nhận; nếu sau này thêm thứ nhạy cảm thì tách ra
-    // collection riêng, đừng nhét vào đây.
+    // Reads must be open because the leaderboard queries the whole collection, so the three
+    // preferences are readable by others too. They are not sensitive (a Phase number, a language
+    // code, a color name), so that is accepted; put anything sensitive added later in a
+    // separate collection, not here.
     //
-    // CHỈ người đã đăng nhập thật (Google, có email trong token) mới có doc ở đây.
-    // Phiên ẩn danh không ghi được gì: mỗi trình duyệt đẻ một uid ẩn danh mới, doc ghi lên
-    // sẽ là rác không ai dùng lại. Tuỳ chọn của người ẩn danh nằm ở localStorage/cookie.
+    // ONLY really signed-in users (Google, email in the token) have a doc here.
+    // Anonymous sessions cannot write: every browser creates a new anonymous uid, so those docs
+    // would be junk nobody reuses. Anonymous preferences live in localStorage/cookies.
     //
-    // KHÔNG chặn được người tự khai điểm cao: client nào cũng ghi được doc của
-    // mình. Rule chỉ giữ cho dữ liệu đúng HÌNH DẠNG. Muốn chống gian thật thì phải
-    // tính điểm ở server (Cloud Function đọc /progress rồi ghi), chưa làm.
+    // This does NOT stop people from claiming a high score: any client can write its own doc.
+    // The rule only keeps the data SHAPE valid. Real anti-cheat needs server-side scoring
+    // (a Cloud Function reading /progress and writing), not built yet.
     match /customer/{uid} {
       allow read: if true;
 
@@ -105,9 +104,9 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
-    // BẢNG XẾP HẠNG CŨ — `leaderboard/{uid}`, đã đổi tên thành `customer`. Giữ lại CHỈ
-    // trong lúc bản web cũ còn chạy; xoá khối này cùng collection sau khi bản mới đã
-    // lên (xem scripts/migrate-customer.mjs --delete-old).
+    // OLD LEADERBOARD: `leaderboard/{uid}`, renamed to `customer`. Kept ONLY while the old
+    // web build is still running; delete this block and the collection once the new one is
+    // live (see scripts/migrate-customer.mjs --delete-old).
     match /leaderboard/{uid} {
       allow read: if true;
       allow delete: if request.auth != null && request.auth.uid == uid;

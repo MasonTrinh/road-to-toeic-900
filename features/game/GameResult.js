@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Speak } from '@/shared/ui/molecules/Speak';
 
-/** Màn kết thúc một lượt: điểm, và danh sách từ vừa bị đẩy về nhóm chưa học. */
+/** End of a round: score, and the words just moved back to "To learn". */
 export function GameResult({ score, total, missed, onReplay }) {
   const t = useTranslation();
   const [page, setPage] = useState(0);

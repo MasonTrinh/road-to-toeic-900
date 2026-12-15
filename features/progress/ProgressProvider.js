@@ -1,15 +1,15 @@
 'use client';
 
-// Kho tiến độ của người học — MỘT chỗ cho cả app (như AuthProvider).
+// The learner's progress store: ONE for the whole app (like AuthProvider).
 //
-// Vì sao là provider chứ không để mỗi màn tự lo: tiến độ là một kho phẳng khoá theo id item, không
-// theo buổi. Trang chủ, màn từ vựng, màn nghe, bảng xếp hạng đều đọc cùng một kho; đồng bộ với cloud
-// chạy ĐÚNG MỘT vòng, không chạy đua giữa mười hàng buổi học trên trang chủ.
+// Why a provider and not per-screen state: progress is one flat store keyed by item id, not by
+// lesson. Home, vocabulary, listening and leaderboard all read the same store, and cloud sync
+// runs EXACTLY ONCE instead of racing between ten lesson rows on the home page.
 //
-// Hai tầng, cố ý:
-//   localStorage  ghi ngay, đọc ngay, chạy được cả khi mất mạng   → là nguồn dùng để render
-//   Firestore     đồng bộ nền, để đổi máy vẫn còn tiến độ          → chỉ khi đã đăng nhập Google
-// Khách chỉ lưu ở máy; đăng nhập xong mới đẩy toàn bộ lên tài khoản (xem engine.js).
+// Two layers, on purpose:
+//   localStorage  written and read at once, works offline              → what the UI renders
+//   Firestore     background sync, so progress survives a new device   → only with Google sign-in
+// Guests are local only; after sign-in their progress is pushed to the account (see engine.js).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -18,8 +18,8 @@ import { EMPTY_META, flush, markDirty, setEntry, sync } from './engine';
 import { clearLocal, readMeta, readOwner, readProgress, writeMeta, writeOwner, writeProgress } from './localStore';
 import { EMPTY, mergeDay } from './merge';
 
-const FLUSH_DELAY = 1200; // gộp nhiều thay đổi liên tiếp thành một lần ghi
-const RESYNC_AFTER = 5 * 60 * 1000; // quay lại tab sau chừng này thì kéo phần mới của máy khác
+const FLUSH_DELAY = 1200; // batch consecutive changes into one write
+const RESYNC_AFTER = 5 * 60 * 1000; // returning to the tab after this long pulls changes from other devices
 
 const ProgressContext = createContext(null);
 const blank = () => ({ ...EMPTY, updatedAt: '' });
@@ -28,7 +28,7 @@ export function ProgressProvider({ children }) {
   const { uid, anonymous, cloud, ready: authReady } = useAuth();
   const online = Boolean(cloud && uid && !anonymous);
 
-  // Không đọc localStorage lúc render đầu — server và client phải khớp.
+  // Do not read localStorage on first render: server and client must match.
   const [progress, setProgress] = useState(blank);
   const [ready, setReady] = useState(false);
   const [synced, setSynced] = useState(false);
@@ -56,18 +56,18 @@ export function ProgressProvider({ children }) {
     if (!online) return;
     const before = metaRef.current.dirty;
     const r = await flush({ state: stateRef.current, meta: metaRef.current, push });
-    // Giữ cả những mục vừa sửa trong lúc đang ghi.
+    // Keep items edited while the write was in flight.
     const added = Object.fromEntries(Object.keys(metaRef.current.dirty).filter((k) => !(k in before)).map((k) => [k, true]));
     commitMeta({ ...r.meta, dirty: { ...r.meta.dirty, ...added } });
     if (r.error) console.warn('[progress] không ghi được lên Firestore:', r.error.message);
   }, [online, push, commitMeta]);
 
-  // Khi đổi người (đăng nhập / đăng xuất / hết phiên): nạp lại kho ở máy rồi đồng bộ với tài khoản.
+  // On user change (sign in / sign out / expired session): reload the local store, then sync with the account.
   useEffect(() => {
     if (!authReady) return undefined;
     clearTimeout(timerRef.current);
 
-    // Bản ở máy của một tài khoản KHÁC thì xoá đi, kẻo rò sang người này. Khách không có chủ.
+    // A local copy owned by ANOTHER account is deleted so it cannot leak to this one. Guests have no owner.
     if (!anonymous) {
       const owner = readOwner();
       if (owner && owner !== uid) clearLocal();
@@ -93,7 +93,7 @@ export function ProgressProvider({ children }) {
       });
       if (!alive) return;
       if (r.error) console.warn('[progress] đồng bộ chưa trọn vẹn:', r.error.message);
-      // Trong lúc đồng bộ người học có thể đã sửa tiếp: gộp lại, và giữ các mục mới sửa là dirty.
+      // The learner may have edited during the sync: merge, and keep the new edits dirty.
       commit(mergeDay(stateRef.current, r.state));
       const newlyDirty = Object.fromEntries(Object.keys(metaRef.current.dirty).filter((k) => !(k in startDirty)).map((k) => [k, true]));
       commitMeta({ ...r.meta, dirty: { ...r.meta.dirty, ...newlyDirty } });
@@ -104,7 +104,7 @@ export function ProgressProvider({ children }) {
     };
     run();
 
-    // Quay lại tab / có mạng lại: thử ghi phần còn tồn, và kéo phần mới nếu đã lâu.
+    // Leaving the tab or back online: write what is pending. Back on the tab after a while: sync again.
     const onVisible = () => {
       if (document.visibilityState === 'hidden') { flushNow(); return; }
       if (Date.now() - lastSyncRef.current > RESYNC_AFTER) run();
@@ -120,7 +120,7 @@ export function ProgressProvider({ children }) {
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  /** Sửa một hoặc nhiều mục cùng lúc: [[bucket, id, value], …]. */
+  /** Edits one or more items at once: [[bucket, id, value], …]. */
   const update = useCallback(
     (entries) => {
       const now = new Date().toISOString();
@@ -151,31 +151,32 @@ export function ProgressProvider({ children }) {
       setVocab: (id, status) => update([['vocab', id, status]]),
 
       /**
-       * Gắn sao một từ — "nghĩa thì nhớ rồi, nhưng hay quên mặt chữ".
-       * Cố ý TÁCH khỏi vocab known/unknown: một từ đã đánh dấu "đã biết" sẽ biến khỏi bộ thẻ,
-       * nhưng vẫn cần lôi ra nhìn lại mặt chữ. Hai chuyện khác nhau nên là hai trường khác nhau.
+       * Stars a word: "I know the meaning but keep forgetting the spelling".
+       * Deliberately SEPARATE from vocab known/unknown: a word marked "known" leaves the deck
+       * but may still need its spelling reviewed. Two different things, so two fields.
        */
       setStar: (id, on) => update([['star', id, Boolean(on)]]),
 
-      /** Lưu một từ người học tự tra; `null` là xoá (bia mộ, như các mục khác). */
+      /** Saves a word the learner looked up; `null` deletes it (tombstone, like other items). */
       saveWord: (id, entry) => update([['word', id, entry]]),
 
       /**
-       * Học lại từ đầu các từ `ids`. Ghi `null` cho từng id thay vì xóa: xóa thì lần gộp sau bản trên
-       * cloud lại dựng hết dậy; `null` là bia mộ, đè được lên giá trị cũ. KHÔNG đụng tới sao.
+       * Restarts learning for `ids`. Writes `null` per id instead of deleting: a deleted key would
+       * come back on the next merge with the cloud; `null` is a tombstone that overrides the old value.
+       * Stars are NOT touched.
        */
       resetVocab: (ids) => update(ids.map((id) => ['vocab', id, null])),
 
-      /** Ghi một lần trả lời câu nghe / ngữ pháp. Số lần thử cộng dồn để biết khi nào cho bỏ qua. */
+      /** Records one answer to a listening / exercise question. `tries` accumulates. */
       answer: (id, picked, correct) => {
         const tries = (stateRef.current.listen[id]?.tries || 0) + 1;
         update([['listen', id, { picked, correct, tries }]]);
       },
 
-      /** Lưu từng dòng chép chính tả theo id câu. */
+      /** Saves the dictation lines, by question id. */
       setDictation: (id, lines) => update([['dictation', id, lines]]),
 
-      /** Lưu MỘT lượt thi đã nộp. Khoá là thời điểm bắt đầu nên lượt mới không bao giờ đè lượt cũ. */
+      /** Saves ONE submitted exam attempt. The key is its submit time, so a new one never overwrites an old one. */
       saveAttempt: (attempt) => update([['exams', attempt.id, attempt]]),
     }),
     [progress, ready, synced, syncing, online, update],

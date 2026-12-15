@@ -20,7 +20,11 @@ lesson exercises (`content/library/exercises/`) — two papers must never share 
 | 5. Push | `npm run push-exam -- --dry`, then `npm run push-exam` | Synchronize all of `content/exam/` with Firestore. The app loads papers from `exam/{form}`. |
 
 Re-running step 1 overwrites the JSON and drops `audio` fields → always re-run step 2
-afterwards (it skips mp3 files that already exist, only re-measures).
+afterwards (it skips mp3 files that already exist locally, only re-measures). `push-assets` deletes the local
+copies, so after step 4 it generates them again.
+
+A second importer, `scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`,
+reads an authorized review export and downloads its original media.
 
 ## Step 1 — adapt the importer to the new PDF
 

@@ -9,16 +9,16 @@ import { Modal } from '@/shared/ui/organisms/Modal';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLeaderboard } from './useLeaderboard';
 
-/** Huy chương cho ba hạng đầu, còn lại là số. */
+/** Medals for the top three, numbers for the rest. */
 const rankMark = (i) => ['🥇', '🥈', '🥉'][i] || i + 1;
 
 /**
- * Một hàng. Càng lên cao càng nặng ký về mặt thị giác — avatar to hơn, điểm to
- * hơn, viền huy chương, nền đậm hơn.
+ * One row. The higher the rank, the more visual weight: bigger avatar and score,
+ * medal border, stronger background.
  *
- * `pct` là điểm so với người dẫn đầu, vẽ thành một dải chạy sau lưng hàng. Con
- * số cho biết CHÍNH XÁC bao nhiêu, dải cho biết CÁCH BIỆT bao xa — nhìn một cái
- * là thấy ai đang bỏ xa ai, không phải trừ nhẩm trong đầu.
+ * `pct` is the score relative to the leader, drawn as a bar behind the row. The number
+ * says EXACTLY how much, the bar says HOW FAR apart: who is pulling ahead shows at a
+ * glance, without subtracting in your head.
  */
 function Row({ entry, rank, isMe, pct }) {
   const t = useTranslation();
@@ -52,15 +52,15 @@ function Row({ entry, rank, isMe, pct }) {
 }
 
 /**
- * Bảng xếp hạng, nằm sau một nút bấm.
+ * The leaderboard, behind a button.
  *
- * Để sau nút chứ không bày thẳng ra trang chủ vì hai lẽ: trang chủ là chỗ để
- * BẮT ĐẦU HỌC, một bảng thứ hạng bày sẵn ở đó tranh chỗ với việc đó; và bảng
- * chỉ tải khi mở, nên người không quan tâm thì không phải trả lượt đọc nào.
+ * Behind a button rather than on the home page for two reasons: the home page is for
+ * STARTING TO STUDY, and a ranking table would compete with that; and the board is only
+ * loaded when opened, so people who do not care cost no reads.
  *
- * XEM bảng không cần đăng nhập — rule Firestore cho đọc công khai. Đăng nhập
- * chỉ để CÓ TÊN trên bảng, vì phiên ẩn danh không có tên và mỗi trình duyệt lại
- * sinh một uid mới.
+ * VIEWING needs no sign-in: the Firestore rules allow public reads. Signing in only
+ * gets you A NAME on the board, since an anonymous session has no name and every
+ * browser gets a new uid.
  */
 export function LeaderboardButton() {
   const t = useTranslation();
@@ -72,7 +72,6 @@ export function LeaderboardButton() {
 
   return (
     <>
-      {/* size="sm" để đứng ngang hàng với nút đăng nhập ngay cạnh. */}
       <Button size="sm" onClick={() => setOpen(true)}>
         {t('🏆 Leaderboard')}
       </Button>
@@ -85,8 +84,8 @@ export function LeaderboardButton() {
             <Skeleton height={44} />
           </div>
         ) : error ? (
-          // Không gộp lỗi vào "chưa có ai": đọc hỏng mà báo bảng trống thì
-          // người ta đi tìm nhầm chỗ, tưởng chưa ai học.
+          // Do not fold errors into "nobody yet": showing an empty board when the read
+          // failed sends people looking in the wrong place.
           <Notice>⚠️ {t(error)}</Notice>
         ) : rows.length === 0 ? (
           <Notice>{t('No learners on the leaderboard yet.')}</Notice>
@@ -98,8 +97,8 @@ export function LeaderboardButton() {
                 entry={entry}
                 rank={i}
                 isMe={entry.uid === me}
-                // So với người dẫn đầu. Dẫn đầu luôn đầy dải; chia cho 1 khi
-                // điểm cao nhất là 0 để khỏi ra NaN lúc chưa ai làm gì.
+                // Relative to the leader, whose bar is always full. Divide by 1 when the
+                // top score is 0 to avoid NaN before anyone has done anything.
                 pct={Math.round((entry.score / (rows[0].score || 1)) * 100)}
               />
             ))}

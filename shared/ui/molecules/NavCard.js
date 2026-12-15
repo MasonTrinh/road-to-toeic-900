@@ -20,8 +20,8 @@ function NavigationContent({ children }) {
 }
 
 /**
- * Thẻ điều hướng dạng danh sách — dùng cho cả danh sách buổi học lẫn
- * danh sách hoạt động trong một buổi. `lead` là số buổi hoặc icon.
+ * Navigation card, used for both the lesson list and the activity list of a lesson.
+ * `lead` is the lesson number or an icon.
  */
 export function NavCard({ href, lead, leadBrand, title, meta, trailing, percent, empty, art, tone = 'mint', artLayout = 'banner' }) {
   const t = useTranslation();

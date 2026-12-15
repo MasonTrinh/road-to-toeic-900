@@ -3,11 +3,11 @@ import { DevPanel } from '@/features/dev/DevPanel';
 import { devPassword, isDevAuthorized } from '@/features/dev/session';
 import { getActiveEvent } from '@/services/themeService';
 
-// Phụ thuộc cookie phiên nên luôn dựng theo từng request.
+// Depends on the session cookie, so it is rendered on every request.
 export const dynamic = 'force-dynamic';
 
 export default async function DevPage() {
-  // Chưa đặt DEV_ZONE_PASSWORD thì đóng hẳn, không có mật khẩu mặc định.
+  // Without DEV_ZONE_PASSWORD the zone is closed; there is no default password.
   if (!devPassword()) {
     return (
       <main className="dev-page">

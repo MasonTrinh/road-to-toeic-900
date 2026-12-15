@@ -1,7 +1,7 @@
-// Tài liệu HTML của app chính: ngôn ngữ, bảng màu, sự kiện, các provider và khung điều
-// hướng. Dùng chung cho trang thật (app/(site)) và trang xem thử theme (app/(preview)) —
-// hai nơi này chỉ khác nhau ở chỗ sự kiện lấy từ đâu, nên khung dựng ở MỘT chỗ để bản xem
-// thử luôn đúng là thứ người dùng sẽ thấy.
+// The main app's HTML document: language, palette, event, providers and navigation
+// frame. Shared by the real pages (app/(site)) and the theme preview (app/(preview)),
+// which differ only in where the event comes from. One frame in ONE place keeps the
+// preview identical to what users will see.
 import { cookies } from 'next/headers';
 import { PALETTE_COOKIE, paletteOf } from '@/features/appearance/palettes';
 import { LanguageProvider } from '@/features/language/LanguageProvider';

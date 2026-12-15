@@ -1,13 +1,13 @@
 'use client';
 
-// Nội dung bài học cho giao diện: lấy dữ liệu thô từ services/contentService rồi
-// lắp ráp thành bài học. Việc gọi Firebase SDK nằm trong services/.
+// Lesson content for the UI: takes raw data from services/contentService and assembles
+// it into lessons. The Firebase SDK calls live in services/.
 //
-// Nội dung CHỈ đọc từ Firestore. Cố ý không có bản bundle trong app hay trong
-// git: bundle sẽ phơi toàn bộ nội dung (đáp án, lời thoại, đề) cho bất kỳ ai tải
-// JS về. Chưa cấu hình Firebase hoặc mất mạng thì không có buổi nào hiện ra.
+// Content is read from Firestore ONLY. Deliberately no bundled copy in the app or in git:
+// a bundle would expose everything (answers, transcripts, tests) to anyone who downloads
+// the JS. Without Firebase config or network, no lessons show up.
 //
-// Ảnh và audio KHÔNG nằm ở đây — chúng ở CDN (Hugging Face), JSON chỉ giữ URL.
+// Images and audio are NOT here: they are on the CDN (Hugging Face), the JSON only holds URLs.
 
 import { fetchDayFiles, listDayMeta } from '@/services/contentService';
 import { assemble } from './schema';
@@ -23,17 +23,17 @@ const COLLECTIONS = [
 ];
 
 /**
- * Cache theo slug. contentService ưu tiên bundles/{slug}, thiếu bundle mới đọc
- * days/{slug} và các tài liệu con trong collections.
+ * Cache by slug. contentService prefers bundles/{slug} and only without a bundle reads
+ * days/{slug} and the child documents in collections.
  */
 const dayCache = new Map();
 export function fetchDay(slug) {
-  // Mở lại một buổi trong cùng phiên thì không đọc lại Firestore (nội dung ai cũng như nhau).
+  // Reopening a lesson in the same session does not read Firestore again (content is the same for everyone).
   if (!dayCache.has(slug)) {
     const request = fetchDayFiles(slug, COLLECTIONS)
       .then((files) => (files ? assemble(slug, files) : null))
       .then((day) => {
-        if (!day) dayCache.delete(slug); // rỗng hoặc lỗi thì lần sau thử lại
+        if (!day) dayCache.delete(slug); // empty or failed, retry next time
         return day;
       })
       .catch((e) => {
@@ -46,16 +46,16 @@ export function fetchDay(slug) {
 }
 
 /**
- * Danh sách buổi RÚT GỌN cho drawer: slug, số, tiêu đề, và buổi đó có những
- * collection nào — đủ để dựng cây điều hướng.
+ * The SHORT lesson list for the drawer: slug, number, title, and which collections each
+ * lesson has, enough to build the navigation tree.
  *
- * Cố ý KHÔNG tải nội dung: drawer nằm ở mọi trang, mà fetchDay kéo về cả từ
- * vựng lẫn bài nghe của từng buổi. Mười buổi là mười lần tải thừa mỗi lần mở
- * trang, chỉ để vẽ mấy dòng chữ.
+ * Deliberately does NOT load content: the drawer is on every page, and fetchDay pulls
+ * vocabulary and listening for a lesson. That would be one full load per lesson on every
+ * page just to draw a few lines of text.
  *
- * Trang chủ (tab Phase, các con số) và drawer cùng cần danh sách này, nên gọi một lần
- * rồi dùng chung — không thì mỗi lần mở trang đọc mọi doc `days` hai lượt. Kết quả
- * rỗng hoặc lỗi thì KHÔNG nhớ, để lần sau thử lại.
+ * The home page (Phase tabs, counts) and the drawer need the same list, so it is fetched
+ * once and shared, else every page load reads all `days` docs twice. An empty or failed
+ * result is NOT cached, so the next call retries.
  */
 let indexRequest = null;
 export function fetchDayIndex() {

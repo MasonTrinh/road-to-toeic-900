@@ -1,15 +1,13 @@
 /**
- * Một hàng nút đứng cạnh nhau.
+ * A row of buttons side by side.
  *
- * CỐ Ý không phải kiểu segmented (dính liền, chung viền, chỉ bo góc ngoài):
- * kiểu đó nói rằng các nút là những lựa chọn NGANG HÀNG của cùng một nhóm, như
- * tab hay công tắc nhiều trạng thái. Nút ở đây thường không ngang hàng — một
- * cái chính, một cái phụ — nên dính chúng làm một khối sẽ khiến nút chính trông
- * như một nửa của cái công tắc.
+ * Deliberately NOT segmented (joined, shared border, outer corners only): that says
+ * the buttons are EQUAL choices in one group, like tabs or a multi-state switch.
+ * These usually are not (one primary, one secondary), and joining them would make
+ * the primary look like half of a switch.
  *
- * `align="end"` để dồn về bên phải, chỗ hay dùng nhất cho cụm hành động.
- * Màn hẹp thì mỗi nút chiếm trọn một dòng, vì hai nút nhỏ cạnh nhau trên điện
- * thoại là hai vùng bấm hẹp nằm sát — dễ bấm nhầm.
+ * `align="end"` pushes them right, the common place for actions.
+ * Buttons wrap to a new line when they run out of room.
  */
 export function ButtonGroup({ align, className = '', children }) {
   const cls = ['btn-group', align === 'end' && 'btn-group-end', className].filter(Boolean).join(' ');

@@ -1,13 +1,13 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Kết quả một lượt thi.
+// Result of one exam attempt.
 //
-// Chấm RIÊNG từng phần chứ không gộp một con số: đề thật cũng trả hai điểm
-// riêng cho Nghe và Đọc, và biết mình yếu phần nào mới sửa được.
+// Each section is scored SEPARATELY, not merged into one number: the real test also gives
+// separate Listening and Reading scores, and you can only fix what you know is weak.
 //
-// Hiện SỐ CÂU ĐÚNG, không quy ra thang 10-990. ETS không công khai bảng quy
-// đổi câu đúng sang điểm, nên mọi con số kiểu "bạn được 720" đều là bịa.
+// Shows the NUMBER OF CORRECT ANSWERS, not a 10-990 score. ETS does not publish the
+// conversion table, so any "you scored 720" would be made up.
 
 import { useState } from 'react';
 import { Badge } from '@/shared/ui/atoms/Badge';
@@ -19,7 +19,7 @@ import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { ExamQuestion } from './ExamQuestion';
 import { partTitle } from './rules';
 
-/** Cắt mảng đáp án theo ranh giới từng chặng đã lưu trong lượt thi. */
+/** Splits the answers by the section boundaries saved in the attempt. */
 function bySection(attempt) {
   const out = [];
   let at = 0;
@@ -36,7 +36,7 @@ function bySection(attempt) {
   return out;
 }
 
-/** Điểm theo từng Part, theo thứ tự đề. Lượt thi cũ không ghi Part thì bỏ qua. */
+/** Score per Part, in test order. Answers with no recorded Part (old attempts) are skipped. */
 function byPart(attempt) {
   const out = new Map();
   for (const a of attempt.answers) {
@@ -80,8 +80,8 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
         )}
       </Card>
 
-      {/* Chỉ tách ra khi đề có hơn một phần. Thi riêng phần Nghe mà vẫn bày
-          một bảng "theo phần" với đúng một dòng thì chỉ tổ rối. */}
+      {/* Only shown when the test has more than one section: for a Listening-only
+          attempt, a "by section" table with a single row is just noise. */}
       {sections.length > 1 && (
         <Card>
           <span className="eyebrow">{t('By section')}</span>
@@ -99,7 +99,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
         </Card>
       )}
 
-      {/* Theo Part: biết mình yếu Part nào mới biết luyện riêng Part đó. */}
+      {/* By Part: knowing the weak Part tells you which one to practice. */}
       {parts.length > 1 && (
         <Card>
           <span className="eyebrow">{t('By part')}</span>

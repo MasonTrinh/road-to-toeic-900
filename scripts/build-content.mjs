@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Dựng lại content/<slug>/*.json (bản dựng) từ thư viện + danh sách buổi.
+// Rebuilds content/<slug>/*.json (views) from the library plus the lesson manifests.
 //
-//   node scripts/build-content.mjs              mọi buổi có manifest trong content/days/
-//   node scripts/build-content.mjs day-3        một buổi
+//   node scripts/build-content.mjs              every lesson with a manifest in content/days/
+//   node scripts/build-content.mjs day-3        one lesson
 //
-// Bản dựng chỉ để đọc (test, validate-content, push-content). Sửa nội dung ở content/library/
-// và content/days/ rồi chạy lại lệnh này — sửa trực tiếp content/<slug>/ sẽ bị ghi đè.
+// Views are read-only input (tests, validate-content, push-content). Edit content/library/ and
+// content/days/ and run this again; direct edits to content/<slug>/ get overwritten.
 
 import path from 'node:path';
 import { readdirSync } from 'node:fs';

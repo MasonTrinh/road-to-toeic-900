@@ -1,46 +1,47 @@
 #!/usr/bin/env node
-// Chuyển ĐỀ THI ĐẦY ĐỦ của ETS (200 câu, 7 Part) thành một đề trong phòng thi.
+// Turns the FULL ETS practice test (200 questions, 7 Parts) into one exam paper.
 //
-//   npm run import-exam            bóc chữ, ảnh, đáp án, script → content/exam/ets-full-1.json
-//   npm run voice-exam             sinh audio phần Nghe từ script (bước sau, file riêng)
+//   npm run import-exam    extracts text, images, answers, script → content/exam/ets-full-1.json
+//   npm run voice-exam     generates Listening audio from the script (next step, own file)
 //
-// Nguồn: "TOEIC Listening and Reading — A Complete Practice Test developed by
-// ETS" (PDF 64 trang, © ETS 2017), bản Đại học Hà Nội đăng lại công khai. Đề có
-// đủ câu hỏi, tranh, bảng đáp án và SCRIPT phần Nghe, nhưng KHÔNG có file
-// audio — audio do `voice-exam` đọc từ chính script này.
+// Source: "TOEIC Listening and Reading — A Complete Practice Test developed by
+// ETS" (64-page PDF, © ETS 2017), a publicly reposted copy (see PDF_URL). It has
+// the questions, pictures, answer key and Listening SCRIPT, but NO audio;
+// `voice-exam` reads the audio from that script.
 //
-// Một file = MỘT đề trọn vẹn. Không trộn câu với đề khác, không mượn câu từ
-// bài tập các buổi: hai đề không bao giờ chung câu nào.
+// One file = ONE complete paper. No questions are mixed with other papers or
+// borrowed from lesson exercises: two papers never share a question.
 
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// --- cấu hình -----------------------------------------------------------------
+// --- config -------------------------------------------------------------------
 const PDF_URL =
   'https://siteresources.blob.core.windows.net/siteresourcescontainer/hauportal/media/root/orfeas/ets/toeic/toeic_sample-test_a4_64pg_v30.pdf';
 const PDF_PATH = '.cache/ets-full-1.pdf';
 const FORM_ID = 'ets-full-1';
-const PAPER_NO = 1; // "Đề số 1". Đề sau lấy số kế tiếp, không đánh lại số đề cũ.
+const PAPER_NO = 1; // "Test 1". Later papers take the next number; old ones are not renumbered.
 const OUT_FILE = `content/exam/${FORM_ID}.json`;
 const ASSET_DIR = `public/assets/exam/${FORM_ID}`;
 const ASSET_URL = `/assets/exam/${FORM_ID}`;
 
-// Trang của từng phần trong PDF (đếm từ 1).
-const PHOTO_PAGES = [3, 4, 5]; // tranh Part 1
-const LISTENING_PAGES = [7, 8, 9, 10, 11, 12, 13]; // câu hỏi Part 3-4
+// PDF pages of each section (1-based).
+const PHOTO_PAGES = [3, 4, 5]; // Part 1 pictures
+const LISTENING_PAGES = [7, 8, 9, 10, 11, 12, 13]; // Part 3-4 questions
 const READING_PAGES = range(14, 41); // Part 5-7
 const SCRIPT_PAGES = range(48, 63);
 
 const PAGE_WIDTH = 595;
-const PAGE_TOP = 36; // dưới lề trên, trên chữ đầu tiên của trang
-const COLUMN_SPLIT = 296; // số câu cột phải bắt đầu ở x≈300, cột trái kết thúc trước đó
+const PAGE_TOP = 36; // below the top margin, above the first text of a page
+const COLUMN_SPLIT = 296; // fixed column boundary: for graphics, and the per-page fallback
 const RENDER_DPI = 150;
 
-// Bảng đáp án chép từ ẢNH trang 45, KHÔNG bóc từ lớp chữ: trang đó có hai lớp
-// chữ chồng nhau, lớp ẩn là bản cũ (câu 107 lớp ẩn ghi B, bản in ghi C). Đã
-// đối chiếu từng câu với lớp chữ — chỉ lệch đúng những ô hai lớp khác nhau —
-// và câu 90 khớp script ("January twenty-fifth" = D).
+// Answer key typed from the IMAGE of page 45, NOT extracted from the text layer:
+// that page has two overlapping text layers and the hidden one is old (question
+// 107 says B there, the printed page says C). Checked question by question against
+// the text layer (they differ only where the two layers differ), and question 90
+// matches the script ("January twenty-fifth" = D).
 const KEY = [
   'DBCAABBCAC', 'ACBAACBACB', 'ABACBBCCBA', 'CCBDBABDBA', 'DCACABCBDD', //   1-50
   'BDDACADBCA', 'CABDDABCBC', 'BCACDBADBB', 'CDADCDABAD', 'CDACCBDADB', //  51-100
@@ -59,42 +60,42 @@ const PARTS = [
 ];
 
 async function main() {
-  // Bước 1: có PDF chưa, chưa thì tải.
+  // Step 1: download the PDF if missing.
   await downloadPdfIfMissing();
   if (KEY.length !== 200) throw new Error(`bảng đáp án có ${KEY.length} ô, phải là 200`);
   rmSync(join(ASSET_DIR, 'images'), { recursive: true, force: true });
   mkdirSync(join(ASSET_DIR, 'images'), { recursive: true });
 
-  // Bước 2: toạ độ từng chữ của cả file — để cắt ảnh đúng chỗ.
+  // Step 2: position of every word, to crop images.
   const words = readWords();
 
-  // Bước 3: script phần Nghe → lời từng câu Part 1-2 và từng bài Part 3-4.
+  // Step 3: Listening script → lines of each Part 1-2 question and Part 3-4 talk.
   const script = parseScript();
   console.log(`✓ script: ${script.items.length} câu Part 1-2, ${script.talks.length} bài Part 3-4`);
 
-  // Bước 4: chữ câu hỏi in trong đề (Part 3-7).
+  // Step 4: printed question text (Part 3-7).
   const printed = parsePrintedQuestions([...LISTENING_PAGES, ...READING_PAGES], words);
   console.log(`✓ câu hỏi in trong đề: ${Object.keys(printed).length} câu`);
 
-  // Bước 5: ảnh — tranh Part 1, hình minh hoạ Part 3-4, đoạn văn Part 6-7.
+  // Step 5: images: Part 1 pictures, Part 3-4 graphics, Part 6-7 passages.
   const photos = cropPhotos();
   const graphics = cropGraphics(words, script.talks);
   const passages = cropPassages(words);
   console.log(`✓ ảnh: ${photos.length} tranh, ${Object.keys(graphics).length} hình minh hoạ, ${passages.length} bộ đoạn văn`);
 
-  // Bước 6: ghép thành một đề và ghi ra.
+  // Step 6: assemble one paper and write it.
   const file = buildFile({ script, printed, photos, graphics, passages });
   writeFileSync(OUT_FILE, `${JSON.stringify(file, null, 2)}\n`);
   report(file);
 }
 
-// --- ghép đề ------------------------------------------------------------------
+// --- assemble the paper -------------------------------------------------------
 
 function buildFile({ script, printed, photos, graphics, passages }) {
   const sets = [];
   const q = (no, extra) => ({ id: `${FORM_ID}-q${no}`, no, part: partOf(no), answer: KEY[no - 1], ...extra });
 
-  // Part 1: không in lời trong đề, chỉ có tranh và tiếng.
+  // Part 1: nothing is printed, only the picture and audio.
   sets.push({
     id: `${FORM_ID}-p1`,
     part: 1,
@@ -103,7 +104,7 @@ function buildFile({ script, printed, photos, graphics, passages }) {
       .map((it) => q(it.no, { image: photos[it.no - 1], audio: null, script: it.lines })),
   });
 
-  // Part 2: không in gì cả, chỉ nghe. Ba lựa chọn A-C.
+  // Part 2: nothing is printed, audio only. Three choices A-C.
   sets.push({
     id: `${FORM_ID}-p2`,
     part: 2,
@@ -113,8 +114,8 @@ function buildFile({ script, printed, photos, graphics, passages }) {
       .map((it) => q(it.no, { audio: null, script: it.lines })),
   });
 
-  // Part 3-4: mỗi bài nói là một bộ, MỘT file audio cho cả ba câu — đúng như
-  // băng thật: nghe hội thoại xong, người dẫn đọc từng câu hỏi rồi nghỉ.
+  // Part 3-4: each talk is one set with ONE audio file for its three questions,
+  // like the real tape: the talk, then each question read with a pause.
   for (const talk of script.talks) {
     sets.push({
       id: `${FORM_ID}-p${partOf(talk.from)}-${talk.from}`,
@@ -127,16 +128,16 @@ function buildFile({ script, printed, photos, graphics, passages }) {
     });
   }
 
-  // Part 5: câu đứng một mình.
+  // Part 5: standalone questions.
   sets.push({
     id: `${FORM_ID}-p5`,
     part: 5,
     questions: range(101, 130).map((no) => q(no, printed[no])),
   });
 
-  // Part 6-7: mỗi đoạn (hoặc cụm đoạn) là một bộ. Đoạn văn là ẢNH cắt từ đề:
-  // thư, biểu mẫu, bảng giá, tin nhắn — chép ra chữ là mất bố cục, mà bố cục
-  // chính là thứ câu hỏi hỏi tới ("trong bảng, cột nào…").
+  // Part 6-7: each passage (or passage group) is one set. The passage is an IMAGE
+  // cut from the PDF: letters, forms, price lists, messages. Retyping would lose
+  // the layout, and the layout is what questions ask about ("in the table…").
   for (const p of passages) {
     sets.push({
       id: `${FORM_ID}-p${partOf(p.from)}-${p.from}`,
@@ -161,28 +162,28 @@ function buildFile({ script, printed, photos, graphics, passages }) {
   };
 }
 
-// --- script phần Nghe -----------------------------------------------------------
+// --- Listening script ---------------------------------------------------------
 
 /**
- * Script cuối file: mỗi lượt nói mở bằng nhãn người nói — `(N)` người dẫn,
- * `(M-Au)` nam giọng Úc, `(W-Br)` nữ giọng Anh… Dòng thụt vào không có nhãn là
- * nối tiếp lượt trước. `[5 seconds]` là khoảng nghỉ trên băng.
+ * Script at the end of the file: each turn starts with a speaker tag, `(N)` the
+ * narrator, `(M-Au)` Australian man, `(W-Br)` British woman… A line without a tag
+ * continues the previous turn. `[5 seconds]` is a pause on the tape.
  *
- * Trả về:
- *   items: Part 1-2, mỗi câu một mục { no, lines }
- *   talks: Part 3-4, mỗi bài một mục { from, to, intro, lines }
- * `lines` = [{ voice, text, pause }] — đúng thứ `voice-exam` cần để đọc.
+ * Returns:
+ *   items: Part 1-2, one per question { no, lines }
+ *   talks: Part 3-4, one per talk { from, to, intro, lines }
+ * `lines` = [{ voice, text, pause }], exactly what `voice-exam` reads.
  */
 function parseScript() {
   const text = SCRIPT_PAGES.map((p) => stripFooter(pdfText(p))).join('\n');
 
-  // Bỏ phần hướng dẫn chung đầu mỗi Part và câu ví dụ: chỉ lấy từ câu 1.
+  // Drop everything before question 1 (opening directions and sample).
   const start = text.search(/^1\.\s+\(N\)/m);
   const body = text.slice(start);
 
-  // Gom thành từng lượt nói. Lượt không đánh số thuộc về câu đánh số gần
-  // nhất (Part 1-2: người đọc phương án), trừ khi đã sang một bài Part 3-4
-  // ("Questions … refer to…") — khi đó nó là lời trong bài.
+  // Split into turns. An unnumbered turn belongs to the last numbered question
+  // (Part 1-2: the reader of the choices), unless a Part 3-4 talk has started
+  // ("Questions … refer to…"), in which case it is part of the talk.
   const turns = [];
   let no = null;
   for (const raw of body.split('\n')) {
@@ -210,8 +211,8 @@ function parseScript() {
   for (const t of turns) {
     const say = tidy(t.text);
 
-    // Hướng dẫn Part, "Go on to the next page", "This is the end…" — băng thật
-    // có, nhưng phòng thi đã in sẵn luật lên màn hình nên không đọc lại.
+    // Part directions, "Go on to the next page", "This is the end…": on the real
+    // tape, but the exam room shows the rules on screen, so they are not read.
     if (t.voice === 'N' && /^(PART \w+|Go on to|Now let us begin|Now Part|This is the end)/.test(say)) continue;
 
     const header = say.match(/^Questions (\d+) through (\d+) refer to (.*)$/);
@@ -227,20 +228,20 @@ function parseScript() {
         item = { no: t.no, lines: [line('N', `Number ${t.no}.`)] };
         items.push(item);
       }
-      // "Look at the picture marked number 1…" — trên màn hình tranh đã hiện
-      // sẵn, câu này chỉ chiếm giờ. "Number 1." ở trên là đủ mốc.
+      // Narrator turns ("Look at the picture marked number 1…") are skipped: the
+      // picture is already on screen. "Number 1." above is enough of a marker.
       if (t.voice !== 'N') item.lines.push(...splitOptions(t.voice, say));
     } else if (!talk) {
       throw new Error(`lượt nói "${say.slice(0, 40)}" không thuộc câu nào`);
     } else if (t.no) {
-      // Người dẫn đọc câu hỏi rồi nghỉ 8 giây (12 giây nếu phải nhìn hình).
+        // The narrator reads the question, then the pause given in the script.
       talk.lines.push(line('N', `Number ${t.no}. ${dropPause(say)}`, pauseOf(say)));
     } else {
       talk.lines.push(line(t.voice, dropPause(say), pauseOf(say)));
     }
   }
 
-  // Lượt nói cuối của mỗi câu Part 1-2 mang khoảng nghỉ `[5 seconds]`.
+  // The last turn of each Part 1-2 question gets a pause of at least 5 s.
   for (const it of items) {
     const last = it.lines[it.lines.length - 1];
     last.pause = Math.max(last.pause, 5);
@@ -249,9 +250,9 @@ function parseScript() {
 }
 
 /**
- * "(A) He's writing… (B) He's reading…" trong cùng một lượt → mỗi phương án một
- * dòng, để máy đọc ngắt nghỉ giữa các phương án như băng thật. Phần trước (A)
- * (câu hỏi Part 2) là lượt của chính người hỏi.
+ * "(A) He's writing… (B) He's reading…" in one turn → one line per choice, so the
+ * voice pauses between choices like the real tape. What precedes (A) (the Part 2
+ * question) stays the asker's own line.
  */
 function splitOptions(voice, say) {
   const parts = say.split(/\s*\(([A-D])\)\s*/);
@@ -269,9 +270,9 @@ const pauseOf = (s) => Number((s.match(/[[(](\d+) seconds[\])]/) || [])[1] || 0)
 const dropPause = (s) => s.replace(/\s*[[(]\d+ seconds[\])]/g, '').trim();
 
 /**
- * Dọn chữ script cho máy đọc:
- *   `//…//`  dấu nhấn giọng của ETS → bỏ dấu, giữ chữ
- *   `89.5 [eighty-nine point five]` → giữ cách ĐỌC trong ngoặc vuông
+ * Cleans script text for speech:
+ *   `//…//`  ETS stress marks → marks removed, words kept
+ *   `89.5 [eighty-nine point five]` → keep the SPOKEN form in brackets
  */
 function tidy(s) {
   return s
@@ -281,12 +282,12 @@ function tidy(s) {
     .trim();
 }
 
-// --- câu hỏi in trong đề ----------------------------------------------------------
+// --- printed questions --------------------------------------------------------
 
 /**
- * Chữ câu hỏi và bốn phương án, Part 3-7. Đọc từng trang theo CỘT (trái rồi
- * phải) vì đề in hai cột — đọc ngang thì câu 32 và câu 38 dính một dòng.
- * Duyệt theo số câu có trong bảng đáp án, nên thiếu câu nào là biết ngay.
+ * Question text and four choices, Part 3-7. Each page is read by COLUMN (left,
+ * then right) because it has two: reading across would join questions 32 and 38.
+ * Loops over numbers 32-200; report() warns about missing choices.
  */
 function parsePrintedQuestions(pages, words) {
   const text = pages.map((p) => `${columnText(p, 0, words)}\n${columnText(p, 1, words)}`).join('\n');
@@ -296,12 +297,12 @@ function parsePrintedQuestions(pages, words) {
     if (!block) continue;
     const options = {};
     for (const [, letter, body] of block.body.matchAll(/\(([A-D])\)\s([\s\S]*?)(?=\n\s*\([A-D]\)|$)/g)) {
-      // Phương án hết ở dòng trống đầu tiên. Sau (D) cuối trang là hướng dẫn
-      // Part sau, chữ của đoạn văn cột bên — không có dòng trống chặn lại thì
-      // nó dính hết vào (D).
-      // Chỉ lấy lần ĐẦU mỗi chữ cái. Khối câu cuối trang chạy sang trang sau,
-      // nơi dòng hướng dẫn "(A), (B), (C), or (D) on your answer sheet" ghi
-      // đè (D) thật của câu 130.
+      // A choice ends at the first blank line. After the last (D) of a page come
+      // the next Part's directions or the next column's passage, which would all
+      // stick to (D) without that cut.
+      // Keep only the FIRST of each letter. A page's last question block can run
+      // onto the next page, where "(A), (B), (C), or (D) on your answer sheet"
+      // would overwrite question 130's real (D).
       if (!options[letter]) options[letter] = clean(cutPageJunk(body.split(/\n[ \t]*\n/)[0]));
     }
     out[no] = { stem: clean(block.stem) || null, options };
@@ -310,9 +311,9 @@ function parsePrintedQuestions(pages, words) {
 }
 
 /**
- * Khối của MỘT câu: từ `NN.` tới hết phương án (D). Một số có thể xuất hiện
- * nhiều lần (dấu chỗ trống trong đoạn Part 6, số trang), nên chỉ nhận lần nào
- * có phương án (A) theo ngay sau.
+ * The block of ONE question: from `NN.` to the end of choice (D). A number can
+ * appear several times (Part 6 blank markers, page numbers), so only a match
+ * followed by its own (A) counts.
  */
 function questionBlock(text, no) {
   const re = new RegExp(`^[ \\t]*${no}\\.(?=[ \\t])`, 'gm');
@@ -321,7 +322,7 @@ function questionBlock(text, no) {
     const firstOption = after.search(/\(A\)\s/);
     if (firstOption < 0) continue;
     const stem = after.slice(after.indexOf('.') + 1, firstOption);
-    if (/^\s*\d{2,3}\.\s/m.test(stem)) continue; // (A) này là của câu sau
+    if (/^\s*\d{2,3}\.\s/m.test(stem)) continue; // this (A) belongs to a later question
     const rest = after.slice(firstOption);
     const stop = rest.search(/\n\s*\d{2,3}\.\s/);
     return { stem, body: stop > 0 ? rest.slice(0, stop) : rest };
@@ -329,15 +330,15 @@ function questionBlock(text, no) {
   return null;
 }
 
-// --- ảnh ----------------------------------------------------------------------------
+// --- images -------------------------------------------------------------------
 
 /**
- * Tranh Part 1: lấy NGUYÊN tấm ảnh gốc trong PDF, không cắt theo vùng — cắt
- * vùng thì dính cả khoảng trắng và mũi tên "GO ON TO THE NEXT PAGE".
+ * Part 1 pictures: the ORIGINAL embedded images, not page crops, which would
+ * include white space and the "GO ON TO THE NEXT PAGE" arrow.
  *
- * `pdftohtml -xml` cho biết mỗi ảnh nằm ở đâu trên trang; ảnh của câu N là ảnh
- * nằm ngay dưới nhãn "N." Không suy theo thứ tự ảnh trong file: ở trang 3, ảnh
- * của câu 2 được lưu TRƯỚC ảnh của câu 1.
+ * `pdftohtml -xml` gives each image's position; question N's picture is the one
+ * right below the "N." label. File order is not reliable: on page 3 picture 2 is
+ * stored BEFORE picture 1.
  */
 function cropPhotos() {
   const tmp = '.cache/ets-full-1-photos';
@@ -365,9 +366,9 @@ function cropPhotos() {
 }
 
 /**
- * Hình minh hoạ Part 3-4 (bảng giá, lịch, bản đồ…). Bài nào có hình thì dòng
- * "Questions … refer to the following conversation AND MAP" nói ra. Hình nằm
- * ngay trên câu đầu của bài, trong cùng cột.
+ * Part 3-4 graphics (price lists, schedules, maps…). The line "Questions … refer
+ * to the following conversation AND MAP" says a talk has one. It is cropped from
+ * the top of the column down to the talk's first question.
  */
 function cropGraphics(words, talks) {
   const out = {};
@@ -389,16 +390,16 @@ function cropGraphics(words, talks) {
 }
 
 /**
- * Đoạn văn Part 6-7, cắt thành ảnh. Đi qua các trang theo thứ tự từ trên
- * xuống, như người đọc:
- *   - dòng "Questions N-M refer to…" mở một bộ mới, đoạn văn bắt đầu ngay dưới
- *   - câu hỏi đầu tiên của bộ đóng đoạn văn lại
- *   - hết trang mà chưa gặp câu hỏi → đoạn văn chảy sang trang sau
- * Bộ nhiều đoạn (double/triple passage) vì thế ra nhiều ảnh.
+ * Part 6-7 passages, cropped as images. Walks the pages top to bottom, like a
+ * reader:
+ *   - a "Questions N-M refer to…" line opens a set; the passage starts below it
+ *   - the set's first question closes the passage
+ *   - page end without a question → the passage continues on the next page
+ * A passage that spans pages therefore yields several images.
  */
 function cropPassages(words) {
   const sets = [];
-  let open = null; // bộ đang đọc đoạn văn, chưa tới câu hỏi
+  let open = null; // set whose passage is being read, no question yet
 
   for (const page of READING_PAGES) {
     const events = [];
@@ -435,18 +436,18 @@ function cropPassages(words) {
     close(footerY(words, page));
   }
 
-  // Part 5 không có đoạn văn; mọi bộ còn lại phải có ít nhất một ảnh.
+  // Part 5 has no passage; every set found must have at least one image.
   for (const s of sets) if (!s.images.length) throw new Error(`bộ ${s.from}-${s.to} không cắt được đoạn văn`);
   return sets;
 }
 
 /**
- * Một số là ĐẦU câu hỏi thật khi đủ hai điều:
- *   - ngay sau nó trên cùng dòng có chữ (phần dẫn, hoặc "(A)" với Part 6)
- *   - ngay dưới, trong cùng cột, có "(A)"
- * Số đánh dấu chỗ trống trong đoạn Part 6 ("140." dưới chỗ trống) đứng trơ
- * một mình trên dòng — thiếu điều đầu. Chỉ xét điều sau thì đoạn văn câu
- * 139-142 bị cắt cụt ở dấu "140.", vì (A) của câu 139 nằm ngay bên dưới.
+ * A number STARTS a real question when both hold:
+ *   - text follows it on the same line (the stem, or "(A)" in Part 6)
+ *   - "(A)" appears just below, in the same column
+ * A Part 6 blank number ("140." under a blank) stands alone, failing the first.
+ * Checking only the second cut passage 139-142 at "140.", because question 139's
+ * (A) is right below.
  */
 function isQuestionStart(words, w) {
   const followed = words.some(
@@ -465,7 +466,7 @@ function isQuestionStart(words, w) {
 
 const nextWord = (words, w) => words[words.indexOf(w) + 1];
 
-/** Chữ trên cùng dòng, bắt đầu từ từ `w`. */
+/** Text of the line, starting at word `w`. */
 function lineText(words, w) {
   return words
     .filter((o) => o.page === w.page && Math.abs(o.y - w.y) < 2 && o.x >= w.x)
@@ -477,7 +478,7 @@ function lineText(words, w) {
 const lineBottom = (words, w) =>
   Math.max(...words.filter((o) => o.page === w.page && Math.abs(o.y - w.y) < 2).map((o) => o.yMax));
 
-/** Chân trang: dòng "TOEIC … Practice Test" hoặc mũi tên "GO ON TO THE NEXT PAGE". */
+/** Footer: the "TOEIC … Practice Test" line, "Stop!" or the "GO ON TO THE NEXT PAGE" arrow. */
 function footerY(words, page) {
   const marks = words.filter(
     (w) => w.page === page && w.y > 700 && (w.t === 'TOEIC' || w.t === 'GO' || w.t === 'Stop!'),
@@ -485,7 +486,7 @@ function footerY(words, page) {
   return (marks.length ? Math.min(...marks.map((w) => w.y)) : 800) - 6;
 }
 
-/** Cắt một vùng (đơn vị pt) của trang ra PNG xám. Trả về đường dẫn cho app. */
+/** Crops a page area (pt) to a grayscale PNG. Returns the path used by the app. */
 function crop(page, box, name) {
   const s = RENDER_DPI / 72;
   const prefix = join(ASSET_DIR, 'images', name);
@@ -498,9 +499,9 @@ function crop(page, box, name) {
   return `${ASSET_URL}/images/${name}.png`;
 }
 
-// --- đọc PDF ---------------------------------------------------------------------
+// --- read the PDF -------------------------------------------------------------
 
-/** Mọi chữ của file, kèm trang và toạ độ (pt). */
+/** Every word of the file with page and position (pt). */
 function readWords() {
   const html = execFileSync('pdftotext', ['-bbox', PDF_PATH, '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const words = [];
@@ -520,12 +521,13 @@ function pdfText(page, x, w) {
 }
 
 /**
- * Một cột của trang. Ranh giới cột tính theo TỪNG TRANG — số câu cột phải ở
- * trang 20 bắt đầu từ x=294, ở trang 13 là x=319; một mốc cố định cắt nhầm
- * chữ "146." làm đôi.
+ * One column of a page. The column boundary is computed PER PAGE (right-column
+ * numbers start at x=294 on page 20, x=319 on page 13; a fixed split would cut
+ * "146." in half).
  *
- * Bỏ thêm một hai ký tự lẻ ở đầu dòng cột phải: chữ cuối dòng cột trái thò
- * qua ranh giới ("e   118. Kohler Gas…", "o (C) At a printing shop").
+ * Also drops one or two stray characters at the start of right-column lines: the
+ * end of a left-column line that crosses the boundary ("e   118. Kohler Gas…",
+ * "o (C) At a printing shop").
  */
 function columnText(page, col, words) {
   const split = columnSplit(words, page);
@@ -547,7 +549,7 @@ async function downloadPdfIfMissing() {
   writeFileSync(PDF_PATH, Buffer.from(await res.arrayBuffer()));
 }
 
-// --- báo cáo -------------------------------------------------------------------------
+// --- report -------------------------------------------------------------------
 
 function report(file) {
   console.log(`\n→ ${OUT_FILE}`);
@@ -556,7 +558,7 @@ function report(file) {
     const have = all.filter((q) => q.part === p.part).length;
     console.log(`   Part ${p.part}: ${have}/${p.to - p.from + 1} câu`);
   }
-  // Câu in trong đề (Part 3-7) phải có đủ 4 phương án.
+  // Printed questions (Part 3-7) must have all 4 choices.
   const broken = all.filter((q) => q.part >= 3 && Object.keys(q.options || {}).length !== 4);
   if (broken.length) console.log(`   ⚠ thiếu phương án: ${broken.map((q) => q.no).join(', ')}`);
   const long = all.filter((q) => Object.values(q.options || {}).some((v) => v.length > 150));
@@ -564,7 +566,7 @@ function report(file) {
   if (all.length !== 200) throw new Error(`đề có ${all.length} câu, phải là 200`);
 }
 
-// --- tiện ích nhỏ ---------------------------------------------------------------------
+// --- small helpers ------------------------------------------------------------
 
 function partOf(no) {
   return PARTS.find((p) => no >= p.from && no <= p.to).part;
@@ -578,7 +580,7 @@ const stripFooter = (t) => t.replace(/^.*TOEIC ® Listening and Reading Practice
 
 const PAGE_JUNK = /Unauthorized copying|GO ON TO THE NEXT PAGE|Stop! This is the end|TOEIC ® Listening|Questions\s+\d{2,3}/i;
 
-/** Phương án cuối chạy tới hết khối — cắt rác chân trang dính theo. */
+/** A choice can run into the page footer: cut that junk. */
 function cutPageJunk(body) {
   const m = body.match(PAGE_JUNK);
   if (!m) return body;

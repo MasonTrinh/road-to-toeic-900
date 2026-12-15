@@ -1,8 +1,8 @@
 'use client';
 
-// Danh mục của bộ kit (/kit): component THẬT của app. Thêm component vào shared/ui thì thêm
-// một mục ở đây và một dòng trong docs/ui-kit.md (scripts/test-ui-kit.mjs sẽ nhắc).
-// Chữ trên các trang kit cố ý không dịch.
+// The kit catalogue (/kit): the app's REAL components. When adding a component to shared/ui, add
+// an entry here and a line in docs/ui-kit.md (scripts/test-ui-kit.mjs will remind you).
+// Text on the kit pages is deliberately not translated.
 
 import { useState } from 'react';
 import { Badge } from '@/shared/ui/atoms/Badge';

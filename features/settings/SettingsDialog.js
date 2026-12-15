@@ -1,7 +1,7 @@
 'use client';
 
-// Một hộp Cài đặt gom hai thứ trước đây nằm hai chỗ riêng trên thanh trên cùng:
-// Giao diện (bảng màu) và Ngôn ngữ. Mỗi thứ một tab, cộng tab General cho các cài đặt lẻ.
+// One Settings dialog for what used to be two separate top-bar controls:
+// Appearance (palette) and Language. One tab each, plus General for other settings.
 
 import { useRef, useState } from 'react';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -92,7 +92,7 @@ function LanguageTab() {
   );
 }
 
-// Các cài đặt lẻ, mỗi cái một dòng: tên bên trái, ô chọn bên phải.
+// Other settings, one per row: name on the left, control on the right.
 function GeneralTab() {
   const { t } = useLanguage();
   const delay = useAutoNext();
@@ -129,7 +129,7 @@ export function SettingsDialog({ initialPalette }) {
   const dialog = useRef(null);
   const tabs = useRef([]);
   const [tab, setTab] = useState('general');
-  // Mỗi lần mở dựng lại tab màu để nó đọc đúng màu đang áp (cloud có thể vừa đổi nó).
+  // Remount the palette tab on each open so it reads the applied palette (cloud may have changed it).
   const [opened, setOpened] = useState(0);
 
   function onTabKeyDown(event, index) {

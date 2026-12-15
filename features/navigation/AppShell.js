@@ -33,16 +33,16 @@ export function AppShell({ children, initialPalette }) {
     return () => viewport.removeEventListener('change', syncDrawer);
   }, []);
 
-  // Bấm một mục trong ngăn kéo: màn hẹp thì đóng lại cho thấy nội dung, màn
-  // rộng thì GIỮ NGUYÊN — ngăn kéo ở đó là để nhảy qua nhảy lại.
+  // Tapping a drawer item: close it on narrow screens to show the content, KEEP it
+  // on wide screens, where it is for jumping around.
   const closeIfNarrow = () => {
     if (!isWide()) setOpen(false);
   };
 
   return (
     <div className={`shell ${open ? 'drawer-open' : ''}`}>
-      {/* Bật/tắt hiệu ứng lễ hội do người vận hành chọn ở Dev zone (/dev) — không
-          phải một công tắc cho người học. */}
+      {/* The festive effects are chosen by the operator in Dev zone (/dev), not a
+          switch for learners. */}
       {event === 'mid-autumn' && <MidAutumnScene />}
       {event === 'women-day' && <WomenDayScene />}
       {event === 'ha-giang' && <HaGiangScene />}

@@ -45,7 +45,8 @@ Project settings → Service accounts → Generate new private key, saved as
    to publish all indexed lessons after changing shared items or moving words across phases.
 
 **Exams** use `npm run import-exam`, `npm run voice-exam -- <form>` and
-`npm run push-assets`. Check `npm run push-exam -- --dry` before `npm run push-exam`.
+`npm run push-assets`. To import an authorized review export instead, run
+`node scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`. Check `npm run push-exam -- --dry` before `npm run push-exam`.
 Both read Firestore. The live command synchronizes **all** local forms and deletes
 remote forms missing locally, plus legacy `exam-papers` documents.
 

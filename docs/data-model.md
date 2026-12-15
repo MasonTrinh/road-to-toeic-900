@@ -1,48 +1,48 @@
-# Mô hình dữ liệu — Road to TOEIC 900
+# Data model: Road to TOEIC 900
 
-Tóm tắt một dòng: **nội dung là các item độc lập, mỗi buổi chỉ là một danh sách có thứ tự; app đọc một bản đóng gói cho mỗi buổi; tiến độ gắn với người học + item, không gắn với buổi.**
+In one line: **content is a set of independent items, each session is just an ordered list; the app reads one bundle per session; progress is tied to learner + item, not to a session.**
 
-## 1. Nội dung (cùng đọc, chỉ script ghi)
+## 1. Content (read by everyone, written only by scripts)
 
-Nguồn gốc nằm ở máy: `content/library/*` (item) + `content/days/*` (danh sách có thứ tự). `content/` bị gitignore vì có bản quyền — **phải tự sao lưu** (`npm run backup`).
+The source lives on disk: `content/library/*` (items) + `content/days/*` (ordered lists). `content/` is gitignored because the material is copyrighted, so **back it up yourself** (`npm run backup`).
 
-| Firestore | Là gì | Ai đọc |
+| Firestore | What it is | Who reads it |
 |---|---|---|
-| `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` `quiz/{id}` | Mỗi item một doc, không biết mình thuộc buổi nào | Chỉ để xem/truy vấn, app không đọc |
-| `manifests/{slug}` | Danh sách id có thứ tự của một buổi (sinh từ `content/days/{slug}.json`) | Script |
-| `bundles/{slug}` | Cả buổi đã ráp sẵn (script kiểm tra ngưỡng 900.000 byte JSON) | **App: 1 lần đọc / buổi** |
-| `days/{slug}` | Thông tin nhẹ + số lượng, dùng cho trang chủ | App |
-| `days/{slug}/collections/{name}` | Dữ liệu từng phần theo định dạng cũ | App đọc khi thiếu bundle |
-| `meta/days` | Danh sách slug do script xuất | Script ghi, trang chủ dùng collection `days` |
-| `meta/theme` | Sự kiện đang bật cho cả trang | Server đọc qua REST, Dev zone ghi bằng Admin SDK |
-| `customer/{uid}` | Tên, ảnh, điểm, Phase, ngôn ngữ và bảng màu | Mọi người đọc được cả tuỳ chọn. Chủ tài khoản cập nhật |
-| `meta/vocabulary-{phase}` | Chỉ mục từ cả Phase (cho trang Vocabulary + game) | App |
-| `meta/vocabulary-phase` | Bảng `{ phases: { wordId: phase } }` để biết cần tải Phase nào | App |
-| `exam/{form}` | Mỗi đề thi 200 câu một doc | App |
+| `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` `quiz/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
+| `manifests/{slug}` | Ordered ID list of one session (built from `content/days/{slug}.json`) | Scripts |
+| `bundles/{slug}` | The whole session, pre-assembled (the script enforces a 900,000-byte JSON limit) | **App: 1 read per session** |
+| `days/{slug}` | Light metadata + counts, used by the home page | App |
+| `days/{slug}/collections/{name}` | Per-part data in the older format | App, when the bundle is missing |
+| `meta/days` | List of published slugs | Written by the script; the home page uses the `days` collection |
+| `meta/theme` | The event currently active site-wide | Server reads over REST, Dev zone writes with the Admin SDK |
+| `customer/{uid}` | Name, photo, score, Phase, language and palette | Anyone can read it, preferences included. The owner updates it |
+| `meta/vocabulary-{phase}` | Word index of a whole Phase (Vocabulary page + games) | App |
+| `meta/vocabulary-phase` | `{ phases: { wordId: phase } }`, used to know which Phase index to load | App |
+| `exam/{form}` | One document per 200-question exam paper | App |
 
-Bundle là **bản dẫn xuất**: đổi item/danh sách → `npm run push-content` dựng lại. Không bao giờ sửa tay.
+A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 
-### Danh sách buổi và nội dung
+### Session list and content
 
-`listDayMeta()` đọc collection `days`. `fetchDayIndex()` sắp xếp theo `no`.
-Trang chủ tải thêm nội dung đầy đủ của các buổi thuộc Phase đang mở. App giữ
-danh sách và các buổi tải thành công trong bộ nhớ đến khi tải lại trang.
+`listDayMeta()` reads the `days` collection. `fetchDayIndex()` sorts it by `no`.
+The home page then loads the full content of the sessions in the open Phase. The app keeps
+the list and the successfully loaded sessions in memory until the page is reloaded.
 
-`slug` là khoá đường dẫn, `no` là số hiển thị, `sourceDay` là số buổi trong tài liệu gốc.
-Ví dụ `day-25` hiển thị Ngày 24. Khi gộp bài, giữ ID từ và câu hỏi, kiểm tra cả
-`days/{slug}` cũ trên Firestore. `push-content` chỉ ghi các buổi được chọn nên
-bỏ slug khỏi `content/days.json` vẫn có thể để lại thẻ trùng trên trang chủ.
+`slug` is the path key, `no` is the display number, `sourceDay` is the session number in the source material.
+For example `day-25` displays as Day 24. When merging lessons, keep word and question IDs, and check
+the old `days/{slug}` on Firestore too. `push-content` only writes the selected sessions, so
+removing a slug from `content/days.json` can still leave a duplicate card on the home page.
 
-### Nhóm câu nghe và tài liệu dùng chung
+### Listening groups and shared documents
 
-Ở Part 3–4, `features/questions/groups.js` gom các câu liên tiếp trong một bộ có cùng Part, `groupId` và URL audio khác rỗng. Bộ cũ có thể bỏ trống `groupId`. Phòng thi dùng ID bộ làm ranh giới. Mỗi nhóm giữ danh sách câu theo thứ tự gốc và khoảng chỉ số `from`–`to` (tính cả hai đầu). Vẫn lưu tiến độ theo ID từng câu. Không cần di chuyển tiến độ hay xuất lại bundle.
+In Parts 3-4, `features/questions/groups.js` groups consecutive questions of a set that share Part, `groupId` and a non-empty audio URL. Older sets may leave `groupId` empty. The exam room uses the set ID as the boundary. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
 
-- Ảnh `question.image` hoặc `set.graphic` của đề thi hiển thị một lần cho cả đoạn. Có thể bổ sung `graphicTable` cùng cấp với ảnh khi đã đối chiếu các ô với bản gốc. Sơ đồ và biểu đồ giữ ảnh để phóng to.
-- Part 6–7 nhóm các câu liền nhau cùng bộ và cùng `passage`. Khi chuyển sang tài liệu khác, nhóm mới bắt đầu. Part 1, 2, 5 và các bài nhập văn bản hiển thị từng câu. Phòng thi vẫn lưu một lựa chọn cho mỗi vị trí trên phiếu.
-- Bài đọc có thể khai báo `passage.documents[]`. Mỗi tài liệu có `title`, `original.src` tuỳ chọn và `blocks[]` gồm đoạn văn `{type: 'paragraph', text}` hoặc bảng `{type: 'table', caption, columns, rows: [{cells: [...]}]}`. `graphicTable` dùng cùng cấu trúc bảng. Ảnh phải là URL của vùng đã cắt.
-- Với `passage.text` cũ, dòng riêng gồm ít nhất ba dấu `—` phân cách tài liệu. Chỉ dựng bảng từ ít nhất hai dòng liên tiếp ngăn ô bằng ` | ` có cùng số ô và không có ô rỗng. Các dòng không chắc chắn giữ nguyên văn bản.
+- The exam's `question.image` or `set.graphic` is shown once for the whole talk. A `graphicTable` can be added next to the image once its cells have been checked against the original. Diagrams and charts stay as images that can be enlarged.
+- Parts 6-7 group adjacent questions of the same set and the same `passage`. A different document starts a new group. Parts 1, 2, 5 and text-input exercises show one question at a time. The exam room still records one choice per position on the answer sheet.
+- A reading passage can declare `passage.documents[]`. Each document has a `title`, an optional `original.src` and `blocks[]` of paragraphs `{type: 'paragraph', text}` or tables `{type: 'table', caption, columns, rows: [{cells: [...]}]}`. `graphicTable` uses the same table structure. Images must be URLs of already cropped regions.
+- With the older `passage.text`, a line of at least three `—` characters separates documents. A table is built only from at least two consecutive lines with cells separated by ` | `, with equal cell counts and no empty cell. Uncertain lines stay as plain text.
 
-## 2. Tiến độ (riêng từng người, khoá theo item)
+## 2. Progress (per learner, keyed by item)
 
 ```
 progress/{uid}/vocabulary/{wordId}  { status?, statusAt?, star?, starAt?, updatedAt, syncedAt }
@@ -52,46 +52,46 @@ progress/{uid}/dictation/{id}       { lines, updatedAt, syncedAt }
 progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 ```
 
-- `words` chỉ giữ NỘI DUNG từ người học tự lưu (id `my-<từ>`, `context` là câu lúc tra, xoá ghi `deleted: true`). Đã biết / gắn sao của từ đó vẫn nằm ở `vocabulary/{wordId}` như mọi từ. Không tính vào điểm xếp hạng. Tra qua `app/api/words/lookup` (cần đăng nhập và `GEMINI_API_KEY`).
-- **Không có trường `day`**: chuyển một item sang buổi khác không mất tiến độ của ai.
-- `updatedAt` = giờ máy (để quyết ai thắng khi gộp). `syncedAt` = giờ server (để máy khác chỉ kéo phần mới: `where syncedAt > cursor`).
-- Không xoá: bỏ sao ghi `star:false`, học lại ghi `status:null` (bia mộ) để bản cũ không sống lại.
-- Quy tắc: chỉ chính chủ **và đã đăng nhập Google** (token có email). Khách lưu tiến độ trong `localStorage` và vẫn đọc nội dung công khai.
+- `words` holds only the CONTENT of words the learner saved (id `my-<word>`, `context` is the sentence at lookup time, deleting writes `deleted: true`). Known / starred state of such a word lives in `vocabulary/{wordId}` like any other word. It does not count toward the leaderboard score. Lookup goes through `app/api/words/lookup` (requires sign-in and `GEMINI_API_KEY`).
+- **There is no `day` field**: moving an item to another session loses nobody's progress.
+- `updatedAt` = device time (decides who wins a merge). `syncedAt` = server time (so other devices pull only what is new: `where syncedAt > cursor`).
+- Nothing is deleted: unstarring writes `star:false`, relearning writes `status:null` (a tombstone) so old copies do not come back.
+- Rules: only the owner **who is signed in with Google** (token has an email). Guests keep progress in `localStorage` and can still read public content.
 
-### Luật gộp (features/progress/merge.js)
-Theo **từng mục**: mục nào có mốc `at` mới hơn thắng; hoà thì so JSON (đối xứng, đảo chiều ra kết quả y hệt). Riêng `listen.correct` dính (đã đúng thì giữ), `tries` lấy max.
+### Merge rules (features/progress/merge.js)
+Per **entry**: the entry with the newer `at` wins; on a tie the JSON is compared (symmetric, swapping sides gives the same result). Exception: `listen.correct` is sticky (once correct, stays correct) and `tries` takes the max.
 
-### Đồng bộ (features/progress/engine.js + ProgressProvider.js)
-1. `localStorage` là nguồn để vẽ UI — ghi ngay, chạy cả khi offline.
-2. Đăng nhập: kéo doc mới hơn con trỏ (lần đầu: kéo hết), gộp, đẩy những mục máy này mới hơn/cloud chưa có.
-3. Khi đã đăng nhập, app gom các mục thay đổi trong 1,2 giây rồi ghi theo lô tối đa 400 tài liệu. Ghi lỗi thì giữ các mục chờ đồng bộ.
-4. Khi ẩn tab hoặc có mạng trở lại, app thử ghi phần còn chờ. Khi quay lại tab sau hơn 5 phút kể từ lần đồng bộ gần nhất, app kéo lại dữ liệu.
-5. Nếu bước đọc thất bại, lượt đồng bộ đó dừng trước bước ghi. Khi đăng nhập bằng UID khác với chủ kho cục bộ, app xoá kho cũ. Tiến độ khách chưa có chủ được gộp vào tài khoản.
+### Sync (features/progress/engine.js + ProgressProvider.js)
+1. `localStorage` is what the UI renders from: written immediately, works offline.
+2. On sign-in: pull documents newer than the cursor (first time: everything), merge, push the entries this device has newer or the cloud lacks.
+3. While signed in, the app collects changes for 1.2 seconds, then writes them in batches of up to 400 documents. If a write fails, the entries stay pending.
+4. When the tab is hidden or the network returns, the app retries the pending writes. When the tab becomes visible more than 5 minutes after the last sync, it pulls again.
+5. If the read step fails, that sync stops before writing. Signing in with a UID other than the owner of the local store clears the old store. Ownerless guest progress is merged into the account.
 
-**Thứ tự deploy:** thêm collection mới thì deploy `firestore.rules` TRƯỚC code. Ngược lại, lượt kéo tiến độ bị từ chối và cả đồng bộ dừng.
+**Deploy order:** when adding a collection, deploy `firestore.rules` BEFORE the code. Otherwise the progress pull is denied and the whole sync stops.
 
-## 3. Kiểm tra
+## 3. Checks
 
-- `npm run test:content-library` kiểm tra ID, tham chiếu và item mồ côi.
-- `npm run test:progress-shape` kiểm tra chuyển đổi giữa dữ liệu cục bộ và Firestore.
-- `npm run test:merge` và `node scripts/test-progress-engine.mjs` kiểm tra gộp và đồng bộ.
+- `npm run test:content-library` checks IDs, references and orphaned items.
+- `npm run test:progress-shape` checks the conversion between local data and Firestore.
+- `npm run test:merge` and `npm run test:progress-engine` check merging and sync.
 
-## 4. Quy trình vận hành
+## 4. Operations
 
-| Việc | Lệnh |
+| Task | Command |
 |---|---|
-| Chuyển thư mục buổi đã soạn vào thư viện | `npm run migrate-content -- <slug>` rồi thêm slug vào `content/days.json` |
-| Dựng lại bản xem `content/<slug>/*.json` | `node scripts/build-content.mjs` |
-| Đẩy media mới và thay URL trong nguồn | `npm run push-assets` |
-| Dựng và kiểm tra các buổi | `npm run validate` |
-| Đẩy nội dung (item + manifest + bundle + chỉ mục) | `npm run push-content` |
-| Sao lưu Firestore + `content/` | `node scripts/backup-firestore.mjs` |
-| Chuyển tiến độ cũ sang dạng mới | `node scripts/migrate-progress.mjs [--dry] [--delete-old]` |
+| Move a prepared session folder into the library | `npm run migrate-content -- <slug>`, then add the slug to `content/days.json` |
+| Rebuild the views `content/<slug>/*.json` | `node scripts/build-content.mjs` |
+| Upload new media and replace URLs in the source | `npm run push-assets` |
+| Build and check sessions | `npm run validate` |
+| Publish content (items + manifests + bundles + indexes) | `npm run push-content` |
+| Back up Firestore + `content/` | `node scripts/backup-firestore.mjs` |
+| Convert old progress to the new shape | `node scripts/migrate-progress.mjs [--dry] [--delete-old]` |
 
-Xem [README](../README.md) để cấu hình môi trường và triển khai web, [quy trình xuất bản](publishing.md) để đẩy bài học và đề thi. Quyền truy cập nằm trong [firestore.rules](../firestore.rules).
+See the [README](../README.md) for environment setup and web deployment, and the [publishing guide](publishing.md) for lessons and exams. Access rules are in [firestore.rules](../firestore.rules).
 
-## 5. Khi nhiều người dùng hơn
-- Bundle + cache của trình duyệt giữ chi phí đọc theo số lượt mở buổi, không theo số item.
-- Có thể bật persistent cache của Firestore để giảm đọc lặp (chưa bật).
-- Bảng xếp hạng tính điểm ở client; muốn chống gian cần Cloud Function (chưa làm).
-- Bundle gần trần 1 MiB của doc nếu một buổi phình to → tách audio/văn bản dài sang bundle thứ hai.
+## 5. With more users
+- Bundles + the browser cache keep read cost proportional to the number of session openings, not the number of items.
+- Firestore's persistent cache could be enabled to reduce repeat reads (not enabled).
+- The leaderboard score is computed on the client; preventing cheating needs a Cloud Function (not built).
+- A bundle gets close to the 1 MiB document limit if a session grows large: move long audio/text into a second bundle.

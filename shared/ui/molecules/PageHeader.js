@@ -2,7 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 
-/** Đầu trang của màn con: nhãn nhỏ + tiêu đề + phụ đề. */
+/** Header of a screen: eyebrow + title + subtitle. */
 export function PageHeader({ eyebrow, title, subtitle, children }) {
   const t = useTranslation();
   return (

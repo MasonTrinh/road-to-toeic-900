@@ -1,5 +1,5 @@
-// Dịch mã lỗi của Firebase Auth sang câu người học đọc được, và nói luôn phải
-// làm gì. Tách riêng vì đây là dữ liệu thuần, không dính React.
+// Turns Firebase Auth error codes into readable messages that say what to do.
+// Separate because it is pure data, no React.
 
 export function messageFor(e) {
   switch (e.code) {
@@ -16,6 +16,6 @@ export function messageFor(e) {
   }
 }
 
-/** Người dùng tự đóng popup thì không phải lỗi, đừng hiện gì cả. */
+/** The user closing the popup is not an error: show nothing. */
 export const isCancelled = (e) =>
   e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request';

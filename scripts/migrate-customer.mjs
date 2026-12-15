@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Đổi tên collection `leaderboard` thành `customer`.
+// Rename the `leaderboard` collection to `customer`.
 //
-//   node scripts/migrate-customer.mjs --dry          chỉ in ra sẽ chép gì
-//   node scripts/migrate-customer.mjs                CHÉP leaderboard/{uid} → customer/{uid} (merge)
-//   node scripts/migrate-customer.mjs --delete-old   xoá collection `leaderboard` cũ
+//   node scripts/migrate-customer.mjs --dry          only print what would be copied
+//   node scripts/migrate-customer.mjs                COPY leaderboard/{uid} → customer/{uid} (merge)
+//   node scripts/migrate-customer.mjs --delete-old   delete the old `leaderboard` collection
 //
-// Chép chứ không di chuyển: bản web cũ còn đọc `leaderboard` cho tới khi bản mới
-// được deploy, nên xoá collection cũ là một bước RIÊNG, chạy sau khi đã deploy xong
-// và đã publish firestore.rules mới. Chạy lại bao nhiêu lần cũng được — chép là merge,
-// không đè lên tuỳ chọn (lastPhase, locale, palette) người học đã ghi vào `customer`.
+// Copy, not move: the old web build reads `leaderboard` until the new one is deployed,
+// so deleting is a SEPARATE step, run after deploying and publishing the new
+// firestore.rules. Safe to re-run: the copy merges and does not overwrite the
+// preferences (lastPhase, locale, palette) learners have saved in `customer`.
 //
-// Cần service account key ở .cache/firebase-admin.json (xem push-content.mjs).
+// Needs a service account key at .cache/firebase-admin.json (see push-content.mjs).
 
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';

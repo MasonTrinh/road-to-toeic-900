@@ -14,7 +14,7 @@ export function KitShell({ initialPalette, children }) {
   const [palette, setPalette] = useState(initialPalette);
   const found = ENTRIES.filter((entry) => entry.name.toLowerCase().includes(query.trim().toLowerCase()));
 
-  // Chỉ xem thử màu: không ghi cookie, nên bảng màu đang dùng trong app giữ nguyên.
+  // Colour preview only: no cookie is written, so the app keeps its palette.
   function preview(id) {
     setPalette(id);
     document.documentElement.dataset.palette = id;

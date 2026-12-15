@@ -1,25 +1,25 @@
-// HÌNH DẠNG tiến độ trên Firestore ⇄ kho tiến độ phẳng mà app dùng để render.
-// Không import gì — cố ý, để `node` chạy thẳng trong scripts/test-progress-shape.mjs.
+// SHAPE of progress on Firestore ⇄ the flat progress store the app renders from.
+// No imports, on purpose, so `node` can run it in scripts/test-progress-shape.mjs.
 //
-// Mỗi MỤC là một document riêng của người học, khoá theo id của item — KHÔNG theo buổi, nên
-// chuyển item sang buổi khác không mất tiến độ:
+// Each ENTRY is its own learner document, keyed by item id, NOT by lesson, so
+// moving an item to another lesson keeps its progress:
 //
 //   progress/{uid}/vocabulary/{wordId}  { status?, statusAt?, star?, starAt?, updatedAt, syncedAt }
-//   progress/{uid}/words/{wordId}       NỘI DUNG từ người học tự lưu, id `my-<từ>`:
+//   progress/{uid}/words/{wordId}       CONTENT of learner-saved words, id `my-<word>`:
 //     { word, pos, ipa{uk,us}, meaningVi, example{en,vi}, voice{us?,uk?}, context, createdAt,
-//       deleted, updatedAt, syncedAt }  — trạng thái nhớ và sao của nó vẫn ở `vocabulary/{wordId}`
+//       deleted, updatedAt, syncedAt }  (memory status and star stay in `vocabulary/{wordId}`)
 //   progress/{uid}/answers/{questionId} { picked, correct, tries, updatedAt, syncedAt }
 //   progress/{uid}/dictation/{id}       { lines, updatedAt, syncedAt }
 //   progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 //
-// `updatedAt` là giờ máy lúc sửa (để gộp), `syncedAt` là giờ SERVER lúc ghi (để máy khác chỉ kéo
-// phần mới: `where syncedAt > cursor`). Không xoá doc bao giờ: bỏ sao là `star: false`, "học lại"
-// là `status: null` — bia mộ vẫn là một giá trị, nên gộp giữa các máy vẫn đúng.
+// `updatedAt` is device time of the edit (for merging), `syncedAt` is SERVER time of the write (so
+// other devices pull only new data: `where syncedAt > cursor`). Docs are never deleted: unstar is
+// `star: false`, "relearn" is `status: null`. A tombstone is still a value, so merging stays correct.
 //
-// Hỏi được ngay: vocabulary where star == true · vocabulary where status == 'unknown' ·
+// Directly queryable: vocabulary where star == true · vocabulary where status == 'unknown' ·
 // answers where correct == false · exams orderBy startedAt.
 
-/** Bucket của kho phẳng → collection trên Firestore. `vocab` và `star` cùng nằm trong doc từ. */
+/** Flat store bucket → Firestore collection. `vocab` and `star` share the word doc. */
 export const COLLECTION_OF = { vocab: 'vocabulary', star: 'vocabulary', word: 'words', listen: 'answers', dictation: 'dictation', exams: 'exams' };
 export const COLLECTIONS = ['vocabulary', 'words', 'answers', 'dictation', 'exams'];
 
@@ -31,14 +31,14 @@ const split = (key) => {
 };
 const later = (a, b) => (a && b ? (a > b ? a : b) : a || b || '');
 
-/** Mọi khoá của một kho tiến độ: ["vocab/d1-v01", "star/d1-v01", …]. */
+/** Every key of a progress store: ["vocab/d1-v01", "star/d1-v01", …]. */
 export function allKeys(state) {
   return ['vocab', 'star', 'word', 'listen', 'dictation', 'exams'].flatMap((bucket) => Object.keys(state[bucket] || {}).map((id) => `${bucket}/${id}`));
 }
 
 /**
- * Các doc cần ghi cho những khoá đã sửa: [{ collection, id, data }]. Hai khoá `vocab/x` và `star/x`
- * cùng đi vào MỘT doc từ. Chưa kèm `syncedAt` — service tự thêm giờ server.
+ * Docs to write for the edited keys: [{ collection, id, data }]. `vocab/x` and `star/x`
+ * go into ONE word doc. `syncedAt` is not included; the service adds server time.
  */
 export function docsFor(state, keys) {
   const docs = new Map();
@@ -61,7 +61,7 @@ export function docsFor(state, keys) {
       const d = doc('vocabulary', id);
       Object.assign(d, { star: Boolean(value), starAt: at, updatedAt: later(d.updatedAt, at) });
     } else if (bucket === 'word') {
-      // Xoá là bia mộ `deleted: true`, để máy khác không dựng từ dậy.
+      // Deleting leaves a `deleted: true` tombstone, so other devices do not revive the word.
       Object.assign(doc('words', id), { ...value, deleted: !value, updatedAt: at });
     } else if (bucket === 'listen') {
       if (!value) continue;
@@ -77,8 +77,8 @@ export function docsFor(state, keys) {
 }
 
 /**
- * Dựng một kho tiến độ (từng phần) từ các doc đọc được: `{ vocabulary: [{id,…}], answers, dictation, exams }`.
- * Mỗi mục mang mốc `at` riêng để gộp đúng khi hai máy sửa hai thứ khác nhau.
+ * Build a (partial) progress store from the docs read: `{ vocabulary: [{id,…}], words, answers, dictation, exams }`.
+ * Each entry keeps its own `at` stamp, so edits to different things on two devices merge correctly.
  */
 export function stateFromDocs({ vocabulary = [], words = [], answers = [], dictation = [], exams = [] } = {}) {
   const state = { vocab: {}, star: {}, word: {}, listen: {}, dictation: {}, exams: {}, at: {}, updatedAt: '' };
@@ -114,8 +114,8 @@ export function stateFromDocs({ vocabulary = [], words = [], answers = [], dicta
 }
 
 /**
- * Trong số các khoá ứng viên, những khoá THẬT SỰ cần ghi: cloud chưa có, hoặc bản ở máy sửa sau.
- * `local` là kho đã gộp; `remote` là phần vừa kéo về.
+ * Of the candidate keys, those that REALLY need writing: missing on cloud, or edited later locally.
+ * `local` is the merged store; `remote` is what was just pulled.
  */
 export function planPush(local, remote, candidates) {
   return candidates.filter((key) => {

@@ -4,12 +4,12 @@ import { Select } from '@/shared/ui/atoms/Select';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Nghe TOEIC ở 0.75× rất có ích, và câu nào nghe mãi không ra thì bò xuống 0.5×
-// hoặc 0.25× để tách từng âm. Nhanh hơn 1× là để nghe lại bài đã thuộc.
+// 0.75× is very useful for TOEIC listening, and for a stubborn sentence 0.5× or 0.25×
+// separates the sounds. Above 1× is for replaying material already learned.
 const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
-// Phím mũi tên nhảy 2 giây, Page/Home/End cho bước lớn. 2 giây là cỡ một cụm
-// từ — đủ để lùi lại nghe lại chỗ vừa hụt mà không văng ra khỏi câu.
+// Arrow keys jump 2 seconds, PageUp/PageDown 10, Home/End to the ends. 2 seconds is
+// about one phrase: enough to re-hear a missed spot without leaving the sentence.
 const BUOC = 2;
 const BUOC_LON = 10;
 
@@ -20,15 +20,14 @@ const phut = (s) => {
 };
 
 /**
- * Player gọn: play/pause, KÉO để tua, hiện thời gian, chọn tốc độ.
- * Không biết gì về bài học.
+ * Compact player: play/pause, DRAG to seek, time display, speed choice.
+ * Knows nothing about lessons.
  *
- * Kéo được chứ không chỉ bấm một phát: việc chính ở màn chép chính tả là tua
- * lại đúng một đoạn rồi nghe đi nghe lại. Bấm một phát thì mỗi lần lại phải
- * ngắm trúng điểm, kéo thì rà được.
+ * Draggable, not just clickable: dictation is mostly replaying one stretch over and
+ * over. Clicking means aiming again each time; dragging lets you scrub.
  *
- * Và hiện thời gian, vì không có nó thì "chỗ lúc nãy" là một khái niệm mơ hồ —
- * người học không có cách nào nói với chính mình là cần quay lại chỗ nào.
+ * And it shows time, because without it "that bit earlier" is vague: the learner
+ * cannot tell themselves where to go back to.
  */
 export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlayingChange }) {
   const t = useTranslation();
@@ -41,15 +40,15 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
   const [dur, setDur] = useState(NaN);
   const [keo, setKeo] = useState(false);
 
-  // Đổi bài thì dừng bài cũ, kéo thanh tua về đầu. Giữ nguyên tốc độ đang chọn:
-  // đang nghe chậm để dò từng câu thì câu sau cũng muốn chậm như thế.
+  // New track: reset playing state and position. Keep the chosen speed: someone
+  // studying slowly wants the next sentence slow too.
   useEffect(() => {
     setPlaying(false);
     setCur(0);
     setDur(NaN);
-    // Trình duyệt có thể chặn tự phát: khi đó nút ▶ vẫn bấm được như thường.
+    // The browser may block autoplay; the ▶ button still works.
     if (autoPlay) ref.current?.play().catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ phát khi đổi bài
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only play on track change
   }, [src]);
 
   useEffect(() => { onPlayingChange?.(playing); }, [playing, onPlayingChange]);
@@ -72,7 +71,7 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
     if (ref.current) ref.current.playbackRate = value;
   };
 
-  /** Nhảy tới một mốc thời gian, kẹp trong [0, dur]. */
+  /** Jump to a time, clamped to [0, dur]. */
   const toi = useCallback(
     (giay) => {
       const el = ref.current;
@@ -85,11 +84,11 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
   );
 
   /**
-   * Đổi toạ độ chuột thành mốc thời gian.
+   * Turn a pointer x position into a time.
    *
-   * Đo theo RÃNH chứ không theo cả vùng bắt chuột: vùng bắt thụt vào hai bên
-   * đúng bán kính núm để núm không tràn ra ngoài, nên hai mép rộng hơn rãnh.
-   * Đo nhầm cái ngoài thì kéo sát mép bị lệch.
+   * Measured on the RAIL, not the whole hit area: the rail is inset by the thumb
+   * radius so the thumb does not overflow, so the hit area is wider. Measuring the
+   * outer box would skew dragging near the ends.
    */
   const tuToaDo = useCallback((clientX) => {
     const el = ref.current;
@@ -99,8 +98,8 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
     return tiLe * el.duration;
   }, []);
 
-  // Kéo bằng Pointer Events chứ không phải mouse: một đường lo cả chuột lẫn
-  // ngón tay. setPointerCapture để kéo ra ngoài thanh vẫn không tuột.
+  // Pointer Events, not mouse events: one path for mouse and touch.
+  // setPointerCapture keeps the drag alive outside the bar.
   const onPointerDown = (e) => {
     const t = tuToaDo(e.clientX);
     if (t === null) return;
@@ -161,8 +160,8 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
         <button type="button" className="rewind" onClick={() => toi(ref.current.currentTime - 5)}>↶ 5s</button>
       )}
       <div className="track-main">
-        {/* role="slider" + tabIndex: bản cũ là một <span> có onClick, bàn phím
-            không tới được và trình đọc màn hình không biết nó là cái gì. */}
+        {/* role="slider" + tabIndex: a plain clickable <span> is unreachable by
+            keyboard and meaningless to screen readers. */}
         <div
           className={`seek ${keo ? 'is-dragging' : ''}`}
           role="slider"
@@ -178,10 +177,9 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
           onPointerCancel={ketThucKeo}
           onKeyDown={onKeyDown}
         >
-          {/* Rãnh thụt vào hai bên đúng bán kính núm, để núm ở mốc 0 và mốc
-              cuối vẫn nằm trọn trong thanh. Bản trước đặt núm ngay mép rồi kéo
-              lùi bằng margin âm, nên ở 0:00 nửa cái núm thò ra ngoài và đâm
-              vào nút phát. */}
+          {/* The rail is inset by the thumb radius so the thumb stays inside the bar
+              at both ends. With a negative margin instead, half the thumb stuck out
+              at 0:00 into the play button. */}
           <span className="seek-rail" ref={seekRef}>
             <i className="seek-fill" style={{ width: `${pct}%` }} />
             <i className="seek-thumb" style={{ left: `${pct}%` }} />
@@ -208,9 +206,8 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
         ))}
       </Select>
 
-      {/* preload="metadata" chứ không phải "none": cần biết bài dài bao nhiêu
-          để hiện thời gian và để kéo được TRƯỚC khi bấm phát. Chỉ tải phần đầu
-          file, không kéo cả bài về. */}
+      {/* preload="metadata", not "none": the length is needed to show time and to
+          allow dragging BEFORE play. Only the start of the file is fetched. */}
       <audio
         ref={ref}
         src={src}
@@ -219,11 +216,11 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
         onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
         onDurationChange={(e) => setDur(e.currentTarget.duration)}
         onTimeUpdate={(e) => {
-          // Đang kéo thì bỏ qua: không thì con trỏ giật về chỗ audio đang phát.
+          // Ignore while dragging, or the thumb jumps back to the playing position.
           if (!keo) setCur(e.currentTarget.currentTime);
         }}
         onPlay={(e) => {
-          // Đổi src làm tốc độ về 1×, nên đặt lại tốc độ đang chọn.
+          // Changing src resets the speed to 1×, so reapply the chosen one.
           e.currentTarget.playbackRate = rate;
           setPlaying(true);
         }}

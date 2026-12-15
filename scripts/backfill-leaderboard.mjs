@@ -1,17 +1,15 @@
 #!/usr/bin/env node
-// Dựng bảng xếp hạng từ tiến độ đã có.
+// Builds the OLD leaderboard (`leaderboard/<uid>`) from old per-lesson progress.
 //
-//   node scripts/backfill-leaderboard.mjs           xem trước, KHÔNG ghi
-//   node scripts/backfill-leaderboard.mjs --write   ghi thật
+//   node scripts/backfill-leaderboard.mjs           preview, NO writes
+//   node scripts/backfill-leaderboard.mjs --write   write for real
 //
-// Vì sao cần: doc `leaderboard/<uid>` chỉ sinh ra khi người học mở trang chủ
-// sau khi tính năng này lên. Không backfill thì bảng trống trơn cho tới khi
-// từng người quay lại, kể cả người đã học cả tháng.
+// OUT OF DATE: the app now reads `customer/<uid>`, and this imports `totalScore`, which
+// score.js no longer exports, so the script does not run.
 //
-// Chỉ chạy được bằng Admin SDK, và đó chính là lý do phải có doc riêng: client
-// KHÔNG liệt kê được uid (doc `progress/<uid>` chỉ là vỏ chứa subcollection nên
-// truy vấn thường trả rỗng) và cũng KHÔNG liệt kê được user của Firebase Auth,
-// nơi duy nhất có tên người dùng.
+// It needs the Admin SDK, which is also why the board has its own docs: a client CANNOT
+// list uids (`progress/<uid>` is only a shell holding subcollections, so a normal query
+// returns nothing) and CANNOT list Firebase Auth users, the only place with user names.
 
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -34,9 +32,9 @@ initializeApp({ credential: cert(JSON.parse(await readFile(KEY_PATH, 'utf8'))) }
 const db = getFirestore();
 const auth = getAuth();
 
-/** Hồ sơ Google nằm ở providerData, KHÔNG ở cấp tài khoản — app đăng nhập bằng
- *  linkWithPopup nên Firebase không tự chép hồ sơ lên. Nhìn nhầm chỗ sẽ tưởng
- *  Google không trả tên về. */
+/** The Google profile may only be in providerData, not on the account: the app signs in with
+ *  linkWithPopup and Firebase does not copy the profile up. Looking only at the account
+ *  makes it seem Google sent no name. */
 function profileOf(user) {
   const p = user.providerData?.find((x) => x.displayName || x.email) || {};
   return {
@@ -67,7 +65,7 @@ for (const userRef of await db.collection('progress').listDocuments()) {
     continue;
   }
 
-  // Gom mọi buổi về đúng hình dạng mà totalScore() nhận: { "day-1": {...} }
+  // Collect the per-lesson docs as { "day-1": {...} }.
   const days = {};
   for (const d of (await userRef.collection('days').get()).docs) days[d.id] = d.data();
 

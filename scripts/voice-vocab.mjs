@@ -36,8 +36,8 @@ if (!process.argv.includes('--macos')) {
   process.exit(0);
 }
 
-// Daniel và Samantha là hai giọng macOS cài sẵn, cũng chính là hai giọng Chrome
-// hay chọn cho en-GB và en-US — nên đổi sang file sinh sẵn không đổi âm nghe.
+// Daniel and Samantha ship with macOS and are also what Chrome usually picks for
+// en-GB and en-US, so pre-generated files sound the same.
 const GIONG = {
   uk: { say: 'Daniel', lang: 'en-GB' },
   us: { say: 'Samantha', lang: 'en-US' },
@@ -54,7 +54,7 @@ async function coLenh(cmd, args2) {
   }
 }
 
-/** Đọc một từ ra mp3. Trả về true nếu có sinh file mới. */
+/** Voices one word to mp3. Returns true if a new file was made. */
 async function sinhMot(word, dich, tmp) {
   const aiff = `${tmp}.aiff`;
   await run('say', ['-v', GIONG[dich.he].say, '-o', aiff, word]);
@@ -62,7 +62,7 @@ async function sinhMot(word, dich, tmp) {
     '-y',
     '-i', aiff,
     '-codec:a', 'libmp3lame',
-    // 48kbps mono 22kHz: thừa cho giọng nói, mà một từ chỉ còn ~4KB.
+    // 48kbps mono 22kHz: plenty for speech, and one word is only a few KB.
     '-b:a', '48k',
     '-ac', '1',
     '-ar', '22050',
@@ -111,8 +111,8 @@ async function lamMotBuoi(slug) {
       }
     }
 
-    // `tts` KHÔNG phải bản nháp cần soát như `ai` hay `whisper`: nó chỉ là từ
-    // đó đọc lên, không phải máy đoán nội dung. Nên validate không đếm nó.
+    // `tts` is NOT a draft to review like `ai` or `whisper`: it is only the word
+    // read aloud, not a guess at content, so validate does not count it.
     if (Object.keys(v.voice).length) v.source = { ...v.source, voice: 'tts' };
   }
 

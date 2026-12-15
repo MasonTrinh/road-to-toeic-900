@@ -1,13 +1,13 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Chép danh sách từ chưa thuộc ra clipboard.
+// Copies the list of words not yet learned to the clipboard.
 //
-// Lấy danh sách từ trạng thái hiện tại của người học, kể cả thay đổi chưa
-// đồng bộ và tiến độ khách chỉ có trên trình duyệt.
+// The list comes from the learner's current state, including changes not yet
+// synced and guest progress that only exists in the browser.
 //
-// Nằm ở features/vocabulary vì nó hiểu hình dạng của một từ vựng (id, word,
-// meaningVi) — shared/ui không được biết mấy thứ đó.
+// It lives in features/vocabulary because it knows the shape of a word (id, word,
+// meaningVi), which shared/ui must not.
 
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { useState } from 'react';

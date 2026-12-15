@@ -1,13 +1,13 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-// Phòng thi. Ba chặng trong một màn: chọn đề → làm bài → kết quả.
+// Exam room. Three stages on one screen: pick a paper → take it → results.
 //
-// Một màn chứ không phải ba route: giữa chừng mà đổi URL thì bấm Back là mất
-// bài đang làm, và đồng hồ thì không quay lại được.
+// One screen rather than three routes: if the URL changed midway, Back would lose
+// the attempt in progress, and the clock cannot be rewound.
 //
-// KHÔNG thuộc buổi học nào. Mỗi đề là một đề TOEIC trọn vẹn 200 câu lấy
-// nguyên từ một bộ đề (content/exam/), nên nó nằm ở /exam chứ không nằm dưới
+// It belongs to NO lesson. Each paper is a full 200-question TOEIC test taken
+// whole from one source test (content/exam/), so it lives at /exam and not under
 // /day/[slug].
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,8 +29,8 @@ import { buildPaper, newAttempt, paperSummary } from './buildExam';
 import { useExamContent } from './useExamContent';
 import { clock, useExamRun } from './useExamRun';
 
-// Mỗi lượt nộp lưu trong progress.exams theo attempt.id. EXAM_SLUG là tên cũ
-// từ thời tiến độ còn chia theo buổi.
+// Each submitted attempt is saved in progress.exams under attempt.id. EXAM_SLUG
+// below is unused.
 const EXAM_SLUG = 'exam-room';
 
 export function ExamScreen() {
@@ -39,17 +39,17 @@ export function ExamScreen() {
   const { name: learner } = useAuth();
   const { forms } = useExamContent();
 
-  const [paper, setPaper] = useState(null); // đề đang làm
-  const [attempt, setAttempt] = useState(null); // lượt vừa nộp
+  const [paper, setPaper] = useState(null); // paper being taken
+  const [attempt, setAttempt] = useState(null); // attempt just submitted
   const [reviewQuestions, setReviewQuestions] = useState([]);
 
-  // Mỗi đề là một file đề trọn vẹn, nên "Đề số 1" giống nhau với mọi người học
-  // và không đổi khi thêm đề mới — so điểm giữa các lần thi mới có nghĩa.
+  // Each paper is one fixed, complete file, so "Test 1" is the same for every
+  // learner and new papers do not change it, which keeps scores comparable.
   const papers = useMemo(() => forms.map(paperSummary), [forms]);
 
   const history = useMemo(() => Object.values(progress.exams || {}), [progress.exams]);
 
-  /** `only` = null thi cả đề, hoặc số Part để thi riêng Part đó. */
+  /** `only` = null for the whole paper, or a Part number to take that Part alone. */
   const start = (paperId, only) => {
     const form = forms.find((f) => f.form === paperId);
     const built = form ? buildPaper(form, only) : null;
@@ -80,9 +80,9 @@ export function ExamScreen() {
     );
   }
 
-  // `key` theo thời điểm bắt đầu: bấm "Thi lại" thì Running phải dựng LẠI TỪ
-  // ĐẦU. Không có key thì React tái dùng component cũ, giữ nguyên trạng thái
-  // "đã nghe tới câu mấy" của lượt trước — và lượt thi mới sẽ câm từ đầu.
+  // `key` is the start time: "Retake test" must mount a NEW Running. Without it
+  // React reuses the old component and keeps its state (current question,
+  // answers, tape position) from the previous attempt.
   if (paper) return <Running key={paper.startedAt} paper={paper} onDone={finish} />;
 
   if (attempt) {
@@ -119,9 +119,10 @@ export function ExamScreen() {
 }
 
 /**
- * Chặng làm bài. Tách ra để hook đồng hồ chỉ sống đúng lúc đang thi.
+ * The test-taking stage. Separate so the clock hook only lives during the exam.
  *
- * Thanh giờ, dãy câu và nút điều hướng nằm ngoài vùng cuộn của đề.
+ * The time bar, question palette and nav buttons sit outside the question scroll
+ * area.
  */
 function Running({ paper, onDone }) {
   const t = useTranslation();
@@ -137,7 +138,7 @@ function Running({ paper, onDone }) {
     }
   }, [run.index, run.clipStart, run.question.id]);
 
-  // Cảnh báo khi đóng tab giữa lúc đang thi — mất bài thì không lấy lại được.
+  // Warn when the tab is closed mid-exam: a lost attempt cannot be recovered.
   useEffect(() => {
     const warn = (e) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
@@ -150,8 +151,8 @@ function Running({ paper, onDone }) {
   return (
     <div className="exam-run">
       <div className="exam-bar">
-        {/* Thi riêng một phần thì tên đề đã chứa tên phần rồi — ghép nữa ra
-            "Đề số 1 — phần Đọc · Phần Đọc". */}
+        {/* For a single Part the paper label already contains the Part name;
+            appending it again would repeat it. */}
         <span className="exam-bar-label">
           {t(paper.only ? paper.label : `${paper.label} · ${run.section.label}`)}
         </span>
@@ -164,10 +165,10 @@ function Running({ paper, onDone }) {
       <aside className="exam-side">
         <QuestionPalette marks={run.marks} onGo={run.goInSection} />
 
-        {/* Câu trước / Câu sau CHỈ đi lại giữa các câu, không bao giờ kết thúc
-            phần thi. Kết thúc là một nút riêng, vì nó không thể hoàn tác: sang
-            phần sau rồi thì không quay lại được. Bấm nhầm "Câu sau" ở câu cuối
-            mà mất cả phần thi thì quá đắt. */}
+        {/* Previous / Next ONLY move between questions and never end a section.
+            Finishing is a separate button because it cannot be undone: after
+            moving to the next section there is no way back, and losing a whole
+            section to a stray "Next" on the last question costs too much. */}
         <div className="exam-controls">
         <div className="exam-actions">
           <Button onClick={run.prev} disabled={run.atSectionStart}>

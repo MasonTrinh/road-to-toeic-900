@@ -9,9 +9,9 @@ import { Section } from '@/shared/ui/atoms/Section';
 import { englishLabel } from '@/shared/lib/englishLabels';
 
 /**
- * Khối lý thuyết không đồng dạng — có khối là danh sách, có khối là bảng cặp đối lập,
- * có khối là so sánh hai ảnh. Mỗi khối mang `type`, ở đây chọn cách vẽ theo type.
- * Buổi sau có kiểu khối mới thì thêm một nhánh, không phải đập lại cấu trúc.
+ * Theory blocks differ in shape: lists, tables of opposite pairs, two-picture
+ * comparisons. Each block has a `type` that picks its renderer here. A new kind
+ * of block needs a new case, not a restructure.
  */
 export function TheoryBlock({ block }) {
   const t = useTranslation();
@@ -29,7 +29,7 @@ export function TheoryBlock({ block }) {
     case 'table':
       return <TableBlock block={block} />;
     default:
-      // Buổi mới có type chưa hỗ trợ thì nói thẳng, đừng render ra khoảng trắng im lặng.
+      // Say so for an unsupported type instead of rendering a silent blank.
       return (
         <Notice style={{ marginTop: 'var(--space-5)' }}>
           {t('⚠️ Theory block type')} <code>{block.type}</code> {t('is not supported yet.')}
@@ -38,7 +38,7 @@ export function TheoryBlock({ block }) {
   }
 }
 
-/** Khối ghi chú thuần chữ: vài ý cần nhớ về một loại tranh. */
+/** Text-only notes: lines plus optional links. */
 function NotesBlock({ block }) {
   return (
     <Section title={block.title}>
@@ -61,12 +61,12 @@ function NotesBlock({ block }) {
 }
 
 /**
- * Khối bảng: bảng thì, công thức bị động, cách trả lời từng loại câu hỏi…
- * `columns` là tiêu đề cột, `rows` là mảng các dòng `{ cells: [...] }`, mỗi
- * dòng cùng số ô với `columns`. Ô có xuống dòng (\n) thì giữ nguyên xuống dòng.
+ * Table block: tense tables, passive formulas, how to answer each question type…
+ * `columns` are the headers, `rows` is an array of `{ cells: [...] }`, each with
+ * as many cells as `columns`. Line breaks (\n) inside a cell are kept.
  *
- * Dòng phải bọc trong object chứ không để mảng trần: Firestore không lưu được
- * mảng nằm trong mảng ("Property array contains an invalid nested entity").
+ * Rows are wrapped in objects rather than bare arrays because Firestore cannot
+ * store nested arrays ("Property array contains an invalid nested entity").
  */
 function TableBlock({ block }) {
   const t = useTranslation();

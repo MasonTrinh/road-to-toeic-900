@@ -1,9 +1,9 @@
 export const LESSONS_PER_PHASE = 10;
 
 /**
- * Mỗi Phase gồm 10 buổi liền nhau theo số buổi: 1–10 là Phase 1, 11–20 là Phase 2…
- * Tính từ `no` chứ không đọc trường `phase` lưu trong dữ liệu, nên buổi mới thêm
- * tự rơi vào đúng Phase mà không phải sửa tay.
+ * A Phase is 10 consecutive lessons by lesson number: 1–10 is Phase 1, 11–20 is Phase 2…
+ * Computed from `no`, not from a stored `phase` field, so a new lesson lands in the right
+ * Phase without manual edits.
  */
 export const phaseOf = (day) => Math.max(1, Math.ceil((day.no || 1) / LESSONS_PER_PHASE));
 

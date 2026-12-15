@@ -5,19 +5,19 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Nút phát âm.
+ * Pronunciation button.
  *
- * Có `src` thì phát FILE MP3 sinh sẵn (xem scripts/voice-vocab.mjs). Không có
- * thì rơi về speechSynthesis của trình duyệt.
+ * With `src` it plays a pre-generated MP3 (see scripts/voice-vocab.mjs). Without it,
+ * it falls back to the browser's speechSynthesis.
  *
- * Vì sao ưu tiên file: speechSynthesis hỏng theo kiểu tệ nhất — engine đọc của
- * Chrome kẹt ở trạng thái "đang đọc" rồi nuốt mọi lệnh sau đó, không tiếng,
- * không sự kiện `start`, không cả `error`. Đã đo tận nơi: gọi speak() trần ba
- * dòng cũng treo y hệt, trong khi `say` của macOS vẫn chạy và loa vẫn kêu.
- * Engine nằm trong tiến trình trình duyệt nên tải lại trang cũng không cứu, và
- * app không với tới. File mp3 thì không có tầng nào để hỏng.
+ * Why files first: speechSynthesis fails in the worst way. Chrome's speech engine gets
+ * stuck "speaking" and swallows every later call: no sound, no `start` event, not even
+ * `error`. Measured: a bare three-line speak() hung the same way while macOS `say`
+ * still worked and the speakers played. The engine lives in the browser process, so
+ * reloading the page does not help and the app cannot reach it. An mp3 has no such layer.
  *
- * Vẫn giữ đường lui, vì từ mới nhập chưa kịp sinh file thì đọc máy còn hơn câm.
+ * The fallback stays because a newly added word may have no file yet, and a synthetic
+ * voice beats silence.
  */
 
 const LOI = {
@@ -31,7 +31,7 @@ const LOI = {
 
 const KET = 'Speech playback is stuck. Reload the page and try again.';
 
-/** Ưu tiên giọng cài sẵn trong máy: giọng chạy qua mạng hay treo im lặng. */
+/** Prefer voices installed on the device: network voices often hang silently. */
 function chonGiong(lang) {
   const all = window.speechSynthesis.getVoices();
   if (!all.length) return null;
@@ -50,7 +50,7 @@ export function Speak({ text, lang = 'en-US', src, label }) {
   const [supported, setSupported] = useState(true);
   const [error, setError] = useState(null);
 
-  const dangDoc = useRef(null); // giữ utterance khỏi bị dọn rác giữa chừng
+  const dangDoc = useRef(null); // keeps the utterance from being garbage-collected mid-speech
   const dangPhat = useRef(null);
   const timers = useRef([]);
 
@@ -59,7 +59,7 @@ export function Speak({ text, lang = 'en-US', src, label }) {
     return () => timers.current.forEach(clearTimeout);
   }, []);
 
-  /** Đường lui: để trình duyệt tự đọc. */
+  /** Fallback: let the browser read it. */
   const doc = useCallback(() => {
     const tts = window.speechSynthesis;
     if (!tts) {
@@ -67,8 +67,8 @@ export function Speak({ text, lang = 'en-US', src, label }) {
       return;
     }
 
-    // Huỷ trước, đọc ở nhịp sau. Gọi liền tay là lệnh huỷ quét luôn câu vừa
-    // xếp vào hàng và bắn ra error "canceled" — bấm nút không kêu gì cả.
+    // Cancel first, speak on a later tick. Calling both at once lets the cancel sweep up
+    // the utterance just queued, firing a "canceled" error: the button stays silent.
     tts.cancel();
     tts.resume();
 
@@ -92,7 +92,7 @@ export function Speak({ text, lang = 'en-US', src, label }) {
         dangDoc.current = u;
         tts.speak(u);
 
-        // Chó canh: engine kẹt thì không bắn sự kiện nào cả, kể cả error.
+        // Watchdog: a stuck engine fires no events at all, not even error.
         timers.current.push(
           setTimeout(() => {
             if (!batDau) setError(KET);
@@ -117,7 +117,7 @@ export function Speak({ text, lang = 'en-US', src, label }) {
       dangPhat.current?.pause();
       const audio = new Audio(src);
       dangPhat.current = audio;
-      // File thiếu hoặc hỏng thì lùi về đọc máy, đừng bắt người học chịu câm.
+      // Missing or broken file: fall back to the browser voice rather than stay silent.
       audio.play().catch(() => doc());
     },
     [src, supported, doc],

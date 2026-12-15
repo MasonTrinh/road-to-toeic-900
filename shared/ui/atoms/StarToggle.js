@@ -1,7 +1,7 @@
 /**
- * Công tắc gắn sao. Vẫn mang class `icon-btn` là có chủ đích — thẻ từ vựng lật
- * khi bấm vào mặt thẻ, và nó bỏ qua mọi thứ nằm trong `.icon-btn`, nên bấm sao
- * không làm lật thẻ.
+ * Star toggle. It keeps the `icon-btn` class on purpose: a vocabulary card flips when
+ * its face is clicked but ignores anything inside `.icon-btn`, so starring does not
+ * flip the card.
  */
 export function StarToggle({ on, label, className = '', ...props }) {
   return (

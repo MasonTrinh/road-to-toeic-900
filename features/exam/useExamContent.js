@@ -1,6 +1,6 @@
 'use client';
 
-// Nạp các đề của phòng thi từ Firestore.
+// Loads the exam room's papers from Firestore.
 
 import { useEffect, useState } from 'react';
 import { fetchExamForms } from './examContent';
@@ -18,7 +18,7 @@ export function useExamContent() {
         setSource('firestore');
       })
       .catch(() => {
-        // Đọc hỏng thì giữ danh sách rỗng.
+        // On a failed read the list stays empty.
       });
     return () => {
       alive = false;

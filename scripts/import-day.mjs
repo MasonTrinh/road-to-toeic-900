@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Nhập một buổi học từ Google Drive về repo.
+// Import one lesson from Google Drive into the repo.
 //
-//   node scripts/import-day.mjs <link-drive-folder> [--slug day-1]
+//   node scripts/import-day.mjs <drive-folder-link> [--slug day-1]
 //
-// Kết quả:
-//   public/assets/<slug>/images/p<trang>-<i>.jpg   ảnh bóc từ PDF
-//   public/assets/<slug>/audio/<tên file>.mp3      audio tải từ Drive
-//   content/<slug>.raw.json                         text + inventory để dựng nội dung
+// Output:
+//   public/assets/<slug>/images/<pdf>/p<page>-<i>.jpg   images extracted from PDFs
+//   public/assets/<slug>/audio/<folder>/<name>.mp3      audio from Drive
+//   public/assets/<slug>/extra/                         loose images from Drive
+//   content/<slug>.raw.json                             text + inventory for building content
 
 import { mkdir, writeFile, readFile, rm, readdir, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -21,14 +22,14 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 
 const AUDIO_EXT = /\.(mp3|m4a|wav|aac|ogg)$/i;
 const PDF_EXT = /\.pdf$/i;
-// Ảnh lẻ nằm rải trong folder audio nhìn như rác, nhưng ở DAY 1 chính là BẢNG ĐÁP ÁN
-// (IMG_0292.PNG). Luôn tải về để người/agent xem, đừng lọc bỏ.
+// Loose images in the audio folders look like junk, but in DAY 1 one was the ANSWER KEY
+// (IMG_0292.PNG). Always download them for review, do not filter them out.
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif)$/i;
 
-/** Cây thư mục Drive → một đoạn đường dẫn an toàn, vd "practice-1-file-1-1". */
+/** Drive folder trail → a safe path segment, e.g. "practice-1-file-1-1". */
 function slugifyTrail(trail) {
   return trail
-    .slice(1) // bỏ tầng "AUDIO DAY 1" ngoài cùng, không mang thông tin
+    .slice(1) // drop the outer "AUDIO DAY 1" level, it carries no information
     .join('-')
     .toLowerCase()
     .normalize('NFD')
@@ -45,7 +46,7 @@ function flatten(tree, trail = []) {
   );
 }
 
-/** pdfimages đặt tên theo số thứ tự toàn cục; ta đổi lại thành p<trang>-<idx>. */
+/** pdfimages numbers files globally; rename them to p<page>-<idx>. */
 async function extractImages(pdfPath, outDir) {
   await mkdir(outDir, { recursive: true });
   const tmp = path.join(outDir, '.tmp');
@@ -59,8 +60,8 @@ async function extractImages(pdfPath, outDir) {
     .slice(2)
     .map((line) => Number(line.trim().split(/\s+/)[0]));
 
-  // PDF hay cắt một tấm ảnh thành nhiều dải ngang xếp chồng. Nếu để nguyên thì
-  // một câu hỏi tự nhiên có 2-3 "ảnh" vụn. Ghép lại các dải liền nhau cùng bề rộng.
+  // PDFs often slice one picture into stacked horizontal strips, which would give a
+  // question 2-3 fragments. Join adjacent strips of the same width.
   const dims = stdout
     .trim()
     .split('\n')
@@ -76,8 +77,8 @@ async function extractImages(pdfPath, outDir) {
   for (const [i, file] of files.entries()) {
     const d = dims[i] || { page: pages[i] ?? 0, w: 0, h: 0 };
     const prev = groups[groups.length - 1];
-    // Cùng trang + cùng bề rộng + đều là dải ngang dẹt (rộng gấp >2 lần cao)
-    // → gần như chắc chắn là các mảnh của cùng một tấm ảnh.
+    // Same page + same width + both flat strips (more than 2x wider than tall)
+    // → almost certainly pieces of one picture.
     const isStrip = d.w > 0 && d.w / d.h > 2;
     if (prev && prev.page === d.page && prev.w === d.w && prev.isStrip && isStrip) {
       prev.files.push(file);
@@ -97,7 +98,7 @@ async function extractImages(pdfPath, outDir) {
     if (g.files.length === 1) {
       await rename(path.join(tmp, g.files[0]), dest);
     } else {
-      // ffmpeg vstack ghép dọc các dải theo đúng thứ tự xuất hiện trong PDF.
+      // ffmpeg vstack stacks the strips in the order they appear in the PDF.
       const inputs = g.files.flatMap((f) => ['-i', path.join(tmp, f)]);
       await run('ffmpeg', [
         '-y',
@@ -115,7 +116,7 @@ async function extractImages(pdfPath, outDir) {
   return result;
 }
 
-/** mp3 mở đầu bằng thẻ ID3 hoặc một frame header (0xFFEx/0xFFFx). */
+/** An mp3 starts with an ID3 tag or a frame header (0xFFEx/0xFFFx). */
 async function looksLikeMp3(filePath) {
   const head = (await readFile(filePath)).subarray(0, 3);
   return head.toString('latin1') === 'ID3' || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0);
@@ -123,7 +124,7 @@ async function looksLikeMp3(filePath) {
 
 async function extractText(pdfPath) {
   const { stdout } = await run('pdftotext', ['-layout', pdfPath, '-']);
-  // pdftotext ngăn trang bằng form feed.
+  // pdftotext separates pages with a form feed.
   return stdout.split('\f').map((t) => t.replace(/\s+$/, ''));
 }
 
@@ -162,7 +163,7 @@ async function main() {
   const looseImages = [];
 
   for (const file of files) {
-    // Tên file trên Drive có thể không có đuôi; khi đó dựa vào loại Drive khai.
+    // Drive names may lack an extension; fall back to the type Drive reports.
     const isPdf = PDF_EXT.test(file.name) || file.kind === 'PDF';
     const isAudio = AUDIO_EXT.test(file.name) || file.kind === 'AUDIO' || file.kind === 'MP3';
     const isImage =
@@ -192,13 +193,12 @@ async function main() {
     }
 
     if (isAudio) {
-      // PHẢI giữ nguyên cây thư mục của Drive. Tên file trùng nhau giữa các folder
-      // (1.mp3 có ở cả File 1.1, File 1.2, HOMEWORK 1, HOMEWORK 2) nên đổ phẳng vào
-      // một chỗ là ghi đè mất nhau — 43 file rút còn 17.
+      // MUST keep Drive's folder tree. Names repeat across folders (1.mp3 is in File 1.1,
+      // File 1.2, HOMEWORK 1 and HOMEWORK 2), so a flat dump overwrites them: 43 files became 17.
       const folder = slugifyTrail(file.trail);
-      // Tên trên Drive đôi khi thiếu đuôi ("Test 05 - 0 - full"). Không có đuôi
-      // thì server trả sai Content-Type cho thẻ <audio>, nên gắn .mp3 — rồi soát
-      // lại byte đầu file cho chắc nó đúng là mp3, sai thì báo chứ không im lặng.
+      // Drive names sometimes lack an extension ("Test 05 - 0 - full"). Without one the
+      // server sends the wrong Content-Type to <audio>, so add .mp3, then check the first
+      // bytes really are mp3 and warn if not, rather than stay silent.
       const named = file.name.replace(/[^\w.\- ]+/g, '_');
       const safe = AUDIO_EXT.test(named) ? named : `${named}.mp3`;
       const destDir = path.join(audioDir, folder);

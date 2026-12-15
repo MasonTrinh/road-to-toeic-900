@@ -4,8 +4,9 @@ import { Children, useEffect, useId, useLayoutEffect, useRef, useState } from 'r
 import { createPortal } from 'react-dom';
 
 /**
- * Menu riêng, đặt theo ô chọn để không bị cắt bởi thẻ hoặc tràn mép màn hình.
- * Trong <dialog> thì gắn vào chính dialog: gắn ra body là nằm dưới lớp của dialog.
+ * Custom menu positioned from the trigger so cards do not clip it and it does not
+ * run off screen. Inside a <dialog> it is portalled into that dialog: in body it
+ * would sit under the dialog's layer.
  */
 export function Select({ children, className = '', value, onChange, disabled, name, ...props }) {
   const options = Children.toArray(children).map((option) => ({ value: String(option.props.value), label: option.props.children, disabled: option.props.disabled }));

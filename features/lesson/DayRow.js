@@ -7,9 +7,9 @@ import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { countExercises, countQuestions } from './stats';
 
 /**
- * Một buổi học trên trang chủ.
+ * One lesson on the home page.
  *
- * Là component riêng cho mỗi hàng; tiến độ lấy từ kho chung và đếm theo từ của buổi này.
+ * Progress comes from the shared store, counted only over this lesson's items.
  */
 export function DayRow({ day }) {
   const { progress: state, ready } = useProgress();
@@ -23,7 +23,7 @@ export function DayRow({ day }) {
       artLayout="side"
       tone={['mint', 'sky', 'lilac', 'peach', 'lemon'][(day.no - 1) % 5]}
       title={`${day.title} — ${day.subtitle}`}
-      // Chỉ kể thứ buổi đó có — buổi Part 2 không có từ vựng, ghi "0 từ vựng" là nhiễu.
+      // List only what the lesson has: "0 words" would be noise.
       meta={[
         day.grammar.length > 0 && `${day.grammar.length} structures`,
         day.vocabulary.length > 0 && `${day.vocabulary.length} words`,

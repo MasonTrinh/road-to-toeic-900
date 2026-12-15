@@ -1,22 +1,22 @@
-// BẢY PART của bài thi TOEIC L&R — nguồn duy nhất cho "Part n là gì".
+// THE SEVEN PARTS of the TOEIC L&R test: the single source for "what is Part n".
 //
-// Mỗi Part mô tả bốn thứ, đúng theo đề thật:
-//   · cấu trúc  — bao nhiêu câu, câu số mấy, chia thành bao nhiêu nhóm
-//   · cách hiển thị — người học thấy / nghe gì (`display`)
-//   · hình dạng dữ liệu — một câu hỏi của Part này cần những trường nào (`fields`)
-//   · dạng câu hỏi — các kiểu hỏi hay gặp (`questionTypes`), để gắn nhãn sau này
+// Each Part describes four things, matching the real test:
+//   · structure     how many questions, which numbers, how many groups
+//   · display       what the learner sees / hears (`display`)
+//   · data shape    which fields a question of this Part needs (`fields`)
+//   · question types  the common kinds of question (`questionTypes`), for tagging later
 //
-// Không React, không import — chạy thẳng bằng node. Bài tập tự luyện KHÔNG thuộc
-// Part nào thì xem practiceTypes.js, đừng nhét vào đây.
+// No React, no imports: runs directly in node. Self-practice exercises that belong to
+// no Part are in practiceTypes.js; do not put them here.
 
 /**
- * Cách một Part được trình bày cho người học.
- *   photo            ảnh + nghe bốn câu miêu tả (Part 1)
- *   audio-response   chỉ nghe, chọn A–C, không có chữ (Part 2)
- *   audio-group      nghe một đoạn rồi trả lời một nhóm câu có chữ (Part 3, 4)
- *   sentence-gap     một câu có một chỗ trống (Part 5)
- *   passage-gap      một bài đọc có nhiều chỗ trống, mỗi chỗ một câu (Part 6)
- *   passage-set      một hoặc nhiều bài đọc kèm các câu hỏi (Part 7)
+ * How a Part is presented to the learner.
+ *   photo            picture + four spoken descriptions (Part 1)
+ *   audio-response   audio only, choose A–C, no text (Part 2)
+ *   audio-group      listen to a passage, answer a group of printed questions (Parts 3, 4)
+ *   sentence-gap     one sentence with one blank (Part 5)
+ *   passage-gap      one text with several blanks, one question each (Part 6)
+ *   passage-set      one or more texts with their questions (Part 7)
  */
 export const DISPLAY = Object.freeze({
   PHOTO: 'photo',
@@ -36,12 +36,12 @@ export const TOEIC_PARTS = Object.freeze({
     labelVi: 'Mô tả tranh',
     questions: 6,
     numbers: [1, 6],
-    groups: null, // mỗi câu là một ảnh riêng
+    groups: null, // each question has its own picture
     choices: ['A', 'B', 'C', 'D'],
     display: {
       layout: DISPLAY.PHOTO,
       showsPhoto: true,
-      optionsPrinted: false, // bốn câu miêu tả chỉ NGHE, đề không in
+      optionsPrinted: false, // the four descriptions are HEARD only, not printed
       audioPer: 'question',
     },
     fields: { required: ['audio', 'image', 'answer'], optional: ['transcript'], transcriptShape: 'A-D' },
@@ -58,11 +58,11 @@ export const TOEIC_PARTS = Object.freeze({
     questions: 25,
     numbers: [7, 31],
     groups: null,
-    choices: ['A', 'B', 'C'], // chỉ ba phương án
+    choices: ['A', 'B', 'C'], // three options only
     display: {
       layout: DISPLAY.AUDIO_RESPONSE,
       showsPhoto: false,
-      optionsPrinted: false, // câu hỏi lẫn phương án đều chỉ NGHE
+      optionsPrinted: false, // question and options are both HEARD only
       audioPer: 'question',
     },
     fields: { required: ['audio', 'answer'], optional: ['transcript'], transcriptShape: 'Q-A-B-C' },
@@ -86,15 +86,15 @@ export const TOEIC_PARTS = Object.freeze({
     labelVi: 'Hội thoại ngắn',
     questions: 39,
     numbers: [32, 70],
-    groups: { count: 13, size: 3 }, // 13 đoạn thoại × 3 câu
+    groups: { count: 13, size: 3 }, // 13 conversations × 3 questions
     choices: ['A', 'B', 'C', 'D'],
     display: {
       layout: DISPLAY.AUDIO_GROUP,
       showsPhoto: false,
       optionsPrinted: true,
       audioPer: 'group',
-      speakers: [2, 3], // hai hoặc ba người nói
-      mayHaveGraphic: true, // một số nhóm kèm bảng/biểu đồ/bản đồ
+      speakers: [2, 3], // two or three speakers
+      mayHaveGraphic: true, // some groups come with a table/chart/map
     },
     fields: {
       required: ['audio', 'question', 'options', 'answer'],
@@ -108,7 +108,7 @@ export const TOEIC_PARTS = Object.freeze({
       'problem-concern',
       'next-action-request',
       'implied-meaning', // "What does the man mean when he says …?"
-      'graphic', // đối chiếu lời nói với hình
+      'graphic', // match what is said with the graphic
     ],
     tips: 'Đọc trước câu hỏi và phương án; câu 1 thường là chủ đề, câu 3 thường là hành động tiếp theo.',
   },
@@ -120,14 +120,14 @@ export const TOEIC_PARTS = Object.freeze({
     labelVi: 'Bài nói ngắn',
     questions: 30,
     numbers: [71, 100],
-    groups: { count: 10, size: 3 }, // 10 bài nói × 3 câu
+    groups: { count: 10, size: 3 }, // 10 talks × 3 questions
     choices: ['A', 'B', 'C', 'D'],
     display: {
       layout: DISPLAY.AUDIO_GROUP,
       showsPhoto: false,
       optionsPrinted: true,
       audioPer: 'group',
-      speakers: [1], // một người nói
+      speakers: [1], // one speaker
       mayHaveGraphic: true,
     },
     fields: {
@@ -139,7 +139,7 @@ export const TOEIC_PARTS = Object.freeze({
       'announcement',
       'telephone-message',
       'recorded-message',
-      'radio-broadcast', // thời tiết, tin tức, giao thông
+      'radio-broadcast', // weather, news, traffic
       'advertisement',
       'meeting-excerpt',
       'speech-introduction',
@@ -156,7 +156,7 @@ export const TOEIC_PARTS = Object.freeze({
     labelVi: 'Điền từ vào câu',
     questions: 30,
     numbers: [101, 130],
-    groups: null, // mỗi câu độc lập
+    groups: null, // each question stands alone
     choices: ['A', 'B', 'C', 'D'],
     display: {
       layout: DISPLAY.SENTENCE_GAP,
@@ -167,7 +167,7 @@ export const TOEIC_PARTS = Object.freeze({
     },
     fields: { required: ['text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
     questionTypes: [
-      'part-of-speech', // loại từ / dạng từ
+      'part-of-speech', // part of speech / word form
       'verb-tense-voice',
       'subject-verb-agreement',
       'preposition',
@@ -186,7 +186,7 @@ export const TOEIC_PARTS = Object.freeze({
     labelVi: 'Điền từ vào đoạn văn',
     questions: 16,
     numbers: [131, 146],
-    groups: { count: 4, size: 4 }, // 4 đoạn × 4 chỗ trống
+    groups: { count: 4, size: 4 }, // 4 texts × 4 blanks
     choices: ['A', 'B', 'C', 'D'],
     display: {
       layout: DISPLAY.PASSAGE_GAP,
@@ -200,7 +200,7 @@ export const TOEIC_PARTS = Object.freeze({
       'word-form-grammar',
       'vocabulary',
       'connector-transition',
-      'sentence-insertion', // chọn CẢ CÂU điền vào chỗ trống — mỗi đoạn có một chỗ
+      'sentence-insertion', // insert a WHOLE SENTENCE into a blank, one per text
     ],
     tips: 'Với câu chèn nguyên câu, đọc câu trước và sau chỗ trống để bắt mạch logic; đừng chỉ nhìn ngữ pháp.',
   },
@@ -212,7 +212,7 @@ export const TOEIC_PARTS = Object.freeze({
     labelVi: 'Đọc hiểu',
     questions: 54,
     numbers: [147, 200],
-    groups: null, // số câu mỗi bài đổi theo bài, xem `structure`
+    groups: null, // question count varies per set, see `structure`
     choices: ['A', 'B', 'C', 'D'],
     display: {
       layout: DISPLAY.PASSAGE_SET,
@@ -220,7 +220,7 @@ export const TOEIC_PARTS = Object.freeze({
       optionsPrinted: true,
       audioPer: null,
     },
-    // Đề thật chia ba khối theo số bài đọc dùng chung cho một nhóm câu.
+    // The real test has three blocks, by how many passages a group of questions shares.
     structure: [
       { kind: 'single', passages: 1, questions: 29, numbers: [147, 175], questionsPerSet: [2, 4] },
       { kind: 'double', passages: 2, questions: 10, numbers: [176, 185], questionsPerSet: [5, 5] },
@@ -239,7 +239,7 @@ export const TOEIC_PARTS = Object.freeze({
       'vocabulary-in-context',
       'intention-line-reference', // "What does X mean when writing …?"
       'sentence-insertion', // "Where does the following sentence belong?"
-      'cross-reference', // chỉ có ở bài đôi / bài ba: nối thông tin giữa các bài
+      'cross-reference', // double / triple passages only: connect information across texts
     ],
     tips: 'Đọc câu hỏi trước, rà tìm từ khoá trong bài; bài đôi/ba thường cần đối chiếu giữa hai văn bản.',
   },
@@ -247,13 +247,13 @@ export const TOEIC_PARTS = Object.freeze({
 
 export const PART_NUMBERS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
 
-/** Spec của một Part, hoặc null nếu không phải Part TOEIC (1–7). */
+/** Spec of a Part, or null if not a TOEIC Part (1–7). */
 export const getPart = (part) => TOEIC_PARTS[part] ?? null;
 
 export const isListeningPart = (part) => getPart(part)?.section === 'listening';
 export const isReadingPart = (part) => getPart(part)?.section === 'reading';
 export const partsOfSection = (section) => PART_NUMBERS.filter((n) => TOEIC_PARTS[n].section === section);
 
-/** Part nào chứa câu hỏi số `no` (1–200); null nếu ngoài khoảng. */
+/** The Part containing question number `no` (1–200); null if out of range. */
 export const partOfQuestionNumber = (no) =>
   PART_NUMBERS.find((n) => no >= TOEIC_PARTS[n].numbers[0] && no <= TOEIC_PARTS[n].numbers[1]) ?? null;

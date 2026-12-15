@@ -12,8 +12,8 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { countCorrect } from './rules';
 
 /**
- * Bộ nào có đáp án, đáp án từ đâu — tính từ dữ liệu, vì mỗi buổi một khác:
- * Day 1–2 có key chính thức, các buổi sau không có và đáp án là AI giải.
+ * Which sets have answers, and from where. Computed from the data because lessons differ:
+ * some sets have official keys, some AI-solved answers, some none.
  */
 function KeyNote({ sets }) {
   const t = useTranslation();

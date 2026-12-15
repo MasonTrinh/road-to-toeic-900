@@ -1,4 +1,4 @@
-// Hằng số TOEIC khớp đề thật, và mọi bộ bài trong content/ đều có type rõ ràng.
+// TOEIC constants match the real test, and every listening / exercise set in content/ has a clear type.
 //   npm run test:toeic-types
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import {
 } from '../shared/constants/toeic/index.js';
 import { PARTS } from '../features/exam/rules.js';
 
-// 1. Cấu trúc đề thật: 200 câu = 100 nghe + 100 đọc, số câu và khoảng số khớp nhau.
+// 1. Real test structure: 200 = 100 listening + 100 reading, counts and number ranges agree.
 assert.deepEqual(PART_NUMBERS, [1, 2, 3, 4, 5, 6, 7]);
 assert.equal(PART_NUMBERS.reduce((n, p) => n + TOEIC_PARTS[p].questions, 0), TOTAL_QUESTIONS);
 for (const section of Object.values(TOEIC_SECTIONS)) {
@@ -24,7 +24,7 @@ for (const p of PART_NUMBERS) {
 assert.equal(next - 1, TOTAL_QUESTIONS);
 console.log('✓ 7 Part, 100 nghe + 100 đọc, số câu liên tục 1–200');
 
-// 2. Nhóm câu: Part 3/4/6 chia nhóm đúng, Part 7 chia ba khối cộng đủ 54.
+// 2. Groups: Parts 3/4/6 divide correctly, Part 7's three blocks add up to 54.
 for (const p of [3, 4, 6]) {
   const g = TOEIC_PARTS[p].groups;
   assert.equal(g.count * g.size, TOEIC_PARTS[p].questions, `Part ${p}`);
@@ -35,7 +35,7 @@ assert.ok(TOEIC_PARTS[1].display.optionsPrinted === false && TOEIC_PARTS[2].disp
 assert.ok([3, 4, 5, 6, 7].every((p) => TOEIC_PARTS[p].display.optionsPrinted));
 console.log('✓ nhóm câu Part 3/4/6/7 và số phương án đúng định dạng đề');
 
-// 3. Phòng thi dùng chung hằng số này.
+// 3. The exam room uses these same constants.
 assert.deepEqual(PARTS.map((p) => [p.part, p.questions]), PART_NUMBERS.map((p) => [p, TOEIC_PARTS[p].questions]));
 assert.equal(partOfQuestionNumber(7), 2);
 assert.equal(partOfQuestionNumber(101), 5);
@@ -43,7 +43,7 @@ assert.equal(partOfQuestionNumber(201), null);
 assert.equal(getPart(8), null);
 console.log('✓ phòng thi lấy cấu trúc từ shared/constants/toeic');
 
-// 4. Mọi bộ bài trong content/ phân loại được — không còn "unknown".
+// 4. Every set in content/ can be classified: no "unknown".
 const counts = new Map();
 let sets = 0;
 const unknown = [];
@@ -68,7 +68,7 @@ if (!process.argv.includes('--code-only') && existsSync('content')) {
   console.log('• bỏ qua phân loại dữ liệu riêng trong content/');
 }
 
-// 5. Suy luận type từ dữ liệu, kể cả khi dữ liệu tự khai.
+// 5. Type inferred from the data, and from a self-declared type.
 assert.equal(classifySet({ part: 3, mode: 'choice' }, 'listening').type, 'part-3');
 assert.equal(classifySet({ part: 4, mode: 'dictation' }, 'listening').type, 'listening-dictation');
 assert.equal(classifySet({ part: 4, mode: 'dictation' }, 'listening').relatedPart, 4);

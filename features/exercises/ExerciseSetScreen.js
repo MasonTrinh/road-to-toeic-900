@@ -23,7 +23,7 @@ export function ExerciseSetScreen({ slug, setId, day }) {
   );
 }
 
-/** Câu viết lại. Gõ nháp vào ô, rồi mở câu mẫu để tự đối chiếu. */
+/** Sentence rewriting. Draft in the box, then reveal the sample answer to compare. */
 function RewriteCard({ item }) {
   const t = useTranslation();
   const [draft, setDraft] = useState('');

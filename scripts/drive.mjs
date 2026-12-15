@@ -1,6 +1,6 @@
-// Crawl một public Google Drive folder mà không cần API key.
-// Trang folder của Drive render sẵn HTML: mỗi item là một <tr data-id="..."> kèm aria-label
-// dạng "<tên> <loại> Shared". Ta parse trực tiếp từ đó.
+// Crawls a public Google Drive folder without an API key. Drive's folder page
+// comes as rendered HTML: each item is a <tr data-id="..."> with an aria-label
+// like "<name> <type> Shared". We parse that directly.
 
 const FOLDER_URL = (id) => `https://drive.google.com/drive/folders/${id}`;
 const DOWNLOAD_URL = (id) =>
@@ -9,7 +9,7 @@ const DOWNLOAD_URL = (id) =>
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
-/** Tách folder id ra khỏi link Drive ở mọi dạng thường gặp. */
+/** Extracts the folder id from the common forms of a Drive link. */
 export function parseFolderId(input) {
   const m =
     input.match(/\/folders\/([-\w]{10,})/) ||
@@ -25,24 +25,24 @@ async function fetchText(url) {
   return res.text();
 }
 
-// aria-label trông như: "DAY 1.pdf PDF Shared" / "AUDIO DAY 1 Shared folder".
-// Bỏ đuôi metadata để lấy lại tên gốc, và suy ra đây là folder hay file.
+// An aria-label looks like "DAY 1.pdf PDF Shared" / "AUDIO DAY 1 Shared folder".
+// Strip the metadata suffix to get the name, and tell folder from file.
 function readLabel(label) {
-  // Chỉ xét chữ "folder" ở CUỐI label: file ảnh bìa album tên "Folder.jpg" (Windows
-  // tự sinh khi chép nhạc) có chữ folder ở đầu, xét cả label thì bị coi nhầm là thư mục.
+  // Only "folder" at the END of the label counts: an album cover file named
+  // "Folder.jpg" (Windows creates it when copying music) starts with that word.
   const isFolder = /\bfolder\s*$/i.test(label);
   const stripped = label
     .replace(/\s*Shared\s*folder\s*$/i, '')
     .replace(/\s*folder\s*$/i, '')
     .replace(/\s*Shared\s*$/i, '');
-  // Loại file Drive khai ở cuối label là nguồn tin duy nhất khi tên file không có
-  // đuôi ("DAY 2 - tài liệu" là PDF nhưng tên trống đuôi) — giữ lại, đừng vứt đi.
+  // The type Drive appends to the label is the only clue when the name has no
+  // extension ("DAY 2 - tài liệu" is a PDF), so keep it.
   const kind = stripped.match(/\s+(PDF|Audio|Video|Image|PNG|JPEG|MP3|Text)\s*$/i);
   const name = (kind ? stripped.slice(0, kind.index) : stripped).trim();
   return { name, isFolder, kind: kind ? kind[1].toUpperCase() : null };
 }
 
-/** Danh sách item trực tiếp trong một folder. */
+/** Direct items of one folder. */
 export async function listFolder(folderId) {
   const html = await fetchText(FOLDER_URL(folderId));
   const rowRe = /<tr[^>]*data-id="([^"]+)"[^>]*data-target="[^"]*"/g;
@@ -53,7 +53,7 @@ export async function listFolder(folderId) {
     const id = m[1];
     if (id === folderId || seen.has(id)) continue;
     seen.add(id);
-    // aria-label nằm trong cùng row; row của Drive rất dài nên quét một cửa sổ rộng.
+    // The aria-label is in the same row; Drive rows are long, so scan a wide window.
     const window = html.slice(m.index, m.index + 12000);
     const label = window.match(/aria-label="([^"]+)"/);
     if (!label) continue;
@@ -63,7 +63,7 @@ export async function listFolder(folderId) {
   return items;
 }
 
-/** Duyệt đệ quy, trả về cây folder/file. */
+/** Walks recursively and returns a folder/file tree. */
 export async function walkFolder(folderId, name = '') {
   const children = await listFolder(folderId);
   const out = [];
@@ -77,7 +77,7 @@ export async function walkFolder(folderId, name = '') {
   return out;
 }
 
-/** Tải một file Drive về đường dẫn chỉ định. Trả về tên file thật do Drive khai báo. */
+/** Downloads a Drive file to destPath. Returns `{ realName, bytes }`; realName is Drive's file name. */
 export async function downloadFile(fileId, destPath, fs) {
   const res = await fetch(DOWNLOAD_URL(fileId), { headers: { 'user-agent': UA } });
   if (!res.ok) throw new Error(`Tải ${fileId} lỗi: ${res.status}`);

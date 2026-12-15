@@ -29,13 +29,13 @@ private `content/` directory from a backup. Git contains the app and tooling.
 ## Project structure
 
 ```text
-app/           Next.js routes, layouts, providers and /api/dev handlers
+app/           Next.js routes, layouts, providers and /api handlers (dev, words)
 features/      screens, domain logic and state providers
 services/      Firebase access, Firestore paths and progress serialization
 shared/        UI components, hooks, helpers, events and TOEIC constants
 styles/        tokens, base styles, feature styles and event themes
 scripts/       import, build, validation, migration, publishing and tests
-docs/          data model, database overview and design prototypes
+docs/          guides, data model, database overview and design prototypes
 ```
 
 See [feature ownership](features/README.md) and [shared modules](shared/README.md).
@@ -60,7 +60,7 @@ Guests use localStorage for progress. Linking a new Google account keeps the
 anonymous UID. Signing into an existing account uses that account's UID.
 In both cases `ProgressProvider` merges guest progress with cloud data by item ID.
 Local `vocab` and `star` share a cloud document per word. `listen` maps to answers,
-including reading and grammar. Dictation and submitted exams have separate collections.
+including reading and grammar. Saved words, dictation and submitted exams have separate collections.
 See the [data model](docs/data-model.md) and [database overview](docs/db-design.html).
 
 ```bash
@@ -79,6 +79,7 @@ Start with `styles/tokens.css` and `app/globals.css`. Learner palettes live in
 Set the six `NEXT_PUBLIC_FIREBASE_*` variables in Vercel. The optional `/dev`
 zone needs a server-only `DEV_ZONE_PASSWORD`. Theme writes use `FIREBASE_ADMIN_KEY`
 (JSON or base64) or the local service account file during development.
+Word lookup needs a server-only `GEMINI_API_KEY`.
 
 A push does **not** deploy by default. To deploy, put `[deploy]` anywhere in the commit
 message (`vercel.json` `ignoreCommand` skips every build whose message lacks it). The Git

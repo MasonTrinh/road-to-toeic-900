@@ -1,6 +1,6 @@
 /* =============================================================================
-   BASE — reset nhẹ + typography nền
-   Chỉ dùng semantic token, không đụng vào giá trị thô.
+   BASE: light reset + base typography
+   Colors come from semantic tokens only, no raw color values.
    ========================================================================== */
 
 *,
@@ -44,8 +44,8 @@ select {
   color: inherit;
 }
 
-/* Focus phải nhìn thấy được — điều hướng bằng bàn phím là yêu cầu a11y,
-   không phải tuỳ chọn. Dùng :focus-visible để chuột không bị viền thừa. */
+/* Focus must be visible: keyboard navigation is an a11y requirement, not an
+   option. :focus-visible avoids extra outlines for mouse users. */
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
   outline: none;
   box-shadow: var(--ring);
@@ -61,7 +61,7 @@ a:hover {
   text-underline-offset: 3px;
 }
 
-/* --- tiêu đề: cỡ từ type scale, dòng chặt, chữ hơi khít --- */
+/* --- headings: size from the type scale, tight lines, slightly tight letters --- */
 h1,
 h2,
 h3,
@@ -72,10 +72,10 @@ h4 {
   text-wrap: balance;
 }
 
-/* Trình duyệt tự cho <strong>, <b>, <th> weight 700 — một nấc KHÔNG có trong
-   thang chữ của app (400 / 500 / 600). Không kéo về thì mỗi chữ in đậm giữa
-   câu lại nặng hơn chính cái tiêu đề nó nằm dưới, và bảng token nói "đúng ba
-   nấc" thành ra sai. Kéo về nấc đậm của app. */
+/* Browsers give <strong>, <b>, <th> weight 700, a step NOT in the app's type scale
+   (400 / 500 / 600). Without this, every bold word in a sentence is heavier than the
+   heading above it, and the scale's "exactly three weights" stops being true.
+   Pull them back to the app's bold. */
 strong,
 b,
 th {
@@ -126,7 +126,7 @@ hr {
   background: var(--brand-surface);
 }
 
-/* Người bật "giảm chuyển động" thì tắt hết animation. */
+/* With "reduce motion" on, cut animations and transitions to near zero. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -137,7 +137,7 @@ hr {
   }
 }
 
-/* --- layout khung trang --- */
+/* --- page frame layout --- */
 .app-shell {
   max-width: var(--container);
   margin: 0 auto;

@@ -1,5 +1,5 @@
-// Fisher-Yates. Trả về mảng MỚI, không sửa mảng gốc — bộ từ vựng của buổi học
-// được dùng lại ở nhiều chỗ, trộn tại chỗ là hỏng luôn những chỗ kia.
+// Fisher-Yates. Returns a NEW array: a lesson's vocabulary is reused in several
+// places, and shuffling in place would break them.
 
 export function shuffle(arr) {
   const a = [...arr];
@@ -10,5 +10,5 @@ export function shuffle(arr) {
   return a;
 }
 
-/** Trộn rồi lấy n phần tử đầu — dùng để bốc đáp án nhiễu. */
+/** Shuffle and take the first n, used to draw distractors. */
 export const pick = (arr, n) => shuffle(arr).slice(0, n);

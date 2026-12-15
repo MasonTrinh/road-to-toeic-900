@@ -10,14 +10,14 @@ import { Drawer } from '@/shared/ui/organisms/Drawer';
 import { DayNavGroup } from './DayNavGroup';
 import { daySlugOf } from './currentRoute';
 
-/** Nội dung của ngăn kéo: trang chủ, rồi từng buổi xổ ra các hoạt động. */
+/** Drawer content: main links, then each lesson expanding into its activities. */
 export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
   const t = useTranslation();
   const { days, loading } = useDayIndex();
   const activeSlug = daySlugOf(currentPath);
 
-  // Buổi đang học tự xổ. Người dùng bấm mở buổi khác thì tôn trọng lựa chọn đó,
-  // đừng đóng lại chỉ vì đường dẫn đổi.
+  // The current lesson opens by itself. A lesson the user opened stays open:
+  // do not close it just because the path changed.
   const [expanded, setExpanded] = useState(activeSlug);
   useEffect(() => {
     if (activeSlug) setExpanded(activeSlug);

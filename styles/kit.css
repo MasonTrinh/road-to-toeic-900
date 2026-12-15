@@ -1,4 +1,4 @@
-/* Chỉ cho các trang /kit: thanh trên + danh mục trái + nội dung. */
+/* Only for the /kit pages: top bar + left catalogue + content. */
 .kit-shell { display:grid; grid-template-columns:240px minmax(0,1fr); grid-template-rows:60px minmax(0,1fr); height:100dvh; }
 .kit-bar { grid-column:1 / -1; display:flex; align-items:center; gap:var(--space-4); padding:0 var(--space-5); border-bottom:1px solid var(--border); background:var(--surface); }
 .kit-brand { font-weight:700; white-space:nowrap; margin-right:auto; }

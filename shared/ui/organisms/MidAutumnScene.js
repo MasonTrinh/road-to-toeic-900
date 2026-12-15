@@ -1,18 +1,18 @@
 'use client';
 
-// Cảnh Tết Trung Thu: nhiều mảnh Lottie xếp lớp, không phải một file trọn gói.
+// Mid-Autumn scene: several layered Lottie pieces, not one packaged file.
 //
-// Xếp lớp chứ không dùng một cảnh dựng sẵn vì mỗi mảnh khi đó có vị trí, kích
-// thước, tốc độ riêng — và thay một mảnh không phải làm lại cả bức. Ảnh do hoạ
-// sĩ vẽ, tải ở lottiefiles.com, đã qua scripts/prep-lottie.mjs để bỏ lớp thừa
-// và đổi màu về tông lễ hội.
+// Layered rather than one ready-made scene so each piece has its own position, size
+// and speed, and one can be replaced without redoing the picture. Artwork from
+// lottiefiles.com, passed through scripts/prep-lottie.mjs to drop extra layers and
+// recolour to the festive palette.
 //
-// HAI tầng, cố ý tách:
-//   .event-overlay  z-index -1  — trời, mây, đèn lồng: nằm SAU mọi nội dung
-//   .ev-front       z-index 20  — thỏ trượt ván: nằm TRƯỚC nội dung
+// TWO layers, split on purpose:
+//   .event-overlay  z-index -1  — sky, clouds, lanterns: BEHIND all content
+//   .ev-front       z-index 20  — rabbit on a kick scooter: IN FRONT of content
 //
-// Trang trí thuần: không đọc tiến độ, không fetch nội dung bài học, không biết
-// TOEIC là gì — nên nó ở `shared/`.
+// Pure decoration: reads no progress, fetches no lesson content, knows nothing about
+// TOEIC, hence `shared/`.
 
 import { MEDIA_BASE } from '@/shared/lib/media';
 import { LottiePiece } from '@/shared/ui/molecules/LottiePiece';
@@ -20,22 +20,21 @@ import { LottiePiece } from '@/shared/ui/molecules/LottiePiece';
 const A = `${MEDIA_BASE}event/mid-autumn`;
 
 /**
- * Đèn lồng thả kín trời.
+ * Lanterns filling the sky.
  *
- * [x%, rộng px, thời lượng s, độ trễ s, độ mờ, có chạy Lottie không]
+ * [x%, width px, duration s, delay s, opacity, runs Lottie?]
  *
- * Vì sao PHẦN LỚN không chạy Lottie: mỗi player đang chạy là một vòng vẽ lại
- * theo từng khung hình. Hai mươi hai cái cùng chạy thì máy yếu quay như chong
- * chóng, mà mắt cũng không phân biệt nổi cái nào đang tự đung đưa. Đèn bị
- * `goToAndStop` thì Lottie thôi vẽ hẳn — coi như một bức tranh SVG tĩnh — còn
- * việc bay lên và nghiêng qua nghiêng lại giao cho CSS, thứ chạy thẳng trên
- * compositor. Kết quả: 22 chiếc đèn nhưng chỉ 4 vòng vẽ.
+ * Why MOST do not run Lottie: each running player is a redraw loop every frame.
+ * Twenty-two at once would strain a weak machine, and the eye cannot tell which
+ * one sways by itself. A lamp held with `goToAndStop` stops Lottie drawing (a
+ * static SVG), while rising and tilting are left to CSS on the compositor. Result:
+ * 22 lanterns, only 4 draw loops.
  *
- * `--delay` ÂM là điểm mấu chốt: ở khung hình ĐẦU TIÊN trời đã đầy đèn ở đủ mọi
- * độ cao, không phải chờ chúng lần lượt bò lên từ đáy màn hình.
+ * The NEGATIVE `--delay` matters: on the very FIRST frame the sky is already full of
+ * lanterns at every height instead of them crawling up from the bottom.
  *
- * Đèn nhỏ + mờ đọc ra là "ở xa", đèn to + rõ là "ở gần" — đó là cách duy nhất
- * tạo được chiều sâu khi tất cả đều nằm trên một mặt phẳng.
+ * Small and faint reads as "far", big and clear as "near": the only depth available
+ * when everything is on one plane.
  */
 const LAMPS = [
   [2, 104, 44, -12, 0.95, true],
@@ -68,9 +67,8 @@ export function MidAutumnScene() {
       <div className="event-overlay" aria-hidden="true">
         <LottiePiece src={`${A}/moon-girl.json`} className="ev-moon" speed={0.55} />
 
-        {/* Mây GIỮ NGUYÊN một khung hình: file gốc phóng to thu nhỏ theo vòng
-            lặp, nhìn như đang thở. Mây thật thì trôi chứ không phập phồng — nên
-            để CSS lo việc trôi, còn Lottie chỉ đóng vai bức vẽ. */}
+        {/* Clouds HOLD one frame: the original file scales in a loop, like breathing.
+            Real clouds drift, so CSS does the drift and Lottie is just the drawing. */}
         {[
           ['ev-cloud-1', 0.55],
           ['ev-cloud-2', 0.7],
@@ -88,7 +86,7 @@ export function MidAutumnScene() {
         {LAMPS.map(([x, w, dur, delay, op, live], i) => (
           <LottiePiece
             key={i}
-            // Xen kẽ hai kiểu đèn cho đỡ lặp mặt.
+            // Alternate two lantern types so they repeat less.
             src={`${A}/${i % 3 === 1 ? 'lantern-small' : 'lantern'}.json`}
             className={`ev-lamp${live ? '' : ' is-held'}`}
             style={{
@@ -107,16 +105,15 @@ export function MidAutumnScene() {
         <LottiePiece src={`${A}/rabbit.json`} className="ev-bunny" speed={0.5} />
         <LottiePiece src={`${A}/rabbit-wave.json`} className="ev-bunny-wave" speed={0.5} />
 
-        {/* Cảnh sống ở nửa trên; nửa dưới tan vào đúng --bg phẳng, nơi có danh
-            sách buổi, bảng từ vựng và ô nhập chính tả. */}
+        {/* The scene lives in the top half; the bottom fades into flat --bg, where
+            the lesson list, vocabulary table and dictation input are. */}
         <div className="ev-veil" />
       </div>
 
-      {/* Tầng TRƯỚC nội dung. Tách hẳn khỏi lớp phủ vì lớp phủ ở z-index âm.
-          z-index 20 là có tính toán: trên mọi nội dung trang, nhưng DƯỚI ngăn
-          kéo (40) và hộp thoại (60) — một con thỏ chạy ngang qua đáp án bài
-          nghe đang mở thì hết đường đọc. `pointer-events: none` để nó không
-          nuốt mất cú bấm nào. */}
+      {/* IN FRONT of content, separate from the overlay because that is at a
+          negative z-index. z-index 20 is deliberate: above page content but BELOW
+          the drawer (40) and dialogs (60), since a rabbit crossing an open answer
+          would block reading. `pointer-events: none` so it swallows no clicks. */}
       <div className="ev-front" aria-hidden="true">
         <LottiePiece src={`${A}/rabbit-scooter.json`} className="ev-scooter" />
       </div>

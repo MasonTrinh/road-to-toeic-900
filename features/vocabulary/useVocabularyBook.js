@@ -1,10 +1,10 @@
 'use client';
 
-// Sổ từ vựng XUYÊN BUỔI: từ có sao, từ cần ôn, từ tự lưu, hoặc mọi từ của một Phase.
+// The CROSS-LESSON word book: starred words, words to review, saved words, or all words of a Phase.
 //
-// Không tải nội dung từng buổi. Tiến độ đã nằm sẵn trong kho chung (features/progress), nên chỉ cần:
-//   - meta/vocabulary-phase: bảng "từ nào thuộc Phase nào" (một doc nhỏ) → biết phải tải Phase nào;
-//   - meta/vocabulary-{phase}: chỉ mục từ cả Phase, một lần đọc mỗi Phase có từ cần.
+// Does not load lesson content. Progress is already in the shared store (features/progress), so it only needs:
+//   - meta/vocabulary-phase: which word belongs to which Phase (one small doc) → which Phases to load;
+//   - meta/vocabulary-{phase}: the word index of a Phase, one read per Phase that has wanted words.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchDayIndex } from '@/features/lesson/api';
@@ -18,7 +18,7 @@ export const MINE = 'mine';
 
 const byDayThenNo = (a, b) => (a.day === b.day ? a.no - b.no : String(a.day).localeCompare(String(b.day), undefined, { numeric: true }));
 
-/** Từ tự lưu, mới lưu đứng trước, theo đúng hình dạng một từ trong bài. */
+/** Saved words, newest first, shaped like a lesson word. */
 function ownWords(progress) {
   return Object.entries(progress.word || {})
     .filter(([, entry]) => entry)
@@ -30,12 +30,12 @@ export function useVocabularyBook(source) {
   const { progress, ready, synced, cloud, setStar, setVocab, saveWord } = useProgress();
   const [state, setState] = useState({ ready: false, error: null, words: [], phases: [] });
 
-  // Đã đăng nhập thì chờ kéo xong tiến độ từ cloud (máy mới chưa có gì); khách thì dùng luôn bản ở máy.
+  // Signed in: wait for cloud progress (a new machine has none yet); guests use the local copy.
   const waiting = !ready || (cloud && !synced);
   const progressRef = useRef(progress);
   progressRef.current = progress;
 
-  // Danh sách chốt lúc chọn nguồn, KHÔNG đổi theo từng cú bấm sao — bỏ sao một từ không làm nó biến mất khỏi màn hình.
+  // The list is fixed when the source is picked and does NOT follow star clicks: unstarring a word keeps it on screen.
   useEffect(() => {
     if (waiting) return undefined;
     let alive = true;
@@ -78,7 +78,7 @@ export function useVocabularyBook(source) {
     return () => { alive = false; };
   }, [source, waiting]);
 
-  // Danh sách từ tự lưu đọc thẳng từ tiến độ: xoá, hoàn tác hay lưu thêm là thấy ngay.
+  // Saved words are read straight from progress, so delete, undo and new saves show at once.
   const words = useMemo(
     () => (source === MINE ? ownWords(progress) : state.words.filter((w) => !w.own || progress.word[w.id])),
     [source, state.words, progress],

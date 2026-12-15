@@ -1,16 +1,15 @@
-// Sự kiện (theme) đang chạy — lưu ở Firestore `meta/theme` { event, updatedAt }, đổi ở
-// Dev zone. CHỈ chạy trên server (layout, route handler); client nhận kết quả qua
-// EventProvider chứ không đọc doc này.
+// The active event (theme), stored in Firestore `meta/theme` { event, updatedAt } and
+// changed in Dev zone. Runs on the SERVER only (layout, route handler); the client gets
+// the result through EventProvider and never reads this doc.
 //
-// ĐỌC: gọi REST của Firestore bằng apiKey public, qua cache của Next (gắn thẻ `theme`).
-// `meta/*` cho ai cũng đọc nên không cần đăng nhập, và không phải khởi tạo Admin SDK
-// ở mỗi request. Lỗi hay chưa có doc thì dùng DEFAULT_EVENT — theme hỏng không được
-// làm sập cả app.
+// READ: Firestore REST with the public apiKey, through Next's cache (tag `theme`).
+// `meta/*` is world-readable, so no sign-in and no Admin SDK setup per request. On
+// error or missing doc use DEFAULT_EVENT: a broken theme must not take the app down.
 //
-// GHI: Admin SDK, vì rules cấm client ghi `meta/*`. Cần service account trong biến môi
-// trường FIREBASE_ADMIN_KEY (JSON, hoặc JSON mã hoá base64); chạy local thì tự lấy
-// .cache/firebase-admin.json như các script push-*. Chỉ route /api/dev/theme gọi hàm
-// này, và nó đã kiểm tra phiên Dev zone trước.
+// WRITE: Admin SDK, since the rules forbid client writes to `meta/*`. Needs a service
+// account in FIREBASE_ADMIN_KEY (JSON or base64 JSON); locally it falls back to
+// .cache/firebase-admin.json like the push-* scripts. Only the /api/dev/theme route
+// calls the write, after checking the Dev zone session.
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -18,10 +17,10 @@ import { revalidateTag } from 'next/cache';
 import { DEFAULT_EVENT, isEventId } from '@/shared/lib/event';
 
 const TAG = 'theme';
-// Quá hạn thì lấy lại; lúc đổi ở Dev zone ta xoá cache ngay nên không phải chờ hết hạn.
+// Refetched when stale; a Dev zone change clears the cache at once, without waiting.
 const REVALIDATE_SECONDS = 300;
 
-/** Sự kiện đang chạy: một id trong EVENTS, hoặc null (không có). */
+/** The active event: an id from EVENTS, or null (none). */
 export async function getActiveEvent() {
   const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const key = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
@@ -32,10 +31,10 @@ export async function getActiveEvent() {
       `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/meta/theme?key=${key}`,
       { next: { tags: [TAG], revalidate: REVALIDATE_SECONDS }, signal: AbortSignal.timeout(2500) },
     );
-    if (!res.ok) return DEFAULT_EVENT; // 404: chưa ai chọn
+    if (!res.ok) return DEFAULT_EVENT; // 404: nothing chosen yet
     const field = (await res.json()).fields?.event;
     if (!field) return DEFAULT_EVENT;
-    const value = field.stringValue ?? null; // nullValue = chủ động chọn "None"
+    const value = field.stringValue ?? null; // nullValue = "None" chosen on purpose
     return isEventId(value) ? value : DEFAULT_EVENT;
   } catch (e) {
     console.warn('[theme] không đọc được meta/theme:', e.message);
@@ -54,11 +53,11 @@ function adminCredential() {
   throw new Error('Thiếu FIREBASE_ADMIN_KEY (service account) để ghi theme.');
 }
 
-/** Đổi sự kiện đang chạy cho MỌI người dùng. `event` phải qua isEventId trước khi gọi. */
+/** Change the active event for ALL users. `event` must pass isEventId. */
 export async function setActiveEvent(event) {
   if (!isEventId(event)) throw new Error('Sự kiện không hợp lệ');
 
-  // Nạp lúc cần: client và layout không bao giờ phải kéo Admin SDK về.
+  // Loaded on demand: the client and layout never need the Admin SDK.
   const { cert, getApps, initializeApp } = await import('firebase-admin/app');
   const { getFirestore } = await import('firebase-admin/firestore');
   if (!getApps().length) initializeApp({ credential: cert(adminCredential()) });

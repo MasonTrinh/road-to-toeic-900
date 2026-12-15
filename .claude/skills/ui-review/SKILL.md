@@ -49,16 +49,18 @@ number disagrees with what your eyes see, the number is wrong.
 Run the app, drive Chrome over CDP, read `getComputedStyle`. That is what the
 user actually receives, after every layer of CSS has resolved.
 
-This app loads content client-side from Firestore, which headless Chrome usually
-cannot reach. Start a second server with **Firebase disabled** so content falls
-back to the bundled JSON, and leave port 3000 alone for the human:
+This app loads content client-side from Firestore and has **no bundled
+fallback**: without Firebase the lesson and exam lists are empty. Content screens
+need a server with Firebase configured (`.env.local`) and a browser that can reach
+it; `/kit` needs no content. Start a second server with its own build directory
+and leave port 3000 alone for the human:
 
 ```bash
-NEXT_PUBLIC_FIREBASE_API_KEY= NEXT_PUBLIC_FIREBASE_PROJECT_ID= npx next dev -p 3100
+NEXT_BUILD_DIR=.cache/next-ui npx next dev -p 3100
 ```
 
 **Never run `npm run build` or `rm -rf .next` while someone else's dev server is
-up.** Both write the shared `.next` directory. The other server keeps answering
+up.** Both write the shared `.next` directory by default. The other server keeps answering
 200 but starts serving a half-stale CSS chunk, and the next hour goes into
 debugging a change that was applied correctly all along. This happened here.
 
@@ -89,23 +91,26 @@ the colour-scheme warning below — it is its own trap.
 
 ### 1. Does the app obey itself
 
-The README's *Design system* section states a set of rules. Those are not
-decoration — they are **testable claims**. Checking the app against its own
+The comments in `styles/tokens.css` and the rules in `docs/ui-kit.md` state the
+design rules. Those are not decoration — they are **testable claims**. Checking the app against its own
 stated rules is the cheapest way to find bugs, because the standard already
 exists and nobody has to argue about taste.
 
-Caught this way: the README claims "exactly three font weights"; four were
-rendering.
+Caught this way: the tokens declare "only 3 weights"; four were rendering.
 
 ### 2. Type weights leaking in from browser defaults
 
-The scale declares 400 / 500 / 650. But browsers give `<strong>`, `<b>` and
+The scale declares 400 / 500 / 600. But browsers give `<strong>`, `<b>` and
 `<th>` a weight of **700**, which is not in the scale. Left alone, every bolded
 word mid-sentence outweighs the very heading it sits under.
+
+`styles/base.css` already resets this:
 
 ```css
 strong, b, th { font-weight: var(--weight-bold); }
 ```
+
+Some later style files still set `font-weight: 700` directly.
 
 Same class of trap: `<code>`, `<small>` and `<sub>` carry their own browser font
 sizes. Always count the weights and sizes **actually rendering**, never the ones
@@ -122,7 +127,7 @@ both to 4.5 converges them onto nearly the same colour (`#66728a` and
 `#65728c`): compliant, but the hierarchy is gone, and hierarchy is the whole
 reason there were two tiers.
 
-The correct move is to **shift each tier one step down an existing scale**:
+The correct move is to **shift each tier one step down an existing scale** (the numbers below are from that earlier fix; the palette has changed since, so measure again):
 
 ```
 --text-muted:  slate-500 → slate-600    4.48 → 6.94
@@ -150,21 +155,21 @@ and a "dark mode not audited" line at the bottom of the report does not cover
 that. This happened here: light mode went 186 → 47 while dark mode stayed
 untouched, and dark mode was what the reviewer was actually looking at.
 
-Dark mode has its own numbers. Here `--text-subtle` measured **4.30:1** against
+Dark mode has its own numbers. In that pass `--text-subtle` measured **4.30:1** against
 the dark background — failing, but nowhere near as badly as light mode's 2.63,
 so the fix is different. Measure it separately; never assume one palette's fix
 carries.
 
-Note there are usually **two** dark blocks to edit — one under
+Note there are **two** dark blocks to edit in `styles/tokens.css` — one under
 `prefers-color-scheme`, one under the explicit `data-theme` override. Changing
 only one leaves the toggle broken.
 
 ### 5. Tap targets
 
-The rule here is 40px. Note that the wider industry standard, and the one the
+The minimum here is 40px (`styles/components.css`; some controls use 44px). Note that the wider industry standard, and the one the
 external skills below use, is **44px** — this repo's own bar is set lower.
 
-What slips through is never the big buttons:
+What slips through is never the big buttons (examples from an earlier pass):
 
 - small icon buttons (the drawer handle here is **34×34**)
 - navigation rows short by a pixel or two (**190×39**) — invisible to the eye,
@@ -192,7 +197,7 @@ with the screen's real action button.
 
 ### 7. Emphasis by pushing the secondary down
 
-The README says it outright: emphasis comes from **de-emphasising what is
+The rule: emphasis comes from **de-emphasising what is
 secondary**, not from bolding what is primary. A `<strong>` nested inside
 another, or three things in one block all claiming attention, means this rule
 has been inverted.
@@ -206,17 +211,19 @@ Only the parts that are **measurable** and that suit this repo are kept.
 
 ### Applicable, and checked
 
+Statuses come from an earlier audit; re-measure before quoting them.
+
 | Rule | Status in this repo |
 | --- | --- |
 | Body contrast ≥ 4.5:1, large text ≥ 3:1 | token tiers fixed; 47 badge / quiet-button cases remain |
 | `prefers-reduced-motion` required for every animation | pass — 0 elements still moving |
 | `:focus-visible` always visible | pass — 12/12 on Tab |
 | UI animation < 300ms | pass |
-| Semantic z-index scale, never `999` / `9999` | pass — 1 / 20 / 25 / 30 / 40 / 60 |
+| Semantic z-index scale, never `999` / `9999` | no `999`; values run from -1 to 100 |
 | Reading measure 65–75ch | pass — 68ch |
-| line-height ≥ 1.5 body, 1.1–1.2 headings | pass — 1.65 / 1.2 |
+| line-height ≥ 1.5 body, 1.1–1.2 headings | tokens are 1.6 / 1.2 |
 | Animate only `transform` and `opacity` | see below |
-| Tap targets ≥ 44px | this repo's README sets 40px |
+| Tap targets ≥ 44px | this repo sets 40px |
 
 **`transition: all` is a real defect — fix it on sight.** It makes the browser
 watch every property, so adding any declaration to that selector later silently
@@ -229,13 +236,12 @@ large, not for this repo.
 
 - **"Animate only transform/opacity"** → `.progress-fill` uses
   `transition: width`. Switching to `transform: scaleX()` would **squash the
-  gradient**: at 20% it compresses the whole ramp into 20% of the width instead
-  of showing the first 20% of it. Keep `width`; a deliberate trade.
+  rounded ends** of the bar. Keep `width`; a deliberate trade.
 - **"Never use pure `#fff`"** → `--text-on-brand: #ffffff` is correct, because
   it needs maximum contrast against the brand colour. That rule is about
   *surfaces*, not about text sitting on a coloured one.
-- **"Never use em dashes"** → written for English prose. Vietnamese uses them
-  normally, and this repo's voice uses them deliberately. Ignore.
+- **"Never use em dashes"** → written for English prose. The app's Vietnamese
+  translation uses them normally. Ignore.
 - **Anti-slop, choosing an aesthetic direction, avoiding "template" looks** →
   this repo already has a token table and its own stated rules, so it is past
   that stage. Those skills are strongest when **building something new**; this

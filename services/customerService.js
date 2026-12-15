@@ -1,28 +1,28 @@
 'use client';
 
-// Một doc cho mỗi người học: `customer/{uid}`. Gom chung hai thứ:
+// One doc per learner: `customer/{uid}`. It holds two things:
 //
-//   · hồ sơ công khai để xếp hạng — name, photo, score, updatedAt
-//   · tuỳ chọn cũng đọc được công khai — lastPhase (Phase đang học), locale, palette
+//   · the public ranking profile: name, photo, score, updatedAt
+//   · preferences, also publicly readable: lastPhase (current Phase), locale, palette
 //
-// Hai nhóm này nằm CHUNG một doc nên mọi lần ghi đều là merge — ghi đè cả doc sẽ
-// xoá mất nhóm kia. Tiến độ học thô thì vẫn ở `progress/{uid}`, không nằm đây.
+// Both share ONE doc, so every write is a merge: overwriting the doc would erase the
+// other group. Raw study progress stays in `progress/{uid}`, not here.
 //
-// Vì sao điểm xếp hạng không tính thẳng từ `progress`:
+// Why the ranking score is not computed straight from `progress`:
 //
-//   1. TÊN không nằm trong Firestore mà nằm ở Firebase Auth, và client không
-//      liệt kê được user của Auth — chỉ Admin SDK làm được. Muốn có tên thì mỗi
-//      người phải tự ghi tên mình vào Firestore, tức là đúng doc này.
-//   2. Client KHÔNG liệt kê nổi ai đang có tài khoản: doc `progress/<uid>` chỉ
-//      là vỏ chứa subcollection, truy vấn thường trả về rỗng.
-//   3. Mở `progress` cho đọc chéo là phơi cả tiến độ thô, và mỗi lần mở trang
-//      chủ phải đọc mọi doc của mọi người.
+//   1. The NAME is in Firebase Auth, not Firestore, and a client cannot list Auth
+//      users (only the Admin SDK can). So each learner has to write their own name
+//      into Firestore, which is this doc.
+//   2. A client CANNOT list who has an account: `progress/<uid>` docs are only shells
+//      for subcollections, so a query usually returns nothing.
+//   3. Opening `progress` to cross-reads would expose raw progress, and the leaderboard
+//      would have to read everyone's docs.
 
 import { collection, deleteField, doc, getDoc, getDocs, limit, orderBy, query, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { paths } from './paths';
 
-/** Doc của một người học, hoặc null nếu chưa có / chưa cấu hình Firebase. */
+/** A learner's doc, or null if there is none / Firebase is not configured. */
 export async function getCustomer(uid) {
   const store = db();
   if (!store || !uid) return null;
@@ -31,8 +31,8 @@ export async function getCustomer(uid) {
 }
 
 /**
- * Ghi MỘT PHẦN doc của chính mình (merge). Ném lỗi lên để bên gọi quyết định —
- * tuỳ chọn ghi hỏng thì cứ giữ bản ở máy, không được làm hỏng việc học.
+ * Writes PART of your own doc (merge). Throws so the caller decides: if a preference
+ * write fails, keep the local copy and do not disrupt studying.
  */
 export async function saveCustomer(uid, patch) {
   const store = db();
@@ -42,9 +42,9 @@ export async function saveCustomer(uid, patch) {
 }
 
 /**
- * Ghi điểm của chính mình lên bảng xếp hạng.
- * Im lặng bỏ qua nếu chưa cấu hình Firebase hoặc chưa đăng nhập thật —
- * bảng xếp hạng hỏng thì không được phép làm hỏng việc học.
+ * Publishes your own score to the leaderboard.
+ * Silently skipped without Firebase config or a real sign-in: a broken
+ * leaderboard must not disrupt studying.
  */
 export async function publishScore({ uid, name, photo, score }) {
   if (!uid || !name) return false;
@@ -62,14 +62,14 @@ export async function publishScore({ uid, name, photo, score }) {
 }
 
 /**
- * Bảng xếp hạng, điểm cao xuống thấp. Doc nào chưa có `score` (chỉ có tuỳ chọn)
- * tự bị bỏ ra khỏi truy vấn orderBy.
+ * The leaderboard, highest score first. Docs without `score` (preferences only) are
+ * left out by the orderBy query.
  *
- * Trả về `{ rows, error }` chứ không phải mảng trơn. Nuốt lỗi rồi trả mảng rỗng
- * thì màn hình nói "chưa có ai trên bảng" trong khi sự thật là "không đọc được"
- * — hai chuyện khác hẳn nhau, và cái sai kia khiến người ta đi tìm nhầm chỗ.
- * Đây đúng là lỗi đã xảy ra: rules chưa publish, Firestore trả 403, giao diện
- * báo bảng trống.
+ * Returns `{ rows, error }`, not a bare array. Swallowing the error and returning an empty
+ * array makes the screen say "nobody is on the board" when the truth is "could not read",
+ * two different things, and the wrong one sends people looking in the wrong place.
+ * This really happened: rules not published, Firestore returned 403, the UI showed an
+ * empty board.
  */
 export async function fetchTopScores(max = 20) {
   const store = db();

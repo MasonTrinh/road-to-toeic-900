@@ -1,6 +1,6 @@
 'use client';
 
-// Một trang cho mỗi component: xem thử → code → thuộc tính.
+// One page per component: demo → code → props.
 
 import { useState } from 'react';
 import Link from 'next/link';

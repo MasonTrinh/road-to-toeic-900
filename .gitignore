@@ -4,34 +4,34 @@ node_modules/
 .vercel
 *.log
 
-# --- Tài liệu nguồn: KHÔNG commit ---
-# .cache/ chứa cả PDF tải lại được, model, khoá Admin và bản sao lưu dữ liệu.
-# Lệnh import chỉ tải lại tài liệu nguồn từ Drive.
+# --- Source material: do NOT commit ---
+# .cache/ holds re-downloadable PDFs, models, the Admin key and data backups.
+# The import command only re-downloads source material from Drive.
 .cache/
 *.pdf
 
-# Ảnh rời tải kèm từ Drive (bảng đáp án gốc...). Đáp án đã được chép vào
-# content/library/listening/*.json rồi nên app không cần ảnh này để chạy.
+# Loose images from Drive (original answer keys...). The answers are already copied into
+# content/library/listening/*.json, so the app does not need these.
 public/assets/*/extra/
 
-# Audio, ảnh, PDF của bài học nằm trên Hugging Face (dataset mhoang0000/toeic900-assets),
-# không nằm trong git. public/assets chỉ là chỗ tạm cho file mới: `npm run push-assets`
-# đẩy lên, đổi đường dẫn trong content sang link CDN rồi xoá bản trên máy.
+# Lesson audio, images and PDFs live on Hugging Face (dataset mhoang0000/toeic900-assets),
+# not in git. public/assets is only staging for new files: `npm run push-assets`
+# uploads them, rewrites content paths to CDN links, then deletes the local copies.
 public/assets/
 
-# Nội dung bài học và đề thi (đáp án, lời thoại, đề): KHÔNG commit.
-# Nguồn gốc nằm ở máy, đưa lên Firestore bằng `npm run push-content` / `push-exam`;
-# app chỉ đọc từ Firestore, không bundle nội dung. Nhớ sao lưu thư mục này.
+# Lesson and exam content (answers, transcripts, tests): do NOT commit.
+# The source lives on this machine and goes to Firestore via `npm run push-content` / `push-exam`;
+# the app only reads Firestore and bundles no content. Remember to back this folder up.
 content/
 
 # WebStorm
 .idea/
 
-# Biến môi trường thật — không commit
+# Real environment variables: never commit
 
-# --- Bí mật: chặn theo MẪU, không chặn theo tên cụ thể ---
-# Chặn cả biến thể (.env, .env.production.local...) để sau này thêm file mới
-# vẫn tự động an toàn, không phải nhớ cập nhật danh sách.
+# --- Secrets: blocked by PATTERN, not by exact name ---
+# Variants (.env, .env.production.local...) are covered too, so a new file
+# is safe automatically and there is no list to keep up to date.
 .env
 .env.*
 !.env.example
@@ -40,5 +40,5 @@ content/
 *-key.json
 *.pem
 
-# File trung gian của importer — chứa link Drive gốc và text thô, không cần cho app
+# Importer intermediate files: original Drive links and raw text, not needed by the app
 content/*.raw.json

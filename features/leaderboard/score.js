@@ -1,32 +1,34 @@
-// Điểm để xếp hạng. Thuần hàm, không React, không mạng — có test riêng:
+// Ranking score. Pure functions, no React, no network; tested by:
 //   npm run test:score
 //
-// Điểm TUYỆT ĐỐI chứ không phải phần trăm. Phần trăm thì người học xong một
-// buổi (100%) đứng trên người học hai buổi (80%) — thưởng sai thứ. Điểm tuyệt
-// đối thưởng cho người làm nhiều hơn, và cộng dồn mãi được khi thêm buổi mới.
+// An ABSOLUTE score, not a percentage. With percentages, someone who finished one
+// lesson (100%) would rank above someone at 80% of two, rewarding the wrong
+// thing. An absolute score rewards doing more and keeps adding up as lessons are
+// added.
 //
-// Mỗi thứ làm xong là 1 điểm, không nhân hệ số: chưa có căn cứ nào để nói nghe
-// đúng một câu khó gấp đôi thuộc một từ. Hệ số bịa ra chỉ làm bảng xếp hạng khó
-// hiểu chứ không công bằng hơn.
+// Each known word and each correct answer is 1 point, unweighted: nothing shows
+// that a hard question is worth twice a learned word. Made-up weights would only
+// make the board harder to read, not fairer.
 
 /**
- * Điểm của cả kho tiến độ (một kho phẳng khoá theo id item, xem features/progress/merge.js).
+ * Score of a whole progress store (one flat store keyed by item id, see
+ * features/progress/merge.js).
  *
- * Cố ý KHÔNG cần tới nội dung bài học: điểm chỉ đếm việc đã làm, không so với tổng số việc.
- * Nhờ vậy tính được ngay mà không phải chờ tải nội dung, và thêm buổi mới cũng không làm điểm
- * cũ của ai thay đổi — chuyển item giữa các buổi cũng vậy.
+ * It deliberately needs NO lesson content: it counts work done, not a share of
+ * the total. So it can be computed without loading content, and adding a lesson
+ * or moving items between lessons does not change anyone's score.
  */
 export function scoreOfProgress(progress) {
   if (!progress) return 0;
 
-  // Từ tự lưu (`my-…`) không tính điểm: ai cũng thêm được bao nhiêu tuỳ ý.
+  // Self-saved words (`my-…`) score nothing: anyone can add as many as they like.
   const known = Object.entries(progress.vocab || {}).filter(([id, s]) => s === 'known' && !id.startsWith('my-')).length;
   const listen = Object.values(progress.listen || {}).filter((a) => a?.correct).length;
 
   return known + listen;
 }
 
-/** Tên hiển thị trên bảng. Không có tên thì lấy phần trước @ của email. */
+/** Name shown on the board. Without one, the part of the email before @. */
 export function displayNameOf({ name, email }) {
   const clean = (name || '').trim();
   if (clean) return clean;

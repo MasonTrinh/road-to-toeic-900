@@ -1,26 +1,26 @@
-// Chuẩn bị file Lottie tải về cho lớp phủ lễ hội.
+// Prepares downloaded Lottie files for the event overlay.
 //
-//   node scripts/prep-lottie.mjs <sự-kiện> [thư-mục-nguồn]   (mặc định: ~/Downloads)
+//   node scripts/prep-lottie.mjs <event> [source-dir]   (default: ~/Downloads)
 //
-// Làm ba việc, chạy MỘT LẦN lúc nhập file, không phải lúc app chạy:
-//   1. Giải nén .lottie (thực chất là file zip) lấy JSON bên trong.
-//   2. Xoá những lớp không dùng — chữ nhúng sẵn, bóng đổ xuống đất.
-//   3. Đổi màu về tông của sự kiện.
+// Three jobs, run ONCE when importing files, not while the app runs:
+//   1. Unzip .lottie (really a zip file) to get the JSON inside.
+//   2. Remove unused layers, such as a shadow on the ground.
+//   3. Recolor to the event's palette.
 //
-// Vì sao đổi màu ở đây chứ không phải bằng CSS filter lúc chạy: Lottie cất màu
-// dưới dạng số [r,g,b,a] thang 0-1 nên sửa được từng chi tiết, còn filter thì
-// nhuộm cả bức. Và làm sẵn thì máy người học không phải tính gì.
+// Why recolor here instead of with a runtime CSS filter: Lottie stores colors as
+// [r,g,b,a] numbers from 0 to 1, so each detail can be changed, while a filter tints
+// the whole picture. Doing it up front also costs the learner's device nothing.
 //
-// Kết quả ghi vào public/assets/event/<sự-kiện>/, có commit vào repo — file
-// nguồn trong Downloads không cần giữ.
+// Output goes to public/assets/event/<event>/ (gitignored); `npm run push-assets`
+// publishes it to the CDN. The sources in Downloads need not be kept.
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-/** So tên khoan dung: bỏ đuôi, gộp mọi ký tự lạ thành '-', không phân biệt hoa
- *  thường. Nhờ vậy "Red Lantern.lottie", "red-lantern.json" đều khớp 'red-lantern'. */
+/** Lenient name matching: drop the extension, turn runs of other characters into '-', ignore
+ *  case. So "Red Lantern.lottie" and "red-lantern.json" both match 'red-lantern'. */
 const slug = (s) =>
   s
     .replace(/\.(lottie|json)$/i, '')
@@ -29,11 +29,11 @@ const slug = (s) =>
     .replace(/^-|-$/g, '');
 
 /**
- * Một bảng công thức cho MỖI sự kiện, khoá là đúng cái tên dùng trong
- * ACTIVE_EVENT và trong tên file CSS — nên biết tên sự kiện là biết tìm ở đâu.
+ * One recipe table per event, keyed by the event id (shared/lib/event.js), which is
+ * also the CSS file name, so the name tells you where to look.
  *
- * Mỗi mục: file nguồn (khớp theo tên, không cần đuôi), tên xuất ra, các lớp cần
- * bỏ, và bảng đổi màu hex → hex.
+ * Each entry: source file (matched by name, no extension needed), output name, layers
+ * to drop, and a hex → hex color map.
  */
 const EVENTS = {};
 
@@ -41,30 +41,30 @@ EVENTS['mid-autumn'] = [
   {
     from: 'Clouds',
     to: 'cloud',
-    // Mây gốc màu xanh da trời. Đổi sang NGÀ NHẠT chứ không phải cam đậm:
-    // màu ấm đậm phủ mờ lên nền tím ban đêm sẽ ra nâu bùn. Ngà nhạt ở độ mờ
-    // thấp mới cho ra vệt mây mỏng, và ban ngày vẫn hợp nền giấy dó.
+    // Original clouds are sky blue. Use PALE ivory, not deep orange: a deep warm color
+    // faded over the purple night background turns muddy brown. Pale ivory at low opacity
+    // gives thin wisps and still suits the daytime paper background.
     colors: { ceeffa: 'f4e7d8', '9ee2f8': 'e0cdb6' },
   },
   {
     from: 'Red-Lantern',
     to: 'lantern',
-    // Thân đỏ giữ nguyên, chỉ có cái nắp xanh navy là lạc quẻ → đổi thành vàng đồng.
+    // The red body stays; only the navy cap clashes, so make it brass gold.
     colors: { '063d65': 'd4a017' },
   },
   {
     from: 'lunar-lamp',
     to: 'lantern-small',
-    // Đỏ nguyên chất chói quá; viền đen chìm mất trên nền đêm → nâu ấm.
+    // Pure red is too harsh; the black outline vanishes on the night background, so warm brown.
     colors: { ff0000: 'e0472e', ff6763: 'ff9a6a', '000000': '4a1f12' },
   },
   {
     from: 'Eid-Crescent-Moon-Girl',
     to: 'moon-girl',
-    // "Shadow Outlines" là bóng đổ xuống đất — treo giữa trời trông rất sai.
-    // "Body Shadow Outlines" là bóng trên người, giữ lại.
+    // "Shadow Outlines" is the ground shadow, which looks very wrong floating in the sky.
+    // "Body Shadow Outlines" is the shading on the body, so keep it.
     dropLayers: ['Shadow Outlines'],
-    // Trăng sáng lên, váy ô liu → đỏ mận cho hợp lễ hội.
+    // Brighter moon, olive dress → plum red to suit the festival.
     colors: {
       d1aa0b: 'e8b83a',
       fcecc0: 'fff4d6',
@@ -75,27 +75,27 @@ EVENTS['mid-autumn'] = [
   {
     from: 'rabbit',
     to: 'rabbit',
-    // Thỏ ngọc. Lông gốc màu xanh bạc hà — đổi sang ngà ấm. Phải ĐỦ ĐẬM: ngà
-    // quá nhạt thì ban ngày nó tàng hình trên nền giấy dó, mà ban đêm vẫn sáng
-    // dư. Mũi và mắt nâu giữ nguyên.
+    // Jade rabbit. The original fur is mint green, changed to warm ivory. It must be DARK
+    // ENOUGH: too pale and it disappears on the daytime paper, while still bright enough
+    // at night. Brown nose and eyes stay.
     colors: { c7e1d8: 'e9d3b2', cee5dd: 'd8bd97', dcece7: 'f4e6cf' },
   },
   {
     from: 'Remix of Rabbit Hi Without Statemachine',
     to: 'rabbit-wave',
-    // Thỏ vẫy tay, gốc là xanh navy + xanh biển. Cả hai đều lạc hẳn khỏi bảng
-    // màu ấm nên phải kéo về nâu đất và be. Màu của file này nằm trong precomp,
-    // không phải ở `layers` — xem chú thích chỗ gọi recolor.
+    // Waving rabbit, originally navy and sea blue. Both clash with the warm palette, so
+    // pull them to earth brown and beige. This file's colors are in a precomp, not in
+    // `layers`: see the note at the recolor call.
     colors: { '003049': '5c3a2a', '669bbc': 'e0bd93', '780000': '8a2338' },
   },
   {
     from: 'Rabbit Kick Scooter',
     to: 'rabbit-scooter',
-    // Không đổi màu: file này vốn đã vàng kem và nâu đất, khớp sẵn bảng màu.
+    // No recolor: already cream yellow and earth brown, matching the palette.
   },
 ];
 
-// 20/10 — NGÀY PHỤ NỮ VIỆT NAM. Nguồn: lottiefiles.com, bản miễn phí.
+// October 20, VIETNAMESE WOMEN'S DAY. Source: lottiefiles.com, free versions.
 //   cherry-blossom   /free-animation/cherry-blossom-dZ3c1KjOBv
 //   flowers-bouquet  /free-animation/flowers-bouquet-animation-bniOKamcLr
 //   simple-rose      /free-animation/a-simple-rose-GqwmcL3eSl
@@ -104,16 +104,16 @@ EVENTS['women-day'] = [
   {
     from: 'cherry-blossom',
     to: 'petal',
-    // Hồng anh đào gốc quá ngọt và quá nhạt: thả 20 cánh cỡ nhỏ lên nền kem
-    // thì chúng biến mất. Kéo cả ba bậc về họ hồng-đỏ của --brand, giữ nguyên
-    // khoảng cách sáng tối giữa chúng để cánh hoa còn thấy được hình khối.
+    // The original sakura pink is too sweet and too pale: small petals falling on a cream
+    // page vanish. Pull all three shades to the pink-red family of --brand, keeping the
+    // same light/dark steps so the petals keep their shape.
     colors: { e85a7a: 'c2304f', ff91a9: 'e2798d', ffb7c5: 'f4bcc6' },
   },
   {
     from: 'flowers-bouquet',
     to: 'bouquet',
-    // Hoa coral → đỏ hoa hồng. Giấy gói xanh ngọc là màu lạc duy nhất trong
-    // bảng ấm → vàng ô-liu, đúng --accent.
+    // Coral flowers → rose red. The teal wrapping is the only color outside the warm
+    // palette → olive gold, in the --accent family.
     colors: {
       f27875: 'c23a52',
       ff938d: 'e07186',
@@ -126,15 +126,15 @@ EVENTS['women-day'] = [
   {
     from: 'simple-rose',
     to: 'rose',
-    // Lá gốc màu xanh da trời — sai cả về thực vật lẫn bảng màu → xanh ô-liu.
-    // Thân và đài #580a2d vốn đã là nâu mận, giữ nguyên.
+    // The leaves are sky blue, wrong for both plants and palette → olive green.
+    // Stem and sepals #580a2d are already plum brown, so keep them.
     colors: { fe4242: 'b91c3c', fa918a: 'e28096', b2d6fe: '9aa865' },
   },
   {
     from: 'referral-gift',
     to: 'gift',
-    // Hộp quà. Gốc đã là hồng nên chỉ cần kéo về đúng bốn bậc của bảng màu:
-    // thân hộp lấy luôn --brand, nơ và dải sáng nhạt dần, bóng đậm nhất là mận.
+    // Gift box. Already pink, so just pull it to the palette's shades: the box takes
+    // --brand, the bow and highlights get lighter, the darkest shadow is plum.
     colors: {
       ff0f57: 'b91c3c',
       ff8bae: 'e8849c',
@@ -146,31 +146,31 @@ EVENTS['women-day'] = [
   },
 ];
 
-// --- đọc .lottie: zip, mỗi entry một local file header ------------------------
-// Dùng zlib có sẵn của Node thay vì thêm một dependency chỉ để mở một file zip.
-// Hà Giang — theme theo chủ đề du lịch, không gắn ngày lễ.
+// Hà Giang: a travel-themed look, not tied to a holiday.
 EVENTS['ha-giang'] = [
   {
     from: 'girl-on-a-scooter',
     to: 'scooter',
-    // Xe tay ga xanh ngọc đã đúng tông núi đá, mũ đỏ là điểm nhấn — giữ nguyên.
+    // The teal scooter already suits the rocky mountains and the red helmet is the accent: keep.
     colors: {},
   },
   {
     from: 'clouds',
     to: 'cloud',
-    // Sương núi xám ngọc, đậm hơn nền một nấc: mây trắng trên nền #f3f7f4
-    // thì biến mất, mây xanh da trời thì lạc tông.
+    // Jade-grey mountain mist, one step darker than the background: white clouds vanish
+    // on #f3f7f4 and sky blue clouds clash.
     colors: { ceeffa: 'dde9e3', '9ee2f8': 'c8dbd1' },
   },
   {
     from: 'birds',
     to: 'birds',
-    // Đen tuyền nổi quá trên trời nhạt; xám ngọc đậm vẫn đọc ra là chim.
+    // Pure black stands out too much on a pale sky; dark jade grey still reads as birds.
     colors: { '10031a': '3a5a52' },
   },
 ];
 
+// --- read .lottie: a zip, each entry with a local file header ---------------
+// Uses Node's built-in zlib instead of adding a dependency just to open one zip.
 function jsonFromDotLottie(buf) {
   const files = {};
   let p = 0;
@@ -191,7 +191,7 @@ function jsonFromDotLottie(buf) {
   return JSON.parse(files[key].toString('utf8'));
 }
 
-// --- đổi màu -----------------------------------------------------------------
+// --- recolor -----------------------------------------------------------------
 const toHex = (k) =>
   k
     .slice(0, 3)
@@ -201,10 +201,10 @@ const toHex = (k) =>
 const toRgb = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 /**
- * Mảng chốt màu của một gradient: [vị-trí, r,g,b, vị-trí, r,g,b, ...] thang 0-1,
- * và SAU đó có thể còn một dãy chốt độ mờ [vị-trí, a, ...]. `p` là số chốt màu,
- * nên chỉ được đụng vào 4*p số đầu — quét quá là ăn vào dãy độ mờ và bức tranh
- * thủng lỗ chỗ.
+ * Gradient color stops: [pos, r,g,b, pos, r,g,b, ...] on a 0-1 scale, possibly FOLLOWED
+ * by opacity stops [pos, a, ...]. `p` is the number of color stops, so only the first
+ * 4*p numbers may be touched: going further corrupts the opacity stops and leaves holes
+ * in the picture.
  */
 function recolorStops(stops, count, map, seen) {
   for (let i = 0; i + 3 < count * 4; i += 4) {
@@ -219,12 +219,11 @@ function recolorStops(stops, count, map, seen) {
 }
 
 /**
- * Đi khắp cây, đổi mọi màu khớp bảng. Trả về số chỗ đã đổi.
+ * Walks the whole tree, replacing every color found in the map. Returns the number replaced.
  *
- * Ba chỗ cất màu, không phải một: tô đặc (fl), nét (st), và chốt màu của
- * gradient (gf/gs). Bỏ sót gradient là bỏ sót đúng những mảng màu lớn nhất —
- * cánh bướm của file này nằm cả trong gradient, nên quét thiếu thì báo "54 chỗ
- * đổi màu" mà con bướm vẫn xanh nguyên.
+ * Colors are stored in three places, not one: fills (fl), strokes (st) and gradient stops
+ * (gf/gs). Missing gradients can mean missing the largest color areas: the count of
+ * changes looks fine while the picture keeps its old color.
  */
 function recolor(node, map, seen = { n: 0 }) {
   if (!node || typeof node !== 'object') return seen.n;
@@ -250,7 +249,7 @@ function recolor(node, map, seen = { n: 0 }) {
   return seen.n;
 }
 
-// --- chạy --------------------------------------------------------------------
+// --- run ---------------------------------------------------------------------
 const event = process.argv[2];
 const RECIPES = EVENTS[event];
 if (!RECIPES) {
@@ -283,8 +282,8 @@ for (const r of RECIPES) {
   if (r.dropLayers) anim.layers = anim.layers.filter((l) => !r.dropLayers.includes(l.nm));
   const dropped = before - anim.layers.length;
 
-  // Duyệt cả `assets`: hình của nhiều file nằm trong precomp chứ không nằm
-  // thẳng ở `layers`. Quét thiếu chỗ đó là tưởng file không có màu nào để đổi.
+  // Walk `assets` too: many files keep their shapes in precomps rather than directly in
+  // `layers`. Skipping it makes a file look like it has no color to change.
   const changed = recolor([anim.layers, anim.assets], r.colors || {});
 
   const out = join(OUT_DIR, `${r.to}.json`);

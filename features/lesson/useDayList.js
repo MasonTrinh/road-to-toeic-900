@@ -1,9 +1,9 @@
 'use client';
 
-// Nội dung đầy đủ của các buổi được hỏi — trang chủ chỉ truyền slug của Phase đang
-// mở (tối đa 10 buổi), không tải cả khoá. Buổi đã tải thì nhớ lại, đổi qua lại giữa
-// các Phase không tải lần hai.
-// Tách khỏi DayProvider vì đây là chuyện của trang chủ, không phải của một buổi.
+// Full content of the requested lessons. The home page passes only the slugs of the
+// open Phase (at most 10 lessons), not the whole course. Loaded lessons are cached,
+// so switching between Phases does not load them twice.
+// Separate from DayProvider because this is the home page's concern, not one lesson's.
 
 import { useEffect, useRef, useState } from 'react';
 import { fetchDay } from './api';
@@ -27,7 +27,7 @@ export function useDayList(slugs) {
     return () => {
       alive = false;
     };
-    // `slugs` đổi danh tính mỗi lần vẽ; `key` mới là thứ nói "đổi sang Phase khác".
+    // `slugs` is a new array on every render; `key` is what says "the Phase changed".
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 

@@ -5,10 +5,10 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * Hộp thoại nổi lên giữa màn. Không biết bên trong là gì.
+ * A dialog over the page. It does not know what is inside.
  *
- * Màn rộng: nổi giữa. Màn hẹp: trượt lên từ đáy như tấm thẻ kéo lên — ngón tay
- * ở dưới, nút đóng phải nằm trong tầm với.
+ * Wide screens: centered. Narrow screens: slides up from the bottom like a sheet,
+ * since the thumb is down there and the close button must be within reach.
  */
 export function Modal({ open, onClose, title, children }) {
   const t = useTranslation();
@@ -18,7 +18,7 @@ export function Modal({ open, onClose, title, children }) {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
 
-    // Khoá cuộn nền: mở hộp thoại mà nền vẫn trôi thì rất mất phương hướng.
+    // Lock background scroll: a page moving behind a dialog is disorienting.
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -30,11 +30,11 @@ export function Modal({ open, onClose, title, children }) {
 
   if (!open) return null;
 
-  // Vẽ thẳng vào <body>: gọi từ thanh trên cùng (đang là một stacking context) thì
-  // hộp thoại sẽ bị ngăn kéo bên trái đè lên.
+  // Portal into <body>: rendered from the top bar (a stacking context), the dialog
+  // would be covered by the left drawer.
   return createPortal(
     <div className="modal-scrim" onClick={onClose}>
-      {/* Bấm trong hộp thì không tính là bấm ra ngoài. */}
+      {/* A click inside the dialog is not a click outside. */}
       <div
         className="modal"
         role="dialog"

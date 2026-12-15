@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Soát file content/<day>/*.json trước khi tin dùng.
+// Checks content/<day>/*.json before it is trusted.
 //
-//   node scripts/validate-content.mjs           soát mọi buổi trong days.json
-//   node scripts/validate-content.mjs day-1     soát một buổi
+//   node scripts/validate-content.mjs           every lesson in days.json
+//   node scripts/validate-content.mjs day-1     one lesson
 //
-// LỖI  = sai cấu trúc, app sẽ vỡ. Phải sửa.
-// CẢNH BÁO = còn dữ liệu do máy sinh chưa ai soát, hoặc còn chỗ trống.
+// ERROR   = broken structure, the app will fail. Must fix.
+// WARNING = unreviewed machine-generated data, or something still missing.
 
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -23,7 +23,7 @@ const warn = (where, msg) => warns.push(`${where}: ${msg}`);
 
 const readJson = async (p) => JSON.parse(await readFile(path.join(ROOT, p), 'utf8'));
 
-/** Đường dẫn asset trong JSON phải trỏ tới file có thật: trên CDN, hoặc đang chờ đẩy ở public/assets. */
+/** An asset path in the JSON must point to a real file: on the CDN, or staged in public/assets. */
 const hasMedia = await mediaChecker();
 async function assetExists(url) {
   if (!url) return true;
@@ -31,8 +31,8 @@ async function assetExists(url) {
 }
 
 /**
- * Media phải nằm trên CDN. Còn ref "/assets/..." trỏ tới file chỉ có ở public/assets
- * nghĩa là quên `npm run push-assets`: trên production file đó không tồn tại.
+ * Media must be on the CDN. A leftover "/assets/..." ref to a file that only exists in public/assets
+ * means `npm run push-assets` was forgotten: that file does not exist in production.
  */
 function checkNoLocalOnlyMediaRefs(file, data) {
   for (const ref of new Set(JSON.stringify(data).match(/"\/assets\/[^"]+"/g) || [])) {
@@ -51,7 +51,7 @@ function checkEnvelope(file, data, slug, expectedCollection) {
   if (!Array.isArray(data.items)) err(file, 'thiếu mảng items');
 }
 
-/** `id` phải duy nhất toàn cục — tiến độ học neo vào đây. */
+/** `id` must be globally unique: study progress is keyed on it. */
 function checkIds(file, items, seen, depth = 'id') {
   for (const it of items) {
     if (!it.id) {
@@ -63,7 +63,7 @@ function checkIds(file, items, seen, depth = 'id') {
   }
 }
 
-/** Đếm field còn mang source 'ai'/'whisper' — những chỗ bắt buộc phải soát tay. */
+/** Counts fields still sourced 'ai'/'whisper', the ones that must be reviewed by hand. */
 function countUnreviewed(items) {
   let n = 0;
   for (const it of items) {
@@ -114,7 +114,7 @@ async function validateDay(slug) {
     const unreviewed = countUnreviewed(data.items);
     if (unreviewed) warn(file, `${unreviewed} field còn là bản nháp của máy (source ai/whisper)`);
 
-    // --- kiểm tra riêng từng loại ---
+    // --- per-collection checks ---
     if (name === 'vocabulary') {
       for (const v of data.items) {
         if (!v.word) err(file, `${v.id} thiếu word`);
@@ -154,16 +154,16 @@ async function validateDay(slug) {
             err(file, `${q.id} có answer nhưng bộ khai hasKey=false — sửa hasKey thành true`);
         }
 
-        // Chỉ Part 1 có tranh đề bài; Part 2/3 không có tranh là đúng.
+        // Only Part 1 has a question photo; Parts 2/3 without one is correct.
         const noImage = set.questions.filter((q) => !q.image).length;
         if (noImage && set.showPhoto !== false && (set.part || 1) === 1)
           warn(file, `${set.title}: ${noImage} câu chưa gán ảnh đề bài`);
-        // Transcript giờ vừa là lời thoại vừa là ĐÁP ÁN để chấm bài chép —
-        // thiếu nó thì bộ nào cũng không chấm được, không riêng bộ trắc nghiệm.
+        // The transcript is both the script and the ANSWER used to grade dictation:
+        // without it no set can be graded, not just multiple-choice ones.
         const noScript = set.questions.filter((q) => !q.transcript).length;
         const unsplit = set.questions.filter((q) => q.transcript?.raw).length;
         if (unsplit) warn(file, `${set.title}: ${unsplit} câu transcript còn dạng { raw }, chưa tách phương án`);
-        // Bộ câu hỏi Part 3–4 có phương án in sẵn, không cần transcript.
+        // Part 3–4 question sets have printed options and need no transcript.
         if (noScript && !([3, 4].includes(set.part) && set.mode === 'choice'))
           warn(file, `${set.title}: ${noScript} câu chưa có transcript (chưa chạy whisper)`);
       }
@@ -173,7 +173,7 @@ async function validateDay(slug) {
       for (const b of data.items) {
         if (b.type !== 'table') continue;
         for (const [i, row] of (b.rows || []).entries()) {
-          // Mảng trong mảng thì Firestore từ chối ghi — dòng phải là { cells }.
+          // Firestore rejects nested arrays, so a row must be { cells }.
           if (!Array.isArray(row?.cells)) err(file, `${b.id} dòng ${i + 1} phải có dạng { cells: [...] }`);
           else if (row.cells.length !== b.columns.length)
             err(file, `${b.id} dòng ${i + 1} có ${row.cells.length} ô, bảng có ${b.columns.length} cột`);
@@ -205,7 +205,7 @@ async function validateDay(slug) {
   }
 }
 
-// Bản dựng content/<slug>/ phải khớp thư viện trước khi kiểm.
+// The views in content/<slug>/ must match the library before checking.
 execFileSync(process.execPath, ['scripts/build-content.mjs'], { stdio: 'inherit' });
 
 const index = await readJson('content/days.json');

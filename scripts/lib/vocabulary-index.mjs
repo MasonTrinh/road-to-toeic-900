@@ -1,11 +1,11 @@
-// Chỉ mục từ vựng theo Phase cho Firestore `meta/vocabulary-{phase}` (xem services/vocabularyIndexService.js).
-// Mỗi từ giữ đúng các trường game và danh sách từ cần; bỏ phần nặng (source, image, example…).
+// Per-Phase vocabulary index for Firestore `meta/vocabulary-{phase}` (see services/vocabularyIndexService.js).
+// Each word keeps only what the games and word list need; heavy fields (source, image, example…) are dropped.
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { phaseOf } from '../../features/lesson/phases.js';
 
-/** → Map<phase, word[]> cho các buổi trong `slugs`. Mỗi từ có thêm `day` (slug buổi chứa nó). */
+/** → Map<phase, word[]> for the lessons in `slugs`. Each word also gets `day` (its lesson slug). */
 export async function buildVocabularyIndex(root, slugs) {
   const byPhase = new Map();
   for (const slug of slugs) {

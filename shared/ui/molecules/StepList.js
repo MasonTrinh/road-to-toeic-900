@@ -3,10 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
 /**
- * Dãy số thứ tự câu — dùng chung cho bài nghe và bài dịch.
- * `isWrong` để câu đã làm nhưng sai KHÔNG hiện xanh giống câu đúng.
+ * Row of question numbers, shared by listening sets and exercise sets.
+ * `isWrong` keeps answered-but-wrong questions from showing green like correct ones.
  *
- * Thuần trình bày: mọi thứ "câu nào đúng / câu nào sai" do màn gọi truyền vào.
+ * Presentation only: what is right or wrong comes from the calling screen.
  */
 export function StepList({ items, currentIndex, isDone, isWrong, onPick, labelOf }) {
   const t = useTranslation();

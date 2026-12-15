@@ -1,12 +1,12 @@
 'use client';
 
-// Kho tiến độ Ở MÁY (localStorage). Không đụng tới mạng.
+// LOCAL progress store (localStorage). No network.
 //
-// MỘT kho phẳng cho cả người học (khoá theo id item, không theo buổi) — xem merge.js. Kèm `meta`
-// của đồng bộ (tài khoản nào, con trỏ cloud, mục nào chưa lên) — xem engine.js.
+// ONE flat store per learner (keyed by item id, not by lesson), see merge.js, plus the
+// sync `meta` (account, cloud cursor, entries not uploaded), see engine.js.
 //
-// Bản ở máy có ghi thêm CHỦ SỞ HỮU (uid). Không có nó thì hai tài khoản Google
-// dùng chung một trình duyệt sẽ nuốt tiến độ của nhau.
+// The OWNER (uid) is recorded too. Without it two Google accounts sharing one
+// browser would swallow each other's progress.
 
 import { EMPTY, mergeDay } from './merge';
 import { EMPTY_META } from './engine';
@@ -14,7 +14,7 @@ import { EMPTY_META } from './engine';
 export const KEY = 'toeic900:progress';
 export const META_KEY = 'toeic900:sync';
 export const OWNER_KEY = 'toeic900:owner';
-const LEGACY_KEY = 'toeic900'; // bản cũ: { "day-1": {...}, "day-2": {...} } — một kho cho mỗi buổi
+const LEGACY_KEY = 'toeic900'; // old format: { "day-1": {...}, "day-2": {...} }, one store per lesson
 
 const read = (key) => {
   try {
@@ -24,7 +24,7 @@ const read = (key) => {
   }
 };
 
-/** Gộp kho cũ theo từng buổi thành một kho phẳng. Mốc của từng mục lấy từ mốc cả buổi cũ. */
+/** Merge the old per-lesson stores into one flat store. Each entry takes its lesson's stamp. */
 function fromLegacy(all) {
   let state = { ...EMPTY, updatedAt: '' };
   for (const day of Object.values(all || {})) {

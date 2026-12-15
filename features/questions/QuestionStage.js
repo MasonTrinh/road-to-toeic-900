@@ -34,7 +34,7 @@ function Material({ questions }) {
 export function QuestionStage({ questions, controls, children }) {
   const first = questions[0];
   const hasFigure = questions.some(q => q.image || q.graphic);
-  // Không có gì để đặt ở cột trái thì SplitPane dàn một cột.
+  // With nothing for the left column, SplitPane lays out a single column.
   const aside = controls || first.passage || hasFigure ? (
     <>
       {controls}

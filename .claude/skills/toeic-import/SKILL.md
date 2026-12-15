@@ -34,7 +34,7 @@ If you are not sure, leave it `null` and tell the user. **Never guess and then l
 
 **Media is not in git.** Audio, images and PDFs live on the Hugging Face dataset `mhoang0000/toeic900-assets` (`scripts/lib/media.mjs`). Scripts write new media to `public/assets/` (gitignored staging) with `/assets/...` refs; `npm run push-assets` uploads only those files, rewrites the refs in `content/` to CDN URLs and deletes the local copies. Publish the validated lesson with `npm run push-content -- <slug>`. `validate-content` fails with "chưa đẩy lên CDN" while any ref still points at a local-only file. Upload auth is `HF_TOKEN` in `.env.local` (fine-grained, write to this dataset only). push-assets loads it. On 401, ask the owner to refresh the token at huggingface.co/settings/tokens and put the new value in `.env.local`.
 
-**Never store Drive links or author names in any file.** Take the content only, not its provenance.
+**Never store Drive links or author names in any file.** Take the content only, not its provenance. `import-day.mjs` itself records the folder link in `content/<slug>.raw.json` (gitignored): do not copy it anywhere else.
 
 ---
 
@@ -62,7 +62,7 @@ Read `content/<slug>.raw.json` to understand how the session is laid out.
 
 ### Step 3 — Build each collection file
 
-Create `content/<slug>/` and write the files in the day-folder shape below. When they are done, run `node scripts/migrate-content.mjs <slug>`: it moves the items into the library (`content/library/<collection>/<slug>.json`) and writes the day's ordered list (`content/days/<slug>.json`), after proving the rebuilt day equals what you wrote. From then on edit the LIBRARY and the day list, never `content/<slug>/` (that folder is rebuilt by `npm run build-content`). See `content/README.md`. Each collection file shares this shape. The separate `day.json` holds lesson metadata and collection names.
+Create `content/<slug>/` and write the files in the day-folder shape below. When they are done, run `node scripts/migrate-content.mjs <slug>`: it moves the items into the library (`content/library/<collection>/<slug>.json`) and writes the day's ordered list (`content/days/<slug>.json`), after proving the rebuilt day equals what you wrote. From then on edit the LIBRARY and the day list, never `content/<slug>/` (that folder is rebuilt by `npm run build-content`). See `docs/publishing.md`. Each collection file shares this shape. The separate `day.json` holds lesson metadata and collection names.
 
 ```json
 { "collection": "<name>", "day": "<slug>", "title": "…", "schemaVersion": 1, "items": [] }
@@ -78,7 +78,7 @@ Create `content/<slug>/` and write the files in the day-folder shape below. When
 | Listening set | `d<n>-<code>` | `d1-hw1` |
 | Listening question | `d<n>-<code>-<2 digits>` | `d1-hw1-03` |
 
-Use `content/day-1/*.json` as the reference. Field-by-field detail lives in `English/Road to TOEIC 900/02 - Thiết kế dữ liệu.md` in the user's vault.
+Use `content/day-1/*.json` as the reference. Field-by-field detail lives in `English/Road to TOEIC 900/02 - Thiết kế dữ liệu.md` in the user's vault (where it and the code disagree, the code wins).
 
 Easy things to get wrong:
 
@@ -116,7 +116,7 @@ npm run push-content -- <slug> --dry
 npm run push-content -- <slug>
 ```
 
-The validator checks: schemaVersion, `day` matching the folder, duplicate `id`s, asset paths that actually exist, `tokens`/`key` length mismatches, `hasKey` contradicting `answer`, and it counts fields still marked `source: ai/whisper`.
+The validator checks: schemaVersion, `day` matching the folder, duplicate `id`s, asset paths that actually exist, answers and options that do not match the set's choices, `hasKey` contradicting `answer`, and it counts fields still marked `source: ai/whisper`.
 
 **Every error must be fixed.** Warnings are not blocking, but **you must tell the user what is still missing** — do not report "done" while 46 Vietnamese meanings are still unreviewed.
 
@@ -149,7 +149,7 @@ unsplit `raw` output before publishing.
 
 **You have to finish what the script cannot do on its own:**
 
-1. **Questions it could not split into A/B/C/D** — the script leaves those as `{ raw: "…" }` and prints a list at the end of the run. Read the `raw` text and split it by hand. Two causes seen on DAY 1:
+1. **Questions it could not split into A/B/C/D** — in multiple-choice sets the script leaves those as `{ raw: "…" }` (dictation sets keep one string) and prints a list at the end of the run. Read the `raw` text and split it by hand. Two causes seen on DAY 1:
    - The set only has **two options**, A and B, not four (Practice 2.2 questions 3 and 4). Check the blanks in the PDF to see how many options a set actually has.
    - The mp3 includes the **spoken test instructions** at the start (Homework 1 question 1). The four real options are at the end of the clip.
 

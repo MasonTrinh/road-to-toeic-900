@@ -1,4 +1,4 @@
-/** Số buổi là hình chính để nhận ra từng bài ngay trong danh sách nhỏ. */
+/** The lesson number is the main shape, to tell lessons apart at small size. */
 export function LessonNumberArt({ no }) {
   return <svg className="learning-art lesson-number-art" viewBox="0 0 180 140" fill="none" aria-hidden="true">
     <circle cx="90" cy="70" r="56" fill="currentColor" opacity=".1" />
