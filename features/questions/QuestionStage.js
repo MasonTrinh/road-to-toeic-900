@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Modal } from '@/shared/ui/organisms/Modal';
+import { SplitPane } from '@/shared/ui/templates/SplitPane';
 import { Figure, Passage } from '@/features/exercises/Passage';
 import { groupFigures } from './groups';
 
@@ -32,14 +33,18 @@ function Material({ questions }) {
 
 export function QuestionStage({ questions, controls, children }) {
   const first = questions[0];
-  const layout = first.passage ? 'reading' : questions.some(q => q.image || q.graphic) ? 'figure' : 'plain';
+  const hasFigure = questions.some(q => q.image || q.graphic);
+  // Không có gì để đặt ở cột trái thì SplitPane dàn một cột.
+  const aside = controls || first.passage || hasFigure ? (
+    <>
+      {controls}
+      <Material key={first.id} questions={questions} />
+    </>
+  ) : null;
   return (
-    <div className="question-stage" data-layout={layout}>
-      <aside className="question-context">
-        {controls}
-        <Material key={first.id} questions={questions} />
-      </aside>
-      <div className="question-list">{children}</div>
-    </div>
+    <SplitPane aside={aside} ratio={first.passage ? 'wide' : hasFigure ? 'half' : 'narrow'} contentKey={first.id}
+      className="question-stage" asideClassName="question-context" mainClassName="question-list">
+      {children}
+    </SplitPane>
   );
 }

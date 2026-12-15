@@ -56,7 +56,7 @@
  .nav-card.nav-illustrated .learning-art { transition:none; }
  .nav-card.nav-illustrated:hover .learning-art { transform:none; }
 }
-.nav-card.nav-illustrated .progress-track-sm { flex:none; height:4px; min-height:4px; margin-top:auto; }
+.nav-card.nav-illustrated .progress-track-sm { flex:none; max-width:none; height:4px; min-height:4px; margin-top:auto; }
 .exam-picker .exam-group-art { height:56px; }
 .exam-group-art .learning-art { width:74px; height:56px; }
 .exam-picker .paper-section { padding:8px 0; }

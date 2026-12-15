@@ -1,6 +1,6 @@
 # UI kit
 
-Đọc trước khi thêm hoặc sửa giao diện. Xem chạy thật ở `http://localhost:3000/kit` (chỉ có khi chạy local).
+Đọc trước khi thêm hoặc sửa giao diện. Xem chạy thật ở `http://localhost:3000/kit` (chỉ có khi chạy local). Mỗi component một trang: xem thử, code, thuộc tính. Thêm component mới thì thêm một mục vào `features/kit/registry.js`.
 
 ## Luật
 
@@ -28,6 +28,7 @@
 | Đầu trang, danh sách, số câu, phân trang | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `shared/ui/molecules` |
 | Âm thanh | `Speak` (một từ), `AudioPlayer` (bài nghe) | `shared/ui/molecules` |
 | Lớp phủ | `Modal`, `Drawer` | `shared/ui/organisms` |
+| Bố cục màn làm việc (đầu và chân đứng yên, hai cột lăn riêng) | `ScreenLayout`, `SplitPane` | `shared/ui/templates` |
 | Trang trí, không dùng cho chức năng | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `EventGreeting`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene` | `shared/ui` |
 
 `npm run test:ui-kit` chặn: component mới chưa vào kit, `<select>` thuần, mã màu trong JS, nút tự chế.

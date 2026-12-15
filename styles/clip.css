@@ -1,21 +1,5 @@
-.practice-set, .question-list, .question-context, .passage-docs {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  align-content:start;
-  gap:14px;
-  min-width:0;
-}
-.practice-set { scroll-margin-top:72px; }
+.passage-docs { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:14px; min-width:0; }
 .practice-set .step { width:auto; padding:0 11px; white-space:nowrap; }
-.question-stage {
-  display:grid;
-  align-items:start;
-  grid-template-columns:minmax(0,39fr) minmax(0,61fr);
-  gap:20px;
-}
-.question-stage[data-layout="reading"] { grid-template-columns:minmax(0,52fr) minmax(0,48fr); }
-.question-stage[data-layout="figure"] { grid-template-columns:minmax(0,48fr) minmax(0,52fr); }
-.question-context { position:sticky; top:76px; container-type:inline-size; }
 .question-context .open-material { display:none; }
 .question-material.card { max-height:calc(100dvh - 260px); overflow:auto; scrollbar-width:thin; padding:16px; }
 .question-material .document-figure { padding:0; border:0; }
@@ -58,20 +42,6 @@
   .clip-player { flex-wrap:wrap; padding:6px; }
   .clip-player .track { min-width:220px; }
 }
-.practice-footer {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  position:sticky;
-  bottom:0;
-  z-index:5;
-  background:var(--surface);
-  border-top:1px solid var(--border);
-  padding:12px 6px max(12px,env(safe-area-inset-bottom));
-}
-.practice-footer span { margin:auto; font-weight:600; }
-.question-list { container-type:inline-size; }
 .clip-question.card { display:grid; gap:5px; min-width:0; padding:13px 16px 9px; scroll-margin-block:150px 88px; }
 .clip-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 @container (max-width:470px) {
@@ -121,15 +91,11 @@
 .exam-main .question-context { top:0; }
 .exam-main .question-material { max-height:calc(100dvh - 430px); min-height:150px; }
 @media(max-width:1080px) {
-  .question-stage { display:flex; flex-direction:column; gap:12px; }
-  .question-context, .question-list { width:100%; }
-  .question-context { top:64px; z-index:3; background:var(--bg); gap:7px; }
+  .question-context { gap:7px; }
   .question-context .open-material { display:block; justify-self:end; }
   .question-material { display:none; }
   .exam-main .question-context { position:static; }
 }
 @media(max-width:560px) {
-  .practice-footer { gap:4px; padding-inline:0; font-size:12px; flex-wrap:wrap; }
-  .practice-footer .btn { font-size:12px; padding:8px; }
   .clip-question.card { padding:12px; }
 }

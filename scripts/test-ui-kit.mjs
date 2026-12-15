@@ -18,11 +18,11 @@ const HEX_ALLOWED = [
 ];
 const RAW_BUTTON_ALLOWED = ['features/vocabulary/CopyUnknown.js']; // có từ trước bộ kit
 
-const kit = read('features/kit/KitScreen.js');
+const kit = read('features/kit/registry.js');
 const doc = read('docs/ui-kit.md');
 const problems = [];
 
-for (const file of ['atoms', 'molecules', 'organisms'].flatMap((layer) => filesIn(`shared/ui/${layer}`))) {
+for (const file of ['atoms', 'molecules', 'organisms', 'templates'].flatMap((layer) => filesIn(`shared/ui/${layer}`))) {
   const name = path.basename(file, '.js');
   if (!doc.includes('`' + name + '`')) problems.push(`${name}: thiếu trong docs/ui-kit.md`);
   if (!DECOR.includes(name) && !kit.includes(`'@/${file.slice(0, -3)}'`)) problems.push(`${name}: thiếu trên trang /kit`);

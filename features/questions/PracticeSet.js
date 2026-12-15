@@ -9,6 +9,7 @@ import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { StepList } from '@/shared/ui/molecules/StepList';
 import { Modal } from '@/shared/ui/organisms/Modal';
+import { ScreenLayout } from '@/shared/ui/templates/ScreenLayout';
 import { transcriptText } from '@/features/listening/transcript';
 import { questionGroups, questionRange } from './groups';
 import { QuestionCards } from './QuestionCards';
@@ -81,46 +82,48 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     if (correct && group.src && graded.every(other => other === q || resultOf(other)?.correct)) setSolvedNow(true);
   }
 
-  const controls = (
+  // Không có gì để đặt ở cột trái thì bỏ hẳn cột (QuestionStage dàn một cột).
+  const controls = (group.src || modeSwitch || set.fullAudio) ? (
     <>
-      {group.src ? <Player group={group} hideScript={single} autoPlay={autoPlay} loop={replay && !movingNext} onPlayingChange={setPlaying} /> : (
-        <div className="question-label">{set.part ? t('Part {0}', [set.part]) : t('Questions')} · {questionRange(group)}</div>
-      )}
+      {group.src && <Player group={group} hideScript={single} autoPlay={autoPlay} loop={replay && !movingNext} onPlayingChange={setPlaying} />}
       {modeSwitch}
       {set.fullAudio && <p className="caption">{t('A full-length audio track is also available for this set.')}</p>}
+    </>
+  ) : null;
+
+  const footer = (
+    <>
+      <Button disabled={!index} onClick={() => go(index - 1)}>{t('Previous')}</Button>
+      {!renderResponse && graded.length > 0 && <span>{t('{0} correct', [correct + '/' + graded.length])}</span>}
+      {!renderResponse && <Button variant="quiet" onClick={() => { setSolvedNow(false); setRetry(Object.fromEntries(questions.map(q => [q.id, { tries: 0 }]))); }}>
+        {t('Retry')}
+      </Button>}
+      {index < groups.length - 1
+        ? <Button variant="primary" onClick={() => go(index + 1)}>{t('Next')}</Button>
+        : <Button variant="primary" href={nextSet ? base + '/' + nextSet.code : base}
+            title={nextSet ? t(nextSet.title) : t('All sets complete — back to list →')}>
+            {nextSet ? t('Next set') : t('Back to list')}
+          </Button>}
     </>
   );
 
   return (
-    <>
-      <PageHeader eyebrow={day.title} title={set.title} subtitle={set.subtitle} />
-      <div className="practice-set" ref={start}>
+    <ScreenLayout className="practice-set" rootRef={start} footer={footer}
+      header={<PageHeader eyebrow={day.title} title={set.title} subtitle={set.subtitle} />}
+      toolbar={groups.length > 1 && (
         <StepList items={groups} currentIndex={index} onPick={go} labelOf={questionRange}
           isDone={g => g.questions.every(q => saved(q)?.correct)}
           isWrong={g => g.questions.some(q => saved(q)?.correct === false)} />
-        <QuestionStage questions={questions} controls={controls}>
-          {renderResponse ? renderResponse(questions[0]) : (
-            <>
-              <QuestionCards questions={questions} letters={letters} practice
-                disabled={!ready} resultOf={resultOf} onPick={pick} />
-              {questions.some(q => q.source?.answer === 'ai') && <p className="caption">{t('AI-generated answers')}</p>}
-            </>
-          )}
-        </QuestionStage>
-        <div className="practice-footer">
-          <Button disabled={!index} onClick={() => go(index - 1)}>{t('Previous')}</Button>
-          {!renderResponse && graded.length > 0 && <span>{t('{0} correct', [correct + '/' + graded.length])}</span>}
-          {!renderResponse && <Button variant="quiet" onClick={() => { setSolvedNow(false); setRetry(Object.fromEntries(questions.map(q => [q.id, { tries: 0 }]))); }}>
-            {t('Retry')}
-          </Button>}
-          {index < groups.length - 1
-            ? <Button variant="primary" onClick={() => go(index + 1)}>{t('Next')}</Button>
-            : <Button variant="primary" href={nextSet ? base + '/' + nextSet.code : base}
-                title={nextSet ? t(nextSet.title) : t('All sets complete — back to list →')}>
-                {nextSet ? t('Next set') : t('Back to list')}
-              </Button>}
-        </div>
-      </div>
-    </>
+      )}>
+      <QuestionStage questions={questions} controls={controls}>
+        {renderResponse ? renderResponse(questions[0]) : (
+          <>
+            <QuestionCards questions={questions} letters={letters} practice
+              disabled={!ready} resultOf={resultOf} onPick={pick} />
+            {questions.some(q => q.source?.answer === 'ai') && <p className="caption">{t('AI-generated answers')}</p>}
+          </>
+        )}
+      </QuestionStage>
+    </ScreenLayout>
   );
 }
