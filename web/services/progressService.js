@@ -1,66 +1,51 @@
 'use client';
 
-// Study progress in Firestore. Doc shapes are in packages/shared/progress/shape.js: each word / question / dictation /
-// attempt is its own doc under progress/{uid}/…, keyed by item id. Merge rules are in packages/shared/progress/merge.js,
-// the sync flow in features/progress/engine.js: this file only does raw reads and writes.
+// Study progress through the API. Doc shapes are in packages/shared/progress/shape.js: each word /
+// question / dictation / attempt is its own doc on the server, keyed by item id. Merge rules are in
+// packages/shared/progress/merge.js, the sync flow in web/features/progress/engine.js: this file only
+// sends and receives.
 
-import { Timestamp, collection, doc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
-import { db } from './firebase';
-import { paths } from './paths';
-import { COLLECTIONS, docsFor, stateFromDocs } from '@road-to-toeic/shared/progress/shape.js';
+import { docsFor, stateFromDocs } from '@road-to-toeic/shared/progress/shape.js';
+import { api, isApiConfigured } from './apiClient';
 
-const BATCH = 400; // Firestore caps a batch at 500 operations
-const PATH_OF = {
-  vocabulary: paths.progressVocabulary,
-  words: paths.progressWords,
-  answers: paths.progressAnswers,
-  dictation: paths.progressDictation,
-  exams: paths.progressExams,
-};
-
-// The sync cursor is stored as a "seconds.nanos" string to keep the Timestamp's precision.
-const encode = (ts) => `${ts.seconds}.${String(ts.nanoseconds).padStart(9, '0')}`;
-const decode = (cursor) => {
-  const [seconds, nanos] = cursor.split('.');
-  return new Timestamp(Number(seconds), Number(nanos));
-};
+const MAX_WRITES = 400; // per request, the server's limit
+const MAX_BYTES = 4_000_000; // under the 4.5 MB request cap of the API host
 
 /**
- * Pulls progress docs NEWER than `cursor` (server time of the write). A null cursor pulls all.
+ * Pulls progress written after `cursor` (server time of the write). A null cursor pulls all.
  * @returns {{ state, cursor }} partial progress store and the new cursor
  */
 export async function pullProgress(uid, cursor) {
-  const store = db();
-  if (!store || !uid) return { state: stateFromDocs(), cursor };
-
-  let max = cursor ? decode(cursor) : null;
-  const rows = {};
-  await Promise.all(
-    COLLECTIONS.map(async (name) => {
-      const col = collection(store, ...PATH_OF[name](uid));
-      const snap = await getDocs(cursor ? query(col, where('syncedAt', '>', decode(cursor))) : col);
-      rows[name] = snap.docs.map((d) => {
-        const data = d.data();
-        const ts = data.syncedAt;
-        if (ts && (!max || ts.seconds > max.seconds || (ts.seconds === max.seconds && ts.nanoseconds > max.nanoseconds))) max = ts;
-        return { id: d.id, ...data };
-      });
-    }),
-  );
-  return { state: stateFromDocs(rows), cursor: max ? encode(max) : cursor };
+  if (!isApiConfigured || !uid) return { state: stateFromDocs(), cursor };
+  const query = cursor ? `?since=${encodeURIComponent(cursor)}` : '';
+  const { state, cursor: next } = await api(`/progress/changes${query}`, { signedIn: true });
+  return { state, cursor: next || cursor };
 }
 
-/** Writes the edited items (by "bucket/id" key) with server time, so other devices pull only what is new. */
+/** Writes the edited items (by "bucket/id" key); the server stamps them so other devices pull only what is new. */
 export async function pushProgress(uid, state, keys) {
-  const store = db();
-  if (!store || !uid) return false;
-  const writes = docsFor(state, keys);
-  for (let i = 0; i < writes.length; i += BATCH) {
-    const batch = writeBatch(store);
-    for (const { collection: name, id, data } of writes.slice(i, i + BATCH)) {
-      batch.set(doc(store, ...PATH_OF[name](uid), id), { ...data, syncedAt: serverTimestamp() }, { merge: true });
-    }
-    await batch.commit();
+  if (!isApiConfigured || !uid) return false;
+  for (const writes of batches(docsFor(state, keys))) {
+    await api('/progress/batch', { method: 'POST', body: { writes }, signedIn: true });
   }
   return true;
+}
+
+/** Splits writes into requests under both the count and the size limit. */
+function batches(writes) {
+  const out = [];
+  let current = [];
+  let bytes = 0;
+  for (const write of writes) {
+    const size = JSON.stringify(write).length;
+    if (current.length && (current.length >= MAX_WRITES || bytes + size > MAX_BYTES)) {
+      out.push(current);
+      current = [];
+      bytes = 0;
+    }
+    current.push(write);
+    bytes += size;
+  }
+  if (current.length) out.push(current);
+  return out;
 }

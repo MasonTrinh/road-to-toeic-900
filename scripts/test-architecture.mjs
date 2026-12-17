@@ -25,5 +25,9 @@ for (const dir of ['web/app', 'web/features', 'web/shared']) {
     }
   }
 }
+// The browser never talks to Firestore: data goes through the API (web/services/apiClient.js).
+for (const file of walk(path.join(ROOT, 'web/services'))) {
+  if (/from\s+['"]firebase\/firestore['"]/.test(readFileSync(file, 'utf8'))) problems.push(`${path.relative(ROOT, file)}: import 'firebase/firestore', dùng apiClient`);
+}
 assert.deepEqual(problems, [], `Vi phạm ranh giới services/:\n${problems.join('\n')}`);
-console.log('✓ chỉ services/ import firebase; features/ không đụng db() hay auth()');
+console.log('✓ chỉ services/ import firebase (chỉ để đăng nhập); web không import firebase/firestore');

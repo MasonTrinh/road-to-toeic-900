@@ -1,19 +1,16 @@
 'use client';
 
-// Client-side Firebase setup.
+// Client-side Firebase setup: SIGN-IN ONLY. The browser never talks to Firestore; data goes
+// through the API (apiClient.js), which checks the ID token this sign-in produces.
 //
-// This config is PUBLIC and safe to expose: security is in the Firestore security rules,
-// not in the apiKey. See firestore.rules.
+// This config is PUBLIC and safe to expose.
 //
-// Without Firebase config the app still opens: progress is in localStorage, while lessons
-// and tests (only in Firestore) are empty.
+// Without Firebase config the app still opens: progress is in localStorage, lessons are empty.
 //
-// This file ONLY initialises the client. All Firestore/Auth logic is in the *Service files
-// in this folder; nothing outside services/ may import 'firebase/*'.
+// Nothing outside services/ may import 'firebase/*', and nothing may import 'firebase/firestore'.
 
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -27,18 +24,11 @@ const config = {
 export const isConfigured = Boolean(config.apiKey && config.projectId);
 
 let app;
-let dbInstance;
 
 function ensureApp() {
   if (!isConfigured) return null;
   if (!app) app = getApps()[0] || initializeApp(config);
   return app;
-}
-
-export function db() {
-  if (!ensureApp()) return null;
-  if (!dbInstance) dbInstance = getFirestore(app);
-  return dbInstance;
 }
 
 export function auth() {
