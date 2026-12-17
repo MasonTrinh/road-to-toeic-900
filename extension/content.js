@@ -13,6 +13,7 @@ let card = null;
 let current = null; // { text, sentence, entry, savedId, justSaved, selectionNumber }
 let selectionCounter = 0;
 let selectTimer = 0;
+let anchorRect = null; // where the selection is, so the card can move when its height changes
 
 document.addEventListener('mouseup', (event) => scheduleCheck(event));
 document.addEventListener('keyup', (event) => event.shiftKey && scheduleCheck(event));
@@ -206,7 +207,18 @@ function place(rect, compact = false) {
   const left = Math.min(Math.max(8, rect.left), innerWidth - width - 8);
   const below = rect.bottom + 10;
   host.style.left = `${left}px`;
-  host.style.top = `${below + 260 > innerHeight && rect.top > 280 ? Math.max(8, rect.top - 270) : below}px`;
+  host.style.top = `${below}px`;
+  anchorRect = rect;
+}
+
+/** After every render the card has a new height: put it below the selection, else above, else pinned inside the window. */
+function keepInView() {
+  if (!host?.isConnected || !anchorRect) return;
+  const { height } = host.getBoundingClientRect();
+  const below = anchorRect.bottom + 10;
+  const above = anchorRect.top - height - 10;
+  const top = below + height <= innerHeight - 8 ? below : above >= 8 ? above : Math.max(8, innerHeight - height - 8);
+  host.style.top = `${top}px`;
 }
 
 function hideCard() {
@@ -217,6 +229,7 @@ function hideCard() {
 
 function render(children) {
   card.replaceChildren(...children.filter(Boolean));
+  requestAnimationFrame(keepInView);
 }
 
 function el(tag, props = {}, children = []) {

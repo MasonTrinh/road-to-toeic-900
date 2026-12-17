@@ -20,11 +20,15 @@ export async function POST(request) {
     // Same word saved already: answer before calling Gemini, so a repeat costs no quota.
     const sentence = String(body.sentence || text).slice(0, MAX_SENTENCE);
     const id = wordId(text);
-    const already = await hasSavedWord(token, user.uid, id);
-    if (body.checkOnly) return NextResponse.json({ already, id });
-    if (already) return NextResponse.json({ saved: false, already: true, id });
+    // With `entry` the caller just ran checkOnly for this same word, so Lưu skips this read (one Firestore round trip less).
+    const givenEntry = cleanEntry(body.entry);
+    if (body.checkOnly || !givenEntry) {
+      const already = await hasSavedWord(token, user.uid, id);
+      if (body.checkOnly) return NextResponse.json({ already, id });
+      if (already) return NextResponse.json({ saved: false, already: true, id });
+    }
 
-    const entry = cleanEntry(body.entry) || (await lookupWord(text, sentence));
+    const entry = givenEntry || (await lookupWord(text, sentence));
     const finalId = wordId(entry.word);
     // Gemini gives the base form ("reluctantly" → "reluctant"): do not overwrite a word saved under it.
     if (finalId !== id && (await hasSavedWord(token, user.uid, finalId))) return NextResponse.json({ saved: false, already: true, id: finalId });
