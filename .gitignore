@@ -23,6 +23,8 @@ public/assets/
 # The source lives on this machine and goes to Firestore via `npm run push-content` / `push-exam`;
 # the app only reads Firestore and bundles no content. Remember to back this folder up.
 content/
+# Code, not private content: the API's content services.
+!server/src/services/content/
 
 # WebStorm
 .idea/

@@ -5,6 +5,7 @@ import { askGemini } from './integrations/gemini.js';
 import { findVoice } from './integrations/pronunciation.js';
 import { keyRepository } from './repositories/key.repository.js';
 import { wordRepository } from './repositories/word.repository.js';
+import { contentRepository } from './repositories/content.repository.js';
 
 export function realDeps() {
   return {
@@ -13,5 +14,6 @@ export function realDeps() {
     findVoice,
     keyRepository: keyRepository(adminDb),
     wordRepository: wordRepository(adminDb),
+    contentRepository: contentRepository(adminDb),
   };
 }
