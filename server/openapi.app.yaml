@@ -1,7 +1,6 @@
 # App API: only the Road to TOEIC web app calls this. Can change together with the web.
 # Sign-in: a Firebase ID token in `Authorization: Bearer <token>`.
-# Draft for review. This first version holds what exists today (words, keys).
-# Later phases add: days/exams/vocabulary (content), me, progress, leaderboard.
+# Draft for review. Content and the leaderboard board are open (same as firestore.rules today).
 openapi: 3.0.3
 info:
   title: Road to TOEIC 900 app API
@@ -37,6 +36,84 @@ paths:
       responses:
         "200": {description: ok, content: {application/json: {schema: {type: object, required: [key], properties: {key: {type: string}}}}}}
         "401": {$ref: "#/components/responses/Error"}
+  /app/v1/days:
+    get: {summary: Metadata of every lesson, operationId: listDays, security: [], responses: {"200": {description: "days: array of lesson metadata. ETag + Cache-Control"}}}
+  /app/v1/days/{slug}/bundle:
+    get:
+      summary: The whole lesson in one answer
+      operationId: dayBundle
+      security: []
+      parameters: [{name: slug, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}]
+      responses: {"200": {description: "day plus one key per section"}, "304": {description: Not modified (If-None-Match)}, "404": {$ref: "#/components/responses/Error"}}
+  /app/v1/exams:
+    get: {summary: Every full test paper, operationId: listExams, security: [], responses: {"200": {description: "exams: array"}}}
+  /app/v1/exams/{form}:
+    get:
+      summary: One full test paper
+      operationId: oneExam
+      security: []
+      parameters: [{name: form, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}]
+      responses: {"200": {description: The paper}, "304": {description: Not modified}, "404": {$ref: "#/components/responses/Error"}}
+  /app/v1/vocabulary/phases:
+    get: {summary: Word id to Phase table, operationId: vocabularyPhases, security: [], responses: {"200": {description: "phases: object"}}}
+  /app/v1/vocabulary/index/{phase}:
+    get:
+      summary: The words of one Phase
+      operationId: vocabularyIndex
+      security: []
+      parameters: [{name: phase, in: path, required: true, schema: {type: integer, minimum: 1, maximum: 99}}]
+      responses: {"200": {description: "words: array"}}
+  /app/v1/me:
+    get: {summary: My profile and preferences, operationId: readMe, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, locale, palette (those that exist)"}, "401": {$ref: "#/components/responses/Error"}}}
+    patch:
+      summary: Change my preferences
+      operationId: patchMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                lastPhase: {type: integer, minimum: 1, maximum: 99}
+                locale: {type: string, enum: [en, vi, zh, ko]}
+                palette: {type: string, enum: [green, blue, violet, rose, amber]}
+      responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
+  /app/v1/progress/changes:
+    get:
+      summary: Progress written after the cursor, as the app's flat store
+      operationId: progressChanges
+      parameters: [{name: since, in: query, required: false, schema: {type: string, pattern: "^[0-9]{1,12}[.][0-9]{9}$"}, description: "Cursor from the previous answer; leave out to pull everything"}]
+      responses: {"200": {description: "state (flat store, see packages/shared/progress/shape.js) and cursor"}, "401": {$ref: "#/components/responses/Error"}}
+  /app/v1/progress/batch:
+    post:
+      summary: Write progress docs made with docsFor()
+      operationId: progressBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [writes]
+              properties:
+                writes:
+                  type: array
+                  maxItems: 400
+                  items:
+                    type: object
+                    required: [collection, id, data]
+                    properties:
+                      collection: {type: string, enum: [vocabulary, words, answers, dictation, exams]}
+                      id: {type: string}
+                      data: {type: object}
+      responses: {"200": {description: "written: number"}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
+  /app/v1/leaderboard:
+    get: {summary: The board, highest score first (20 rows), operationId: leaderboard, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
+  /app/v1/leaderboard/me:
+    post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
   /healthz:
     get:
       summary: Is the server alive (for Cloud Run)

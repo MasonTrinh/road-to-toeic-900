@@ -15,7 +15,8 @@ import { publicWordRoutes } from './routes/public/words.routes.js';
 import { cors } from './middleware/cors.js';
 import { realDeps } from './deps.js';
 
-export async function buildApp({ deps = realDeps(), logger = true } = {}) {
+// `onRoute` lets the contract test list every route the server serves.
+export async function buildApp({ deps = realDeps(), logger = true, onRoute = null } = {}) {
   const app = Fastify({
     logger,
     bodyLimit: 1024 * 1024,
@@ -24,6 +25,7 @@ export async function buildApp({ deps = realDeps(), logger = true } = {}) {
     ajv: { customOptions: { removeAdditional: false } },
   });
   app.decorate('deps', deps);
+  if (onRoute) app.addHook('onRoute', onRoute);
 
   // Step 1: middleware shared by every route.
   app.addHook('onRequest', cors);
