@@ -1,11 +1,17 @@
 // The outside world the server talks to, in one object, so tests can replace it.
 
 import { adminDb, verifyIdToken } from './integrations/firebaseAdmin.js';
+import { askGemini } from './integrations/gemini.js';
+import { findVoice } from './integrations/pronunciation.js';
 import { keyRepository } from './repositories/key.repository.js';
+import { wordRepository } from './repositories/word.repository.js';
 
 export function realDeps() {
   return {
     verifyIdToken,
+    askGemini,
+    findVoice,
     keyRepository: keyRepository(adminDb),
+    wordRepository: wordRepository(adminDb),
   };
 }

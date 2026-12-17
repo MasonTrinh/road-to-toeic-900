@@ -6,6 +6,8 @@ import compress from '@fastify/compress';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { healthRoutes } from './routes/health.routes.js';
 import { appKeyRoutes } from './routes/app/keys.routes.js';
+import { appWordRoutes } from './routes/app/words.routes.js';
+import { publicWordRoutes } from './routes/public/words.routes.js';
 import { cors } from './middleware/cors.js';
 import { realDeps } from './deps.js';
 
@@ -21,7 +23,9 @@ export async function buildApp({ deps = realDeps(), logger = true } = {}) {
 
   // Step 2: routes.
   await app.register(healthRoutes);
+  await app.register(publicWordRoutes, { prefix: '/public/v1' });
   await app.register(appKeyRoutes, { prefix: '/app/v1' });
+  await app.register(appWordRoutes, { prefix: '/app/v1' });
 
   return app;
 }

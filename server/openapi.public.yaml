@@ -55,7 +55,9 @@ paths:
           application/json:
             schema:
               type: object
+              required: [text]
               properties:
+                text: {type: string, description: "The selected text. Must give the id in the path (wordId), since the id cannot be turned back into the text."}
                 sentence: {type: string, maxLength: 400}
                 entry: {$ref: "#/components/schemas/WordEntry"}
       responses:
