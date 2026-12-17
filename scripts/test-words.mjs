@@ -56,3 +56,11 @@ import { readFileSync } from 'node:fs';
 const extensionPattern = readFileSync('extension/content.js', 'utf8').match(/const WORD_PATTERN = (\/.+\/);/)[1];
 const appPattern = readFileSync('features/words/words.js', 'utf8').match(/return (\/\^.+\$\/)\.test\(text\)/)[1];
 assert.equal(extensionPattern, appPattern, 'extension/content.js WORD_PATTERN lệch lookupText');
+
+// The extension's stylesheet copies design tokens from the app: every value must still equal tokens.css.
+const declarations = (file) => [...readFileSync(file, 'utf8').matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]);
+const appTokens = declarations('styles/tokens.css');
+for (const [name, value] of declarations('extension/ui.css')) {
+  if (!name.startsWith('--') || /^--(?:ring)$/.test(name)) continue;
+  assert.ok(appTokens.some(([n, v]) => n === name && v === value), `extension/ui.css ${name}: ${value} không khớp styles/tokens.css`);
+}

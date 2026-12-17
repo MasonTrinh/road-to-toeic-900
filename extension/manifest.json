@@ -1,18 +1,63 @@
 {
   "manifest_version": 3,
-  "name": "Road to TOEIC: Lưu từ",
-  "description": "Bôi đen một từ tiếng Anh trên bất kỳ trang web nào để xem nghĩa và lưu vào Road to TOEIC.",
+  "name": "Road to TOEIC: Save Words",
+  "description": "Select an English word on any web page to see its meaning and save it to Road to TOEIC.",
   "version": "0.1.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3CPocRX689yDUl1Sdq9OXc/deCriYYob7zemH5ouqSvq5kJkgl2NByJLlpVk1i/H/lbrDUp+yjNlfZmjVBS4JsM1X/VjAJdN0ybMqiWKfM7rPV70lVs0hpC/3dA14pqZ8RK9jKfT9QHfNvUM5zvTOweC63v1g+ppZGrJgplMxx2TmeVcplsj1Dn1loNOa2M8g2fUPkJOhOldxey9B8pzH18lstM1ZDFg1RZXRY/enfCn/Eb/zNapNtqnQRSMgXlmg+c49hzZLB06U9wn2wdrrySTaXtNOA4tXKgPOrItM5I8d1Jgqm6/jt4NwKqqeazdvP7yhuIZUNddVPbMnRXfZwIDAQAB",
-  "permissions": ["identity", "storage", "contextMenus"],
-  "host_permissions": ["http://localhost/*", "https://road-to-toiec-900.meanhoang.io.vn/*"],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }],
-  "action": { "default_title": "Road to TOEIC", "default_popup": "popup.html" },
+  "permissions": [
+    "identity",
+    "storage",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "https://road-to-toiec-900.meanhoang.io.vn/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Road to TOEIC",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
   "commands": {
     "save-selection": {
-      "suggested_key": { "default": "Alt+S" },
-      "description": "Lưu từ đang bôi đen"
+      "suggested_key": {
+        "default": "Alt+S"
+      },
+      "description": "Save the selected word"
     }
-  }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ui.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }

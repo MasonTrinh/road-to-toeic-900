@@ -1,6 +1,6 @@
-// Runs on every page. Select 1-4 English words: a small card shows the meaning and a Lưu button.
-// The card lives in a shadow root so the page's CSS cannot touch it, and every string goes in
-// through textContent, never innerHTML.
+// Runs on every page. Select 1-4 English words: a card (same look and copy as the app's word card,
+// see ui.css) shows the meaning and a Save button. The card lives in a shadow root so the page's CSS
+// cannot touch it, and every string goes in through textContent, never innerHTML.
 
 // Same rule as lookupText() in features/words/words.js (scripts/test-words.mjs checks they agree).
 const WORD_PATTERN = /^[A-Za-z]+(?:['’-][A-Za-z]+)*(?: [A-Za-z]+(?:['’-][A-Za-z]+)*){0,3}$/;
@@ -64,12 +64,12 @@ async function showCard(text, sentence, rect) {
   const selectionNumber = ++selectionCounter;
   current = { text, sentence, entry: null, savedId: '', justSaved: false, selectionNumber };
   place(rect);
-  render([line('Đang tra…', 'muted')]);
+  render(loadingRows('Looking up the word'));
 
   const [looked, checked] = await Promise.all([lookup(text, sentence), send({ type: 'check', text })]);
   if (selectionNumber !== current?.selectionNumber) return; // another selection took over
   if (looked.needLogin || checked.needLogin) return renderLogin(rect);
-  if (!looked.ok) return render([line(looked.error, 'error')]);
+  if (!looked.ok) return renderError(looked.error, () => showCard(text, sentence, rect));
 
   current.entry = looked.data;
   current.savedId = checked.ok && checked.data.already ? checked.data.id : '';
@@ -86,17 +86,16 @@ async function lookup(text, sentence) {
 
 function renderEntry() {
   const { entry, savedId, justSaved } = current;
-  const head = el('div', { class: 'head' }, [el('b', {}, entry.word), el('span', { class: 'pos' }, entry.pos)]);
   const ipa = [entry.ipa?.uk && `UK ${entry.ipa.uk}`, entry.ipa?.us && `US ${entry.ipa.us}`].filter(Boolean).join('   ');
   const actions = savedId
-    ? [el('span', { class: 'saved' }, 'Đã lưu ✓'), justSaved && el('button', { class: 'link', onclick: undoSave }, 'Hoàn tác')]
-    : [el('button', { class: 'primary', onclick: saveCurrent }, 'Lưu')];
+    ? [el('span', { class: 'word-saved' }, justSaved ? 'Saved to My words.' : 'Already in My words.'), justSaved && el('button', { class: 'btn btn-quiet', onclick: undoSave }, 'Undo')]
+    : [el('button', { class: 'btn btn-primary', onclick: saveCurrent }, 'Save')];
   render([
-    head,
-    ipa && line(ipa, 'muted'),
-    line(entry.meaningVi, 'meaning'),
-    entry.example?.en && line(entry.example.en, 'example'),
-    el('div', { class: 'actions' }, actions.filter(Boolean)),
+    el('div', { class: 'word-head' }, [el('strong', {}, entry.word), entry.pos && el('span', { class: 'word-pos' }, entry.pos)]),
+    ipa && el('div', { class: 'word-ipa' }, ipa),
+    el('p', { class: 'word-meaning' }, entry.meaningVi),
+    entry.example?.en && el('blockquote', { class: 'word-example' }, [entry.example.en, entry.example.vi && el('span', {}, entry.example.vi)]),
+    el('div', { class: 'word-actions' }, actions.filter(Boolean)),
   ]);
 }
 
@@ -123,11 +122,11 @@ function waitForEntry() {
 
 async function saveCurrent() {
   const { text, sentence, entry, selectionNumber } = current;
-  render([line('Đang lưu…', 'muted')]);
+  render(loadingRows('Saving'));
   const saved = await send({ type: 'save', text, sentence, entry });
   if (selectionNumber !== current?.selectionNumber) return;
   if (saved.needLogin) return renderLogin();
-  if (!saved.ok) return render([line(saved.error, 'error'), el('button', { onclick: saveCurrent }, 'Thử lại')]);
+  if (!saved.ok) return renderError(saved.error, saveCurrent);
 
   current.savedId = saved.data.id;
   current.justSaved = saved.data.saved === true; // false = it was saved before this click, nothing to undo
@@ -137,7 +136,7 @@ async function saveCurrent() {
 async function undoSave() {
   const { savedId } = current;
   const removed = await send({ type: 'unsave', id: savedId });
-  if (!removed.ok) return render([line(removed.error, 'error')]);
+  if (!removed.ok) return renderError(removed.error, undoSave);
   current.savedId = '';
   current.justSaved = false;
   renderEntry();
@@ -146,16 +145,31 @@ async function undoSave() {
 function renderLogin(rect) {
   const { text, sentence } = current;
   render([
-    line('Đăng nhập Google để lưu từ.', 'muted'),
-    el('button', {
-      class: 'primary',
+    el('p', {}, 'Sign in with Google to look up and save words.'),
+    el('div', { class: 'word-actions' }, [el('button', {
+      class: 'btn btn-primary',
       onclick: async () => {
         const signedIn = await send({ type: 'login' });
-        if (!signedIn.ok) return render([line(signedIn.error, 'error')]);
+        if (!signedIn.ok) return renderError(signedIn.error, () => renderLogin(rect));
         showCard(text, sentence, rect || host.getBoundingClientRect());
       },
-    }, 'Đăng nhập Google'),
+    }, 'Sign in with Google')]),
   ]);
+}
+
+/** An error says what failed and offers a retry (same pattern as the app's screens). */
+function renderError(message, retry) {
+  render([el('p', { class: 'word-error' }, message), el('div', { class: 'word-actions' }, [el('button', { class: 'btn', onclick: retry }, 'Retry')])]);
+}
+
+/** Skeleton as tall as a real card, so the card does not jump when the meaning arrives. */
+function loadingRows(label) {
+  const bar = (height, width) => {
+    const node = el('div', { class: 'skeleton' });
+    Object.assign(node.style, { height: `${height}px`, width }); // CSSOM, not a style attribute: strict page CSP allows it
+    return node;
+  };
+  return [el('div', { class: 'word-note' }, label), bar(30, '50%'), bar(22, '85%'), bar(64, '100%'), bar(40, '35%')];
 }
 
 function send(message) {
@@ -169,16 +183,16 @@ function place(rect) {
     host = document.createElement('div');
     host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;';
     const root = host.attachShadow({ mode: 'open' });
-    root.append(el('style', {}, STYLE));
-    card = el('div', { class: 'card' });
+    root.append(el('link', { rel: 'stylesheet', href: chrome.runtime.getURL('ui.css') }));
+    card = el('div', { class: 'ui-card word-card' });
     root.append(card);
   }
   if (!host.isConnected) document.documentElement.append(host);
-  const width = 300;
+  const width = 320;
   const left = Math.min(Math.max(8, rect.left), innerWidth - width - 8);
   const below = rect.bottom + 10;
   host.style.left = `${left}px`;
-  host.style.top = `${below + 200 > innerHeight && rect.top > 220 ? Math.max(8, rect.top - 210) : below}px`;
+  host.style.top = `${below + 260 > innerHeight && rect.top > 280 ? Math.max(8, rect.top - 270) : below}px`;
 }
 
 function hideCard() {
@@ -191,8 +205,6 @@ function render(children) {
   card.replaceChildren(...children.filter(Boolean));
 }
 
-const line = (text, kind) => el('div', { class: kind }, text);
-
 function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -202,19 +214,3 @@ function el(tag, props = {}, children = []) {
   for (const child of [].concat(children)) node.append(child);
   return node;
 }
-
-const STYLE = `
-  .card { width: 300px; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: #fff; color: #1d1d1f;
-    font: 14px/1.45 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.18); border: 1px solid #e5e5ea; }
-  .head { display: flex; gap: 8px; align-items: baseline; }
-  .head b { font-size: 18px; }
-  .pos, .muted { color: #6e6e73; font-size: 12px; }
-  .meaning { margin: 6px 0; font-weight: 600; }
-  .example { color: #3a3a3c; font-style: italic; font-size: 13px; }
-  .error { color: #c62828; }
-  .saved { color: #1b7f3b; font-weight: 600; }
-  .actions { margin-top: 10px; display: flex; gap: 10px; align-items: center; }
-  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid #d1d1d6; background: #f5f5f7; padding: 6px 12px; }
-  button.primary { background: #0a66ff; border-color: #0a66ff; color: #fff; font-weight: 600; }
-  button.link { border: 0; background: none; color: #0a66ff; padding: 0; text-decoration: underline; }
-`;

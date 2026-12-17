@@ -3,7 +3,7 @@
 importScripts('config.js');
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: 'save-selection', title: 'Lưu từ "%s" vào Road to TOEIC', contexts: ['selection'] });
+  chrome.contextMenus.create({ id: 'save-selection', title: 'Save "%s" to Road to TOEIC', contexts: ['selection'] });
 });
 chrome.contextMenus.onClicked.addListener((info, tab) => tab?.id && tellTab(tab.id));
 chrome.commands.onCommand.addListener(async (command) => {
@@ -37,7 +37,7 @@ function tellTab(tabId) {
 
 /** Calls the app with the learner's token. One retry with a fresh token when the app says 401. */
 async function callApi(path, body) {
-  if (CONFIG.APP_URL.includes('YOUR-APP-DOMAIN')) throw new Error('Chưa cấu hình APP_URL trong extension/config.js');
+  if (CONFIG.APP_URL.includes('YOUR-APP-DOMAIN')) throw new Error('APP_URL is not set in extension/config.js');
   for (const forceRefresh of [false, true]) {
     const token = await getIdToken(forceRefresh);
     const res = await fetch(CONFIG.APP_URL + path, {
@@ -47,7 +47,7 @@ async function callApi(path, body) {
     });
     if (res.status === 401 && !forceRefresh) continue;
     if (res.status === 401) throw needLogin();
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Lỗi ${res.status}`);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Request failed (${res.status})`);
     return res.json();
   }
 }
@@ -66,7 +66,7 @@ async function getIdToken(forceRefresh) {
     await chrome.storage.local.remove('session'); // refresh token revoked or expired
     throw needLogin();
   }
-  if (!res.ok) throw new Error(`Làm mới token lỗi ${res.status}`);
+  if (!res.ok) throw new Error(`Could not refresh the sign-in (${res.status})`);
   const fresh = await res.json();
   await saveSession({ ...session, idToken: fresh.id_token, refreshToken: fresh.refresh_token, expiresIn: fresh.expires_in });
   return fresh.id_token;
@@ -74,7 +74,7 @@ async function getIdToken(forceRefresh) {
 
 /** Google sign-in window, then trade Google's id_token for a Firebase session (same uid as the app). */
 async function login() {
-  if (CONFIG.OAUTH_CLIENT_ID.startsWith('xxxx')) throw new Error('Chưa cấu hình OAUTH_CLIENT_ID trong extension/config.js');
+  if (CONFIG.OAUTH_CLIENT_ID.startsWith('xxxx')) throw new Error('OAUTH_CLIENT_ID is not set in extension/config.js');
   const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
     client_id: CONFIG.OAUTH_CLIENT_ID,
     response_type: 'id_token',
@@ -85,7 +85,7 @@ async function login() {
   });
   const returned = await chrome.identity.launchWebAuthFlow({ url: authUrl, interactive: true });
   const googleIdToken = new URLSearchParams(new URL(returned).hash.slice(1)).get('id_token');
-  if (!googleIdToken) throw new Error('Google không trả id_token');
+  if (!googleIdToken) throw new Error('Google did not return an id_token');
 
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${CONFIG.FIREBASE_API_KEY}`, {
     method: 'POST',
@@ -96,7 +96,7 @@ async function login() {
       returnSecureToken: true,
     }),
   });
-  if (!res.ok) throw new Error(`Firebase đăng nhập lỗi ${res.status}: ${(await res.text()).slice(0, 160)}`);
+  if (!res.ok) throw new Error(`Firebase sign-in failed (${res.status}): ${(await res.text()).slice(0, 160)}`);
   const user = await res.json();
   return saveSession({ idToken: user.idToken, refreshToken: user.refreshToken, expiresIn: user.expiresIn, email: user.email });
 }
@@ -112,5 +112,5 @@ async function saveSession({ idToken, refreshToken, expiresIn, email }) {
 }
 
 function needLogin() {
-  return Object.assign(new Error('Cần đăng nhập'), { needLogin: true });
+  return Object.assign(new Error('Sign-in required'), { needLogin: true });
 }

@@ -1,7 +1,7 @@
 # Browser extension: save words from any page
 
 Select 1-4 English words on any page. A card shows the meaning; **Lưu** saves it to
-`progress/{uid}/words` through `app/api/words/save`. Shortcut: **Alt+S**, or right-click → Lưu từ.
+`progress/{uid}/words` through `app/api/words/save`. Shortcut: **Alt+S**, or right-click → Save "…" to Road to TOEIC.
 
 Extension ID (fixed by the `key` in `manifest.json`): `aojgkbajpamkpfbcfafcakkljglgoipd`
 
@@ -17,5 +17,6 @@ Extension ID (fixed by the `key` in `manifest.json`): `aojgkbajpamkpfbcfafcakklj
 
 - `background.js`: Google sign-in (`launchWebAuthFlow`) → Firebase `signInWithIdp` → keeps the ID token fresh and
   calls the app. The token stays in `chrome.storage.local` and never reaches web pages.
+- `ui.css`: tokens copied from `styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches `messages.json` where the app has the same text.
 - `content.js`: the selection card (shadow DOM). Its word pattern must match `lookupText`; `node scripts/test-words.mjs` checks it.
 - API: `/api/words/lookup` (meaning), `/api/words/save` (`checkOnly`, or save with the looked-up `entry`), `/api/words/unsave` (undo).
