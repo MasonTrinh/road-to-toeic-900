@@ -1,13 +1,13 @@
 'use client';
 
-// Study progress in Firestore. Doc shapes are in services/progressShape.js: each word / question / dictation /
-// attempt is its own doc under progress/{uid}/…, keyed by item id. Merge rules are in features/progress/merge.js,
+// Study progress in Firestore. Doc shapes are in packages/shared/progress/shape.js: each word / question / dictation /
+// attempt is its own doc under progress/{uid}/…, keyed by item id. Merge rules are in packages/shared/progress/merge.js,
 // the sync flow in features/progress/engine.js: this file only does raw reads and writes.
 
 import { Timestamp, collection, doc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { paths } from './paths';
-import { COLLECTIONS, docsFor, stateFromDocs } from './progressShape';
+import { COLLECTIONS, docsFor, stateFromDocs } from '@/packages/shared/progress/shape';
 
 const BATCH = 400; // Firestore caps a batch at 500 operations
 const PATH_OF = {

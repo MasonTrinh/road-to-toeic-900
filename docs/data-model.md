@@ -58,7 +58,7 @@ progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 - Nothing is deleted: unstarring writes `star:false`, relearning writes `status:null` (a tombstone) so old copies do not come back.
 - Rules: only the owner **who is signed in with Google** (token has an email). Guests keep progress in `localStorage` and can still read public content.
 
-### Merge rules (features/progress/merge.js)
+### Merge rules (packages/shared/progress/merge.js)
 Per **entry**: the entry with the newer `at` wins; on a tie the JSON is compared (symmetric, swapping sides gives the same result). Exception: `listen.correct` is sticky (once correct, stays correct) and `tries` takes the max.
 
 ### Sync (features/progress/engine.js + ProgressProvider.js)

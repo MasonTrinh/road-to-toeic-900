@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { fetchTopScores, publishScore } from '@/services/customerService';
-import { scoreOfProgress } from './score';
+import { scoreOfProgress } from '@/packages/shared/score';
 
 // Wait for progress to finish SYNCING before writing the score.
 //

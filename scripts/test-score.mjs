@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Tests leaderboard scoring (features/leaderboard/score.js).
+// Tests leaderboard scoring (packages/shared/score.js).
 //   npm run test:score
 
 import assert from 'node:assert/strict';
-import { scoreOfProgress as scoreOfDay, displayNameOf } from '../features/leaderboard/score.js';
+import { scoreOfProgress as scoreOfDay, displayNameOf } from '../packages/shared/score.js';
 
 const empty = { vocab: {}, star: {}, listen: {}, dictation: {} };
 

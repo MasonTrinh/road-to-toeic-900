@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Move old progress into the flat per-item store (see services/progressShape.js).
+// Move old progress into the flat per-item store (see packages/shared/progress/shape.js).
 //
 //   node scripts/migrate-progress.mjs --dry          only print what would be written
 //   node scripts/migrate-progress.mjs                WRITE flat docs: vocabulary / answers / dictation / exams
@@ -9,7 +9,7 @@
 //   1. progress/{uid}/days/{slug}   one doc with everything for a lesson (vocab, star, listen, dictation, exams)
 //   2. progress/{uid}/vocabulary|answers|exams/{id}  flat docs that have `day` and no `syncedAt`
 //
-// Per user: merge both sources ENTRY by entry (same rules as the app, features/progress/merge.js), then write
+// Per user: merge both sources ENTRY by entry (same rules as the app, packages/shared/progress/merge.js), then write
 // flat docs with `syncedAt`, which other devices use to pull only new data. Only docs that differ are written,
 // so re-running is safe and no device has to pull everything again. Re-run right after deploying to catch
 // what the old build wrote meanwhile. --delete-old refuses to run while anything is still uncopied.
@@ -21,8 +21,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { EMPTY, mergeDay } from '../features/progress/merge.js';
-import { allKeys, docsFor, stateFromDocs } from '../services/progressShape.js';
+import { EMPTY, mergeDay } from '../packages/shared/progress/merge.js';
+import { allKeys, docsFor, stateFromDocs } from '../packages/shared/progress/shape.js';
 
 const KEY_PATH = path.resolve(import.meta.dirname, '..', '.cache', 'firebase-admin.json');
 const args = process.argv.slice(2);

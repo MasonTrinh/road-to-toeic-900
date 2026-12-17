@@ -2,9 +2,9 @@
 //   node scripts/test-progress-shape.mjs
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { allKeys, docsFor, planPush, stateFromDocs } from '../services/progressShape.js';
+import { allKeys, docsFor, planPush, stateFromDocs } from '../packages/shared/progress/shape.js';
 import { setEntry } from '../features/progress/engine.js';
-import { EMPTY, mergeDay } from '../features/progress/merge.js';
+import { EMPTY, mergeDay } from '../packages/shared/progress/merge.js';
 
 const T1 = '2026-09-04T10:00:00.000Z';
 const T2 = '2026-09-04T11:00:00.000Z';

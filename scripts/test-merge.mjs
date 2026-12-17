@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Tests the progress merge rules (features/progress/merge.js), where data is easiest to lose.
+// Tests the progress merge rules (packages/shared/progress/merge.js), where data is easiest to lose.
 //   npm run test:merge
 
 import assert from 'node:assert/strict';
-import { mergeDay } from '../features/progress/merge.js';
+import { mergeDay } from '../packages/shared/progress/merge.js';
 
 const OLD = '2026-09-01T00:00:00.000Z';
 const NEW = '2026-09-02T00:00:00.000Z';

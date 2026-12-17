@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '@/features/words/words';
+import { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '@/packages/shared/words';
 import { lookupWord } from '@/services/wordLookupService';
 import { identifyCaller } from '@/services/wordCallerService';
 import { hasSavedWord, writeSavedWord } from '@/services/savedWordService';

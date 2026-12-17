@@ -12,7 +12,7 @@
 
 /**
  * Score of a whole progress store (one flat store keyed by item id, see
- * features/progress/merge.js).
+ * packages/shared/progress/merge.js).
  *
  * It deliberately needs NO lesson content: it counts work done, not a share of
  * the total. So it can be computed without loading content, and adding a lesson

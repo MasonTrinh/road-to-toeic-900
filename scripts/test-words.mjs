@@ -1,11 +1,11 @@
 // "My words" rules: what can be looked up, ids, context sentence, lossless Firestore round trip.
 //   node scripts/test-words.mjs
 import assert from 'node:assert/strict';
-import { lookupText, sentenceAround, wordId } from '../features/words/words.js';
-import { allKeys, docsFor, stateFromDocs } from '../services/progressShape.js';
+import { lookupText, sentenceAround, wordId } from '../packages/shared/words.js';
+import { allKeys, docsFor, stateFromDocs } from '../packages/shared/progress/shape.js';
 import { setEntry } from '../features/progress/engine.js';
-import { EMPTY, mergeDay } from '../features/progress/merge.js';
-import { scoreOfProgress } from '../features/leaderboard/score.js';
+import { EMPTY, mergeDay } from '../packages/shared/progress/merge.js';
+import { scoreOfProgress } from '../packages/shared/score.js';
 
 assert.equal(lookupText('  reluctant, '), 'reluctant');
 assert.equal(lookupText('carry\n out'), 'carry out');
@@ -44,7 +44,7 @@ assert.deepEqual(
 );
 
 // cleanEntry: what a client may send back instead of making the server ask Gemini again.
-import { cleanEntry } from '../features/words/words.js';
+import { cleanEntry } from '../packages/shared/words.js';
 const good = { word: 'reluctant', pos: 'adj', ipa: { uk: '/a/', us: '/b/' }, meaningVi: 'miễn cưỡng', example: { en: 'x', vi: 'y' }, voice: { us: 'https://a/b.mp3', uk: 'javascript:1' } };
 assert.deepEqual(cleanEntry(good).voice, { us: 'https://a/b.mp3' }, 'chỉ nhận link https');
 assert.equal(cleanEntry({ ...good, word: 'góc phòng' }), null);
@@ -54,7 +54,7 @@ assert.equal(cleanEntry(null), null);
 // The extension keeps its own copy of the lookup pattern (it cannot import app code): they must agree.
 import { readFileSync } from 'node:fs';
 const extensionPattern = readFileSync('extension/content.js', 'utf8').match(/const WORD_PATTERN = (\/.+\/);/)[1];
-const appPattern = readFileSync('features/words/words.js', 'utf8').match(/return (\/\^.+\$\/)\.test\(text\)/)[1];
+const appPattern = readFileSync('packages/shared/words.js', 'utf8').match(/return (\/\^.+\$\/)\.test\(text\)/)[1];
 assert.equal(extensionPattern, appPattern, 'extension/content.js WORD_PATTERN lệch lookupText');
 
 // The extension's stylesheet copies design tokens from the app: every value must still equal tokens.css.

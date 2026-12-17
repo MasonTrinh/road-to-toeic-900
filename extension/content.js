@@ -2,7 +2,7 @@
 // see ui.css) shows the meaning, and a Save button when the learner has added their key. The card lives in a shadow root so the page's CSS
 // cannot touch it, and every string goes in through textContent, never innerHTML.
 
-// Same rule as lookupText() in features/words/words.js (scripts/test-words.mjs checks they agree).
+// Same rule as lookupText() in packages/shared/words.js (scripts/test-words.mjs checks they agree).
 const WORD_PATTERN = /^[A-Za-z]+(?:['’-][A-Za-z]+)*(?: [A-Za-z]+(?:['’-][A-Za-z]+)*){0,3}$/;
 const MAX_SENTENCE = 400;
 const BLOCK_TAGS = /^(P|LI|TD|TH|DIV|ARTICLE|SECTION|H[1-6]|BLOCKQUOTE|DD|DT|FIGCAPTION)$/;

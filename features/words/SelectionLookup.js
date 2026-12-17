@@ -15,7 +15,7 @@ import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { Speak } from '@/shared/ui/molecules/Speak';
 import { Modal } from '@/shared/ui/organisms/Modal';
-import { lookupText, sentenceAround, wordId } from './words';
+import { lookupText, sentenceAround, wordId } from '@/packages/shared/words';
 
 // Selections here are ignored: inputs, navigation bars, dialogs and the lookup card itself.
 const IGNORED = 'input, textarea, nav, .workspace-bar, .word-card, dialog';
