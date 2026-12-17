@@ -58,3 +58,18 @@ export function fakeContentRepository() {
     async vocabularyIndex(phase) { return phase === 1 ? [{ id: 'd1-v01', word: 'agenda' }] : []; },
   };
 }
+
+export function fakeCustomerRepository(docs = new Map()) {
+  return {
+    docs,
+    async get(uid) { return docs.get(uid) || null; },
+    async merge(uid, patch) {
+      const next = { ...(docs.get(uid) || {}) };
+      for (const [key, value] of Object.entries(patch)) if (value === null) delete next[key]; else next[key] = value;
+      docs.set(uid, next);
+    },
+    async topScores(max) {
+      return [...docs].filter(([, d]) => 'score' in d).sort((a, b) => b[1].score - a[1].score).slice(0, max).map(([uid, d]) => ({ uid, name: d.name, photo: d.photo, score: d.score }));
+    },
+  };
+}

@@ -8,6 +8,7 @@ import { healthRoutes } from './routes/health.routes.js';
 import { appKeyRoutes } from './routes/app/keys.routes.js';
 import { appWordRoutes } from './routes/app/words.routes.js';
 import { appContentRoutes } from './routes/app/content.routes.js';
+import { appMeRoutes } from './routes/app/me.routes.js';
 import { publicWordRoutes } from './routes/public/words.routes.js';
 import { cors } from './middleware/cors.js';
 import { realDeps } from './deps.js';
@@ -17,6 +18,8 @@ export async function buildApp({ deps = realDeps(), logger = true } = {}) {
     logger,
     bodyLimit: 1024 * 1024,
     trustProxy: true,
+    // Refuse unknown fields with 400 instead of silently dropping them (Fastify's default).
+    ajv: { customOptions: { removeAdditional: false } },
   });
   app.decorate('deps', deps);
 
@@ -32,6 +35,7 @@ export async function buildApp({ deps = realDeps(), logger = true } = {}) {
   await app.register(appKeyRoutes, { prefix: '/app/v1' });
   await app.register(appWordRoutes, { prefix: '/app/v1' });
   await app.register(appContentRoutes, { prefix: '/app/v1' });
+  await app.register(appMeRoutes, { prefix: '/app/v1' });
 
   return app;
 }
