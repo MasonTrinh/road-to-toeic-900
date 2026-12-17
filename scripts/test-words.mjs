@@ -64,3 +64,9 @@ for (const [name, value] of declarations('extension/ui.css')) {
   if (!name.startsWith('--') || /^--(?:ring)$/.test(name)) continue;
   assert.ok(appTokens.some(([n, v]) => n === name && v === value), `extension/ui.css ${name}: ${value} không khớp styles/tokens.css`);
 }
+
+// The app has its own selection lookup: the extension must stay off the app's own pages (two cards at once).
+const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
+for (const origin of manifest.host_permissions) {
+  assert.ok(manifest.content_scripts[0].exclude_matches.includes(origin), `extension phải tắt content script trên ${origin}`);
+}

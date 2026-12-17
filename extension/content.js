@@ -31,13 +31,26 @@ function scheduleCheck(event) {
   selectTimer = setTimeout(showCardForSelection, 300);
 }
 
-function showCardForSelection() {
+/** Selecting only offers a Look up button (no Gemini call). `lookUpNow` is for Save by shortcut or menu. */
+function showCardForSelection(lookUpNow = false) {
   const selection = getSelection();
   const text = cleanText(selection?.toString());
   if (!text || !selection.rangeCount || isEditable(document.activeElement)) return hideCard();
   const rect = selection.getRangeAt(0).getBoundingClientRect();
   if (!rect.width && !rect.height) return hideCard();
-  showCard(text, sentenceOf(selection, text), rect);
+  const sentence = sentenceOf(selection, text);
+  if (lookUpNow) showCard(text, sentence, rect);
+  else showPick(text, sentence, rect);
+}
+
+function showPick(text, sentence, rect) {
+  const selectionNumber = ++selectionCounter;
+  current = { text, sentence, entry: null, savedId: '', justSaved: false, selectionNumber };
+  place(rect, true);
+  render([el('button', { class: 'btn btn-primary', onclick: () => showCard(text, sentence, rect) }, [
+    el('img', { src: chrome.runtime.getURL('icons/icon-32.png'), alt: '', width: '20', height: '20' }),
+    'Look up',
+  ])]);
 }
 
 function cleanText(raw) {
@@ -102,7 +115,7 @@ function renderEntry() {
 async function saveSelection() {
   if (!getSelection()?.toString().trim() && !current) return;
   if (!current?.entry) {
-    showCardForSelection();
+    showCardForSelection(true);
     await waitForEntry();
   }
   if (current?.entry && !current.savedId) saveCurrent();
@@ -178,17 +191,18 @@ function send(message) {
 
 // ---- card ----
 
-function place(rect) {
+function place(rect, compact = false) {
   if (!host) {
     host = document.createElement('div');
     host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;';
     const root = host.attachShadow({ mode: 'open' });
     root.append(el('link', { rel: 'stylesheet', href: chrome.runtime.getURL('ui.css') }));
-    card = el('div', { class: 'ui-card word-card' });
+    card = el('div');
     root.append(card);
   }
+  card.className = compact ? 'ui-card ui-pick' : 'ui-card word-card';
   if (!host.isConnected) document.documentElement.append(host);
-  const width = 320;
+  const width = compact ? 130 : 320;
   const left = Math.min(Math.max(8, rect.left), innerWidth - width - 8);
   const below = rect.bottom + 10;
   host.style.left = `${left}px`;

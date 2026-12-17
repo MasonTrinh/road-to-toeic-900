@@ -1,7 +1,9 @@
 # Browser extension: save words from any page
 
-Select 1-4 English words on any page. A card shows the meaning; **Lưu** saves it to
+Select 1-4 English words on any page: a **Look up** button appears (no lookup yet, so no cost). Click it to see the meaning card, then **Save**. Save writes it to
 `progress/{uid}/words` through `app/api/words/save`. Shortcut: **Alt+S**, or right-click → Save "…" to Road to TOEIC.
+
+It stays off the app's own pages (`exclude_matches`), because the app already has its own selection lookup.
 
 Extension ID (fixed by the `key` in `manifest.json`): `aojgkbajpamkpfbcfafcakkljglgoipd`
 

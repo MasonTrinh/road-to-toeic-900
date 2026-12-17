@@ -91,6 +91,9 @@
 }
 .ui-card p, .ui-card blockquote { margin: 0; line-height: var(--leading-normal); }
 
+.ui-card.ui-pick { width: auto; padding: var(--space-1); display: inline-flex; }
+.ui-pick .btn { min-height: 36px; padding: var(--space-1) var(--space-3); }
+.ui-pick img { border-radius: 6px; }
 .word-card { display: flex; flex-direction: column; gap: 14px; }
 .word-head { display: flex; align-items: center; gap: 10px; min-height: 34px; }
 .word-head strong { font-size: var(--text-2xl); line-height: 1.3; }

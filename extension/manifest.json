@@ -24,7 +24,11 @@
       "js": [
         "content.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "exclude_matches": [
+        "https://road-to-toiec-900.meanhoang.io.vn/*",
+        "http://localhost/*"
+      ]
     }
   ],
   "action": {
@@ -53,7 +57,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "ui.css"
+        "ui.css",
+        "icons/icon-32.png"
       ],
       "matches": [
         "<all_urls>"
