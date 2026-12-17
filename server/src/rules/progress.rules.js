@@ -1,6 +1,6 @@
 // Limits on progress writes. The doc shapes themselves are in packages/shared/progress/shape.js.
 
-export { COLLECTIONS, stateFromDocs } from '@road-to-toeic/shared/progress/shape.js';
+export { COLLECTIONS, stateFromDocs } from '../../../packages/shared/progress/shape.js';
 
 export const BATCH = 400; // Firestore caps a batch at 500 operations
 export const MAX_WRITES = BATCH; // per request

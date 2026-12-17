@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { authHeader, fakeProgressRepository, fakeVerifyIdToken, USER } from './fakes.js';
-import { docsFor } from '@road-to-toeic/shared/progress/shape.js';
-import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
+import { docsFor } from '../../packages/shared/progress/shape.js';
+import { EMPTY, mergeDay } from '../../packages/shared/progress/merge.js';
 
 const deps = () => ({ verifyIdToken: fakeVerifyIdToken, progressRepository: fakeProgressRepository() });
 

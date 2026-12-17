@@ -1,6 +1,6 @@
 // Word rules only the server needs. Rules the web app also uses live in packages/shared/words.js.
 
-export { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '@road-to-toeic/shared/words.js';
+export { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '../../../packages/shared/words.js';
 
 export const WORD_ID_PATTERN = '^my-[a-z0-9-]{1,80}$';
 
