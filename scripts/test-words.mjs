@@ -70,3 +70,36 @@ const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
 for (const origin of manifest.host_permissions) {
   assert.ok(manifest.content_scripts[0].exclude_matches.includes(origin), `extension phải tắt content script trên ${origin}`);
 }
+
+// Extension key mode: no Google sign-in, so no "identity" permission and no OAuth values in the package.
+assert.ok(!manifest.permissions.includes('identity'), 'extension không còn đăng nhập Google, bỏ quyền identity');
+
+// Personal keys: random, shaped like the pattern the server accepts, never the same twice.
+import { isExtensionKey, newExtensionKey } from '../services/extensionKeyService.js';
+const keyA = newExtensionKey();
+assert.ok(isExtensionKey(keyA), 'khoá mới đúng dạng');
+assert.notEqual(keyA, newExtensionKey());
+assert.ok(!isExtensionKey('rt_short') && !isExtensionKey(null) && !isExtensionKey(`x${keyA}`), 'khoá sai dạng bị từ chối');
+
+// Lookup limit for callers without a sign-in: LOOKUPS_PER_MINUTE per address or key owner, a new minute resets, app users are not limited.
+import { LOOKUPS_PER_MINUTE, allowLookup } from '../services/wordCallerService.js';
+const fromAddress = (address) => ({ headers: { get: (name) => (name === 'x-forwarded-for' ? address : null) } });
+const anonymousCaller = { uid: null };
+const start = 1_000_000;
+for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) assert.ok(allowLookup(fromAddress('1.1.1.1'), anonymousCaller, start + i), `lượt ${i + 1} phải được phép`);
+assert.ok(!allowLookup(fromAddress('1.1.1.1'), anonymousCaller, start + 1000), 'quá giới hạn trong 1 phút thì chặn');
+assert.ok(allowLookup(fromAddress('2.2.2.2'), anonymousCaller, start + 1000), 'địa chỉ khác không bị ảnh hưởng');
+assert.ok(allowLookup(fromAddress('1.1.1.1'), anonymousCaller, start + 61000), 'sang phút mới được tra lại');
+assert.ok(allowLookup(fromAddress('1.1.1.1'), { uid: 'u', idToken: 'token' }, start + 1000), 'người dùng app (có token) không bị giới hạn');
+
+// The in-app download: a zip of extension/ with a generated config.js and nothing secret or developer-only.
+import { buildExtensionZip } from './build-extension-zip.mjs';
+const zip = buildExtensionZip();
+const names = [...zip.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([^\x00-\x1f]{3,120}?)(?=PK)/g)].map((m) => m[1]);
+for (const file of ['manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'ui.css', 'config.js']) {
+  assert.ok(names.includes(`road-to-toeic-extension/${file}`), `zip thiếu ${file}`);
+}
+assert.ok(!names.some((name) => /README|config\.example/.test(name)), 'zip không chứa README/config.example');
+const zipText = zip.toString('utf8');
+assert.ok(zipText.includes("APP_URL: 'https://road-to-toiec-900.meanhoang.io.vn'"), 'config.js trong zip trỏ về site thật');
+assert.ok(!/OAUTH_CLIENT_ID|FIREBASE_API_KEY|AIza/.test(zipText), 'zip không chứa khoá Google/Firebase');
