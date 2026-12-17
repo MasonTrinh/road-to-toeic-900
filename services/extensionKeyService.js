@@ -36,14 +36,18 @@ export function isExtensionKey(value) {
   return typeof value === 'string' && KEY_PATTERN.test(value);
 }
 
-/** Admin Firestore. Production: FIREBASE_SERVICE_ACCOUNT (the service account JSON). Local: .cache/firebase-admin.json. */
+/** Admin Firestore. Production: FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY (project id from NEXT_PUBLIC_FIREBASE_PROJECT_ID). Local: the same variables in .env.local, else .cache/firebase-admin.json. */
 export async function adminDb() {
   const { getApps, initializeApp, cert } = await import('firebase-admin/app');
   const { getFirestore } = await import('firebase-admin/firestore');
-  if (!getApps().length) {
-    const json = process.env.FIREBASE_SERVICE_ACCOUNT || (await readFile(path.join(process.cwd(), '.cache', 'firebase-admin.json'), 'utf8').catch(() => ''));
-    if (!json) throw Object.assign(new Error('Missing FIREBASE_SERVICE_ACCOUNT'), { status: 500 });
-    initializeApp({ credential: cert(JSON.parse(json)) });
-  }
+  if (!getApps().length) initializeApp({ credential: cert(await serviceAccount()) });
   return getFirestore();
+}
+
+async function serviceAccount() {
+  const { FIREBASE_CLIENT_EMAIL: clientEmail, FIREBASE_PRIVATE_KEY: privateKey, NEXT_PUBLIC_FIREBASE_PROJECT_ID: projectId } = process.env;
+  if (clientEmail && privateKey) return { projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') }; // env files hold the key's line breaks as \n
+  const file = await readFile(path.join(process.cwd(), '.cache', 'firebase-admin.json'), 'utf8').catch(() => '');
+  if (!file) throw Object.assign(new Error('Missing FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY'), { status: 500 });
+  return JSON.parse(file);
 }
