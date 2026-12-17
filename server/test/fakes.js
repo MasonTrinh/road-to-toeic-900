@@ -73,3 +73,39 @@ export function fakeCustomerRepository(docs = new Map()) {
     },
   };
 }
+
+/** Progress store keyed "collection/id"; each write gets an increasing fake server time. */
+export function fakeProgressRepository() {
+  const docs = new Map();
+  let clock = 1_000_000;
+  const cursorOf = (t) => `${Math.floor(t / 1000)}.${String((t % 1000) * 1_000_000).padStart(9, '0')}`;
+  return {
+    docs,
+    async changesSince(uid, cursor) {
+      const rows = { vocabulary: [], words: [], answers: [], dictation: [], exams: [] };
+      let newest = cursor;
+      for (const [key, { syncedAt, ...data }] of docs) {
+        const [owner, collection, id] = key.split('/');
+        const at = cursorOf(syncedAt);
+        if (owner !== uid || (cursor && at <= cursor)) continue;
+        rows[collection].push({ id, ...data });
+        if (!newest || at > newest) newest = at;
+      }
+      return { rows, cursor: newest };
+    },
+    async write(uid, writes) {
+      for (const { collection, id, data } of writes) {
+        clock += 1;
+        const key = `${uid}/${collection}/${id}`;
+        docs.set(key, { ...(docs.get(key) || {}), ...data, syncedAt: clock });
+      }
+    },
+    async scoreInputs(uid) {
+      const mine = [...docs].filter(([key]) => key.startsWith(`${uid}/`));
+      return {
+        knownIds: mine.filter(([key, d]) => key.split('/')[1] === 'vocabulary' && d.status === 'known').map(([key]) => key.split('/')[2]),
+        correctAnswers: mine.filter(([key, d]) => key.split('/')[1] === 'answers' && d.correct === true).length,
+      };
+    },
+  };
+}
