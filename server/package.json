@@ -1,0 +1,19 @@
+{
+  "name": "road-to-toeic-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fastify/compress": "^9.4.2",
+    "fastify": "^5.12.10",
+    "firebase-admin": "^14.7.0"
+  }
+}
