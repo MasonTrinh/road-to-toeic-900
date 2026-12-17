@@ -37,7 +37,7 @@ async function assetExists(url) {
 function checkNoLocalOnlyMediaRefs(file, data) {
   for (const ref of new Set(JSON.stringify(data).match(/"\/assets\/[^"]+"/g) || [])) {
     const url = JSON.parse(ref);
-    if (existsSync(path.join(ROOT, 'public', url))) err(file, `chưa đẩy lên CDN: ${url} — chạy npm run push-assets rồi push-content`);
+    if (existsSync(path.join(ROOT, 'web', 'public', url))) err(file, `chưa đẩy lên CDN: ${url} — chạy npm run push-assets rồi push-content`);
     else warn(file, `ref không có file ở đâu cả: ${url}`);
   }
 }

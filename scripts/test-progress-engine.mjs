@@ -3,7 +3,7 @@
 //   node scripts/test-progress-engine.mjs
 import assert from 'node:assert/strict';
 import { EMPTY } from '../packages/shared/progress/merge.js';
-import { EMPTY_META, flush, markDirty, setEntry, sync } from '../features/progress/engine.js';
+import { EMPTY_META, flush, markDirty, setEntry, sync } from '../web/features/progress/engine.js';
 import { docsFor, stateFromDocs } from '../packages/shared/progress/shape.js';
 
 /** Fake cloud: each write gets an increasing `syncedAt`, like server time. */

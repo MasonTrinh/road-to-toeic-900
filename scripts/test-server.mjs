@@ -2,8 +2,8 @@
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-if (!existsSync('server/node_modules')) {
-  console.error('✗ server/node_modules is missing. Run: npm ci --prefix server');
+if (!existsSync('node_modules/fastify')) {
+  console.error('✗ the API server packages are missing. Run: npm install (repo root)');
   process.exit(1);
 }
 const result = spawnSync('npm', ['test', '--silent'], { cwd: 'server', encoding: 'utf8' });

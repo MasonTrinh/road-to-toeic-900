@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir, writeFile, mkdir, access, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { PARTS } from '../features/exam/rules.js';
+import { PARTS } from '../web/features/exam/rules.js';
 
 const [input, formId, number] = process.argv.slice(2);
 assert.ok(input && /^[a-z0-9-]+$/.test(formId || '') &&
@@ -116,7 +116,7 @@ async function download() {
     const item = pending.shift();
     if (!item) return;
     const [url, local] = item;
-    const target = path.join(root, 'public', local);
+    const target = path.join(root, 'web', 'public', local);
     try { await access(target); continue; } catch {}
     const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
     assert.ok(response.ok, `Media HTTP ${response.status}: ${url}`);
@@ -132,7 +132,7 @@ await Promise.all(Array.from({ length: 4 }, download));
 for (const entity of [...sets, ...questions]) {
   if (!entity.audio) continue;
   entity.audioSeconds = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration',
-    '-of', 'default=noprint_wrappers=1:nokey=1', path.join(root, 'public', entity.audio)], { encoding: 'utf8' }).trim());
+    '-of', 'default=noprint_wrappers=1:nokey=1', path.join(root, 'web', 'public', entity.audio)], { encoding: 'utf8' }).trim());
   assert.ok(entity.audioSeconds > 0, 'Invalid audio duration');
 }
 const form = { collection: 'exam', form: formId, no: paperNo, title: `Test ${paperNo}`,

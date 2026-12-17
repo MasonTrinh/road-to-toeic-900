@@ -48,7 +48,7 @@ function adminCredential() {
     const text = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
     return JSON.parse(text);
   }
-  const file = path.join(process.cwd(), '.cache', 'firebase-admin.json');
+  const file = /* Next runs in web/; .cache is at the repo root */ path.join(process.cwd(), '..', '.cache', 'firebase-admin.json');
   if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
   throw new Error('Thiếu FIREBASE_ADMIN_KEY (service account) để ghi theme.');
 }

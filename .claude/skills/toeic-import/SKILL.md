@@ -32,7 +32,7 @@ If you are not sure, leave it `null` and tell the user. **Never guess and then l
 
 **Do not commit source material.** PDFs and loose images (answer keys) are already in `.gitignore`. Leave them there.
 
-**Media is not in git.** Audio, images and PDFs live on the Hugging Face dataset `mhoang0000/toeic900-assets` (`scripts/lib/media.mjs`). Scripts write new media to `public/assets/` (gitignored staging) with `/assets/...` refs; `npm run push-assets` uploads only those files, rewrites the refs in `content/` to CDN URLs and deletes the local copies. Publish the validated lesson with `npm run push-content -- <slug>`. `validate-content` fails with "chưa đẩy lên CDN" while any ref still points at a local-only file. Upload auth is `HF_TOKEN` in `.env.local` (fine-grained, write to this dataset only). push-assets loads it. On 401, ask the owner to refresh the token at huggingface.co/settings/tokens and put the new value in `.env.local`.
+**Media is not in git.** Audio, images and PDFs live on the Hugging Face dataset `mhoang0000/toeic900-assets` (`scripts/lib/media.mjs`). Scripts write new media to `web/public/assets/` (gitignored staging) with `/assets/...` refs; `npm run push-assets` uploads only those files, rewrites the refs in `content/` to CDN URLs and deletes the local copies. Publish the validated lesson with `npm run push-content -- <slug>`. `validate-content` fails with "chưa đẩy lên CDN" while any ref still points at a local-only file. Upload auth is `HF_TOKEN` in `.env.local` (fine-grained, write to this dataset only). push-assets loads it. On 401, ask the owner to refresh the token at huggingface.co/settings/tokens and put the new value in `.env.local`.
 
 **Never store Drive links or author names in any file.** Take the content only, not its provenance. `import-day.mjs` itself records the folder link in `content/<slug>.raw.json` (gitignored): do not copy it anywhere else.
 
@@ -49,16 +49,16 @@ node scripts/import-day.mjs "<drive-folder-link>" [--slug day-2]
 The script will:
 - Crawl the Drive folder recursively (no API key needed — it parses the folder page's HTML)
 - Download PDFs into `.cache/<slug>/` (not committed)
-- Download audio into `public/assets/<slug>/audio/`
-- Download **loose images** into `public/assets/<slug>/extra/` and **print a warning telling you to look at them** — on DAY 1 these turned out to be the answer key, and it was nearly missed the first time
-- Extract images embedded in the PDFs to `public/assets/<slug>/images/<pdf-name>/pNN-i.jpg`
+- Download audio into `web/public/assets/<slug>/audio/`
+- Download **loose images** into `web/public/assets/<slug>/extra/` and **print a warning telling you to look at them** — on DAY 1 these turned out to be the answer key, and it was nearly missed the first time
+- Extract images embedded in the PDFs to `web/public/assets/<slug>/images/<pdf-name>/pNN-i.jpg`
 - Write per-page text into `content/<slug>.raw.json`
 
 ### Step 2 — Read the raw file and look at the loose images
 
 Read `content/<slug>.raw.json` to understand how the session is laid out.
 
-**You must look at every image in `public/assets/<slug>/extra/`** with the Read tool. Images that look like junk are often the answer key.
+**You must look at every image in `web/public/assets/<slug>/extra/`** with the Read tool. Images that look like junk are often the answer key.
 
 ### Step 3 — Build each collection file
 
@@ -85,14 +85,14 @@ Easy things to get wrong:
 - `listening` has **two levels**: `items` are the sets, and each set contains `questions`.
 - `hasKey: false` when the material ships no answer key. **Be honest** — do not invent answers so the app looks complete. The app already has a "this set has no answer key" state.
 - `set.code` is used in the URL (`/listen/hw1`), so keep it short and free of diacritics.
-- `theory`: the content is not uniform, so each block carries a `type`. Check `features/theory/TheoryBlock.js` for supported types and add renderers there.
+- `theory`: the content is not uniform, so each block carries a `type`. Check `web/features/theory/TheoryBlock.js` for supported types and add renderers there.
 - `day.json` lists the `collections` this session **actually has**. Drop anything missing from the array and the app hides that activity by itself.
 
 ### Step 4 — Wire up the images (you have to look at them)
 
 Two jobs, both of which require opening the images with Read:
 
-1. **Prompt image → listening question.** Images live in `public/assets/<slug>/images/<pdf-name>/pNN-i.jpg`, named by page number. Match the page number against the text in `.raw.json` to work out which image belongs to which question, then fill in `question.image`.
+1. **Prompt image → listening question.** Images live in `web/public/assets/<slug>/images/<pdf-name>/pNN-i.jpg`, named by page number. Match the page number against the text in `.raw.json` to work out which image belongs to which question, then fill in `question.image`.
 2. **Images for the back of vocabulary cards.** Where a word has a matching image, put it in `vocabulary[].image`.
 
 For abstract words (`relax`, `adjust`, `sort out`), **leave it `null`** — an image adds nothing, and you must not download images from the internet and commit them to the repo.

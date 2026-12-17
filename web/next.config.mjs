@@ -1,8 +1,16 @@
+import path from 'node:path';
+import nextEnv from '@next/env';
 import { MEDIA_BASE } from './shared/lib/media.js';
+
+// One .env.local for the whole repo (web, API server, scripts), kept at the repo root.
+// Next has already loaded web/ (no env files there), so force a reload from the root.
+nextEnv.loadEnvConfig(path.resolve(import.meta.dirname, '..'), process.env.NODE_ENV !== 'production', console, true);
 
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
+  // @road-to-toeic/shared is plain ESM outside web/; let Next compile it like app code.
+  transpilePackages: ['@road-to-toeic/shared'],
   // Keep verification builds separate from a running local preview.
   distDir: process.env.NEXT_BUILD_DIR || '.next',
   // Content stores CDN URLs. Any "/assets/..." ref still left (Firestore docs not re-pushed,

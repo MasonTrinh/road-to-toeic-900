@@ -91,7 +91,7 @@ the colour-scheme warning below — it is its own trap.
 
 ### 1. Does the app obey itself
 
-The comments in `styles/tokens.css` and the rules in `docs/ui-kit.md` state the
+The comments in `web/styles/tokens.css` and the rules in `docs/ui-kit.md` state the
 design rules. Those are not decoration — they are **testable claims**. Checking the app against its own
 stated rules is the cheapest way to find bugs, because the standard already
 exists and nobody has to argue about taste.
@@ -104,7 +104,7 @@ The scale declares 400 / 500 / 600. But browsers give `<strong>`, `<b>` and
 `<th>` a weight of **700**, which is not in the scale. Left alone, every bolded
 word mid-sentence outweighs the very heading it sits under.
 
-`styles/base.css` already resets this:
+`web/styles/base.css` already resets this:
 
 ```css
 strong, b, th { font-weight: var(--weight-bold); }
@@ -160,13 +160,13 @@ the dark background — failing, but nowhere near as badly as light mode's 2.63,
 so the fix is different. Measure it separately; never assume one palette's fix
 carries.
 
-Note there are **two** dark blocks to edit in `styles/tokens.css` — one under
+Note there are **two** dark blocks to edit in `web/styles/tokens.css` — one under
 `prefers-color-scheme`, one under the explicit `data-theme` override. Changing
 only one leaves the toggle broken.
 
 ### 5. Tap targets
 
-The minimum here is 40px (`styles/components.css`; some controls use 44px). Note that the wider industry standard, and the one the
+The minimum here is 40px (`web/styles/components.css`; some controls use 44px). Note that the wider industry standard, and the one the
 external skills below use, is **44px** — this repo's own bar is set lower.
 
 What slips through is never the big buttons (examples from an earlier pass):

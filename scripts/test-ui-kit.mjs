@@ -13,22 +13,22 @@ const filesIn = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true
 const DECOR = ['EventGreeting', 'LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene'];
 // Exceptions with a reason. Do not add here to dodge the test.
 const HEX_ALLOWED = [
-  'features/appearance/palettes.js', // this is where the palettes are declared
-  'features/game/WordBlast.js', // the game's SVG art
+  'web/features/appearance/palettes.js', // this is where the palettes are declared
+  'web/features/game/WordBlast.js', // the game's SVG art
 ];
-const RAW_BUTTON_ALLOWED = ['features/vocabulary/CopyUnknown.js']; // predates the kit
+const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/CopyUnknown.js']; // predates the kit
 
-const kit = read('features/kit/registry.js');
+const kit = read('web/features/kit/registry.js');
 const doc = read('docs/ui-kit.md');
 const problems = [];
 
-for (const file of ['atoms', 'molecules', 'organisms', 'templates'].flatMap((layer) => filesIn(`shared/ui/${layer}`))) {
+for (const file of ['atoms', 'molecules', 'organisms', 'templates'].flatMap((layer) => filesIn(`web/shared/ui/${layer}`))) {
   const name = path.basename(file, '.js');
   if (!doc.includes('`' + name + '`')) problems.push(`${name}: thiếu trong docs/ui-kit.md`);
-  if (!DECOR.includes(name) && !kit.includes(`'@/${file.slice(0, -3)}'`)) problems.push(`${name}: thiếu trên trang /kit`);
+  if (!DECOR.includes(name) && !kit.includes(`'@/${file.slice('web/'.length, -3)}'`)) problems.push(`${name}: thiếu trên trang /kit`);
 }
 
-for (const file of [...filesIn('features'), ...filesIn('app')]) {
+for (const file of [...filesIn('web/features'), ...filesIn('web/app')]) {
   const text = read(file);
   if (/<select[\s>]/.test(text)) problems.push(`${file}: <select> thuần, dùng Select`);
   if (!HEX_ALLOWED.includes(file) && /['"]#(?:[0-9a-fA-F]{3}){1,2}['"]/.test(text)) problems.push(`${file}: mã màu trong JS, dùng var(--…)`);

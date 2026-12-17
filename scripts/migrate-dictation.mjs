@@ -21,7 +21,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { checkLine, spokenText } from '../features/listening/dictation.js';
+import { checkLine, spokenText } from '../web/features/listening/dictation.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');

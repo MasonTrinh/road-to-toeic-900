@@ -9,8 +9,8 @@
 //     (no cursor) pull everything and consider every entry, pushing only what needs updating:
 //     that is when guest progress moves into the account.
 
-import { EMPTY, keyOf, mergeDay } from '../../packages/shared/progress/merge.js';
-import { allKeys, planPush } from '../../packages/shared/progress/shape.js';
+import { EMPTY, keyOf, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
+import { allKeys, planPush } from '@road-to-toeic/shared/progress/shape.js';
 
 export const EMPTY_META = { owner: null, cursor: null, dirty: {} };
 

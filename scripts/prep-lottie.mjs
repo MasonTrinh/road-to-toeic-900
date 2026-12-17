@@ -263,7 +263,7 @@ if (!existsSync(srcDir)) {
   process.exit(1);
 }
 
-const OUT_DIR = `public/assets/event/${event}`;
+const OUT_DIR = `web/public/assets/event/${event}`;
 mkdirSync(OUT_DIR, { recursive: true });
 const pool = readdirSync(srcDir);
 let made = 0;

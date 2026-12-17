@@ -5,8 +5,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import {
   FAMILY, PART_NUMBERS, PRACTICE_TYPES, TOEIC_PARTS, TOEIC_SECTIONS, TOTAL_QUESTIONS,
   classifySet, getPart, partOfQuestionNumber, partsOfSection,
-} from '../shared/constants/toeic/index.js';
-import { PARTS } from '../features/exam/rules.js';
+} from '../web/shared/constants/toeic/index.js';
+import { PARTS } from '../web/features/exam/rules.js';
 
 // 1. Real test structure: 200 = 100 listening + 100 reading, counts and number ranges agree.
 assert.deepEqual(PART_NUMBERS, [1, 2, 3, 4, 5, 6, 7]);

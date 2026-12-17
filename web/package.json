@@ -1,0 +1,26 @@
+{
+  "name": "@road-to-toeic/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node ../scripts/build-extension-zip.mjs",
+    "dev": "next dev",
+    "prebuild": "node ../scripts/build-extension-zip.mjs",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "firebase": "^12.18.0",
+    "firebase-admin": "^14.3.0",
+    "lottie-web": "^5.13.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@road-to-toeic/shared": "*"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "typescript": "5.8.2"
+  }
+}

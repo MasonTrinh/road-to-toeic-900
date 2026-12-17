@@ -1,34 +1,34 @@
 # UI kit
 
-Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to `features/kit/registry.js`.
+Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to `web/features/kit/registry.js`.
 
 ## Rules
 
 1. Look in the table below first. If a variant is missing, add a prop to that component instead of copying it.
-2. Colors, spacing and radii come from `styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
+2. Colors, spacing and radii come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
 3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
 4. Choosing one of many uses `Select`, not a plain `<select>`.
 5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button.
 6. Deleting offers undo (`.undo-bar`), not a confirm dialog.
-7. Text for learners goes through `t()` and exists in `features/language/messages.json`.
-8. `shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
+7. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
+8. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
 9. Check at 390px and 1280px widths.
 
 ## What you need → what to use
 
 | Need | Use | Folder |
 | --- | --- | --- |
-| Button, button-style link | `Button`, `ButtonGroup` | `shared/ui/atoms` |
-| Icon-only button, star | `IconButton`, `StarToggle`, `Icon` | `shared/ui/atoms` |
-| Input | `Input`, `Textarea`, `Select`, `Switch` | `shared/ui/atoms` |
+| Button, button-style link | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
+| Icon-only button, star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
+| Input | `Input`, `Textarea`, `Select`, `Switch` | `web/shared/ui/atoms` |
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
-| Container, message | `Card`, `Section`, `Callout`, `Notice` | `shared/ui/atoms` |
+| Container, message | `Card`, `Section`, `Callout`, `Notice` | `web/shared/ui/atoms` |
 | Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
-| Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `styles/` |
-| Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `shared/ui/molecules` |
-| Audio | `Speak` (one word), `AudioPlayer` (listening) | `shared/ui/molecules` |
-| Overlay | `Modal`, `Drawer` | `shared/ui/organisms` |
-| Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `shared/ui/templates` |
-| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `EventGreeting`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene` | `shared/ui` |
+| Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `web/styles/` |
+| Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `web/shared/ui/molecules` |
+| Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
+| Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
+| Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |
+| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `EventGreeting`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene` | `web/shared/ui` |
 
 `npm run test:ui-kit` blocks: a new component missing from the kit or this file, a plain `<select>`, color codes in JS, hand-made buttons.

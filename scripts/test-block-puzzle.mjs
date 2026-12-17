@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BOARD_SIZE as N, emptyBoard, canPlace, hasMove, makeTray, placeBlock } from '../features/game/blockRules.js';
+import { BOARD_SIZE as N, emptyBoard, canPlace, hasMove, makeTray, placeBlock } from '../web/features/game/blockRules.js';
 const single={cells:[[0,0]],color:2}, square={cells:[[0,0],[0,1],[1,0],[1,1]],color:3};
 assert.equal(emptyBoard().length,64);
 assert.equal(canPlace(emptyBoard(),square,7,7),false,'must not wrap across the board edge');

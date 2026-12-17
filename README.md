@@ -29,25 +29,33 @@ private `content/` directory from a backup. Git contains the app and tooling.
 ## Project structure
 
 ```text
-app/           Next.js routes, layouts, providers and /api handlers (dev, words)
-features/      screens, domain logic and state providers
-services/      Firebase access, Firestore paths and progress serialization
-shared/        UI components, hooks, helpers, events and TOEIC constants
-styles/        tokens, base styles, feature styles and event themes
-scripts/       import, build, validation, migration, publishing and tests
-docs/          guides, data model, database overview and design prototypes
+web/               the Next.js app (own package.json; Vercel Root Directory = web)
+  app/             routes, layouts, providers and /api handlers (dev, words)
+  features/        screens, domain logic and state providers
+  services/        Firebase access, Firestore paths and progress serialization
+  shared/          UI components, hooks, helpers, events and TOEIC constants
+  styles/          tokens, base styles, feature styles and event themes
+  public/          static files; public/assets is local media staging (gitignored)
+server/            the API server, see the API guide (docs/api-server.md)
+packages/shared/   pure rules used by web, server and scripts (@road-to-toeic/shared)
+extension/         the Chrome extension
+scripts/           import, build, validation, migration, publishing and tests
+docs/              guides, data model, database overview and design prototypes
 ```
 
-See [feature ownership](features/README.md) and [shared modules](shared/README.md).
+The repo is one npm workspace: run `npm ci` and every command from the root. `.env.local`
+also stays at the root; the web app, the API server and the scripts all read it.
+
+See [feature ownership](web/features/README.md) and [shared modules](web/shared/README.md).
 Run `npm run test:architecture` to check Firebase client imports and `npm run build`
-to compile the app. Use `npm start` to serve the production build locally.
+to compile the app. Use `npm start -w web` to serve the production build locally.
 
 ## Data model
 
 Home and navigation share a cached query of `days/{slug}`, sorted by `no`.
-Home also loads full lessons for the active phase. `services/contentService.js`
+Home also loads full lessons for the active phase. `web/services/contentService.js`
 reads `bundles/{slug}` first and falls back to the day document and its `collections`
-subcollection when the bundle is absent. `features/lesson/schema.js` checks each
+subcollection when the bundle is absent. `web/features/lesson/schema.js` checks each
 collection's schema version and slug.
 
 **A slug identifies a lesson independently of its display number.** For example,
@@ -71,8 +79,8 @@ npm run test:progress-engine
 
 ## Design system
 
-Start with `styles/tokens.css` and `app/globals.css`. Learner palettes live in
-`features/appearance/`. Site-wide events use `shared/lib/event.js` and `services/themeService.js`.
+Start with `web/styles/tokens.css` and `web/app/globals.css`. Learner palettes live in
+`web/features/appearance/`. Site-wide events use `web/shared/lib/event.js` and `web/services/themeService.js`.
 
 ## Deploying
 
@@ -81,8 +89,9 @@ zone needs a server-only `DEV_ZONE_PASSWORD`. Theme writes use `FIREBASE_ADMIN_K
 (JSON or base64) or the local service account file during development.
 Word lookup needs a server-only `GEMINI_API_KEY`.
 
-A push does **not** deploy by default. To deploy, put `[deploy]` anywhere in the commit
-message (`vercel.json` `ignoreCommand` skips every build whose message lacks it). The Git
+The web project's Root Directory on Vercel is `web`. A push does **not** deploy it by default.
+To deploy, put `[deploy]` anywhere in the commit message (`web/vercel.json` `ignoreCommand`
+skips every build whose message lacks it). The API server is a second Vercel project (see the API guide). The Git
 integration must be connected on the Vercel project for this to work.
 
 [Firestore rules](firestore.rules) allow public reads of published content and

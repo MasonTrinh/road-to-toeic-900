@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { allKeys, docsFor, planPush, stateFromDocs } from '../packages/shared/progress/shape.js';
-import { setEntry } from '../features/progress/engine.js';
+import { setEntry } from '../web/features/progress/engine.js';
 import { EMPTY, mergeDay } from '../packages/shared/progress/merge.js';
 
 const T1 = '2026-09-04T10:00:00.000Z';

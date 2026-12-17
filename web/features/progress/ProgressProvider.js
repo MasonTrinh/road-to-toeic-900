@@ -16,7 +16,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { pullProgress, pushProgress } from '@/services/progressService';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from './engine';
 import { clearLocal, readMeta, readOwner, readProgress, writeMeta, writeOwner, writeProgress } from './localStore';
-import { EMPTY, mergeDay } from '@/packages/shared/progress/merge';
+import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
 
 const FLUSH_DELAY = 1200; // batch consecutive changes into one write
 const RESYNC_AFTER = 5 * 60 * 1000; // returning to the tab after this long pulls changes from other devices

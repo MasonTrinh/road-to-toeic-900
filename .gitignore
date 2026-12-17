@@ -12,12 +12,12 @@ node_modules/
 
 # Loose images from Drive (original answer keys...). The answers are already copied into
 # content/library/listening/*.json, so the app does not need these.
-public/assets/*/extra/
+web/public/assets/*/extra/
 
 # Lesson audio, images and PDFs live on Hugging Face (dataset mhoang0000/toeic900-assets),
 # not in git. public/assets is only staging for new files: `npm run push-assets`
 # uploads them, rewrites content paths to CDN links, then deletes the local copies.
-public/assets/
+web/public/assets/
 
 # Lesson and exam content (answers, transcripts, tests): do NOT commit.
 # The source lives on this machine and goes to Firestore via `npm run push-content` / `push-exam`;
@@ -49,4 +49,4 @@ content/*.raw.json
 extension/config.js
 
 # Built from extension/ by scripts/build-extension-zip.mjs
-public/extension/
+web/public/extension/

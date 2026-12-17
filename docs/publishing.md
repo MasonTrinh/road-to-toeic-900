@@ -24,7 +24,7 @@ Project settings → Service accounts → Generate new private key, saved as
 | `content/days.json` | Slugs for validation and bulk publishing. The local builder discovers manifests in `content/days/`. |
 | `content/<slug>/*.json` | Generated views for tests and vocabulary indexing. Rebuilds overwrite edits here. |
 | `content/exam/*.json` | Complete exam papers keyed by `form` |
-| `public/assets/` | Temporary media staging |
+| `web/public/assets/` | Temporary media staging |
 
 1. For new material, `npm run import -- "<drive-url>" --slug day-31` extracts text
    and inventory to `content/day-31.raw.json` and stages media. Review the source
@@ -64,7 +64,7 @@ python3 -m venv .cache/voice-env
 npm run voice-vocab -- day-10
 ```
 
-Recordings are staged in `public/assets/<slug>/voice-neural/`. Generation is
+Recordings are staged in `web/public/assets/<slug>/voice-neural/`. Generation is
 cached and resumable. Use `--force` to regenerate. The `Speak` component plays
 the recorded file when provided and falls back to browser speech synthesis
 when a word has no audio source.

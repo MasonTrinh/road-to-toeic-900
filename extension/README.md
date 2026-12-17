@@ -1,7 +1,7 @@
 # Browser extension: save words from any page
 
 Select 1-4 English words on any page: a **Look up** button appears (no lookup yet, so no cost). Click it to see the meaning card, then **Save**. Save writes it to
-`progress/{uid}/words` through `app/api/words/save`. Shortcut: **Alt+S**, or right-click → Save "…" to Road to TOEIC.
+`progress/{uid}/words` through `web/app/api/words/save`. Shortcut: **Alt+S**, or right-click → Save "…" to Road to TOEIC.
 
 It stays off the app's own pages (`exclude_matches`), because the app already has its own selection lookup.
 
@@ -25,6 +25,6 @@ Without a key you can still look words up (limited per minute); the Save button 
 - No Google sign-in. The learner's personal key (`rt_…`, random, from `/api/extension-key`) is kept in `chrome.storage.local`
   and sent as `X-Extension-Key`. The server maps it to the learner (`extensionKeys/{uid}`) and writes with the Admin SDK.
 - `background.js`: keeps the key and calls the app. `popup.js`: add or remove the key (the app must accept it first).
-- `ui.css`: tokens copied from `styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches `messages.json` where the app has the same text.
+- `ui.css`: tokens copied from `web/styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches `messages.json` where the app has the same text.
 - `content.js`: the selection card (shadow DOM). Its word pattern must match `lookupText`; `node scripts/test-words.mjs` checks it.
 - API: `/api/words/lookup` (meaning), `/api/words/save` (`checkOnly`, or save with the looked-up `entry`), `/api/words/unsave` (undo).

@@ -3,7 +3,7 @@
 //   npm run test:dictation
 
 import assert from 'node:assert/strict';
-import { checkLine, fullLine, canGrade, spokenText } from '../features/listening/dictation.js';
+import { checkLine, fullLine, canGrade, spokenText } from '../web/features/listening/dictation.js';
 
 const ANS = 'has been placed in the corner of a room';
 const shown = (r) => r.reveal.filter((w) => w.shown).map((w) => w.text).join(' ');

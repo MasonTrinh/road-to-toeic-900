@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeMatchBoard, matchPair, normalizeAnswer, spellingDiff, makeMask, fillMask, practiceWords, selectWords, makeRound } from '../features/game/practice.js';
+import { makeMatchBoard, matchPair, normalizeAnswer, spellingDiff, makeMask, fillMask, practiceWords, selectWords, makeRound } from '../web/features/game/practice.js';
 
 assert.equal(normalizeAnswer('  RÉSUMÉ  '), 'resume');
 assert.equal(normalizeAnswer(' Health   insurance '), 'health insurance');

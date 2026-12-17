@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
-import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate } from '../features/language/translate.js';
-import { assemble } from '../features/lesson/schema.js';
-import { englishLabel } from '../shared/lib/englishLabels.js';
+import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate } from '../web/features/language/translate.js';
+import { assemble } from '../web/features/lesson/schema.js';
+import { englishLabel } from '../web/shared/lib/englishLabels.js';
 
-const messages = JSON.parse(readFileSync('features/language/messages.json', 'utf8'));
+const messages = JSON.parse(readFileSync('web/features/language/messages.json', 'utf8'));
 const placeholders = (text) => [...text.matchAll(/\{(\d+)\}/g)].map((match) => match[1]).sort();
 const filesIn = (directory) => readdirSync(directory, { withFileTypes: true })
   .flatMap((entry) => entry.isDirectory() ? filesIn(join(directory, entry.name)) : [join(directory, entry.name)]);
@@ -26,7 +26,7 @@ for (const [message, versions] of Object.entries(messages)) {
 }
 
 // Every literal passed to t() must have translations in all supported languages.
-for (const file of [...filesIn('features'), ...filesIn('shared/ui')].filter((file) => file.endsWith('.js'))) {
+for (const file of [...filesIn('web/features'), ...filesIn('web/shared/ui')].filter((file) => file.endsWith('.js'))) {
   const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
   const visit = (node) => {
     if (ts.isCallExpression(node) && node.expression.getText(source) === 't') {

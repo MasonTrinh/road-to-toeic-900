@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { assemble } from '../features/lesson/schema.js';
-import { englishLabel, englishMetadata } from '../shared/lib/englishLabels.js';
-import { buildPaper, paperSummary } from '../features/exam/buildExam.js';
+import { assemble } from '../web/features/lesson/schema.js';
+import { englishLabel, englishMetadata } from '../web/shared/lib/englishLabels.js';
+import { buildPaper, paperSummary } from '../web/features/exam/buildExam.js';
 
 const vietnamese = /[àáảãạăâđèéẻẽẹêìíỉĩịòóỏõọôơùúủũụưỳýỷỹỵ]/i;
 // English titles can contain loanwords with accents.

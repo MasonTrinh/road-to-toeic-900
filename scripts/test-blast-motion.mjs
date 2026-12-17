@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createBubbles, advanceBubbles } from '../features/game/blastMotion.js';
+import { createBubbles, advanceBubbles } from '../web/features/game/blastMotion.js';
 for (const [width,height] of [[1326,470],[374,580],[304,300],[700,170]]) {
   const bubbles=createBubbles(width,height,4,()=>.4);
   const initial=structuredClone(bubbles);

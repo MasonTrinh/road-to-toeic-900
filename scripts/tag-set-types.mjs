@@ -8,7 +8,7 @@
 // cannot be classified are left as is and printed; NO guessing.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { FAMILY, classifySet } from '../shared/constants/toeic/index.js';
+import { FAMILY, classifySet } from '../web/shared/constants/toeic/index.js';
 
 const dry = process.argv.includes('--dry');
 const counts = new Map();

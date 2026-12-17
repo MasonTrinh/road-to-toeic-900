@@ -1,6 +1,6 @@
 ---
 name: arch-review
-description: Review a diff against this repo's two-axis architecture — Atomic Design for shared/ui, feature modules for domain logic — as set out in commit "Split the two component barrels into atomic UI and feature modules". Use before committing, when reviewing a branch or PR, or whenever a new component, hook or data-access file is added and you need to decide which layer it belongs to.
+description: Review a diff against this repo's two-axis architecture — Atomic Design for web/shared/ui, feature modules for domain logic — as set out in commit "Split the two component barrels into atomic UI and feature modules". Use before committing, when reviewing a branch or PR, or whenever a new component, hook or data-access file is added and you need to decide which layer it belongs to.
 ---
 
 # Architecture review
@@ -11,16 +11,16 @@ Two axes. They are not the same axis, and mixing them is the failure this skill 
 
 | Axis | Where | Rule |
 |---|---|---|
-| **UI composition** — Atomic Design | `shared/ui/{atoms,molecules,organisms,templates}` | Presentation only. Knows nothing about TOEIC. Never fetches. |
-| **Application logic** — feature modules | `features/*` | Owns state, data access, screens, and the components tied to them. |
+| **UI composition** — Atomic Design | `web/shared/ui/{atoms,molecules,organisms,templates}` | Presentation only. Knows nothing about TOEIC. Never fetches. |
+| **Application logic** — feature modules | `web/features/*` | Owns state, data access, screens, and the components tied to them. |
 
-Routes, layouts and API handlers live in `app/`. Screens and domain state live in
-`features/`. Reusable UI, event context, helper functions and TOEIC constants live
-in `shared/`. Firebase clients and data access belong in `services/`. The private
+Routes, layouts and API handlers live in `web/app/`. Screens and domain state live in
+`web/features/`. Reusable UI, event context, helper functions and TOEIC constants live
+in `web/shared/`. Firebase clients and data access belong in `web/services/`. The private
 `content/` tree supplies the publishing scripts.
 
 Source of truth for the layout: the **Project structure** section of `README.md`, plus
-`shared/README.md` and `features/README.md`. If a rule here contradicts those, the READMEs win —
+`web/shared/README.md` and `web/features/README.md`. If a rule here contradicts those, the READMEs win —
 say so in the report instead of silently following this file.
 
 ## Scope
@@ -52,7 +52,7 @@ npm run build
 
 The architecture check covers Firebase client imports. Review shared UI dependencies
 separately. Translation hooks are used throughout shared UI, and EventProvider uses
-React in shared/lib. Check page components for feature-specific logic while allowing
+React in web/shared/lib. Check page components for feature-specific logic while allowing
 layouts to compose providers and API handlers to call server services.
 
 ---
@@ -66,7 +66,7 @@ Mechanical checks cannot answer this. For every **added or moved** component in 
 2. **Does it know the shape of our data?** Touching `word` / `meaningVi` / `questions` / `tokens` /
    `hasKey` / `slug` counts as domain knowledge → **feature**.
    *Precedent: `AccountMenu` and `CopyUnknown` look like organisms and are not — they live in
-   `features/auth` and `features/vocabulary` for exactly this reason.*
+   `web/features/auth` and `web/features/vocabulary` for exactly this reason.*
 3. **Otherwise it is presentation.** Pick the atomic level by what it composes, not by how big it is:
 
    | Level | Composed of | Test |
@@ -101,9 +101,9 @@ should move to**. A finding that cannot name a destination is not a finding.
 
 ```
 BLOCKING   shared/ui/molecules/WordCard.js:8 — imports useProgress.
-           Move to features/vocabulary/WordCard.js. shared/ui may not read domain state.
+           Move to features/vocabulary/WordCard.js. web/shared/ui may not read domain state.
 
-WORTH FIXING  features/lesson/api.js:41 — also formats the day title for display.
+WORTH FIXING  web/features/lesson/api.js:41 — also formats the day title for display.
            Formatting belongs to the screen or to stats.js; api.js should only fetch.
 
 NIT        shared/ui/atoms/Chip.js:1 — 'use client' with no hook or browser API. Drop it.

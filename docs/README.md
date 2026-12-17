@@ -8,16 +8,16 @@ Production site: https://road-to-toiec-900.meanhoang.io.vn/ (the browser extensi
 | Task | Read first | Focused check |
 | --- | --- | --- |
 | Build or change UI | [UI kit](ui-kit.md) | `npm run test:ui-kit`, view `/kit` at 390px and 1280px |
-| Change a screen, add a route | [Feature ownership](../features/README.md), [shared UI](../shared/README.md), [layout](../app/%28site%29/layout.js) | `npm run test:architecture`, open the route on a wide and a narrow screen |
-| Add UI text | [Translate function](../features/language/translate.js), [messages](../features/language/messages.json) | `npm run test:i18n -- --code-only` checks static strings and placeholders |
-| Change progress or sign-in | [Sync flow](data-model.md), [provider](../features/progress/ProgressProvider.js), [engine](../features/progress/engine.js) | `npm run test:merge`, `npm run test:progress-shape`, `npm run test:progress-engine` |
-| Change score and profile | [Score formula](../packages/shared/score.js), [profile service](../services/customerService.js), [access rules](../firestore.rules) | `npm run test:score`, check as a guest and while switching accounts |
-| Change word lookup and saved words | [Lookup rules](../packages/shared/words.js), [lookup service](../services/wordLookupService.js), [API route](../app/api/words/lookup/route.js), [save route](../app/api/words/save/route.js), [save service](../services/savedWordService.js), [extension keys](../services/extensionKeyService.js), [caller and lookup limit](../services/wordCallerService.js), [in-app guide](../features/extension/ExtensionGuideScreen.js), [browser extension](../extension/README.md) | `node scripts/test-words.mjs` |
-| Change games or dictation | [Practice rules](../features/game/practice.js), [dictation grading](../features/listening/dictation.js) | `npm run test:blocks`, `npm run test:blast-motion`, `npm run test:dictation`. `npm run test:practice` needs Day 10 data |
-| Change lesson loading or Phases | [Lesson API](../features/lesson/api.js), [Firestore queries](../services/contentService.js), [Phases](../features/lesson/phases.js) | `npm run test:content-library` checks the source, `npm run test:lesson-phases` checks the built views |
-| Change the exam | [Paper assembly](../features/exam/buildExam.js), [rules](../features/exam/rules.js) | `npm run test:exam` needs the private papers. Try one Part, submit and review |
+| Change a screen, add a route | [Feature ownership](../web/features/README.md), [shared UI](../web/shared/README.md), [layout](../web/app/%28site%29/layout.js) | `npm run test:architecture`, open the route on a wide and a narrow screen |
+| Add UI text | [Translate function](../web/features/language/translate.js), [messages](../web/features/language/messages.json) | `npm run test:i18n -- --code-only` checks static strings and placeholders |
+| Change progress or sign-in | [Sync flow](data-model.md), [provider](../web/features/progress/ProgressProvider.js), [engine](../web/features/progress/engine.js) | `npm run test:merge`, `npm run test:progress-shape`, `npm run test:progress-engine` |
+| Change score and profile | [Score formula](../packages/shared/score.js), [profile service](../web/services/customerService.js), [access rules](../firestore.rules) | `npm run test:score`, check as a guest and while switching accounts |
+| Change word lookup and saved words | [Lookup rules](../packages/shared/words.js), [lookup service](../web/services/wordLookupService.js), [API route](../web/app/api/words/lookup/route.js), [save route](../web/app/api/words/save/route.js), [save service](../web/services/savedWordService.js), [extension keys](../web/services/extensionKeyService.js), [caller and lookup limit](../web/services/wordCallerService.js), [in-app guide](../web/features/extension/ExtensionGuideScreen.js), [browser extension](../extension/README.md) | `node scripts/test-words.mjs` |
+| Change games or dictation | [Practice rules](../web/features/game/practice.js), [dictation grading](../web/features/listening/dictation.js) | `npm run test:blocks`, `npm run test:blast-motion`, `npm run test:dictation`. `npm run test:practice` needs Day 10 data |
+| Change lesson loading or Phases | [Lesson API](../web/features/lesson/api.js), [Firestore queries](../web/services/contentService.js), [Phases](../web/features/lesson/phases.js) | `npm run test:content-library` checks the source, `npm run test:lesson-phases` checks the built views |
+| Change the exam | [Paper assembly](../web/features/exam/buildExam.js), [rules](../web/features/exam/rules.js) | `npm run test:exam` needs the private papers. Try one Part, submit and review |
 | Change the API server | [API guide](api-server.md), [public contract](../server/openapi.public.yaml), [app contract](../server/openapi.app.yaml), [app setup](../server/src/buildApp.js) | `npm run test:server` (routes, contracts, layer rules). Start it with `npm run dev:api` |
-| Change site-wide events | [Theme service](../services/themeService.js), [event list](../shared/lib/event.js) | `npm run test:dev-zone` |
+| Change site-wide events | [Theme service](../web/services/themeService.js), [event list](../web/shared/lib/event.js) | `npm run test:dev-zone` |
 
 ## Choosing a test suite
 
@@ -36,11 +36,11 @@ Register a new test in the [runner](../scripts/check.mjs) according to the data 
 | Home page is empty | Check the Firebase web config and whether the `days` collection can be read. The local JSON files only feed the lesson scripts. |
 | Two cards with the same day number | Compare `slug` and `no` in the manifests. If the library test passes, also check the published `days/{slug}` documents. Local tests only see local data. |
 | JSON edits disappeared | Check that the edit was made in `content/library/` or `content/days/` before running the builder again. See the [audio steps](publishing.md) if you just generated voices. |
-| Progress differs between devices | Follow one ID from the [local store](../features/progress/localStore.js) through the [document shape](../packages/shared/progress/shape.js) to [sync](../services/progressService.js). Compare UID, edit time, cursor and pending writes. |
+| Progress differs between devices | Follow one ID from the [local store](../web/features/progress/localStore.js) through the [document shape](../packages/shared/progress/shape.js) to [sync](../web/services/progressService.js). Compare UID, edit time, cursor and pending writes. |
 
 ## Documents by purpose
 
 - The [API guide](api-server.md) describes the server, its two groups of routes and what is not switched over yet.
 - The [data model](data-model.md) and [Firestore diagram](db-design.html) describe documents, access and merge rules. The diagram does not include saved words (`progress/{uid}/words`).
 - [Import and publishing](publishing.md) describes the steps that change data. See also the skills for [importing a session](../.claude/skills/toeic-import/SKILL.md) and [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).
-- [Study workspace](design/study-workspace.html) and [vocabulary arcade](design/vocabulary-arcade.html) are design prototypes. Compare them with the screens in `features/` before changing the live UI.
+- [Study workspace](design/study-workspace.html) and [vocabulary arcade](design/vocabulary-arcade.html) are design prototypes. Compare them with the screens in `web/features/` before changing the live UI.

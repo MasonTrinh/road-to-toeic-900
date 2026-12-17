@@ -23,7 +23,7 @@ const PDF_PATH = '.cache/ets-full-1.pdf';
 const FORM_ID = 'ets-full-1';
 const PAPER_NO = 1; // "Test 1". Later papers take the next number; old ones are not renumbered.
 const OUT_FILE = `content/exam/${FORM_ID}.json`;
-const ASSET_DIR = `public/assets/exam/${FORM_ID}`;
+const ASSET_DIR = `web/public/assets/exam/${FORM_ID}`;
 const ASSET_URL = `/assets/exam/${FORM_ID}`;
 
 // PDF pages of each section (1-based).

@@ -47,7 +47,7 @@ export async function adminDb() {
 async function serviceAccount() {
   const { FIREBASE_CLIENT_EMAIL: clientEmail, FIREBASE_PRIVATE_KEY: privateKey, NEXT_PUBLIC_FIREBASE_PROJECT_ID: projectId } = process.env;
   if (clientEmail && privateKey) return { projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') }; // env files hold the key's line breaks as \n
-  const file = await readFile(path.join(process.cwd(), '.cache', 'firebase-admin.json'), 'utf8').catch(() => '');
+  const file = await readFile(/* Next runs in web/; .cache is at the repo root */ path.join(process.cwd(), '..', '.cache', 'firebase-admin.json'), 'utf8').catch(() => '');
   if (!file) throw Object.assign(new Error('Missing FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY'), { status: 500 });
   return JSON.parse(file);
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lessonPhases, phaseOf } from '../features/lesson/phases.js';
-import { hasPhoto } from '../features/listening/rules.js';
+import { lessonPhases, phaseOf } from '../web/features/lesson/phases.js';
+import { hasPhoto } from '../web/features/listening/rules.js';
 import { mediaChecker } from './lib/media.mjs';
 
 const hasMedia = await mediaChecker();

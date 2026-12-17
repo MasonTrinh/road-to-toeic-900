@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { phaseOf } from '../../features/lesson/phases.js';
+import { phaseOf } from '../../web/features/lesson/phases.js';
 
 /** → Map<phase, word[]> for the lessons in `slugs`. Each word also gets `day` (its lesson slug). */
 export async function buildVocabularyIndex(root, slugs) {

@@ -66,7 +66,7 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 ## What is not switched over
 
 1. The web still reads content and syncs progress straight from Firestore, and still writes its own score.
-2. The extension still calls the Next routes `app/api/words/*` and `app/api/extension-key`.
+2. The extension still calls the Next routes `web/app/api/words/*` and `web/app/api/extension-key`.
 3. `firestore.rules` are unchanged. Client score writes stay allowed until the web uses `POST /app/v1/leaderboard/me`.
 4. The server is deployed on its own Vercel project; nothing calls it yet.
 

@@ -12,7 +12,7 @@ export const MEDIA_REPO = 'mhoang0000/toeic900-assets';
 // Same value as shared/lib/media.js (the app side).
 export const MEDIA_BASE = `https://huggingface.co/datasets/${MEDIA_REPO}/resolve/main/`;
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
-export const LOCAL_MEDIA_DIR = path.join(ROOT, 'public', 'assets');
+export const LOCAL_MEDIA_DIR = path.join(ROOT, 'web', 'public', 'assets');
 const MANIFEST_CACHE = path.join(ROOT, '.cache', 'media-manifest.json');
 const MANIFEST_MAX_AGE_MS = 10 * 60 * 1000;
 const DOWNLOAD_DIR = path.join(ROOT, '.cache', 'media');

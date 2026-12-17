@@ -35,7 +35,7 @@ removing a slug from `content/days.json` can still leave a duplicate card on the
 
 ### Listening groups and shared documents
 
-In Parts 3-4, `features/questions/groups.js` groups consecutive questions of a set that share Part, `groupId` and a non-empty audio URL. Older sets may leave `groupId` empty. The exam room uses the set ID as the boundary. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
+In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of a set that share Part, `groupId` and a non-empty audio URL. Older sets may leave `groupId` empty. The exam room uses the set ID as the boundary. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
 
 - The exam's `question.image` or `set.graphic` is shown once for the whole talk. A `graphicTable` can be added next to the image once its cells have been checked against the original. Diagrams and charts stay as images that can be enlarged.
 - Parts 6-7 group adjacent questions of the same set and the same `passage`. A different document starts a new group. Parts 1, 2, 5 and text-input exercises show one question at a time. The exam room still records one choice per position on the answer sheet.
@@ -52,7 +52,7 @@ progress/{uid}/dictation/{id}       { lines, updatedAt, syncedAt }
 progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 ```
 
-- `words` holds only the CONTENT of words the learner saved (id `my-<word>`, `context` is the sentence at lookup time, deleting writes `deleted: true`). Known / starred state of such a word lives in `vocabulary/{wordId}` like any other word. It does not count toward the leaderboard score. Lookup goes through `app/api/words/lookup` (requires sign-in and `GEMINI_API_KEY`). `app/api/words/save` writes the doc for the browser extension; a word already saved is answered without calling Gemini. The caller is the app's signed-in user (ID token, written over Firestore REST) or the extension with a personal key (`X-Extension-Key`, written with the Admin SDK for that uid only). Keys live in `extensionKeys/{uid}` = `{ key, createdAt }`, which browsers cannot read (rules) and only server code touches; Settings shows the key and can replace it. Production needs `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (from the Firebase service account; line breaks written as `\n`); locally `.cache/firebase-admin.json` is the fallback. Lookups without a key are allowed but limited per address (`LOOKUPS_PER_MINUTE` in `services/wordCallerService.js`).
+- `words` holds only the CONTENT of words the learner saved (id `my-<word>`, `context` is the sentence at lookup time, deleting writes `deleted: true`). Known / starred state of such a word lives in `vocabulary/{wordId}` like any other word. It does not count toward the leaderboard score. Lookup goes through `web/app/api/words/lookup` (requires sign-in and `GEMINI_API_KEY`). `web/app/api/words/save` writes the doc for the browser extension; a word already saved is answered without calling Gemini. The caller is the app's signed-in user (ID token, written over Firestore REST) or the extension with a personal key (`X-Extension-Key`, written with the Admin SDK for that uid only). Keys live in `extensionKeys/{uid}` = `{ key, createdAt }`, which browsers cannot read (rules) and only server code touches; Settings shows the key and can replace it. Production needs `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (from the Firebase service account; line breaks written as `\n`); locally `.cache/firebase-admin.json` is the fallback. Lookups without a key are allowed but limited per address (`LOOKUPS_PER_MINUTE` in `web/services/wordCallerService.js`).
 - **There is no `day` field**: moving an item to another session loses nobody's progress.
 - `updatedAt` = device time (decides who wins a merge). `syncedAt` = server time (so other devices pull only what is new: `where syncedAt > cursor`).
 - Nothing is deleted: unstarring writes `star:false`, relearning writes `status:null` (a tombstone) so old copies do not come back.
@@ -61,7 +61,7 @@ progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 ### Merge rules (packages/shared/progress/merge.js)
 Per **entry**: the entry with the newer `at` wins; on a tie the JSON is compared (symmetric, swapping sides gives the same result). Exception: `listen.correct` is sticky (once correct, stays correct) and `tries` takes the max.
 
-### Sync (features/progress/engine.js + ProgressProvider.js)
+### Sync (web/features/progress/engine.js + ProgressProvider.js)
 1. `localStorage` is what the UI renders from: written immediately, works offline.
 2. On sign-in: pull documents newer than the cursor (first time: everything), merge, push the entries this device has newer or the cloud lacks.
 3. While signed in, the app collects changes for 1.2 seconds, then writes them in batches of up to 400 documents. If a write fails, the entries stay pending.

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { lookupText, sentenceAround, wordId } from '../packages/shared/words.js';
 import { allKeys, docsFor, stateFromDocs } from '../packages/shared/progress/shape.js';
-import { setEntry } from '../features/progress/engine.js';
+import { setEntry } from '../web/features/progress/engine.js';
 import { EMPTY, mergeDay } from '../packages/shared/progress/merge.js';
 import { scoreOfProgress } from '../packages/shared/score.js';
 
@@ -37,7 +37,7 @@ assert.equal(scoreOfProgress(s), 0, 'từ tự lưu không tính điểm');
 console.log('✓ từ tự lưu: chọn chữ, id, câu ngữ cảnh, đồng bộ, không tính điểm');
 
 // Saving through the API: the REST field encoding the extension route writes.
-import { toFields } from '../services/savedWordService.js';
+import { toFields } from '../web/services/savedWordService.js';
 assert.deepEqual(
   toFields({ word: 'reluctant', deleted: false, ipa: { uk: '/a/' }, voice: {} }),
   { word: { stringValue: 'reluctant' }, deleted: { booleanValue: false }, ipa: { mapValue: { fields: { uk: { stringValue: '/a/' } } } }, voice: { mapValue: { fields: {} } } },
@@ -59,7 +59,7 @@ assert.equal(extensionPattern, appPattern, 'extension/content.js WORD_PATTERN l�
 
 // The extension's stylesheet copies design tokens from the app: every value must still equal tokens.css.
 const declarations = (file) => [...readFileSync(file, 'utf8').matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]);
-const appTokens = declarations('styles/tokens.css');
+const appTokens = declarations('web/styles/tokens.css');
 for (const [name, value] of declarations('extension/ui.css')) {
   if (!name.startsWith('--') || /^--(?:ring)$/.test(name)) continue;
   assert.ok(appTokens.some(([n, v]) => n === name && v === value), `extension/ui.css ${name}: ${value} không khớp styles/tokens.css`);
@@ -75,14 +75,14 @@ for (const origin of manifest.host_permissions) {
 assert.ok(!manifest.permissions.includes('identity'), 'extension không còn đăng nhập Google, bỏ quyền identity');
 
 // Personal keys: random, shaped like the pattern the server accepts, never the same twice.
-import { isExtensionKey, newExtensionKey } from '../services/extensionKeyService.js';
+import { isExtensionKey, newExtensionKey } from '../web/services/extensionKeyService.js';
 const keyA = newExtensionKey();
 assert.ok(isExtensionKey(keyA), 'khoá mới đúng dạng');
 assert.notEqual(keyA, newExtensionKey());
 assert.ok(!isExtensionKey('rt_short') && !isExtensionKey(null) && !isExtensionKey(`x${keyA}`), 'khoá sai dạng bị từ chối');
 
 // Lookup limit for callers without a sign-in: LOOKUPS_PER_MINUTE per address or key owner, a new minute resets, app users are not limited.
-import { LOOKUPS_PER_MINUTE, allowLookup } from '../services/wordCallerService.js';
+import { LOOKUPS_PER_MINUTE, allowLookup } from '../web/services/wordCallerService.js';
 const fromAddress = (address) => ({ headers: { get: (name) => (name === 'x-forwarded-for' ? address : null) } });
 const anonymousCaller = { uid: null };
 const start = 1_000_000;

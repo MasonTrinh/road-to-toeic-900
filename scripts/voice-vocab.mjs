@@ -80,7 +80,7 @@ async function lamMotBuoi(slug) {
   }
 
   const data = await readJson(file);
-  const thuMuc = path.join(ROOT, 'public', 'assets', slug, 'voice');
+  const thuMuc = path.join(ROOT, 'web', 'public', 'assets', slug, 'voice');
   await mkdir(thuMuc, { recursive: true });
 
   let moi = 0;

@@ -148,7 +148,7 @@ async function main() {
     (await guessSlug(files)) ??
     `day-${new Date().toISOString().slice(0, 10)}`;
 
-  const assetDir = path.join(ROOT, 'public', 'assets', daySlug);
+  const assetDir = path.join(ROOT, 'web', 'public', 'assets', daySlug);
   const imgDir = path.join(assetDir, 'images');
   const audioDir = path.join(assetDir, 'audio');
   const cacheDir = path.join(ROOT, '.cache', daySlug);

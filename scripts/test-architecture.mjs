@@ -12,9 +12,8 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
 });
 
 const problems = [];
-for (const dir of ['app', 'features', 'shared', 'lib']) {
-  let files = [];
-  try { files = walk(path.join(ROOT, dir)); } catch { continue; }
+for (const dir of ['web/app', 'web/features', 'web/shared']) {
+  const files = walk(path.join(ROOT, dir)); // a missing folder must fail, not pass silently
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     const rel = path.relative(ROOT, file).split(path.sep).join('/');

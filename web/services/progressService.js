@@ -7,7 +7,7 @@
 import { Timestamp, collection, doc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { paths } from './paths';
-import { COLLECTIONS, docsFor, stateFromDocs } from '@/packages/shared/progress/shape';
+import { COLLECTIONS, docsFor, stateFromDocs } from '@road-to-toeic/shared/progress/shape.js';
 
 const BATCH = 400; // Firestore caps a batch at 500 operations
 const PATH_OF = {

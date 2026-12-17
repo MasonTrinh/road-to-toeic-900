@@ -28,7 +28,7 @@ const run = promisify(execFile);
 const FORM_ID = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'ets-full-1';
 const FORCE = process.argv.includes('--force');
 const FORM_FILE = `content/exam/${FORM_ID}.json`;
-const AUDIO_DIR = `public/assets/exam/${FORM_ID}/audio`;
+const AUDIO_DIR = `web/public/assets/exam/${FORM_ID}/audio`;
 const AUDIO_URL = `/assets/exam/${FORM_ID}/audio`;
 const TMP_DIR = `.cache/voice-${FORM_ID}`;
 

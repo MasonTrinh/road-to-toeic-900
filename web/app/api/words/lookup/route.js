@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { MAX_SENTENCE, lookupText } from '@/packages/shared/words';
+import { MAX_SENTENCE, lookupText } from '@road-to-toeic/shared/words.js';
 import { lookupWord } from '@/services/wordLookupService';
 import { allowLookup, identifyCaller } from '@/services/wordCallerService';
 

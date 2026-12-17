@@ -8,7 +8,7 @@
 // The OWNER (uid) is recorded too. Without it two Google accounts sharing one
 // browser would swallow each other's progress.
 
-import { EMPTY, mergeDay } from '@/packages/shared/progress/merge';
+import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
 import { EMPTY_META } from './engine';
 
 export const KEY = 'toeic900:progress';
