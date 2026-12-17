@@ -35,3 +35,10 @@ assert.equal(gone.data.deleted, true);
 assert.equal(stateFromDocs({ words: [{ id: gone.id, ...gone.data }] }).word['my-reluctant'], null, 'đọc lại bia mộ');
 assert.equal(scoreOfProgress(s), 0, 'từ tự lưu không tính điểm');
 console.log('✓ từ tự lưu: chọn chữ, id, câu ngữ cảnh, đồng bộ, không tính điểm');
+
+// Saving through the API: the REST field encoding the extension route writes.
+import { toFields } from '../services/savedWordService.js';
+assert.deepEqual(
+  toFields({ word: 'reluctant', deleted: false, ipa: { uk: '/a/' }, voice: {} }),
+  { word: { stringValue: 'reluctant' }, deleted: { booleanValue: false }, ipa: { mapValue: { fields: { uk: { stringValue: '/a/' } } } }, voice: { mapValue: { fields: {} } } },
+);

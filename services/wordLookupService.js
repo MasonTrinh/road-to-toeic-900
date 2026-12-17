@@ -12,8 +12,13 @@ export class LookupError extends Error {
   }
 }
 
-/** Caller's email, or null. Asks Firebase directly, so no service account is needed. */
+/** Caller's email, or null. */
 export async function signedInEmail(idToken) {
+  return (await signedInUser(idToken))?.email || null;
+}
+
+/** Caller's `{ uid, email }`, or null. Asks Firebase directly, so no service account is needed. */
+export async function signedInUser(idToken) {
   if (!idToken) return null;
   const key = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${key}`, {
@@ -24,7 +29,8 @@ export async function signedInEmail(idToken) {
   });
   if (res.status === 400) return null; // invalid or expired token
   if (!res.ok) throw new LookupError(502, `identitytoolkit ${res.status}`);
-  return (await res.json()).users?.[0]?.email || null;
+  const user = (await res.json()).users?.[0];
+  return user?.email ? { uid: user.localId, email: user.email } : null;
 }
 
 export async function lookupWord(text, sentence) {
