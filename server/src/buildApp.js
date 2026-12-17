@@ -1,4 +1,4 @@
-// Builds the API: middleware first, then the routes of each group.
+// Sets up the API: middleware first, then the routes of each group.
 // `deps` lets tests swap Firestore, Firebase Auth and Gemini for fakes; production uses the real ones.
 
 import Fastify from 'fastify';
@@ -15,15 +15,24 @@ import { publicWordRoutes } from './routes/public/words.routes.js';
 import { cors } from './middleware/cors.js';
 import { realDeps } from './deps.js';
 
-// `onRoute` lets the contract test list every route the server serves.
+// Options of the Fastify instance. src/server.js creates the instance itself (Vercel requires the entry
+// file to import fastify), tests create it through buildApp(); both use these.
+export const FASTIFY_OPTIONS = {
+  bodyLimit: 1024 * 1024,
+  trustProxy: true,
+  // Refuse unknown fields with 400 instead of silently dropping them (Fastify's default).
+  ajv: { customOptions: { removeAdditional: false } },
+};
+
+/** A ready-to-use app for tests. `onRoute` lets the contract test list every route the server serves. */
 export async function buildApp({ deps = realDeps(), logger = true, onRoute = null } = {}) {
-  const app = Fastify({
-    logger,
-    bodyLimit: 1024 * 1024,
-    trustProxy: true,
-    // Refuse unknown fields with 400 instead of silently dropping them (Fastify's default).
-    ajv: { customOptions: { removeAdditional: false } },
-  });
+  const app = Fastify({ ...FASTIFY_OPTIONS, logger });
+  await setupApp(app, { deps, onRoute });
+  return app;
+}
+
+/** Adds the middleware and the routes of each group to a Fastify instance. */
+export async function setupApp(app, { deps = realDeps(), onRoute = null } = {}) {
   app.decorate('deps', deps);
   if (onRoute) app.addHook('onRoute', onRoute);
 
@@ -42,6 +51,5 @@ export async function buildApp({ deps = realDeps(), logger = true, onRoute = nul
   await app.register(appMeRoutes, { prefix: '/app/v1' });
   await app.register(appProgressRoutes, { prefix: '/app/v1' });
   await app.register(appLeaderboardRoutes, { prefix: '/app/v1' });
-
   return app;
 }
