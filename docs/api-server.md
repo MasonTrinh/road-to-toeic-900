@@ -2,7 +2,7 @@
 
 A separate Node.js server (Fastify, plain JavaScript) in [`server/`](../server/src/buildApp.js), hosted as its own Vercel project.
 It is built so the web app, the browser extension and later apps share one API.
-Today nothing in production calls it yet: see [What is not switched over](#what-is-not-switched-over).
+The web app gets all its data from it: see [What is switched over](#what-is-switched-over).
 
 ## Two groups of routes
 
@@ -63,13 +63,13 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 - `CONTENT_MAX_AGE_SECONDS = 60` in [content.rules.js](../server/src/rules/content.rules.js): browser cache and server memory for content.
 - Rate-limit counts and the content cache live in one server instance's memory.
 
-## What is not switched over
+## What is switched over
 
-1. The web still reads content and syncs progress straight from Firestore, and still writes its own score.
-2. The extension still calls the Next routes `web/app/api/words/*` and `web/app/api/extension-key`.
-3. `firestore.rules` are unchanged. Client score writes stay allowed until the web uses `POST /app/v1/leaderboard/me`.
-4. The server is deployed on its own Vercel project; nothing calls it yet.
+1. The web app reads and writes all data through `/app/v1` ([apiClient.js](../web/services/apiClient.js)).
+   It keeps the `firebase` library for Google sign-in only; `npm run test:architecture` fails on any
+   `firebase/firestore` import in `web/`. The web needs `NEXT_PUBLIC_API_URL`.
+2. Not yet: the extension still calls the Next routes `web/app/api/words/*` and `web/app/api/extension-key`,
+   and `firestore.rules` still allow browser reads and writes. Next: point the extension at `/public/v1`,
+   then close browser access in `firestore.rules`, then remove the old Next routes.
 
-Order for switching: deploy the server, point the extension and the web at it one area at a time
-(words, keys, content, profile, leaderboard, progress last), then tighten `firestore.rules`, then remove the old Next routes.
-Tightening the rules first would cut the current web off.
+`npm run dev` starts both (web on 3000, API on 8080); `npm run dev:web` and `npm run dev:api` start one.

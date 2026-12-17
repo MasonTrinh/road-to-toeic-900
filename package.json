@@ -9,7 +9,7 @@
     "packages/shared"
   ],
   "scripts": {
-    "dev": "npm run dev -w web",
+    "dev": "node scripts/dev.mjs",
     "build": "npm run build -w web",
     "dev:api": "npm run dev -w server",
     "test": "node scripts/check.mjs",
@@ -45,7 +45,8 @@
     "push-assets": "node scripts/push-assets.mjs",
     "test:practice": "node scripts/test-practice.mjs",
     "test:blocks": "node scripts/test-block-puzzle.mjs",
-    "test:blast-motion": "node scripts/test-blast-motion.mjs"
+    "test:blast-motion": "node scripts/test-blast-motion.mjs",
+    "dev:web": "npm run dev -w web"
   },
   "dependencies": {
     "@road-to-toeic/shared": "*",
