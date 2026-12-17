@@ -5,6 +5,8 @@ import Fastify from 'fastify';
 import compress from '@fastify/compress';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { healthRoutes } from './routes/health.routes.js';
+import { appKeyRoutes } from './routes/app/keys.routes.js';
+import { cors } from './middleware/cors.js';
 import { realDeps } from './deps.js';
 
 export async function buildApp({ deps = realDeps(), logger = true } = {}) {
@@ -12,12 +14,14 @@ export async function buildApp({ deps = realDeps(), logger = true } = {}) {
   app.decorate('deps', deps);
 
   // Step 1: middleware shared by every route.
+  app.addHook('onRequest', cors);
   await app.register(compress, { threshold: 1024 });
   app.setErrorHandler(errorHandler);
   app.setNotFoundHandler(notFoundHandler);
 
   // Step 2: routes.
   await app.register(healthRoutes);
+  await app.register(appKeyRoutes, { prefix: '/app/v1' });
 
   return app;
 }
