@@ -1,8 +1,9 @@
 // Firebase Admin: Firestore with full access, and checking sign-in tokens.
-// Credential: FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY, else the local .cache/firebase-admin.json.
+// Credential: FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY, else the local .cache/firebase-admin.json,
+// else the machine's own identity (on Cloud Run: the service's service account, so no private key is stored).
 
 import { readFileSync, existsSync } from 'node:fs';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { config } from '../config.js';
@@ -23,11 +24,11 @@ export async function verifyIdToken(idToken) {
 }
 
 function adminApp() {
-  return getApps()[0] || initializeApp({ credential: cert(serviceAccount()), projectId: config.projectId || undefined });
+  return getApps()[0] || initializeApp({ credential: credential(), projectId: config.projectId || undefined });
 }
 
-function serviceAccount() {
-  if (config.clientEmail && config.privateKey) return { projectId: config.projectId, clientEmail: config.clientEmail, privateKey: config.privateKey };
-  if (existsSync(config.adminKeyFile)) return JSON.parse(readFileSync(config.adminKeyFile, 'utf8'));
-  throw Object.assign(new Error('Missing FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY'), { status: 500 });
+function credential() {
+  if (config.clientEmail && config.privateKey) return cert({ projectId: config.projectId, clientEmail: config.clientEmail, privateKey: config.privateKey });
+  if (existsSync(config.adminKeyFile)) return cert(JSON.parse(readFileSync(config.adminKeyFile, 'utf8')));
+  return applicationDefault();
 }

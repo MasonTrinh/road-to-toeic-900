@@ -42,8 +42,10 @@ Rules needed by both the web and the server live in [`packages/shared/`](../pack
 1. Once: `npm ci --prefix server`.
 2. `npm run dev:api` starts it on port 8080 (`PORT` changes it). Locally it reads the repo's `.env.local`
    and falls back to `.cache/firebase-admin.json` for the Admin credential.
-3. Environment: `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_PROJECT_ID` (or
-   `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `GEMINI_API_KEY`, and `APP_ORIGINS` (web origins allowed by CORS).
+3. Environment: `FIREBASE_PROJECT_ID` (or `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `GEMINI_API_KEY`, and
+   `APP_ORIGINS` (web origins allowed by CORS). Admin credential: `FIREBASE_CLIENT_EMAIL` +
+   `FIREBASE_PRIVATE_KEY`, else `.cache/firebase-admin.json`, else the machine's own identity. On Cloud Run
+   set neither: the service account of the service is used, so no private key is stored there.
 
 The image is built from the repo root: `docker build -f server/Dockerfile -t road-to-toeic-api .`
 Only `server/` and `packages/shared/` go into it (see `.dockerignore`).
