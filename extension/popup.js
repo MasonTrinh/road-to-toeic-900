@@ -1,19 +1,36 @@
-// Toolbar popup: shows who is signed in, and signs in or out. Copy follows the app (messages.json).
-const who = document.getElementById('who');
+// Toolbar popup: add or remove the personal key. Copy follows the app (messages.json).
+const status = document.getElementById('status');
+const keyInput = document.getElementById('key');
 const action = document.getElementById('action');
+const guide = document.getElementById('guide');
 
 show();
 
 async function show() {
-  const answer = await chrome.runtime.sendMessage({ type: 'status' });
-  const { signedIn, email } = answer.data;
-  who.textContent = signedIn ? `Signed in as ${email}` : 'Sign in with Google to look up and save words.';
-  action.textContent = signedIn ? 'Sign out' : 'Sign in with Google';
-  action.className = signedIn ? 'btn' : 'btn btn-primary'; // the only primary button, and only when signed out
+  const { data } = await chrome.runtime.sendMessage({ type: 'status' });
+  guide.href = `${data.appUrl}/extension`;
+  guide.hidden = data.hasKey;
+  keyInput.hidden = data.hasKey;
+  keyInput.value = '';
   action.hidden = false;
+  if (data.hasKey) {
+    status.textContent = 'Key added. Select a word on any page, then press Save.';
+    action.textContent = 'Remove key';
+    action.className = 'btn';
+    action.onclick = async () => {
+      await chrome.runtime.sendMessage({ type: 'remove-key' });
+      show();
+    };
+    return;
+  }
+  status.textContent = 'You can look words up now. Add your key to save them.';
+  action.textContent = 'Save key';
+  action.className = 'btn btn-primary'; // the only primary button, and only when there is no key yet
   action.onclick = async () => {
-    const done = await chrome.runtime.sendMessage({ type: signedIn ? 'logout' : 'login' });
-    if (!done.ok) who.textContent = done.error;
-    else show();
+    action.disabled = true;
+    const done = await chrome.runtime.sendMessage({ type: 'set-key', key: keyInput.value });
+    action.disabled = false;
+    if (done.ok) show();
+    else status.textContent = done.error;
   };
 }

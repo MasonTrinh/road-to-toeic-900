@@ -1,5 +1,5 @@
 // Runs on every page. Select 1-4 English words: a card (same look and copy as the app's word card,
-// see ui.css) shows the meaning and a Save button. The card lives in a shadow root so the page's CSS
+// see ui.css) shows the meaning, and a Save button when the learner has added their key. The card lives in a shadow root so the page's CSS
 // cannot touch it, and every string goes in through textContent, never innerHTML.
 
 // Same rule as lookupText() in features/words/words.js (scripts/test-words.mjs checks they agree).
@@ -10,7 +10,7 @@ const BLOCK_TAGS = /^(P|LI|TD|TH|DIV|ARTICLE|SECTION|H[1-6]|BLOCKQUOTE|DD|DT|FIG
 const lookups = new Map(); // `${text}|${sentence}` → entry, so selecting the same word twice asks once
 let host = null;
 let card = null;
-let current = null; // { text, sentence, entry, savedId, justSaved, selectionNumber }
+let current = null; // { text, sentence, entry, noKey, savedId, justSaved, selectionNumber }
 let selectionCounter = 0;
 let selectTimer = 0;
 let anchorRect = null; // where the selection is, so the card can move when its height changes
@@ -82,10 +82,10 @@ async function showCard(text, sentence, rect) {
 
   const [looked, checked] = await Promise.all([lookup(text, sentence), send({ type: 'check', text })]);
   if (selectionNumber !== current?.selectionNumber) return; // another selection took over
-  if (looked.needLogin || checked.needLogin) return renderLogin(rect);
   if (!looked.ok) return renderError(looked.error, () => showCard(text, sentence, rect));
 
   current.entry = looked.data;
+  current.noKey = checked.needKey === true || (checked.ok && checked.data.noKey === true); // no key, or one the app rejects: look up only
   current.savedId = checked.ok && checked.data.already ? checked.data.id : '';
   renderEntry();
 }
@@ -103,7 +103,9 @@ function renderEntry() {
   const ipa = [entry.ipa?.uk && `UK ${entry.ipa.uk}`, entry.ipa?.us && `US ${entry.ipa.us}`].filter(Boolean).join('   ');
   const actions = savedId
     ? [el('span', { class: 'word-saved' }, justSaved ? 'Saved to My words.' : 'Already in My words.'), justSaved && el('button', { class: 'btn btn-quiet', onclick: undoSave }, 'Undo')]
-    : [el('button', { class: 'btn btn-primary', onclick: saveCurrent }, 'Save')];
+    : current.noKey
+      ? [el('span', { class: 'word-note' }, 'To save words, add your key in the extension (toolbar icon).')]
+      : [el('button', { class: 'btn btn-primary', onclick: saveCurrent }, 'Save')];
   render([
     el('div', { class: 'word-head' }, [el('strong', {}, entry.word), entry.pos && el('span', { class: 'word-pos' }, entry.pos)]),
     ipa && el('div', { class: 'word-ipa' }, ipa),
@@ -119,7 +121,7 @@ async function saveSelection() {
     showCardForSelection(true);
     await waitForEntry();
   }
-  if (current?.entry && !current.savedId) saveCurrent();
+  if (current?.entry && !current.savedId && !current.noKey) saveCurrent();
 }
 
 function waitForEntry() {
@@ -139,7 +141,10 @@ async function saveCurrent() {
   render(loadingRows('Saving'));
   const saved = await send({ type: 'save', text, sentence, entry });
   if (selectionNumber !== current?.selectionNumber) return;
-  if (saved.needLogin) return renderLogin();
+  if (saved.needKey) {
+    current.noKey = true;
+    return renderEntry();
+  }
   if (!saved.ok) return renderError(saved.error, saveCurrent);
 
   current.savedId = saved.data.id;
@@ -154,21 +159,6 @@ async function undoSave() {
   current.savedId = '';
   current.justSaved = false;
   renderEntry();
-}
-
-function renderLogin(rect) {
-  const { text, sentence } = current;
-  render([
-    el('p', {}, 'Sign in with Google to look up and save words.'),
-    el('div', { class: 'word-actions' }, [el('button', {
-      class: 'btn btn-primary',
-      onclick: async () => {
-        const signedIn = await send({ type: 'login' });
-        if (!signedIn.ok) return renderError(signedIn.error, () => renderLogin(rect));
-        showCard(text, sentence, rect || host.getBoundingClientRect());
-      },
-    }, 'Sign in with Google')]),
-  ]);
 }
 
 /** An error says what failed and offers a retry (same pattern as the app's screens). */
