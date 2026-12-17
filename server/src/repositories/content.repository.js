@@ -1,7 +1,7 @@
 // Lesson and test content (written by scripts/push-content.mjs and push-exam.mjs, never by the API).
 // Reads are kept in memory for a short time: every learner reads the same docs.
 
-import { CONTENT_MAX_AGE_SECONDS } from '../middleware/cacheHeaders.js';
+import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
 
 export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now } = {}) {
   const cache = new Map(); // key → { at, value }

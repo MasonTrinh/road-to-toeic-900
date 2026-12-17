@@ -1,0 +1,54 @@
+// Layer rules of the server: routes → controllers → services → repositories / integrations / rules.
+// A lower layer never imports a higher one, and only repositories touch Firestore.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
+
+// Folder → folders it may import from (besides itself, utils and the shared package).
+const ALLOWED = {
+  routes: ['controllers', 'middleware', 'schemas', 'rules'],
+  controllers: ['services', 'rules'],
+  middleware: ['services', 'utils', 'rules'],
+  services: ['services', 'rules'],
+  schemas: ['rules'],
+  repositories: ['rules'],
+  rules: [],
+  integrations: [],
+};
+
+test('each layer imports only the layers below it', () => {
+  const problems = [];
+  for (const file of files(SRC)) {
+    const layer = path.relative(SRC, file).split(path.sep)[0];
+    if (!(layer in ALLOWED)) continue;
+    for (const target of localImports(file)) {
+      const targetLayer = path.relative(SRC, target).split(path.sep)[0];
+      if (targetLayer.startsWith('..') || targetLayer === layer || targetLayer === 'utils' || targetLayer === 'config.js') continue;
+      if (!ALLOWED[layer].includes(targetLayer)) problems.push(`${path.relative(SRC, file)} imports ${path.relative(SRC, target)}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('only repositories and integrations/firebaseAdmin.js import firebase-admin', () => {
+  const offenders = files(SRC)
+    .filter((file) => /from 'firebase-admin/.test(readFileSync(file, 'utf8')))
+    .map((file) => path.relative(SRC, file))
+    .filter((file) => !file.startsWith('repositories') && file !== path.join('integrations', 'firebaseAdmin.js'));
+  assert.deepEqual(offenders, []);
+});
+
+function files(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    return statSync(full).isDirectory() ? files(full) : full.endsWith('.js') ? [full] : [];
+  });
+}
+
+function localImports(file) {
+  return [...readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)'/g)].map(([, spec]) => path.resolve(path.dirname(file), spec));
+}
