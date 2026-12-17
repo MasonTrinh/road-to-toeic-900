@@ -1,8 +1,7 @@
 // Firebase Admin: Firestore with full access, and checking sign-in tokens.
-// Credential: FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY, else the local .cache/firebase-admin.json,
+// Credential: FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY (locally from the repo's .env.local),
 // else the machine's own identity (on a Google Cloud host: its service account).
 
-import { readFileSync, existsSync } from 'node:fs';
 import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -29,6 +28,5 @@ function adminApp() {
 
 function credential() {
   if (config.clientEmail && config.privateKey) return cert({ projectId: config.projectId, clientEmail: config.clientEmail, privateKey: config.privateKey });
-  if (existsSync(config.adminKeyFile)) return cert(JSON.parse(readFileSync(config.adminKeyFile, 'utf8')));
   return applicationDefault();
 }

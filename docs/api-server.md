@@ -40,11 +40,11 @@ Rules needed by both the web and the server live in [`packages/shared/`](../pack
 ## Running it
 
 1. Once: `npm ci --prefix server`.
-2. `npm run dev:api` starts it on port 8080 (`PORT` changes it). Locally it reads the repo's `.env.local`
-   and falls back to `.cache/firebase-admin.json` for the Admin credential.
+2. `npm run dev:api` starts it on port 8080 (`PORT` changes it). Locally it reads the repo's `.env.local`,
+   the same file as the web app.
 3. Environment: `FIREBASE_PROJECT_ID` (or `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `GEMINI_API_KEY`, and
    `APP_ORIGINS` (web origins allowed by CORS). Admin credential: `FIREBASE_CLIENT_EMAIL` +
-   `FIREBASE_PRIVATE_KEY`, else `.cache/firebase-admin.json`, else the machine's own identity (Google Cloud hosts).
+   `FIREBASE_PRIVATE_KEY`, else the machine's own identity (Google Cloud hosts).
 
 ## Hosting on Vercel
 
