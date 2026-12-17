@@ -43,6 +43,27 @@ export async function writeSavedWord(idToken, uid, id, entry, context) {
   return savedWord;
 }
 
+/** "Undo": the same tombstone the app writes when a word is removed (`deleted: true`). The doc must exist. */
+export async function removeSavedWord(idToken, uid, id) {
+  const now = new Date().toISOString();
+  const res = await fetch(`${base()}:commit`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      writes: [{
+        update: { name: `projects/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/databases/(default)/documents/progress/${uid}/words/${id}`, fields: toFields({ deleted: true, updatedAt: now }) },
+        updateMask: { fieldPaths: ['deleted', 'updatedAt'] },
+        currentDocument: { exists: true },
+        updateTransforms: [{ fieldPath: 'syncedAt', setToServerValue: 'REQUEST_TIME' }],
+      }],
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.status === 404 || res.status === 400) throw new SaveError(404, 'Từ này chưa được lưu');
+  if (res.status === 403) throw new SaveError(403, 'Firestore từ chối ghi (rules)');
+  if (!res.ok) throw new SaveError(502, `firestore remove ${res.status}`);
+}
+
 /** Plain object → Firestore REST `fields`. Only the types a word uses. */
 export function toFields(object) {
   return Object.fromEntries(Object.entries(object).map(([key, value]) => [key, toValue(value)]));

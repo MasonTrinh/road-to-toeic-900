@@ -42,3 +42,6 @@ content/
 
 # Importer intermediate files: original Drive links and raw text, not needed by the app
 content/*.raw.json
+
+# Browser extension local settings
+extension/config.js

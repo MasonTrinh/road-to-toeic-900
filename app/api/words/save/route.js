@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import { MAX_SENTENCE, lookupText, wordId } from '@/features/words/words';
+import { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '@/features/words/words';
 import { lookupWord, signedInUser } from '@/services/wordLookupService';
 import { hasSavedWord, writeSavedWord } from '@/services/savedWordService';
 
 export const runtime = 'nodejs';
 
 // Look up AND save one word for the signed-in caller (the browser extension uses this).
-// Body: { text, sentence? }. Answers { saved: true, word } or { saved: false, already: true, id }.
+// Body: { text, sentence?, entry?, checkOnly? }. `entry` = a word already looked up, so Lưu costs no second Gemini call.
+// Answers { saved: true, word }, { saved: false, already: true, id }, or with checkOnly just { already, id }.
 export async function POST(request) {
   const body = await request.json().catch(() => ({}));
   const text = lookupText(body.text);
@@ -19,9 +20,11 @@ export async function POST(request) {
     // Same word saved already: answer before calling Gemini, so a repeat costs no quota.
     const sentence = String(body.sentence || text).slice(0, MAX_SENTENCE);
     const id = wordId(text);
-    if (await hasSavedWord(token, user.uid, id)) return NextResponse.json({ saved: false, already: true, id });
+    const already = await hasSavedWord(token, user.uid, id);
+    if (body.checkOnly) return NextResponse.json({ already, id });
+    if (already) return NextResponse.json({ saved: false, already: true, id });
 
-    const entry = await lookupWord(text, sentence);
+    const entry = cleanEntry(body.entry) || (await lookupWord(text, sentence));
     const finalId = wordId(entry.word);
     // Gemini gives the base form ("reluctantly" → "reluctant"): do not overwrite a word saved under it.
     if (finalId !== id && (await hasSavedWord(token, user.uid, finalId))) return NextResponse.json({ saved: false, already: true, id: finalId });
