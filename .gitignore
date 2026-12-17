@@ -45,3 +45,6 @@ content/*.raw.json
 
 # Browser extension local settings
 extension/config.js
+
+# Built from extension/ by scripts/build-extension-zip.mjs
+public/extension/
