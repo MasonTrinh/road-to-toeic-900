@@ -1,0 +1,115 @@
+# Public API: the Chrome extension and any other client that holds a personal key.
+# Stable contract: add fields, never change the meaning of a field; a breaking change ships as /public/v2.
+# Draft for review. Maps the current routes /api/words/{lookup,save,unsave}.
+openapi: 3.0.3
+info:
+  title: Road to TOEIC 900 public API
+  version: 1.0.0-draft
+servers:
+  - url: https://api.road-to-toiec-900.meanhoang.io.vn   # not decided yet
+security:
+  - extensionKey: []
+paths:
+  /public/v1/words/lookup:
+    post:
+      summary: Look up a word or phrase in its sentence (Gemini)
+      description: Works without a key but is limited per IP (10 per minute, provisional number). A wrong key answers 401.
+      security: [{}, {extensionKey: []}]
+      operationId: lookupWord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string, description: "1 to 4 English words, 2 to 60 characters"}
+                sentence: {type: string, maxLength: 400, description: "The sentence the text appears in. Defaults to text."}
+      responses:
+        "200": {description: The looked-up entry, content: {application/json: {schema: {$ref: "#/components/schemas/WordEntry"}}}}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "429": {$ref: "#/components/responses/Error"}
+        "502": {$ref: "#/components/responses/Error"}
+  /public/v1/words/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, pattern: "^my-[a-z0-9-]{1,80}$"}, description: "Word id such as my-reluctant"}
+    get:
+      summary: Is this word already saved?
+      description: Replaces `save` with `checkOnly`. Answers before any Gemini call.
+      operationId: checkWord
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, required: [already, id], properties: {already: {type: boolean}, id: {type: string}}}}}}
+        "401": {$ref: "#/components/responses/Error"}
+    put:
+      summary: Save the word
+      description: |
+        Send `entry` (a word already looked up) so saving costs no second Gemini call.
+        Without `entry` the server looks the word up itself.
+        If the base form (for example reluctant for reluctantly) is already saved, nothing is overwritten and `already` is true.
+      operationId: saveWord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sentence: {type: string, maxLength: 400}
+                entry: {$ref: "#/components/schemas/WordEntry"}
+      responses:
+        "200":
+          description: Saved, or already there
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {type: object, required: [saved, id, word], properties: {saved: {type: boolean, enum: [true]}, id: {type: string}, word: {$ref: "#/components/schemas/WordEntry"}}}
+                  - {type: object, required: [saved, already, id], properties: {saved: {type: boolean, enum: [false]}, already: {type: boolean, enum: [true]}, id: {type: string}}}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "502": {$ref: "#/components/responses/Error"}
+    delete:
+      summary: Remove the saved word (Undo)
+      description: Marks the word deleted (a tombstone) so other devices see the removal.
+      operationId: removeWord
+      responses:
+        "200": {description: removed, content: {application/json: {schema: {type: object, required: [removed, id], properties: {removed: {type: boolean}, id: {type: string}}}}}}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    extensionKey:
+      type: apiKey
+      in: header
+      name: X-Extension-Key
+      description: "Personal key from the app Settings, shape rt_ followed by 43 characters. Revoked when the owner resets it."
+  responses:
+    Error:
+      description: Every error has this shape
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: {type: string, example: "Invalid key."}
+  schemas:
+    WordEntry:
+      type: object
+      required: [word, meaningVi]
+      properties:
+        word: {type: string, example: agenda}
+        pos: {type: string, maxLength: 20, example: noun}
+        ipa:
+          type: object
+          properties: {uk: {type: string}, us: {type: string}}
+        meaningVi: {type: string, maxLength: 300}
+        example:
+          type: object
+          properties: {en: {type: string, maxLength: 300}, vi: {type: string, maxLength: 300}}
+        voice:
+          type: object
+          description: https URLs only
+          properties: {uk: {type: string}, us: {type: string}}

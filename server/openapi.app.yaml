@@ -1,0 +1,60 @@
+# App API: only the Road to TOEIC web app calls this. Can change together with the web.
+# Sign-in: a Firebase ID token in `Authorization: Bearer <token>`.
+# Draft for review. This first version holds what exists today (words, keys).
+# Later phases add: days/exams/vocabulary (content), me, progress, leaderboard.
+openapi: 3.0.3
+info:
+  title: Road to TOEIC 900 app API
+  version: 1.0.0-draft
+security:
+  - firebaseToken: []
+paths:
+  /app/v1/words/lookup:
+    post:
+      summary: Look up a word (same use case as /public/v1/words/lookup)
+      operationId: appLookupWord
+      description: Same request and answer as the public route. Not limited per IP for signed-in users beyond the per-user limit.
+      responses:
+        "200": {description: WordEntry, see openapi.public.yaml}
+        "401": {$ref: "#/components/responses/Error"}
+  /app/v1/words/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, pattern: "^my-[a-z0-9-]{1,80}$"}}
+    get: {summary: Is this word saved, operationId: appCheckWord, responses: {"200": {description: "already and id"}, "401": {$ref: "#/components/responses/Error"}}}
+    put: {summary: Save the word, operationId: appSaveWord, responses: {"200": {description: "saved, id, word; or saved false with already true and id"}, "401": {$ref: "#/components/responses/Error"}}}
+    delete: {summary: Remove the saved word, operationId: appRemoveWord, responses: {"200": {description: "removed and id"}, "401": {$ref: "#/components/responses/Error"}}}
+  /app/v1/keys:
+    post:
+      summary: Get my personal key for the extension (created on first call)
+      operationId: getKey
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, required: [key], properties: {key: {type: string}}}}}}
+        "401": {$ref: "#/components/responses/Error"}
+  /app/v1/keys/reset:
+    post:
+      summary: Replace my key; the old key stops working at once
+      operationId: resetKey
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, required: [key], properties: {key: {type: string}}}}}}
+        "401": {$ref: "#/components/responses/Error"}
+  /healthz:
+    get:
+      summary: Is the server alive (for Cloud Run)
+      operationId: health
+      security: []
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {ok: {type: boolean}}}}}}
+components:
+  securitySchemes:
+    firebaseToken:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: "Every error has one field, error, holding the message"
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties: {error: {type: string}}
