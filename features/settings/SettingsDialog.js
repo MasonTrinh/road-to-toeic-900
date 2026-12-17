@@ -126,7 +126,7 @@ function GeneralTab({ onNavigate }) {
           <strong>{t('Translate on any website')}</strong>
           <small>{t('Save words from any page with the browser extension.')}</small>
         </div>
-        <Button href="/extension" onClick={onNavigate}>See the guide</Button>
+        <Button href="/guides/extension" onClick={onNavigate}>See the guide</Button>
       </div>
     </div>
   );

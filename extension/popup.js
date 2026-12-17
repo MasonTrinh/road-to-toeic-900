@@ -8,7 +8,7 @@ show();
 
 async function show() {
   const { data } = await chrome.runtime.sendMessage({ type: 'status' });
-  guide.href = `${data.appUrl}/extension`;
+  guide.href = `${data.appUrl}/guides/extension`;
   guide.hidden = data.hasKey;
   keyInput.hidden = data.hasKey;
   keyInput.value = '';

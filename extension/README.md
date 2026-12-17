@@ -9,7 +9,7 @@ Extension ID (fixed by the `key` in `manifest.json`): `aojgkbajpamkpfbcfafcakklj
 
 ## Set up once
 
-The easy way is the in-app guide (Settings → General → Translate on any website → See the guide, `/extension`). It
+The easy way is the in-app guide (Settings → General → Translate on any website → See the guide, `/guides/extension`; guides live under `/guides/<name>`). It
 offers the zip of this folder, built by `npm run dev` / `npm run build` (`scripts/build-extension-zip.mjs`).
 
 By hand:
