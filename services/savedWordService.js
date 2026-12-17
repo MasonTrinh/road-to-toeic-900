@@ -1,6 +1,7 @@
 // Saves one word into the caller's own `progress/{uid}/words/{id}`. Server ONLY.
 // Writes through Firestore REST with the CALLER'S ID token, so the security rules decide
-// (owner signed in with Google). No service account is needed. No imports: node tests can load it.
+// (owner signed in with Google). With `idToken = null` (the caller came with an extension key, not a
+// sign-in) it writes through the Admin SDK instead, for that uid only. No static imports: node tests can load it.
 
 export class SaveError extends Error {
   constructor(status, message) {
@@ -14,6 +15,10 @@ const base = () =>
 
 /** True when the learner already has this word saved (a `deleted` tombstone does not count). */
 export async function hasSavedWord(idToken, uid, id) {
+  if (!idToken) {
+    const found = await (await wordRef(uid, id)).get();
+    return found.exists && found.data().deleted !== true;
+  }
   const res = await fetch(`${base()}/progress/${uid}/words/${id}`, {
     headers: { Authorization: `Bearer ${idToken}` },
     signal: AbortSignal.timeout(8000),
@@ -27,6 +32,11 @@ export async function hasSavedWord(idToken, uid, id) {
 export async function writeSavedWord(idToken, uid, id, entry, context) {
   const now = new Date().toISOString();
   const savedWord = { ...entry, context, createdAt: now, deleted: false, updatedAt: now };
+  if (!idToken) {
+    const { FieldValue } = await import('firebase-admin/firestore');
+    await (await wordRef(uid, id)).set({ ...savedWord, syncedAt: FieldValue.serverTimestamp() });
+    return savedWord;
+  }
   const res = await fetch(`${base()}:commit`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
@@ -46,6 +56,13 @@ export async function writeSavedWord(idToken, uid, id, entry, context) {
 /** "Undo": the same tombstone the app writes when a word is removed (`deleted: true`). The doc must exist. */
 export async function removeSavedWord(idToken, uid, id) {
   const now = new Date().toISOString();
+  if (!idToken) {
+    const { FieldValue } = await import('firebase-admin/firestore');
+    const ref = await wordRef(uid, id);
+    if (!(await ref.get()).exists) throw new SaveError(404, 'Từ này chưa được lưu');
+    await ref.update({ deleted: true, updatedAt: now, syncedAt: FieldValue.serverTimestamp() });
+    return;
+  }
   const res = await fetch(`${base()}:commit`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json' },
@@ -74,4 +91,9 @@ function toValue(value) {
   if (typeof value === 'string') return { stringValue: value };
   if (value && typeof value === 'object') return { mapValue: { fields: toFields(value) } };
   return { nullValue: null };
+}
+
+async function wordRef(uid, id) {
+  const { adminDb } = await import('./extensionKeyService.js');
+  return (await adminDb()).collection('progress').doc(uid).collection('words').doc(id);
 }
