@@ -89,9 +89,16 @@ zone needs a server-only `DEV_ZONE_PASSWORD`. Theme writes use `FIREBASE_ADMIN_K
 (JSON or base64) or the local service account file during development.
 Word lookup needs a server-only `GEMINI_API_KEY`.
 
-The web project's Root Directory on Vercel is `web`. A push does **not** deploy it by default.
-To deploy, put `[deploy]` anywhere in the commit message (`web/vercel.json` `ignoreCommand`
-skips every build whose message lacks it). The API server is a second Vercel project (see the API guide). The Git
+Two Vercel projects build from this repo: the web app (Root Directory `web`) and the API
+server (Root Directory `server`). A push deploys nothing by default. The tag in the LAST commit
+message of the push decides (`ignoreCommand` in `web/vercel.json` and `server/vercel.json`):
+
+| Tag in the commit message | Web | API server |
+| --- | --- | --- |
+| `[deploy]` | builds | builds |
+| `[deploy web]` | builds | skipped |
+| `[deploy server]` | skipped | builds |
+| none | skipped | skipped | The Git
 integration must be connected on the Vercel project for this to work.
 
 [Firestore rules](firestore.rules) allow public reads of published content and
