@@ -11,11 +11,11 @@ export function adminDb() {
   return getFirestore(adminApp());
 }
 
-/** The signed-in learner `{ uid, email }`, or null for a bad, expired or anonymous token. */
+/** The signed-in learner `{ uid, email, name, picture }`, or null for a bad, expired or anonymous token. */
 export async function verifyIdToken(idToken) {
   try {
     const decoded = await getAuth(adminApp()).verifyIdToken(idToken);
-    return decoded.email ? { uid: decoded.uid, email: decoded.email } : null; // anonymous guests have no email
+    return decoded.email ? { uid: decoded.uid, email: decoded.email, name: decoded.name || '', picture: decoded.picture || '' } : null; // anonymous guests have no email
   } catch (error) {
     if (String(error.code || '').startsWith('auth/')) return null;
     throw error;

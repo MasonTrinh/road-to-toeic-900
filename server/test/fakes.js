@@ -1,6 +1,6 @@
 // In-memory stand-ins for Firestore repositories and Firebase Auth.
 
-export const USER = { uid: 'user-1', email: 'learner@example.com' };
+export const USER = { uid: 'user-1', email: 'learner@example.com', name: 'Lan Anh', picture: 'https://example.com/me.png' };
 export const USER_TOKEN = 'good-token';
 
 export function fakeVerifyIdToken(token) {
