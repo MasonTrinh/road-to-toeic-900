@@ -1,6 +1,0 @@
-# Only server/ and packages/shared/ go into the API image. Never private content or secrets.
-*
-!server/package.json
-!server/package-lock.json
-!server/src/
-!packages/shared/

@@ -116,7 +116,7 @@ paths:
     post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
   /healthz:
     get:
-      summary: Is the server alive (for Cloud Run)
+      summary: Is the server alive (uptime checks)
       operationId: health
       security: []
       responses:

@@ -1,6 +1,6 @@
 # API server
 
-A separate Node.js server (Fastify, plain JavaScript) in [`server/`](../server/src/app.js).
+A separate Node.js server (Fastify, plain JavaScript) in [`server/`](../server/src/buildApp.js), hosted as its own Vercel project.
 It is built so the web app, the browser extension and later apps share one API.
 Today nothing in production calls it yet: see [What is not switched over](#what-is-not-switched-over).
 
@@ -18,7 +18,7 @@ from the contracts, or a contract path is not served.
 
 ```
 server/src/
-  server.js  app.js  config.js  deps.js
+  server.js  buildApp.js  config.js  deps.js
   routes/public/ routes/app/   URL → controller, with the request schema
   controllers/                 read the request, call one service, answer
   services/<area>/             one file per user action (saveWord.js, pullChanges.js…)
@@ -44,11 +44,18 @@ Rules needed by both the web and the server live in [`packages/shared/`](../pack
    and falls back to `.cache/firebase-admin.json` for the Admin credential.
 3. Environment: `FIREBASE_PROJECT_ID` (or `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `GEMINI_API_KEY`, and
    `APP_ORIGINS` (web origins allowed by CORS). Admin credential: `FIREBASE_CLIENT_EMAIL` +
-   `FIREBASE_PRIVATE_KEY`, else `.cache/firebase-admin.json`, else the machine's own identity. On Cloud Run
-   set neither: the service account of the service is used, so no private key is stored there.
+   `FIREBASE_PRIVATE_KEY`, else `.cache/firebase-admin.json`, else the machine's own identity (Google Cloud hosts).
 
-The image is built from the repo root: `docker build -f server/Dockerfile -t road-to-toeic-api .`
-Only `server/` and `packages/shared/` go into it (see `.dockerignore`).
+## Hosting on Vercel
+
+A second Vercel project on the same repository, Root Directory `server`. Vercel finds the entry point
+`src/server.js` (it calls `listen()`); no build command. Do not add a file named `src/app.js` or
+`src/index.js`: Vercel checks those names before `src/server.js`.
+
+Environment variables of that project: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`,
+`GEMINI_API_KEY`, `APP_ORIGINS`. Vercel caps request and response bodies at 4.5 MB, so
+`POST /app/v1/progress/batch` accepts at most 4,500,000 bytes and `GET /app/v1/exams` (all papers in one
+answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are added.
 
 ## Numbers without a measured basis
 
@@ -61,7 +68,7 @@ Only `server/` and `packages/shared/` go into it (see `.dockerignore`).
 1. The web still reads content and syncs progress straight from Firestore, and still writes its own score.
 2. The extension still calls the Next routes `app/api/words/*` and `app/api/extension-key`.
 3. `firestore.rules` are unchanged. Client score writes stay allowed until the web uses `POST /app/v1/leaderboard/me`.
-4. The server is not deployed anywhere.
+4. The server is deployed on its own Vercel project; nothing calls it yet.
 
 Order for switching: deploy the server, point the extension and the web at it one area at a time
 (words, keys, content, profile, leaderboard, progress last), then tighten `firestore.rules`, then remove the old Next routes.

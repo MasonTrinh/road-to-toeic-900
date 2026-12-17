@@ -1,6 +1,6 @@
-// Starts the API. Cloud Run gives the port in PORT.
+// Starts the API. Vercel finds this file (src/server.js) because it calls listen(); locally PORT sets the port.
 
-import { buildApp } from './app.js';
+import { buildApp } from './buildApp.js';
 import { config } from './config.js';
 
 const app = await buildApp();

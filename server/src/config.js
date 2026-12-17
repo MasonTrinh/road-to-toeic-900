@@ -1,5 +1,5 @@
 // Reads the environment once. Locally the server shares the web app's `.env.local` (repo root),
-// so there is one place for secrets. Cloud Run sets the same names as real environment variables.
+// so there is one place for secrets. Vercel sets the same names as real environment variables.
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
