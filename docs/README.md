@@ -3,6 +3,8 @@
 After [setup](../README.md), run `npm test` to check the code on a new machine.
 Pick the row closest to your change to find where to start and what to check next.
 
+Production site: https://road-to-toiec-900.meanhoang.io.vn/ (the browser extension's `APP_URL` and `host_permissions` point here).
+
 | Task | Read first | Focused check |
 | --- | --- | --- |
 | Build or change UI | [UI kit](ui-kit.md) | `npm run test:ui-kit`, view `/kit` at 390px and 1280px |

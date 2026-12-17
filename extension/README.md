@@ -7,8 +7,8 @@ Extension ID (fixed by the `key` in `manifest.json`): `aojgkbajpamkpfbcfafcakklj
 
 ## Set up once
 
-1. Copy `config.example.js` to `config.js` and fill in `APP_URL`, `OAUTH_CLIENT_ID`, `FIREBASE_API_KEY`.
-2. Put the same domain in `manifest.json` → `host_permissions` (replace `YOUR-APP-DOMAIN`).
+1. Copy `config.example.js` to `config.js` and fill in `APP_URL` (production: `https://road-to-toiec-900.meanhoang.io.vn`), `OAUTH_CLIENT_ID`, `FIREBASE_API_KEY`.
+2. `manifest.json` → `host_permissions` already lists the production domain; change it only if the domain changes.
 3. Google Cloud Console → APIs & Services → Credentials → the **Web application** OAuth client:
    add `https://aojgkbajpamkpfbcfafcakkljglgoipd.chromiumapp.org/` to *Authorised redirect URIs*.
 4. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → this folder.
