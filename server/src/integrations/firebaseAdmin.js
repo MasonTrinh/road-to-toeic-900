@@ -1,9 +1,8 @@
-// Firebase Admin: Firestore with full access, and checking sign-in tokens.
+// Firebase Admin: Firestore with full access. Sign-in tokens are checked in idToken.js.
 // Credential: FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY (locally from the repo's .env.local),
 // else the machine's own identity (on a Google Cloud host: its service account).
 
 import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { config } from '../config.js';
 
@@ -11,16 +10,6 @@ export function adminDb() {
   return getFirestore(adminApp());
 }
 
-/** The signed-in learner `{ uid, email, name, picture }`, or null for a bad, expired or anonymous token. */
-export async function verifyIdToken(idToken) {
-  try {
-    const decoded = await getAuth(adminApp()).verifyIdToken(idToken);
-    return decoded.email ? { uid: decoded.uid, email: decoded.email, name: decoded.name || '', picture: decoded.picture || '' } : null; // anonymous guests have no email
-  } catch (error) {
-    if (String(error.code || '').startsWith('auth/')) return null;
-    throw error;
-  }
-}
 
 function adminApp() {
   return getApps()[0] || initializeApp({ credential: credential(), projectId: config.projectId || undefined });

@@ -1,6 +1,7 @@
 // The outside world the server talks to, in one object, so tests can replace it.
 
-import { adminDb, verifyIdToken } from './integrations/firebaseAdmin.js';
+import { adminDb } from './integrations/firebaseAdmin.js';
+import { verifyIdToken } from './integrations/idToken.js';
 import { askGemini } from './integrations/gemini.js';
 import { findVoice } from './integrations/pronunciation.js';
 import { keyRepository } from './repositories/key.repository.js';

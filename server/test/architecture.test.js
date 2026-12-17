@@ -34,6 +34,11 @@ test('each layer imports only the layers below it', () => {
   assert.deepEqual(problems, []);
 });
 
+test('nothing imports firebase-admin/auth (it crashes on Vercel: ERR_REQUIRE_ESM)', () => {
+  const offenders = files(SRC).filter((file) => /from 'firebase-admin\/auth'/.test(readFileSync(file, 'utf8'))).map((file) => path.relative(SRC, file));
+  assert.deepEqual(offenders, []);
+});
+
 test('only repositories and integrations/firebaseAdmin.js import firebase-admin', () => {
   const offenders = files(SRC)
     .filter((file) => /from 'firebase-admin/.test(readFileSync(file, 'utf8')))
