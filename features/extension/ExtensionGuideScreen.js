@@ -5,18 +5,36 @@
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Button } from '@/shared/ui/atoms/Button';
 import { useLanguage } from '@/features/language/LanguageProvider';
+import { CopyAddress } from './CopyAddress';
 import { ExtensionKey } from './ExtensionKey';
-import { DownloadArt, ExtensionsPageArt, KeyArt, LoadArt, UnzipArt, UseArt } from './GuideArt';
+import { DownloadUnzipArt, KeyArt, LoadExtensionArt, UseArt } from './GuideArt';
 
 export const EXTENSION_ZIP = '/extension/road-to-toeic-extension.zip';
 
 export function ExtensionGuideScreen() {
   const { t } = useLanguage();
   const steps = [
-    { Art: DownloadArt, title: 'Download the extension', text: 'Download the file below. It is a .zip.', extra: <Button variant="primary" href={EXTENSION_ZIP} download prefetch={false}>Download extension</Button> },
-    { Art: UnzipArt, title: 'Unzip it', text: 'Open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.' },
-    { Art: ExtensionsPageArt, title: 'Open the extensions page', text: 'In Chrome, go to chrome://extensions and turn on Developer mode (top right).' },
-    { Art: LoadArt, title: 'Load the folder', text: 'Click Load unpacked and choose the folder you unzipped.' },
+    {
+      Art: DownloadUnzipArt,
+      title: 'Download and unzip',
+      text: 'Download the file below, then open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.',
+      extra: <Button variant="primary" href={EXTENSION_ZIP} download prefetch={false}>Download extension</Button>,
+    },
+    {
+      Art: LoadExtensionArt,
+      title: 'Load it in Chrome',
+      text: 'Copy this address, open a new tab (Cmd+T on Mac, Ctrl+T on Windows), paste it and press Enter.',
+      extra: (
+        <>
+          <CopyAddress />
+          <ol className="guide-sublist">
+            <li>{t('Turn on Developer mode (top right).')}</li>
+            <li>{t('Click Load unpacked.')}</li>
+            <li>{t('Choose the folder you unzipped.')}</li>
+          </ol>
+        </>
+      ),
+    },
     { Art: KeyArt, title: 'Paste your key', text: 'Click the extension icon in the toolbar, paste your key, then press Save key.', extra: <ExtensionKey /> },
     { Art: UseArt, title: 'Select a word', text: 'On any website, select a word and press Look up. Press Save to keep it in My words.' },
   ];

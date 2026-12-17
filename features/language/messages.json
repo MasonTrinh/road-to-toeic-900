@@ -5874,50 +5874,10 @@
     "zh": "适用于电脑版 Chrome。设置大约需要两分钟。",
     "ko": "컴퓨터의 Chrome에서 사용할 수 있습니다. 설정에는 약 2분이 걸립니다."
   },
-  "Download the extension": {
-    "vi": "Tải tiện ích về",
-    "zh": "下载扩展",
-    "ko": "확장 프로그램 다운로드"
-  },
-  "Download the file below. It is a .zip.": {
-    "vi": "Tải tệp bên dưới. Đây là tệp .zip.",
-    "zh": "下载下面的文件，它是一个 .zip。",
-    "ko": "아래 파일을 다운로드하세요. .zip 파일입니다."
-  },
   "Download extension": {
     "vi": "Tải tiện ích",
     "zh": "下载扩展",
     "ko": "확장 프로그램 다운로드"
-  },
-  "Unzip it": {
-    "vi": "Giải nén",
-    "zh": "解压",
-    "ko": "압축 풀기"
-  },
-  "Open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.": {
-    "vi": "Mở tệp .zip để có một thư mục. Hãy giữ thư mục đó: Chrome đọc tiện ích từ chính thư mục này.",
-    "zh": "打开 .zip 得到一个文件夹。请保留该文件夹：Chrome 会从中读取扩展。",
-    "ko": ".zip을 열어 폴더를 만드세요. 이 폴더를 지우지 마세요. Chrome이 이 폴더에서 확장 프로그램을 읽습니다."
-  },
-  "Open the extensions page": {
-    "vi": "Mở trang tiện ích",
-    "zh": "打开扩展页面",
-    "ko": "확장 프로그램 페이지 열기"
-  },
-  "In Chrome, go to chrome://extensions and turn on Developer mode (top right).": {
-    "vi": "Trong Chrome, vào chrome://extensions và bật Chế độ nhà phát triển (Developer mode) ở góc trên bên phải.",
-    "zh": "在 Chrome 中打开 chrome://extensions，并开启右上角的开发者模式（Developer mode）。",
-    "ko": "Chrome에서 chrome://extensions로 이동해 오른쪽 위의 개발자 모드(Developer mode)를 켜세요."
-  },
-  "Load the folder": {
-    "vi": "Nạp thư mục",
-    "zh": "加载文件夹",
-    "ko": "폴더 불러오기"
-  },
-  "Click Load unpacked and choose the folder you unzipped.": {
-    "vi": "Bấm Load unpacked và chọn thư mục vừa giải nén.",
-    "zh": "点击 Load unpacked，选择刚解压的文件夹。",
-    "ko": "Load unpacked를 누르고 방금 푼 폴더를 선택하세요."
   },
   "Paste your key": {
     "vi": "Dán khoá của bạn",
@@ -5988,5 +5948,40 @@
     "vi": "Không lấy được khoá. Hãy thử lại.",
     "zh": "无法获取密钥，请重试。",
     "ko": "키를 가져오지 못했습니다. 다시 시도하세요."
+  },
+  "Download and unzip": {
+    "vi": "Tải về và giải nén",
+    "zh": "下载并解压",
+    "ko": "다운로드 및 압축 풀기"
+  },
+  "Download the file below, then open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.": {
+    "vi": "Tải tệp bên dưới, rồi mở tệp .zip để có một thư mục. Hãy giữ thư mục đó: Chrome đọc tiện ích từ chính thư mục này.",
+    "zh": "下载下面的文件，然后打开 .zip 得到一个文件夹。请保留该文件夹：Chrome 会从中读取扩展。",
+    "ko": "아래 파일을 다운로드한 뒤 .zip을 열어 폴더를 만드세요. 이 폴더를 지우지 마세요. Chrome이 이 폴더에서 확장 프로그램을 읽습니다."
+  },
+  "Load it in Chrome": {
+    "vi": "Nạp vào Chrome",
+    "zh": "在 Chrome 中加载",
+    "ko": "Chrome에 불러오기"
+  },
+  "Copy this address, open a new tab (Cmd+T on Mac, Ctrl+T on Windows), paste it and press Enter.": {
+    "vi": "Sao chép địa chỉ này, mở tab mới (Cmd+T trên Mac, Ctrl+T trên Windows), dán vào rồi nhấn Enter.",
+    "zh": "复制此地址，打开新标签页（Mac 按 Cmd+T，Windows 按 Ctrl+T），粘贴后按回车。",
+    "ko": "이 주소를 복사하고 새 탭을 연 다음(Mac은 Cmd+T, Windows는 Ctrl+T) 붙여넣고 Enter를 누르세요."
+  },
+  "Turn on Developer mode (top right).": {
+    "vi": "Bật Developer mode (góc trên bên phải).",
+    "zh": "开启右上角的开发者模式（Developer mode）。",
+    "ko": "오른쪽 위의 개발자 모드(Developer mode)를 켜세요."
+  },
+  "Click Load unpacked.": {
+    "vi": "Bấm Load unpacked.",
+    "zh": "点击 Load unpacked。",
+    "ko": "Load unpacked를 누르세요."
+  },
+  "Choose the folder you unzipped.": {
+    "vi": "Chọn thư mục vừa giải nén.",
+    "zh": "选择刚解压的文件夹。",
+    "ko": "방금 푼 폴더를 선택하세요."
   }
 }

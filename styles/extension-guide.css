@@ -1,13 +1,13 @@
 /* Extension guide (features/extension): numbered steps, each with a drawing, and the key box. */
 .guide-steps { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-5); counter-reset: guide; max-width: 880px; }
-.guide-step { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.guide-step { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-5); align-items: center; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .guide-step-text { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
 .guide-step-text h2 { margin: 0; font-size: var(--text-lg); }
 .guide-step-text h2::before { counter-increment: guide; content: counter(guide); display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: var(--space-2); border-radius: 50%; background: var(--brand); color: var(--text-on-brand); font-size: var(--text-sm); vertical-align: 2px; }
 .guide-step-text p { margin: 0; color: var(--text-muted); line-height: var(--leading-normal); }
 .guide-note { color: var(--text-muted); font-size: var(--text-sm); max-width: 880px; }
 
-.guide-art { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-subtle); font-family: inherit; font-size: 11px; }
+.guide-art { width: 100%; height: auto; border-radius: var(--radius-md); background: var(--bg-subtle); font-family: inherit; font-size: 11px; }
 .ga-window { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; }
 .ga-bar, .ga-block { fill: var(--bg-subtle); }
 .ga-dot { fill: var(--border-strong); }
@@ -24,6 +24,10 @@
 .ga-title { fill: var(--text); font-weight: 700; font-size: 12px; }
 .ga-muted-text { fill: var(--text-muted); }
 .ga-text-on-brand { fill: var(--text-on-brand); font-weight: 700; }
+
+.copy-address { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.copy-address code { padding: var(--space-1) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-subtle); font-size: var(--text-sm); }
+.guide-sublist { margin: 0; padding-left: 20px; color: var(--text-muted); line-height: var(--leading-normal); }
 
 .extension-key { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; width: 100%; max-width: 420px; }
 .extension-key p, .extension-key small { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-normal); }
