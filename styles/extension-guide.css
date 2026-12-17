@@ -1,0 +1,36 @@
+/* Extension guide (features/extension): numbered steps, each with a drawing, and the key box. */
+.guide-steps { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-5); counter-reset: guide; max-width: 880px; }
+.guide-step { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.guide-step-text { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.guide-step-text h2 { margin: 0; font-size: var(--text-lg); }
+.guide-step-text h2::before { counter-increment: guide; content: counter(guide); display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: var(--space-2); border-radius: 50%; background: var(--brand); color: var(--text-on-brand); font-size: var(--text-sm); vertical-align: 2px; }
+.guide-step-text p { margin: 0; color: var(--text-muted); line-height: var(--leading-normal); }
+.guide-note { color: var(--text-muted); font-size: var(--text-sm); max-width: 880px; }
+
+.guide-art { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-subtle); font-family: inherit; font-size: 11px; }
+.ga-window { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1; }
+.ga-bar, .ga-block { fill: var(--bg-subtle); }
+.ga-dot { fill: var(--border-strong); }
+.ga-line { fill: var(--border); stroke: var(--border-strong); stroke-width: 1; }
+.ga-brand { fill: var(--brand); }
+.ga-brand-line { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ga-brand-ring { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 4 3; }
+.ga-arrow-on-brand { fill: none; stroke: var(--text-on-brand); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ga-knob { fill: var(--text-on-brand); }
+.ga-folder { fill: var(--bg-subtle); stroke: var(--brand); stroke-width: 1.5; }
+.ga-folder-row { fill: var(--bg-subtle); stroke: var(--brand); stroke-width: 1.5; }
+.ga-highlight { fill: var(--bg-subtle); stroke: var(--brand); stroke-width: 1.5; }
+.ga-text { fill: var(--text); }
+.ga-title { fill: var(--text); font-weight: 700; font-size: 12px; }
+.ga-muted-text { fill: var(--text-muted); }
+.ga-text-on-brand { fill: var(--text-on-brand); font-weight: 700; }
+
+.extension-key { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; width: 100%; max-width: 420px; }
+.extension-key p, .extension-key small { margin: 0; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.extension-key-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.extension-key-field .input { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: var(--weight-normal); }
+.extension-key-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+@media (max-width: 640px) {
+  .guide-step { grid-template-columns: 1fr; gap: var(--space-3); }
+}

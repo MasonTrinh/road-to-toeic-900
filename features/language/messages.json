@@ -5843,5 +5843,150 @@
     "vi": "Bôi đen một từ tiếng Anh trong bài học bất kỳ, rồi bấm “Lưu từ” để xem nghĩa và giữ ở đây.",
     "zh": "在任意课程中选中一个英文单词，然后点击“保存单词”查看释义并收藏到这里。",
     "ko": "아무 수업에서나 영어 단어를 선택한 뒤 “단어 저장”을 누르면 뜻을 보고 여기에 보관할 수 있습니다."
+  },
+  "Translate on any website": {
+    "vi": "Dịch trên mọi website",
+    "zh": "在任何网站上翻译",
+    "ko": "모든 웹사이트에서 번역"
+  },
+  "Save words from any page with the browser extension.": {
+    "vi": "Lưu từ ở bất kỳ trang nào bằng tiện ích trình duyệt.",
+    "zh": "用浏览器扩展在任何网页保存单词。",
+    "ko": "브라우저 확장 프로그램으로 어느 페이지에서나 단어를 저장하세요."
+  },
+  "See the guide": {
+    "vi": "Xem hướng dẫn",
+    "zh": "查看指南",
+    "ko": "안내 보기"
+  },
+  "Browser extension": {
+    "vi": "Tiện ích trình duyệt",
+    "zh": "浏览器扩展",
+    "ko": "브라우저 확장 프로그램"
+  },
+  "Look up and save words on any website": {
+    "vi": "Tra và lưu từ trên mọi website",
+    "zh": "在任何网站查词并保存",
+    "ko": "모든 웹사이트에서 단어 검색 및 저장"
+  },
+  "Works in Chrome on a computer. Setup takes about two minutes.": {
+    "vi": "Dùng được trên Chrome ở máy tính. Cài đặt mất khoảng hai phút.",
+    "zh": "适用于电脑版 Chrome。设置大约需要两分钟。",
+    "ko": "컴퓨터의 Chrome에서 사용할 수 있습니다. 설정에는 약 2분이 걸립니다."
+  },
+  "Download the extension": {
+    "vi": "Tải tiện ích về",
+    "zh": "下载扩展",
+    "ko": "확장 프로그램 다운로드"
+  },
+  "Download the file below. It is a .zip.": {
+    "vi": "Tải tệp bên dưới. Đây là tệp .zip.",
+    "zh": "下载下面的文件，它是一个 .zip。",
+    "ko": "아래 파일을 다운로드하세요. .zip 파일입니다."
+  },
+  "Download extension": {
+    "vi": "Tải tiện ích",
+    "zh": "下载扩展",
+    "ko": "확장 프로그램 다운로드"
+  },
+  "Unzip it": {
+    "vi": "Giải nén",
+    "zh": "解压",
+    "ko": "압축 풀기"
+  },
+  "Open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.": {
+    "vi": "Mở tệp .zip để có một thư mục. Hãy giữ thư mục đó: Chrome đọc tiện ích từ chính thư mục này.",
+    "zh": "打开 .zip 得到一个文件夹。请保留该文件夹：Chrome 会从中读取扩展。",
+    "ko": ".zip을 열어 폴더를 만드세요. 이 폴더를 지우지 마세요. Chrome이 이 폴더에서 확장 프로그램을 읽습니다."
+  },
+  "Open the extensions page": {
+    "vi": "Mở trang tiện ích",
+    "zh": "打开扩展页面",
+    "ko": "확장 프로그램 페이지 열기"
+  },
+  "In Chrome, go to chrome://extensions and turn on Developer mode (top right).": {
+    "vi": "Trong Chrome, vào chrome://extensions và bật Chế độ nhà phát triển (Developer mode) ở góc trên bên phải.",
+    "zh": "在 Chrome 中打开 chrome://extensions，并开启右上角的开发者模式（Developer mode）。",
+    "ko": "Chrome에서 chrome://extensions로 이동해 오른쪽 위의 개발자 모드(Developer mode)를 켜세요."
+  },
+  "Load the folder": {
+    "vi": "Nạp thư mục",
+    "zh": "加载文件夹",
+    "ko": "폴더 불러오기"
+  },
+  "Click Load unpacked and choose the folder you unzipped.": {
+    "vi": "Bấm Load unpacked và chọn thư mục vừa giải nén.",
+    "zh": "点击 Load unpacked，选择刚解压的文件夹。",
+    "ko": "Load unpacked를 누르고 방금 푼 폴더를 선택하세요."
+  },
+  "Paste your key": {
+    "vi": "Dán khoá của bạn",
+    "zh": "粘贴你的密钥",
+    "ko": "키 붙여넣기"
+  },
+  "Click the extension icon in the toolbar, paste your key, then press Save key.": {
+    "vi": "Bấm biểu tượng tiện ích trên thanh công cụ, dán khoá của bạn rồi bấm Save key.",
+    "zh": "点击工具栏中的扩展图标，粘贴你的密钥，然后点击 Save key。",
+    "ko": "도구 모음의 확장 프로그램 아이콘을 누르고 키를 붙여넣은 뒤 Save key를 누르세요."
+  },
+  "Select a word": {
+    "vi": "Bôi đen một từ",
+    "zh": "选中一个单词",
+    "ko": "단어 선택"
+  },
+  "On any website, select a word and press Look up. Press Save to keep it in My words.": {
+    "vi": "Ở bất kỳ website nào, bôi đen một từ rồi bấm Look up. Bấm Save để giữ từ đó trong My words.",
+    "zh": "在任何网站上选中一个单词并点击 Look up。点击 Save 即可保存到 My words。",
+    "ko": "어느 웹사이트에서나 단어를 선택하고 Look up을 누르세요. Save를 누르면 My words에 보관됩니다."
+  },
+  "You can look words up without a key. The key is only needed to save them.": {
+    "vi": "Không có khoá vẫn tra từ được. Khoá chỉ cần khi lưu từ.",
+    "zh": "没有密钥也可以查词，只有保存单词时才需要密钥。",
+    "ko": "키가 없어도 단어를 검색할 수 있습니다. 키는 저장할 때만 필요합니다."
+  },
+  "Sign in with Google to get your key.": {
+    "vi": "Đăng nhập bằng Google để lấy khoá của bạn.",
+    "zh": "请使用 Google 登录以获取你的密钥。",
+    "ko": "Google로 로그인하여 키를 받으세요."
+  },
+  "Show my key": {
+    "vi": "Hiện khoá của tôi",
+    "zh": "显示我的密钥",
+    "ko": "내 키 보기"
+  },
+  "Loading…": {
+    "vi": "Đang tải…",
+    "zh": "加载中…",
+    "ko": "불러오는 중…"
+  },
+  "Your key": {
+    "vi": "Khoá của bạn",
+    "zh": "你的密钥",
+    "ko": "내 키"
+  },
+  "Copy": {
+    "vi": "Sao chép",
+    "zh": "复制",
+    "ko": "복사"
+  },
+  "Copied": {
+    "vi": "Đã sao chép",
+    "zh": "已复制",
+    "ko": "복사됨"
+  },
+  "Reset key": {
+    "vi": "Tạo khoá mới",
+    "zh": "重置密钥",
+    "ko": "키 재설정"
+  },
+  "Anyone with this key can save words to your account. Do not share it. Resetting stops the old key from working.": {
+    "vi": "Ai có khoá này đều lưu được từ vào tài khoản của bạn. Đừng chia sẻ. Tạo khoá mới sẽ làm khoá cũ ngừng hoạt động.",
+    "zh": "任何拥有此密钥的人都可以向你的账户保存单词，请勿分享。重置后旧密钥将失效。",
+    "ko": "이 키가 있는 사람은 누구나 내 계정에 단어를 저장할 수 있습니다. 공유하지 마세요. 재설정하면 이전 키는 작동하지 않습니다."
+  },
+  "Could not get the key. Try again.": {
+    "vi": "Không lấy được khoá. Hãy thử lại.",
+    "zh": "无法获取密钥，请重试。",
+    "ko": "키를 가져오지 못했습니다. 다시 시도하세요."
   }
 }

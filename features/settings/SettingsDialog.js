@@ -5,6 +5,7 @@
 
 import { useRef, useState } from 'react';
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { Button } from '@/shared/ui/atoms/Button';
 import { Select } from '@/shared/ui/atoms/Select';
 import { Switch } from '@/shared/ui/atoms/Switch';
 import { useLanguage } from '@/features/language/LanguageProvider';
@@ -93,7 +94,7 @@ function LanguageTab() {
 }
 
 // Other settings, one per row: name on the left, control on the right.
-function GeneralTab() {
+function GeneralTab({ onNavigate }) {
   const { t } = useLanguage();
   const delay = useAutoNext();
   const replay = useAutoReplay();
@@ -119,6 +120,13 @@ function GeneralTab() {
             <option key={seconds} value={seconds}>{seconds ? t('{0} seconds', [seconds]) : t('Off')}</option>
           ))}
         </Select>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>{t('Translate on any website')}</strong>
+          <small>{t('Save words from any page with the browser extension.')}</small>
+        </div>
+        <Button href="/extension" onClick={onNavigate}>See the guide</Button>
       </div>
     </div>
   );
@@ -181,7 +189,7 @@ export function SettingsDialog({ initialPalette }) {
         </div>
 
         <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
-          {tab === 'general' && <GeneralTab />}
+          {tab === 'general' && <GeneralTab onNavigate={() => dialog.current.close()} />}
           {tab === 'appearance' && <AppearanceTab key={opened} initialPalette={initialPalette} />}
           {tab === 'language' && <LanguageTab />}
         </div>
