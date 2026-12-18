@@ -12,7 +12,7 @@ import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { VocabRow } from './VocabRow';
 
-export function VocabTableScreen({ slug, day }) {
+export function VocabTableScreen({ day }) {
   const t = useTranslation();
   const { progress: state, ready, setVocab, setStar } = useProgress();
   const [query, setQuery] = useState('');
@@ -48,7 +48,6 @@ export function VocabTableScreen({ slug, day }) {
       >
         <div className="row" style={{ marginTop: 'var(--space-4)' }}>
           <CopyUnknown
-            daySlug={slug}
             words={ready ? notKnownYet(day.vocabulary, state.vocab) : []}
           />
 

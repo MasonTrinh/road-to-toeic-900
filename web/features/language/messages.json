@@ -1349,11 +1349,6 @@
     "zh": "朗读“{0}”",
     "ko": "\"{0}\" 발음 듣기"
   },
-  "Generate more quiz questions for {0}, using these words I am still learning:": {
-    "vi": "Sinh thêm câu hỏi cho {0}, với những từ chưa thuộc này:",
-    "zh": "为{0}生成更多题目，使用以下尚未掌握的单词：",
-    "ko": "{0}에서 아직 학습 중인 다음 단어로 더 많은 문제를 생성하세요:"
-  },
   "Part 1 – Photographs": {
     "vi": "Part 1 – Mô tả tranh",
     "zh": "第1部分 – 照片描述",
