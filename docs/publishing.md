@@ -70,7 +70,7 @@ the recorded file when provided and falls back to browser speech synthesis
 when a word has no audio source.
 
 The Python generator writes references to the generated `content/<slug>/vocabulary.json`.
-Copy `voice` and `source.voice` by word ID into the vocabulary library **before**
+Copy `voice` by word ID into the vocabulary library **before**
 uploading assets or rebuilding. On Windows set `VOICE_PYTHON` to the virtual
 environment's Python executable.
 

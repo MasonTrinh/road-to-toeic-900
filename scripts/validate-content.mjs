@@ -111,7 +111,7 @@ async function validateDay(slug) {
     if (!Array.isArray(data.items)) continue;
     checkIds(file, data.items, seen);
 
-    const unreviewed = countUnreviewed(data.items);
+    const unreviewed = name === 'vocabulary' ? 0 : countUnreviewed(data.items);
     if (unreviewed) warn(file, `${unreviewed} field còn là bản nháp của máy (source ai/whisper)`);
 
     // --- per-collection checks ---

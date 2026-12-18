@@ -111,9 +111,6 @@ async function lamMotBuoi(slug) {
       }
     }
 
-    // `tts` is NOT a draft to review like `ai` or `whisper`: it is only the word
-    // read aloud, not a guess at content, so validate does not count it.
-    if (Object.keys(v.voice).length) v.source = { ...v.source, voice: 'tts' };
   }
 
   data.voiceGeneration = { provider: 'macOS say', voices: { us: 'Samantha', uk: 'Daniel' }, rate: 'default' };

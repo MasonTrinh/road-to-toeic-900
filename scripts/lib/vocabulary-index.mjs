@@ -1,5 +1,5 @@
 // Per-Phase vocabulary index for Firestore `meta/vocabulary-{phase}` (see services/vocabularyIndexService.js).
-// Each word keeps only what the games and word list need; heavy fields (source, image, example…) are dropped.
+// Each word keeps only what the games and word list need; heavy fields (image, example…) are dropped.
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';

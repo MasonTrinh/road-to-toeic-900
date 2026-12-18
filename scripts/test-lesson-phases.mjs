@@ -58,7 +58,6 @@ const nextVocab = read('content/day-11/vocabulary.json').items;
 const nextListening = read('content/day-11/listening.json').items;
 const nextReading = read('content/day-11/exercises.json').items;
 assert.equal(nextVocab.length, 156);
-assert.equal(nextVocab.filter((word) => word.source.word === 'quizlet').length, 18);
 assert.equal(new Set(nextVocab.map((word) => word.word.toLowerCase())).size, nextVocab.length);
 for (const word of nextVocab) {
   for (const accent of ['uk', 'us']) {

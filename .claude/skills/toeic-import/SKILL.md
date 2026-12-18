@@ -19,7 +19,7 @@ So: the script does the mechanical work, this skill does the judgement, and a va
 
 ## Non-negotiable rules
 
-**Do not invent anything.** Every field must declare an honest `source`:
+**Do not invent anything.** Every field of a listening/exercise question must declare an honest `source` (vocabulary words carry no `source`):
 
 | `source` | Meaning | Needs review? |
 |---|---|---|
@@ -118,11 +118,11 @@ npm run push-content -- <slug>
 
 The validator checks: schemaVersion, `day` matching the folder, duplicate `id`s, asset paths that actually exist, answers and options that do not match the set's choices, `hasKey` contradicting `answer`, and it counts fields still marked `source: ai/whisper`.
 
-**Every error must be fixed.** Warnings are not blocking, but **you must tell the user what is still missing** — do not report "done" while 46 Vietnamese meanings are still unreviewed.
+**Every error must be fixed.** Warnings are not blocking, but **you must tell the user what is still missing** — do not report "done" while 46 AI-derived answers are still unreviewed.
 
 The final report must state:
 - What was imported (word count, listening question count, image count)
-- Which parts are `source: ai` and need the user's review
+- Which question parts are `source: ai` and need the user's review
 - What is still `null` and why
 
 ---
