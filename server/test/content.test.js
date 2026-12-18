@@ -11,8 +11,10 @@ test('content routes answer without sign-in', async () => {
   assert.deepEqual((await a.inject('/app/v1/days')).json(), { days: [{ slug: 'day-1', title: 'Day 1' }] });
   assert.deepEqual(Object.keys((await a.inject('/app/v1/days/day-1/bundle')).json()), ['day', 'vocabulary']);
   assert.equal((await a.inject('/app/v1/exams')).json().exams.length, 1);
-  assert.deepEqual((await a.inject('/app/v1/vocabulary/phases')).json(), { phases: { 'd1-v01': 1 } });
-  assert.deepEqual((await a.inject('/app/v1/vocabulary/index/1')).json(), { words: [{ id: 'd1-v01', word: 'agenda' }] });
+  const agenda = { id: 'd1-v01', word: 'agenda', pos: null, ipa: {}, meaningVi: null, voice: null };
+  assert.deepEqual((await a.inject('/app/v1/vocabulary')).json(), { words: [agenda], next: null });
+  assert.deepEqual((await a.inject('/app/v1/vocabulary/by-ids?ids=d1-v01&ids=x')).json(), { words: [agenda] });
+  assert.deepEqual((await a.inject('/app/v1/vocabulary/find?text=Agenda')).json(), { word: agenda });
 });
 
 test('missing lesson or test is 404; a bad slug is 400', async () => {
@@ -20,7 +22,7 @@ test('missing lesson or test is 404; a bad slug is 400', async () => {
   assert.equal((await a.inject('/app/v1/days/nope/bundle')).statusCode, 404);
   assert.equal((await a.inject('/app/v1/exams/nope')).statusCode, 404);
   assert.equal((await a.inject('/app/v1/days/a.b/bundle')).statusCode, 400);
-  assert.equal((await a.inject('/app/v1/vocabulary/index/0')).statusCode, 400);
+  assert.equal((await a.inject('/app/v1/vocabulary/by-ids')).statusCode, 400);
 });
 
 test('ETag: same content twice gives 304 with no body', async () => {

@@ -54,8 +54,9 @@ export function fakeContentRepository() {
     async dayFiles(slug) { return slug === 'day-1' ? { day: { slug }, vocabulary: { items: [1, 2] } } : null; },
     async listExams() { return [{ form: 'ets-1' }]; },
     async exam(form) { return form === 'ets-1' ? { form, questions: Array.from({ length: 200 }, (_, i) => ({ no: i + 1, text: 'x'.repeat(200) })) } : null; },
-    async vocabularyPhases() { return { 'd1-v01': 1 }; },
-    async vocabularyIndex(phase) { return phase === 1 ? [{ id: 'd1-v01', word: 'agenda' }] : []; },
+    async vocabularyPage() { return { words: [{ id: 'd1-v01', word: 'agenda' }], next: null }; },
+    async vocabularyByIds(ids) { return ids.includes('d1-v01') ? [{ id: 'd1-v01', word: 'agenda' }] : []; },
+    async vocabularyByText(spellings) { return spellings.includes('agenda') ? { id: 'd1-v01', word: 'agenda' } : null; },
   };
 }
 

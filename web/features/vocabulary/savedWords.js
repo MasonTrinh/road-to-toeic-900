@@ -1,7 +1,7 @@
 // Saved words ("My words") and the vocabulary tabs. Pure: no React, no `@/` imports, so Node tests can load it.
 
 export const STARRED = 'starred';
-export const REVIEW = 'review';
+export const ALL = 'all';
 export const MINE = 'mine';
 
 /** Saved words, newest first, shaped like a lesson word. */
@@ -13,9 +13,8 @@ export function ownWords(progress) {
 }
 
 /** The tab named by the `?source=` value; an unknown or missing value opens ★ Starred. */
-export function tabFromSource(source, phases) {
-  if ([MINE, REVIEW, STARRED].includes(source)) return source;
-  return phases.find((phase) => String(phase) === source) ?? STARRED;
+export function tabFromSource(source) {
+  return [MINE, ALL, STARRED].includes(source) ? source : STARRED;
 }
 
 /** The one sentence of a saved context that holds the word; the first sentence when none does. */

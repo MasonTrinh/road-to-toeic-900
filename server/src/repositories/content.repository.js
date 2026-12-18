@@ -1,6 +1,7 @@
 // Lesson and test content (written by scripts/push-content.mjs and push-exam.mjs, never by the API).
 // Reads are kept in memory for a short time: every learner reads the same docs.
 
+import { FieldPath } from 'firebase-admin/firestore';
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
 
 export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now } = {}) {
@@ -38,8 +39,24 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
       return found.exists ? found.data() : null;
     }),
 
-    vocabularyPhases: () => remember('phases', async () => (await db().collection('meta').doc('vocabulary-phase').get()).data()?.phases || {}),
+    /** One page of the `vocabulary` collection in id order: `{ words, next }`; `next` is the last id, or null at the end. */
+    vocabularyPage: (limit, after) => remember(`vocabulary/page/${limit}/${after || ''}`, async () => {
+      let query = db().collection('vocabulary').orderBy(FieldPath.documentId()).limit(limit);
+      if (after) query = query.startAfter(after);
+      const docs = (await query.get()).docs;
+      return { words: docs.map((d) => ({ id: d.id, ...d.data() })), next: docs.length === limit ? docs[docs.length - 1].id : null };
+    }),
 
-    vocabularyIndex: (phase) => remember(`index/${phase}`, async () => (await db().collection('meta').doc(`vocabulary-${phase}`).get()).data()?.words || []),
+    /** The words with these ids (those that exist), in the order asked. */
+    vocabularyByIds: (ids) => remember(`vocabulary/ids/${ids.join(',')}`, async () => {
+      const docs = await db().getAll(...ids.map((id) => db().collection('vocabulary').doc(id)));
+      return docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
+    }),
+
+    /** The word whose text is one of `spellings` (lookup in lessons); null if no lesson has it. */
+    vocabularyByText: (spellings) => remember(`vocabulary/text/${spellings.join('|')}`, async () => {
+      const found = await db().collection('vocabulary').where('word', 'in', spellings).limit(1).get();
+      return found.empty ? null : { id: found.docs[0].id, ...found.docs[0].data() };
+    }),
   };
 }

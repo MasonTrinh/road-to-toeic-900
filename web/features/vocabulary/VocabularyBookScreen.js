@@ -1,7 +1,7 @@
 'use client';
 
 // Cross-lesson vocabulary book: review starred words, words to revise, your own saved words or
-// a whole Phase, and play games on exactly those. Data comes from useVocabularyBook.
+// every word, and play games on exactly those. Data comes from useVocabularyBook.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -13,7 +13,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { filterVocabulary, isKnown } from './filters';
-import { MINE, REVIEW, STARRED, tabFromSource } from './savedWords';
+import { ALL, MINE, STARRED, tabFromSource } from './savedWords';
 import { useVocabularyBook } from './useVocabularyBook';
 import { VocabRow } from './VocabRow';
 import { VocabTableSkeleton } from './VocabTableSkeleton';
@@ -23,15 +23,13 @@ export function VocabularyBookScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const sourceParam = useSearchParams().get('source');
-  const [phaseIds, setPhaseIds] = useState([]);
-  const source = tabFromSource(sourceParam, phaseIds);
+  const source = tabFromSource(sourceParam);
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
-  const { ready, error, words, phases, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
+  const { ready, error, words, hasMore, loadingMore, loadMore, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
   const [removed, setRemoved] = useState(null);
-  useEffect(() => setPhaseIds(phases), [phases]);
   useEffect(() => setPage(0), [query, source]);
   useEffect(() => setRemoved(null), [source]);
 
@@ -50,7 +48,7 @@ export function VocabularyBookScreen() {
     [words, progress, query],
   );
   const currentPage = Math.min(page, Math.max(0, Math.ceil(rows.length / pageSize) - 1));
-  const sources = [[STARRED, t('★ Starred')], [REVIEW, t('To review')], [MINE, t('My words')], ...phases.map((p) => [p, t('Phase {0}', [p])])];
+  const sources = [[STARRED, t('★ Starred')], [ALL, t('All')], [MINE, t('My words')]];
   const day = useMemo(() => ({ title: t('Vocabulary'), vocabulary: words }), [words, t]);
 
   if (playing && ready) {
@@ -123,7 +121,6 @@ export function VocabularyBookScreen() {
               <thead>
                 <tr>
                   <th className="col-star"><span aria-label={t('Star')} title={t('Star')}>★</span></th>
-                  <th>#</th>
                   <th>{t('Word')}</th>
                   <th>UK</th>
                   <th>US</th>
@@ -140,6 +137,7 @@ export function VocabularyBookScreen() {
                     <VocabRow
                       key={w.id}
                       word={w}
+                      showNo={false}
                       known={known}
                       starred={starred}
                       onToggleKnown={() => setVocab(w.id, known ? 'unknown' : 'known')}
@@ -157,6 +155,9 @@ export function VocabularyBookScreen() {
             </p>
           )}
           <Pagination page={currentPage} total={rows.length} pageSize={pageSize} onChange={setPage} />
+          {source === ALL && hasMore && (
+            <Button onClick={loadMore} disabled={loadingMore}>{t('Load more words')}</Button>
+          )}
         </>
       )}
     </>

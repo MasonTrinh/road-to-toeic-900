@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { getVocabularyIndex, getVocabularyPhases } from '@/services/vocabularyIndexService';
+import { findLessonWord } from '@/services/vocabularyService';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
@@ -207,11 +207,9 @@ function WordCardSkeleton({ text }) {
 /** This word's id if a lesson already has it, so it gets starred instead of duplicated. If unreadable, treat as absent. */
 async function findInLessons(word) {
   try {
-    const phases = [...new Set(Object.values(await getVocabularyPhases()))];
-    const lists = await Promise.all(phases.map((phase) => getVocabularyIndex(phase)));
-    return lists.flat().find((item) => item.word.toLowerCase() === word.toLowerCase())?.id || null;
+    return (await findLessonWord(word))?.id || null;
   } catch (e) {
-    console.warn('[words] không đọc được chỉ mục từ vựng:', e.message);
+    console.warn('[words] không tìm được từ trong bài học:', e.message);
     return null;
   }
 }

@@ -12,9 +12,6 @@
 //   manifests/{slug}                the lesson's ordered list: { sections: { <collection>: { items: [id…] } } }
 //   days/{slug}                     lesson info + counts (the home page reads them all, so keep it light)
 //   bundles/{slug}                  the whole lesson PACKED and assembled: the app reads just this doc to open it
-//   meta/vocabulary-{phase}         vocabulary index of a whole Phase, for cross-lesson games
-//   meta/vocabulary-phase           map { phases: { wordId: phase } }, to know which Phase index to load
-//   meta/days                       { days: [slug…] }
 //   days/{slug}/collections/{name}  compatibility copy, read when the bundle is missing (skip with --no-legacy)
 //
 // Bundles and indexes are GENERATED from items + lists: do not hand-edit them, the next push overwrites.
@@ -27,7 +24,6 @@ import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { buildBundle, buildDayFiles, readDayIndex, readJson, readLibrary, readManifest, writeView } from './lib/content.mjs';
-import { buildVocabularyIndex } from './lib/vocabulary-index.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');
@@ -112,25 +108,6 @@ async function main() {
       console.log('  days/…/collections/*  (bản dự phòng khi thiếu bundle)');
     }
   }
-
-  // Phase vocabulary index: rebuilt from EVERY lesson of the Phase, even when pushing one.
-  const everySlug = Array.from(new Set([...index, ...(only ? [only] : [])]));
-  const vocabIndex = await buildVocabularyIndex(ROOT, everySlug);
-  const touched = only ? [...vocabIndex].filter(([, words]) => words.some((w) => w.day === only)) : [...vocabIndex];
-  for (const [phase, words] of touched) {
-    if (Buffer.byteLength(JSON.stringify(words)) > LIMIT) { console.error(`  ✖ meta/vocabulary-${phase} sát giới hạn 1 MB`); failed = true; continue; }
-    console.log(`meta/vocabulary-${phase}  ← ${words.length} từ  (${kb(words)})`);
-    set(`meta/vocabulary-${phase}`, { phase, words });
-  }
-
-  const phaseOfWord = {};
-  for (const [phase, words] of vocabIndex) for (const w of words) phaseOfWord[w.id] = phase;
-  console.log(`meta/vocabulary-phase  ← ${Object.keys(phaseOfWord).length} từ`);
-  set('meta/vocabulary-phase', { phases: phaseOfWord });
-
-  const list = only ? Array.from(new Set([...index, only])) : index;
-  console.log(`\nmeta/days  ← [${list.join(', ')}]`);
-  set('meta/days', { days: list });
 
   if (writer) await writer.close();
   if (failed) process.exitCode = 1;

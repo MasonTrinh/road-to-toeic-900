@@ -8,19 +8,17 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 
 | Firestore | What it is | Who reads it |
 |---|---|---|
-| `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
+| `vocabulary/{id}` | One document per word; a word does not know its session | **App**: the Vocabulary page pages through it, reads it by id (starred words) and finds a word by its text |
+| `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
 | `manifests/{slug}` | Ordered ID list of one session (built from `content/days/{slug}.json`) | Scripts |
 | `bundles/{slug}` | The whole session, pre-assembled (the script enforces a 900,000-byte JSON limit) | **App: 1 read per session** |
 | `days/{slug}` | Light metadata + counts, used by the home page | App |
 | `days/{slug}/collections/{name}` | Per-part data in the older format | App, when the bundle is missing |
-| `meta/days` | List of published slugs | Written by the script; the home page uses the `days` collection |
 | `meta/theme` | The event currently active site-wide | Server reads over REST, Dev zone writes with the Admin SDK |
 | `customer/{uid}` | Name, photo, score, Phase, language and palette | Anyone can read it, preferences included. The owner updates it |
-| `meta/vocabulary-{phase}` | Word index of a whole Phase (Vocabulary page + games) | App |
-| `meta/vocabulary-phase` | `{ phases: { wordId: phase } }`, used to know which Phase index to load | App |
 | `exam/{form}` | One document per 200-question exam paper | App |
 
-A vocabulary word stores no `no` and no `group`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day and when the Phase index is built.
+A vocabulary word stores no `no` and no `group`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day. The All tab of the Vocabulary page has no number: it lists `vocabulary/{id}` in id order.
 
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 

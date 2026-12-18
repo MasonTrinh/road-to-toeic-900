@@ -6,8 +6,8 @@ import { Badge } from '@/shared/ui/atoms/Badge';
 import { StarToggle } from '@/shared/ui/atoms/StarToggle';
 import { Speak } from '@/shared/ui/molecules/Speak';
 
-/** One row of the reference table. Click the status badge to toggle known / to learn. */
-export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar, onRemove }) {
+/** One row of the reference table; `showNo={false}` for lists whose words have no number. Click the status badge to toggle known / to learn. */
+export function VocabRow({ word, showNo = true, known, starred, onToggleKnown, onToggleStar, onRemove }) {
   const t = useTranslation();
   return (
     <tr className={starred ? 'is-starred' : ''}>
@@ -18,7 +18,7 @@ export function VocabRow({ word, known, starred, onToggleKnown, onToggleStar, on
           label={starred ? t('Unstar {0}', [word.word]) : t('Star {0}', [word.word])}
         />
       </td>
-      <td className="caption">{word.no}</td>
+      {showNo && <td className="caption">{word.no}</td>}
       <td>
         <strong>{word.word}</strong>
         <br />
