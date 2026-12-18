@@ -20,7 +20,7 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 | `meta/vocabulary-phase` | `{ phases: { wordId: phase } }`, used to know which Phase index to load | App |
 | `exam/{form}` | One document per 200-question exam paper | App |
 
-A vocabulary word stores no `no`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day and when the Phase index is built.
+A vocabulary word stores no `no` and no `group`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day and when the Phase index is built.
 
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 
@@ -37,7 +37,7 @@ removing a slug from `content/days.json` can still leave a duplicate card on the
 
 ### Listening groups and shared documents
 
-In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of a set that share Part, `groupId` and a non-empty audio URL. Older sets may leave `groupId` empty. The exam room uses the set ID as the boundary. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
+In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of a set that share Part and a non-empty audio URL. Questions do not store a group ID. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
 
 - The exam's `question.image` or `set.graphic` is shown once for the whole talk. A `graphicTable` can be added next to the image once its cells have been checked against the original. Diagrams and charts stay as images that can be enlarged.
 - Parts 6-7 group adjacent questions of the same set and the same `passage`. A different document starts a new group. Parts 1, 2, 5 and text-input exercises show one question at a time. The exam room still records one choice per position on the answer sheet.

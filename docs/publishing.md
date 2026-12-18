@@ -44,6 +44,10 @@ Project settings → Service accounts → Generate new private key, saved as
    `npm run push-content -- day-31`. The preview writes local views. Omit the slug
    to publish all indexed lessons after changing shared items or moving words across phases.
 
+   **Before any push, compare the library with Firestore.** A push from an older local copy
+   replaces what is published with the older content (words, recordings, sets). Run it only
+   when the local library is at least as new as production.
+
 **Exams** use `npm run import-exam`, `npm run voice-exam -- <form>` and
 `npm run push-assets`. To import an authorized review export instead, run
 `node scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`. Check `npm run push-exam -- --dry` before `npm run push-exam`.

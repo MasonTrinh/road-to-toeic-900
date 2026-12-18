@@ -58,7 +58,7 @@ for (const slug of lessons) {
     .map((name) => [name.slice(0, -5), JSON.parse(readFileSync(`content/${slug}/${name}`, 'utf8'))]));
   const day = assemble(slug, lessonFiles);
   const items = [day, ...day.listening, ...day.exercises, ...day.theory, ...day.vocabulary];
-  const labels = items.flatMap((item) => [item.title, item.subtitle, item.group]);
+  const labels = items.flatMap((item) => [item.title, item.subtitle]);
   for (const block of day.theory) {
     labels.push(...(block.columns || []).map(englishLabel), ...(block.items || []).map((item) => englishLabel(item.title)), ...Object.keys(block.groups || {}).map(englishLabel));
   }

@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// Removes `no` and `sourceUrls` from every VOCABULARY word (the # is now the word's position in its Day).
-// Local library, Firestore vocabulary/{id}, Firestore bundles/{slug}, then rebuilds meta/vocabulary-{phase}.
+// Removes `no`, `sourceUrls` and `group` from every VOCABULARY word (the # is the word's position in its Day;
+// `group` was only the flashcard label). Local library, Firestore vocabulary/{id}, bundles/{slug},
+// days/{slug}/collections/vocabulary, then meta/vocabulary-{phase} (live words kept, `no` = position, `group` removed).
 // Days, lessons, exam questions and listening sets keep their own `no`.
-//   node scripts/commands/remove-vocabulary-no-and-source-urls/index.mjs
+// Only step 1 touches local files, and it only deletes fields. Steps 2-5 read and write Firestore's own data,
+// never local content: the local library can be older than production.
+//   node scripts/commands/remove-vocabulary-unused-fields/index.mjs
 // Deploy the code first (old web reads `no` from data). Afterwards run `npm run build-content`.
 
 import path from 'node:path';
@@ -12,12 +15,14 @@ import { readFileSync } from 'node:fs';
 import { removeFromLocalLibrary } from './step1-local-library.mjs';
 import { removeFromVocabularyDocs } from './step2-firestore-vocabulary.mjs';
 import { removeFromBundles } from './step3-firestore-bundles.mjs';
-import { rebuildPhaseIndexes } from './step4-phase-indexes.mjs';
+import { removeFromDaysCollections } from './step4-days-collections.mjs';
+import { renumberPhaseIndexes } from './step5-phase-indexes.mjs';
 
 const DRY_RUN = true;
 const RUN_LOCAL_LIBRARY = true;
 const RUN_FIRESTORE_VOCABULARY = true;
 const RUN_FIRESTORE_BUNDLES = true;
+const RUN_DAYS_COLLECTIONS = true;
 const RUN_PHASE_INDEXES = true;
 const BATCH_SIZE = 400;
 
@@ -27,26 +32,31 @@ const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');
 async function run() {
   const summary = {};
 
-  // Step 1: delete `no` and `sourceUrls` from every word in content/library/vocabulary/*.json (backup first)
+  // Step 1: delete `no`, `sourceUrls` and `group` from every word in content/library/vocabulary/*.json (backup first)
   if (RUN_LOCAL_LIBRARY) {
     summary.localLibrary = removeFromLocalLibrary({ root: ROOT, dryRun: DRY_RUN });
   }
 
-  const db = RUN_FIRESTORE_VOCABULARY || RUN_FIRESTORE_BUNDLES || RUN_PHASE_INDEXES ? connect() : null;
+  const db = RUN_FIRESTORE_VOCABULARY || RUN_FIRESTORE_BUNDLES || RUN_DAYS_COLLECTIONS || RUN_PHASE_INDEXES ? connect() : null;
 
-  // Step 2: delete both fields from Firestore vocabulary/{id} docs that have them
+  // Step 2: delete the fields from Firestore vocabulary/{id} docs that have them
   if (RUN_FIRESTORE_VOCABULARY) {
     summary.firestoreVocabulary = await removeFromVocabularyDocs({ db, dryRun: DRY_RUN, batchSize: BATCH_SIZE });
   }
 
-  // Step 3: delete both fields from vocabulary items inside bundles/{slug}
+  // Step 3: delete the fields from vocabulary items inside bundles/{slug}
   if (RUN_FIRESTORE_BUNDLES) {
     summary.firestoreBundles = await removeFromBundles({ db, dryRun: DRY_RUN });
   }
 
-  // Step 4: rebuild meta/vocabulary-{phase} with the builder push-content uses (no = position)
+  // Step 4: delete the fields from days/{slug}/collections/vocabulary
+  if (RUN_DAYS_COLLECTIONS) {
+    summary.firestoreDaysCollections = await removeFromDaysCollections({ db, dryRun: DRY_RUN });
+  }
+
+  // Step 5: meta/vocabulary-{phase}: `no` = live manifest position, `group` removed, every other field kept
   if (RUN_PHASE_INDEXES) {
-    summary.phaseIndexes = await rebuildPhaseIndexes({ db, root: ROOT, dryRun: DRY_RUN });
+    summary.phaseIndexes = await renumberPhaseIndexes({ db, dryRun: DRY_RUN });
   }
 
   console.log(`\nSummary (${DRY_RUN ? 'DRY RUN, nothing written' : 'REAL RUN'}):`);

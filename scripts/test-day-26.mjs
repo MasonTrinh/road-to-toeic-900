@@ -67,7 +67,7 @@ assert.equal(day.exercises.filter((s) => s.part === 7).flatMap((s) => s.question
 assert.ok(day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions).every((q) => q.answer && q.passage.text));
 
 assert.equal(day.vocabulary.length, 24);
-assert.ok(day.vocabulary.every((w) => w.group === 'Topic 09 — Real Estate & Banking' && w.voice?.us && w.voice?.uk && w.meaningVi));
+assert.ok(day.vocabulary.every((w) => w.voice?.us && w.voice?.uk && w.meaningVi));
 for (const w of day.vocabulary) { assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
 
 for (const label of ['Day 17 — homework', '2023 Test 9 — Part 4', 'Topic 09 — Real Estate & Banking']) {

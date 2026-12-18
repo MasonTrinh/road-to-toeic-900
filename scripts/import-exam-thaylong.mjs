@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile, readdir, writeFile, mkdir, access, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { PARTS } from '../web/features/exam/rules.js';
+import { isSamePaper } from './lib/exam-paper-identity.mjs';
 
 const [input, formId, number] = process.argv.slice(2);
 assert.ok(input && /^[a-z0-9-]+$/.test(formId || '') &&
@@ -21,7 +22,8 @@ const examDir = path.dirname(output);
 await mkdir(examDir, { recursive: true });
 const existing = await Promise.all((await readdir(examDir)).filter((f) => f.endsWith('.json'))
   .map(async (file) => JSON.parse(await readFile(path.join(examDir, file), 'utf8'))));
-// A paper is identified by its form id (the file name). A rerun may only overwrite a file of the same year and test number.
+// A paper is identified by its form id (the file name). A rerun may only overwrite a file of the same year and test number,
+// and with the same questions (checked below, once the export is parsed).
 const year = Number(exam.name.match(/\b20\d{2}\b/)?.[0]) || null;
 const previous = existing.find((f) => f.form === formId);
 assert.ok(!previous || previous.year === year, `${formId} already holds a ${previous?.year} paper, this export is ${year}`);
@@ -105,6 +107,12 @@ for (const spec of PARTS) {
 }
 const questions = sets.flatMap((s) => s.questions);
 assert.deepEqual(questions.map((q) => q.no), Array.from({ length: 200 }, (_, i) => i + 1));
+// Same year is not same paper: a form file is only rewritten by an export with the same questions and answers,
+// and an export that already lives under another form id is refused.
+assert.ok(!previous || isSamePaper(previous, { sets }),
+  `${formId} holds a different paper (questions or answers differ from this export). Delete the file first if you mean to replace it`);
+const duplicate = existing.find((f) => f.form !== formId && isSamePaper(f, { sets }));
+assert.ok(!duplicate, `This export is already imported as ${duplicate?.form}`);
 
 const pending = [...files];
 async function download() {

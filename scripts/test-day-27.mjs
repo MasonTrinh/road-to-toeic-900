@@ -51,7 +51,7 @@ assert.equal(web6.map((q) => q.answer).join(''), 'ADBBDCACCBABDCDA');
 assert.ok(web6.every((q) => q.passage.text.includes(`(${q.no})`)), 'Part 6 passage shows its blank');
 
 assert.equal(day.vocabulary.length, 26);
-assert.ok(day.vocabulary.every((w) => w.group === 'Topic 09 — Real Estate & Banking' && w.voice?.us && w.voice?.uk && w.meaningVi));
+assert.ok(day.vocabulary.every((w) => w.voice?.us && w.voice?.uk && w.meaningVi));
 for (const w of day.vocabulary) { assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
 
 for (const label of ['Day 18 — homework', '2020 Test 2 — Part 3', '2020 Test 2 — Part 6', 'Grammar']) {

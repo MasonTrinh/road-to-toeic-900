@@ -35,7 +35,7 @@ assert.equal(day.vocabulary.filter(q=>q.word==='artificial').length,1,'One artif
 for(const v of day.vocabulary){for(const accent of ['uk','us'])assert.ok(hasMedia(v.voice[accent]));}
 assert.ok(hasMedia('/assets/day-18/flashcard.pdf'));
 assert.equal(day.theory.length,8);
-for(const label of [day.subtitle,...day.theory.map(b=>b.title),...day.theory.flatMap(b=>Object.keys(b.groups||{})),...day.listening.flatMap(s=>[s.title,s.subtitle]),...day.exercises.map(s=>s.title),...day.vocabulary.map(v=>v.group)]){
+for(const label of [day.subtitle,...day.theory.map(b=>b.title),...day.theory.flatMap(b=>Object.keys(b.groups||{})),...day.listening.flatMap(s=>[s.title,s.subtitle]),...day.exercises.map(s=>s.title)]){
  for(const locale of ['vi','zh','ko'])assert.notEqual(translate(locale,label),label,`Missing ${locale}: ${label}`);
 }
 console.log('✓ Day 18: 21 Part 7 reading questions with AI keys, 109 original audio clips, 62 AI keys, 47 reviewed dictations, 57 unique words with both voices, noun guide and UI translations');

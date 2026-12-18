@@ -20,7 +20,7 @@ export async function buildVocabularyIndex(root, slugs) {
     for (const w of numberByPosition(items)) {
       list.push({
         id: w.id, day: slug, no: w.no, word: w.word, pos: w.pos ?? null, ipa: w.ipa ?? {},
-        meaningVi: w.meaningVi ?? null, voice: w.voice ?? null, group: w.group ?? null,
+        meaningVi: w.meaningVi ?? null, voice: w.voice ?? null,
       });
     }
     byPhase.set(phase, list);

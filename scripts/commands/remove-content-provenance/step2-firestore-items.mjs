@@ -15,7 +15,7 @@ export async function removeFromItemDocs({ db, collections, dryRun, batchSize })
       addCounts(stats.removed, plan.counts);
       result.bytesSaved += plan.bytesSaved;
       result.unexpectedChanges += plan.unexpectedChanges;
-      updates.push({ ref: doc.ref, update: updateObject(plan) });
+      updates.push({ ref: doc.ref, update: updateObject(plan), updateTime: doc.updateTime });
     }
     result.perCollection[collection] = stats;
   }

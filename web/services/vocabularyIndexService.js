@@ -8,7 +8,7 @@ import { api, isApiConfigured } from './apiClient';
 
 const cache = new Map();
 
-/** A Phase's words: [{ id, day, no, word, pos, ipa, meaningVi, voice, group }]. */
+/** A Phase's words: [{ id, day, no, word, pos, ipa, meaningVi, voice }]. */
 export function getVocabularyIndex(phase) {
   if (!cache.has(phase)) {
     const request = (async () => (isApiConfigured ? (await api(`/vocabulary/index/${phase}`)).words : []))().catch((e) => {

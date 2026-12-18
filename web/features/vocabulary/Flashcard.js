@@ -51,7 +51,6 @@ export function Flashcard({ card, flipped, starred, onFlip, onToggleStar }) {
       <div className="flashcard-inner">
         <div className="flashcard-face" inert={flipped} aria-hidden={flipped}>
           <StarCorner word={card.word} starred={starred} onToggle={onToggleStar} />
-          {card.group && <Badge eyebrow>{card.group}</Badge>}
           <div className="word">{card.word}</div>
           {/* One line per accent, labels and IPA aligned. Free wrapping would break
               anywhere and drop the UK speaker next to the US IPA. */}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { numberByPosition } from '../packages/shared/vocabularyNumbers.js';
 import { assemble } from '../web/features/lesson/schema.js';
 import { englishLabel, englishMetadata } from '../web/shared/lib/englishLabels.js';
 import { buildPaper, paperSummary } from '../web/features/exam/buildExam.js';
@@ -23,7 +24,7 @@ for (const slug of readdirSync('content').filter((name) => /^day-\d+$/.test(name
 
   for (const item of [day, ...day.listening, ...day.exercises, ...day.theory, ...day.vocabulary]) {
     const metadata = englishMetadata(item);
-    for (const key of ['title', 'subtitle', 'group']) {
+    for (const key of ['title', 'subtitle']) {
       if (typeof metadata[key] === 'string') {
         assert.ok(!hasVietnamese(metadata[key]), `${slug}: untranslated ${key}: ${metadata[key]}`);
       }
@@ -38,7 +39,9 @@ for (const slug of readdirSync('content').filter((name) => /^day-\d+$/.test(name
   assert.equal(JSON.stringify(files), original);
   for (const name of day.collections) {
     if (!files[name]) continue;
-    const expected = files[name].items.map(englishMetadata);
+    // assemble numbers vocabulary by position
+    const items = name === 'vocabulary' ? numberByPosition(files[name].items) : files[name].items;
+    const expected = items.map(englishMetadata);
     assert.deepEqual(day[name], expected);
   }
   lessons++;

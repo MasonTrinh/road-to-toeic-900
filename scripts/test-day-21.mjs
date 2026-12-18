@@ -63,7 +63,7 @@ for (const v of day.vocabulary) for (const accent of ['uk', 'us']) assert.ok(has
 assert.ok(hasMedia('/assets/day-21/flashcard.pdf'));
 
 for (const label of [day.subtitle, day.exerciseLabel, ...day.theory.map((b) => b.title), ...day.theory.flatMap((b) => Object.keys(b.groups || {})),
-  ...day.listening.flatMap((s) => [s.title, s.subtitle]), ...day.vocabulary.map((v) => v.group), ...day.exercises.flatMap((s) => [s.title, s.subtitle])]) {
+  ...day.listening.flatMap((s) => [s.title, s.subtitle]), ...day.exercises.flatMap((s) => [s.title, s.subtitle])]) {
   for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `Missing ${locale}: ${label}`);
 }
 console.log('✓ Day 21: 121 listening questions (31 class web, 42 ETS Part 3, 48 web dictation words), 67 adjective + 18 Part 7 questions, 25 contract-law words with both voices');

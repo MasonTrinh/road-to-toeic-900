@@ -49,7 +49,7 @@ for (const v of day.vocabulary) for (const accent of ['uk', 'us']) assert.ok(has
 assert.ok(hasMedia('/assets/day-20/flashcard.pdf'));
 
 for (const label of [day.subtitle, ...day.theory.map((b) => b.title), ...day.theory.flatMap((b) => Object.keys(b.groups || {})),
-  ...day.listening.map((s) => s.title), ...day.vocabulary.map((v) => v.group), ...day.exercises.map((s) => s.title)]) {
+  ...day.listening.map((s) => s.title), ...day.exercises.map((s) => s.title)]) {
   for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `Missing ${locale}: ${label}`);
 }
 console.log('✓ Day 20: 124 listening questions (31 from the class web, 81 from Drive, 12 dictation clips), 19 Part 7 questions, 24 contract-law words with both voices');

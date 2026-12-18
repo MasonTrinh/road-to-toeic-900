@@ -51,7 +51,7 @@ async function run() {
 
   // Step 4: bundles/{slug} and days/{slug}/collections/{name}
   if (RUN_FIRESTORE_BUNDLES) {
-    summary.step4FirestoreBundles = await removeFromBundles({ db, dryRun: DRY_RUN, batchSize: BATCH_SIZE });
+    summary.step4FirestoreBundles = await removeFromBundles({ db, dryRun: DRY_RUN });
   }
 
   console.log(`\nSummary (${DRY_RUN ? 'DRY RUN, nothing written' : 'REAL RUN'}):`);

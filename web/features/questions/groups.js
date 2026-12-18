@@ -1,5 +1,5 @@
 // Only adjacent questions of the same set are grouped. A file reused later in the
-// lesson is a separate playback. Old data without groupId is matched by URL.
+// lesson is a separate playback. Sets are matched by Part and audio URL or passage.
 export function questionGroups(questions, part, single = false) {
   const groups = [];
   let previousKey;
@@ -7,7 +7,7 @@ export function questionGroups(questions, part, single = false) {
     const current = groups.at(-1);
     const section = question.part ?? part;
     const source = [3, 4].includes(section) ? question.audio : question.passage;
-    const key = !single && source && JSON.stringify([section, question.groupId, source]);
+    const key = !single && source && JSON.stringify([section, source]);
     if (key && key === previousKey) {
       current.to = index;
       current.questions.push(question);

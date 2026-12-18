@@ -7,8 +7,6 @@ export const PROVENANCE_KEYS = [
 ];
 // Listening sets also lose `hasKey` (whether a set has answers is read from the answers themselves).
 export const LISTENING_KEYS = ['hasKey'];
-// Only on the top level of an exam paper: the paper's note says where it came from.
-export const EXAM_TOP_LEVEL_KEYS = ['note'];
 // Visible warning inside set subtitles, e.g. "Class homework · AI-generated answers · listen and choose".
 export const SUBTITLE_AI_PHRASE = ' · AI-generated answers';
 

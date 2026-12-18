@@ -140,7 +140,7 @@ export function englishMetadata(item) {
   return {
     ...item,
     ...Object.fromEntries(
-      ['title', 'subtitle', 'group'].filter((key) => typeof item[key] === 'string')
+      ['title', 'subtitle'].filter((key) => typeof item[key] === 'string')
         .map((key) => [key, englishLabel(item[key])]),
     ),
   };

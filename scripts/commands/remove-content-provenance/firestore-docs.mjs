@@ -35,16 +35,42 @@ export function updateObject({ deleteFields, rewrittenFields }) {
   return update;
 }
 
+// Firestore refuses a commit above 10 MiB (the bundles step once reached 8.95 MiB in one commit).
+// Half of that is the budget, so a commit never comes near it; a single bigger doc goes alone.
+const COMMIT_BYTE_BUDGET = 5 * 1024 * 1024;
+
+/**
+ * Commits the updates in chunks of at most `batchSize` docs and COMMIT_BYTE_BUDGET bytes.
+ * Each update is `{ ref, update, updateTime }`: it only goes through if the doc is unchanged since it was read,
+ * so a push-content running in between makes the commit fail (reported, rerun later) instead of reverting content.
+ */
 export async function commitInChunks(db, updates, batchSize, label, result) {
-  for (let start = 0; start < updates.length; start += batchSize) {
-    const chunk = updates.slice(start, start + batchSize);
+  for (const chunk of chunksOf(updates, batchSize)) {
     try {
       const batch = db.batch();
-      for (const { ref, update } of chunk) batch.update(ref, update);
+      for (const { ref, update, updateTime } of chunk) batch.update(ref, update, { lastUpdateTime: updateTime });
       await batch.commit();
     } catch (error) {
       result.failures += chunk.length;
       console.error(`${label} batch of ${chunk.length} (first ${chunk[0].ref.path}): ${error.message}`);
     }
   }
+}
+
+function chunksOf(updates, batchSize) {
+  const chunks = [];
+  let chunk = [];
+  let bytes = 0;
+  for (const item of updates) {
+    const size = Buffer.byteLength(JSON.stringify(item.update));
+    if (chunk.length && (chunk.length >= batchSize || bytes + size > COMMIT_BYTE_BUDGET)) {
+      chunks.push(chunk);
+      chunk = [];
+      bytes = 0;
+    }
+    chunk.push(item);
+    bytes += size;
+  }
+  if (chunk.length) chunks.push(chunk);
+  return chunks;
 }

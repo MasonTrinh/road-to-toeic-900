@@ -30,7 +30,6 @@ export function formQuestions(form) {
         audioSeconds: q.audio ? q.audioSeconds : set.audioSeconds,
         graphic: set.graphic ?? null,
         graphicTable: set.graphicTable ?? null,
-        groupId: set.id,
         passage: set.passage ?? null,
         script: q.script || set.script || null,
       });

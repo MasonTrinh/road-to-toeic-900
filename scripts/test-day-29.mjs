@@ -65,7 +65,7 @@ for (const q of day.exercises.flatMap((s) => s.questions)) {
 for (const q of day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions)) assert.ok(q.passage?.text, q.id);
 
 assert.equal(day.vocabulary.length, 25);
-assert.ok(day.vocabulary.every((w) => w.group === 'Hard words — Part 7 Unit 5 and listening' && w.voice?.us && w.voice?.uk && w.meaningVi));
+assert.ok(day.vocabulary.every((w) => w.voice?.us && w.voice?.uk && w.meaningVi));
 for (const w of day.vocabulary) { assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
 
 for (const label of ['Day 20 — homework', '2023 Test 6 — Part 4', 'Full Test 1 — Part 1', 'Test 5 — Part 4',

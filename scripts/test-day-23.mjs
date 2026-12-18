@@ -66,7 +66,7 @@ for (const v of day.vocabulary) for (const accent of ['uk', 'us']) assert.ok(has
 assert.ok(hasMedia('/assets/day-23/flashcard.pdf'));
 
 for (const label of [day.subtitle, day.exerciseLabel, ...day.theory.map((b) => b.title), ...day.theory.flatMap((b) => Object.keys(b.groups || {})),
-  ...day.listening.flatMap((s) => [s.title, s.subtitle]), ...day.vocabulary.map((v) => v.group), ...day.exercises.flatMap((s) => [s.title, s.subtitle]),
+  ...day.listening.flatMap((s) => [s.title, s.subtitle]), ...day.exercises.flatMap((s) => [s.title, s.subtitle]),
   ...day.theory.flatMap((b) => (b.links || []).map((l) => l.label))]) {
   for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `Missing ${locale}: ${label}`);
 }
