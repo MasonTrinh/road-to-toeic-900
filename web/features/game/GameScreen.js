@@ -15,16 +15,14 @@ const loadPractice = () => import('./PracticeSession');
 const loadMatch = () => import('./MatchGame');
 const loadBlocks = () => import('./BlockPuzzleGame');
 const loadBlast = () => import('./WordBlast');
-const loadClassic = () => import('./ClassicGameScreen');
 const loading = () => <GameSkeleton session />;
 const PracticeSession = dynamic(() => loadPractice().then((module) => module.PracticeSession), { loading });
 const MatchGame = dynamic(() => loadMatch().then((module) => module.MatchGame), { loading });
 const BlockPuzzle = dynamic(() => loadBlocks().then((module) => module.BlockPuzzle), { loading });
 const WordBlast = dynamic(() => loadBlast().then((module) => module.WordBlast), { loading });
-const ClassicGameScreen = dynamic(() => loadClassic().then((module) => module.ClassicGameScreen), { loading });
 // Warm only the game being approached, instead of downloading every game upfront.
 function warmGame(id) {
-  const load = id === 'match' ? loadMatch : id === 'blocks' ? loadBlocks : id === 'blast' ? loadBlast : id === 'classic' ? loadClassic : loadPractice;
+  const load = id === 'match' ? loadMatch : id === 'blocks' ? loadBlocks : id === 'blast' ? loadBlast : loadPractice;
   void load().catch(() => {});
 }
 
@@ -58,7 +56,6 @@ export function VocabularyGames({ day, ready, progress, setVocab, setStar, subti
   const exit = onExit ? <button type="button" className="arcade-secondary" onClick={onExit}>← {t('Back to the word list')}</button> : null;
 
   if (!ready) return <GameSkeleton />;
-  if (mode === 'classic') return <div className="arcade"><button className="arcade-secondary" onClick={home}>← {t('Back to games')}</button><ClassicGameScreen day={day} ready={ready} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
   if (mode?.id === 'blocks') return <div className="arcade"><BlockPuzzle words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
   if (mode?.id === 'blast') return <div className="arcade"><WordBlast words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
   if (mode?.id === 'match') return <div className="arcade"><MatchGame words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
@@ -78,7 +75,7 @@ export function VocabularyGames({ day, ready, progress, setVocab, setStar, subti
         <label className="arcade-accent"><Icon name="headphones" size={18} /><span>{t('Audio')}</span><Select value={accent} onChange={(event) => setAccent(event.target.value)} aria-label={t('Audio accent')}><option value="us">{t('American audio')}</option><option value="uk">{t('British audio')}</option></Select></label>
       </div>
 
-      {available('spell') === 0 && <div className="arcade-empty" role="status"><h3>{t('No words available yet')}</h3><p>{t(filter === 'all' ? 'These words need audio before listening practice is ready. The classic quiz is still available below.' : 'Try all words, or add words to this list from your flashcards.')}</p></div>}
+      {available('spell') === 0 && <div className="arcade-empty" role="status"><h3>{t('No words available yet')}</h3><p>{t(filter === 'all' ? 'These words need audio before the games are ready.' : 'Try all words, or add words to this list from your flashcards.')}</p></div>}
       <div className="arcade-grid">
         {MODES.map((game) => {
           const count = available(game.id);
@@ -89,10 +86,6 @@ export function VocabularyGames({ day, ready, progress, setVocab, setStar, subti
           </button>;
         })}
       </div>
-      <button type="button" className="arcade-classic" onPointerEnter={() => warmGame('classic')} onFocus={() => warmGame('classic')} onPointerDown={() => warmGame('classic')} onClick={() => start('classic')}>
-        <GameArt kind="classic" /><div><h3>{t('Classic word quiz')}</h3><p>{t('English, Vietnamese, and a little recall.')}</p></div><span aria-hidden="true">→</span>
-      </button>
-
     </div>
   );
 }

@@ -36,7 +36,6 @@ export function assemble(slug, files) {
     theory: items('theory'),
     vocabulary: numberByPosition(items('vocabulary')),
     listening: items('listening'),
-    quiz: items('quiz'),
     exercises: items('exercises'),
   };
 }

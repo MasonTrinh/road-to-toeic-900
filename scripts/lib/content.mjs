@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from 'node:path';
 
 export const SCHEMA_VERSION = 1;
-export const COLLECTIONS = ['grammar', 'theory', 'vocabulary', 'listening', 'quiz', 'exercises', 'translation', 'pictures'];
+export const COLLECTIONS = ['grammar', 'theory', 'vocabulary', 'listening', 'exercises', 'translation', 'pictures'];
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const writeJson = (file, data) => {

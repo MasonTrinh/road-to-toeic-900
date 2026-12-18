@@ -67,7 +67,7 @@ export function DayOverviewScreen({ slug, day }) {
                 art={<LearningArt kind="game" />}
               tone="lilac"
                 title={t('Vocabulary game')}
-                meta={t('English ↔ Vietnamese quiz · missed words return to your To learn flashcards')}
+                meta={t('Listening, spelling, matching and arcade games · missed words return to your To learn flashcards')}
                 trailing={<Badge>{t('play')}</Badge>}
               />
             </>

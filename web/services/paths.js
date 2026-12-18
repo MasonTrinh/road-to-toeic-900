@@ -4,7 +4,7 @@
 //   days/{slug}                         lesson metadata (light: the home page reads them all)
 //   bundles/{slug}                      the whole lesson pre-assembled: the doc the app reads to open it
 //   manifests/{slug}                    ordered ids of each section of a lesson
-//   {vocabulary|theory|listening|exercises|grammar|quiz}/{id}   one doc per item (app does not read)
+//   {vocabulary|theory|listening|exercises|grammar}/{id}   one doc per item (app does not read)
 //   days/{slug}/collections/{name}      fallback data when there is no bundle
 //   exam/{form}                         one complete exam paper
 //   progress/{uid}/vocabulary/{wordId}  star + memory status of ONE word

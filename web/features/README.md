@@ -10,7 +10,7 @@ for reusable UI and TOEIC classifications.
 | `lesson/` | A lesson: where it is loaded from, how it is assembled, the home and overview screens |
 | `progress/` | Progress: localStorage, Firestore, and the rules for merging two copies |
 | `vocabulary/` | Flashcards, the lookup table, and the filters behind both |
-| `game/` | Vocabulary practice, matching, puzzles and quiz modes |
+| `game/` | Vocabulary practice, matching, puzzles and blast modes |
 | `listening/` | Listening sets: multiple-choice and dictation |
 | `questions/` | Shared question practice screen, cards and question grouping |
 | `exercises/` | Grammar, reading and sentence rewriting |

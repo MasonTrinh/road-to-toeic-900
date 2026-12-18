@@ -449,10 +449,10 @@
     "zh": "听写模式 — 听写录音而非选择",
     "ko": "받아쓰기 모드 — 선택 대신 들은 내용을 작성"
   },
-  "English ↔ Vietnamese quiz · missed words return to your To learn flashcards": {
-    "vi": "Trắc nghiệm Anh ↔ Việt · từ sai quay lại thẻ chưa học",
-    "zh": "英越互译测验 · 错词返回待学习卡片",
-    "ko": "영어 ↔ 베트남어 퀴즈 · 틀린 단어는 학습 필요 카드로 돌아갑니다"
+  "Listening, spelling, matching and arcade games · missed words return to your To learn flashcards": {
+    "vi": "Game nghe, chính tả, ghép từ và xếp khối · từ sai quay lại thẻ chưa học",
+    "zh": "听力、拼写、配对与街机游戏 · 错词返回待学习卡片",
+    "ko": "듣기, 철자, 짝맞추기, 아케이드 게임 · 틀린 단어는 학습 필요 카드로 돌아갑니다"
   },
   "Exercise set not found: “": {
     "vi": "Không tìm thấy bài “",
@@ -539,16 +539,6 @@
     "zh": "释义",
     "ko": "뜻"
   },
-  "Missed words": {
-    "vi": "Từ trả lời sai",
-    "zh": "答错的单词",
-    "ko": "틀린 단어"
-  },
-  "Next question →": {
-    "vi": "Câu tiếp →",
-    "zh": "下一题 →",
-    "ko": "다음 문제 →"
-  },
   "No answer key": {
     "vi": "Không có đáp án",
     "zh": "无答案表",
@@ -594,11 +584,6 @@
     "zh": "暂停",
     "ko": "일시 정지"
   },
-  "Perfect score! All words keep their current learning status.": {
-    "vi": "Đúng hết! Trạng thái học các từ được giữ nguyên.",
-    "zh": "全部答对！所有单词保留当前学习状态。",
-    "ko": "만점입니다! 모든 단어의 학습 상태가 유지됩니다."
-  },
   "Play": {
     "vi": "Phát",
     "zh": "播放",
@@ -623,11 +608,6 @@
     "vi": "Luyện tại",
     "zh": "练习入口：",
     "ko": "다음에서 연습:"
-  },
-  "Preparing questions…": {
-    "vi": "Đang tạo câu hỏi…",
-    "zh": "正在准备题目…",
-    "ko": "문제 준비 중…"
   },
   "Preparing the exam room": {
     "vi": "Đang chuẩn bị phòng thi",
@@ -783,11 +763,6 @@
     "vi": "Câu này chưa có lời thoại nên chưa chấm được. Chạy",
     "zh": "此题暂无文本，无法检查。请运行",
     "ko": "대본이 없어 이 문제를 확인할 수 없습니다. 다음 명령 실행:"
-  },
-  "This word is now marked as": {
-    "vi": "Từ này đã chuyển về",
-    "zh": "此单词已标记为",
-    "ko": "이 단어의 상태:"
   },
   "To learn": {
     "vi": "Chưa học",
@@ -949,11 +924,6 @@
     "zh": "在此部分。未答题视为错误。",
     "ko": "이 영역에 있습니다. 미응답은 오답으로 처리됩니다."
   },
-  "in your flashcards and vocabulary list.": {
-    "vi": "trong thẻ và bảng từ vựng.",
-    "zh": "，适用于单词卡和词汇表。",
-    "ko": "단어 카드와 단어 목록에서 적용됩니다."
-  },
   "incorrect": {
     "vi": "sai",
     "zh": "错误",
@@ -1084,11 +1054,6 @@
     "zh": "{0} / {1}",
     "ko": "{1} 중 {0}"
   },
-  "{0} questions per round · English ↔ Vietnamese · answer choices drawn from the {1} words in this lesson": {
-    "vi": "{0} câu mỗi lượt · Anh ↔ Việt · phương án từ {1} từ của buổi học",
-    "zh": "每轮{0}题 · 英越互译 · 选项来自本课{1}个单词",
-    "ko": "라운드당 {0}문제 · 영어 ↔ 베트남어 · 이 수업의 단어 {1}개에서 선택지 구성"
-  },
   "{0} sets · {1} questions": {
     "vi": "{0} bộ · {1} câu",
     "zh": "{0}组 · {1}题",
@@ -1113,11 +1078,6 @@
     "vi": "{0} câu chưa làm",
     "zh": "{0}题未答",
     "ko": "미응답 {0}개"
-  },
-  "{0} words were marked as To learn in your flashcards.": {
-    "vi": "{0} từ đã quay lại nhóm chưa học trong thẻ.",
-    "zh": "{0}个单词已在单词卡中标记为待学习。",
-    "ko": "단어 카드의 {0}개 단어가 학습 필요로 표시되었습니다."
   },
   "{0} words · search by word, meaning, or IPA": {
     "vi": "{0} từ · tìm theo từ, nghĩa hoặc IPA",
@@ -1219,11 +1179,6 @@
     "zh": "❌ 错误 — 尝试次数：",
     "ko": "❌ 오답 — 틀린 횟수:"
   },
-  "❌ Incorrect.": {
-    "vi": "❌ Sai rồi.",
-    "zh": "❌ 错误。",
-    "ko": "❌ 오답입니다."
-  },
   "📋 Copy {0} words to learn": {
     "vi": "📋 Chép {0} từ chưa học",
     "zh": "📋 复制{0}个待学习单词",
@@ -1278,21 +1233,6 @@
     "vi": "Mỹ",
     "zh": "美式",
     "ko": "미국식"
-  },
-  "English → Vietnamese": {
-    "vi": "Anh → Việt",
-    "zh": "英语 → 越南语",
-    "ko": "영어 → 베트남어"
-  },
-  "Vietnamese → English": {
-    "vi": "Việt → Anh",
-    "zh": "越南语 → 英语",
-    "ko": "베트남어 → 영어"
-  },
-  "Complete the sentence": {
-    "vi": "Điền vào câu",
-    "zh": "完成句子",
-    "ko": "문장 완성"
   },
   "subject": {
     "vi": "chủ ngữ",
@@ -2829,10 +2769,10 @@
     "zh": "{0}个单词已就绪",
     "ko": "단어 {0}개 준비 완료"
   },
-  "These words need audio before listening practice is ready. The classic quiz is still available below.": {
-    "vi": "Các từ này cần có audio trước khi luyện nghe. Bạn vẫn có thể chơi trắc nghiệm ở dưới.",
-    "zh": "这些单词需要音频才能练习听力。下方仍可进行经典测验。",
-    "ko": "듣기 연습을 위해 음성이 필요해요. 아래에서 기본 퀴즈를 할 수 있어요."
+  "These words need audio before the games are ready.": {
+    "vi": "Các từ này cần có audio trước khi chơi game.",
+    "zh": "这些单词需要音频才能玩游戏。",
+    "ko": "게임을 하려면 이 단어들에 음성이 필요해요."
   },
   "Try all words, or add words to this list from your flashcards.": {
     "vi": "Thử chọn tất cả từ, hoặc thêm từ vào nhóm này từ thẻ từ vựng.",
@@ -2848,21 +2788,6 @@
     "vi": "60 giây",
     "zh": "60秒",
     "ko": "60초"
-  },
-  "AN OLD FAVORITE": {
-    "vi": "QUEN MÀ VẪN VUI",
-    "zh": "熟悉的经典",
-    "ko": "익숙한 즐거움"
-  },
-  "Classic word quiz": {
-    "vi": "Trắc nghiệm từ vựng",
-    "zh": "经典词汇测验",
-    "ko": "기본 단어 퀴즈"
-  },
-  "English, Vietnamese, and a little recall.": {
-    "vi": "Anh, Việt và một chút thử trí nhớ.",
-    "zh": "英语、越南语，考考记忆力。",
-    "ko": "영어와 베트남어로 기억력을 시험해 보세요."
   },
   "Small sessions. Familiar words. A stronger memory.": {
     "vi": "Mỗi lượt một chút. Từ quen hơn. Nhớ lâu hơn.",
@@ -3444,11 +3369,6 @@
     "zh": "选择答案即可保存。本题组尚未评分。",
     "ko": "답을 선택하면 저장됩니다. 이 문제 세트는 아직 채점하지 않습니다."
   },
-  "These sets save your choices without grading. The official answer key is unavailable.": {
-    "vi": "Các bộ này lưu lựa chọn của bạn và chưa chấm điểm vì chưa có đáp án chính thức.",
-    "zh": "这些题组会保存您的选择，但暂无官方答案，尚不评分。",
-    "ko": "이 문제 세트는 선택한 답을 저장합니다. 공식 정답이 없어 채점하지 않습니다."
-  },
   "Class homework · listen and save your answers · not graded yet": {
     "vi": "Bài tập về nhà · nghe và lưu đáp án · chưa chấm điểm",
     "zh": "课堂作业 · 听录音并保存答案 · 暂未评分",
@@ -3874,11 +3794,6 @@
     "zh": "翻译文章，选择答案，并找出支持答案的依据。",
     "ko": "지문을 번역하고 답을 고른 뒤 근거 문장을 찾으세요."
   },
-  "Part 7 — Unit 4: walkway renovation": {
-    "vi": "Part 7 — Bài 4: cải tạo vỉa hè",
-    "zh": "第 7 部分 — 第 4 单元：人行道翻修",
-    "ko": "파트 7 — 4단원: 보도 보수 공사"
-  },
   "Part 7 — Unit 5: book cover draft": {
     "vi": "Part 7 — Bài 5: bản nháp bìa sách",
     "zh": "第 7 部分 — 第 5 单元：书籍封面草稿",
@@ -4204,11 +4119,6 @@
     "zh": "课堂作业 · 第 3 部分 · 听录音并选择",
     "ko": "수업 과제 · 파트 3 · 듣고 선택하기"
   },
-  "Homework · official answer key · listen and choose": {
-    "vi": "Bài về nhà · Đáp án chính thức · nghe rồi chọn",
-    "zh": "家庭作业 · 官方答案 · 听后选择",
-    "ko": "숙제 · 공식 정답 · 듣고 고르기"
-  },
   "Part 7 — Unit 9: Henri's International Café menu": {
     "vi": "Part 7 — Unit 9: Thực đơn quán Henri's International Café",
     "zh": "第 7 部分 — 第 9 单元：Henri's International Café 菜单",
@@ -4252,12 +4162,12 @@
   "2023 Test 8 — Part 2": {
     "vi": "Đề 2023 Test 8 — Part 2",
     "zh": "2023 年试卷 8 — 第 2 部分",
-    "ko": "2023 테스트 8 — 파트 2"
+    "ko": "2023년 테스트 8 — 파트 2"
   },
   "2023 Test 8 — Part 3": {
     "vi": "Đề 2023 Test 8 — Part 3",
     "zh": "2023 年试卷 8 — 第 3 部分",
-    "ko": "2023 테스트 8 — 파트 3"
+    "ko": "2023년 테스트 8 — 파트 3"
   },
   "2020 Test 2 — Part 3": {
     "vi": "Đề 2020 Test 2 — Part 3",
@@ -4267,7 +4177,7 @@
   "Part 5 — 2020 Test 2": {
     "vi": "Part 5 — Đề 2020 Test 2",
     "zh": "第 5 部分 — 2020 年试卷 2",
-    "ko": "파트 5 — 2020 테스트 2"
+    "ko": "파트 5 — 2020년 테스트 2"
   },
   "Day 15 Part 5 — 2020 Test 2": {
     "vi": "Day 15 Part 5 — Đề 2020 Test 2",
@@ -4288,21 +4198,6 @@
     "vi": "Luyện đọc và ngữ pháp",
     "zh": "阅读和语法练习",
     "ko": "읽기 및 문법 연습"
-  },
-  "2023 Test 8 — Part 2": {
-    "vi": "Đề 2023 Test 8 — Part 2",
-    "zh": "2023 年试卷 8 — 第 2 部分",
-    "ko": "2023년 테스트 8 — 파트 2"
-  },
-  "2023 Test 8 — Part 3": {
-    "vi": "Đề 2023 Test 8 — Part 3",
-    "zh": "2023 年试卷 8 — 第 3 部分",
-    "ko": "2023년 테스트 8 — 파트 3"
-  },
-  "Part 5 — 2020 Test 2": {
-    "vi": "Part 5 — Đề 2020 Test 2",
-    "zh": "第 5 部分 — 2020 年试卷 2",
-    "ko": "파트 5 — 2020년 테스트 2"
   },
   "Day 16 — homework": {
     "vi": "Day 16 — bài về nhà",
@@ -4568,11 +4463,6 @@
     "vi": "Ngữ pháp",
     "zh": "语法",
     "ko": "문법"
-  },
-  "2020 Test 2 — Part 3": {
-    "vi": "Đề 2020 Test 2 — Part 3",
-    "zh": "2020 年试卷 2 — 第 3 部分",
-    "ko": "2020 테스트 2 — 파트 3"
   },
   "Full listening test, Part 4 talks, Part 7 reading and cuisine words": {
     "vi": "Đề nghe đầy đủ, bài nói Part 4, đọc hiểu Part 7 và từ vựng ẩm thực",

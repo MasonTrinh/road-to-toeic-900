@@ -7,7 +7,7 @@
 //
 // In Firestore (see services/paths.js):
 //
-//   vocabulary/{id} theory/{id} listening/{id} exercises/{id} grammar/{id} quiz/{id}
+//   vocabulary/{id} theory/{id} listening/{id} exercises/{id} grammar/{id}
 //                                   ONE DOC PER ITEM, to browse, search and query across lessons. Not read by the app.
 //   manifests/{slug}                the lesson's ordered list: { sections: { <collection>: { items: [id…] } } }
 //   days/{slug}                     lesson info + counts (the home page reads them all, so keep it light)

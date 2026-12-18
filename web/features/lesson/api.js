@@ -18,7 +18,6 @@ const COLLECTIONS = [
   'theory',
   'vocabulary',
   'listening',
-  'quiz',
   'exercises',
 ];
 

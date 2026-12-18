@@ -18,7 +18,7 @@ service cloud.firestore {
     // Bundles, lesson lists and single items: same rule as content. Anyone reads, only the
     // push-content script (Admin SDK) writes. The app reads `bundles`; the rest is for browsing and queries.
     match /{collection}/{id} {
-      allow read: if collection in ['bundles', 'manifests', 'vocabulary', 'theory', 'listening', 'exercises', 'grammar', 'quiz'];
+      allow read: if collection in ['bundles', 'manifests', 'vocabulary', 'theory', 'listening', 'exercises', 'grammar'];
       allow write: if false;
     }
     match /days/{slug} {
