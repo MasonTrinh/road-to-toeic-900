@@ -1,0 +1,42 @@
+// The content cache shared by every server instance (Upstash Redis, official client).
+// Returns null when the URL or token is missing, so the server then works exactly as without it.
+// Every failure reads as "not cached": Redis down or out of quota must never break a request.
+
+import { Redis } from '@upstash/redis';
+import { CONTENT_CACHE_TTL_SECONDS, redisKeyOf } from '../../../packages/shared/contentCache.js';
+
+// PROVISIONAL: Upstash's real limit for one value is not checked yet; a bundle can be ~900 KB.
+const MAX_VALUE_BYTES = 1_000_000;
+const TIMEOUT_MS = 2000;
+
+/** `client` is for tests; production builds the Upstash client from `url` and `token`. */
+export function redisCache({ url, token, client = null, maxValueBytes = MAX_VALUE_BYTES, timeoutMs = TIMEOUT_MS }) {
+  if (!client && (!url || !token)) return null;
+  const redis = client || new Redis({ url, token, retry: { retries: 1 } });
+
+  return {
+    async get(key) {
+      try {
+        return (await withTimeout(redis.get(redisKeyOf(key)), timeoutMs)) ?? null; // the client parses the JSON
+      } catch (e) {
+        console.warn(`[redis] không đọc được ${key}:`, e.message);
+        return null;
+      }
+    },
+
+    async set(key, value) {
+      try {
+        if (Buffer.byteLength(JSON.stringify(value)) > maxValueBytes) return;
+        await withTimeout(redis.set(redisKeyOf(key), value, { ex: CONTENT_CACHE_TTL_SECONDS }), timeoutMs);
+      } catch (e) {
+        console.warn(`[redis] không ghi được ${key}:`, e.message);
+      }
+    },
+  };
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`quá ${ms}ms`)), ms); });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}

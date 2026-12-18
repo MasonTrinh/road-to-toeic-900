@@ -1,16 +1,26 @@
 // Lesson and test content (written by scripts/push-content.mjs and push-exam.mjs, never by the API).
 // Reads are kept in memory for a short time: every learner reads the same docs.
+// `cache` (optional, see integrations/redis.js) is a second level shared by all server instances:
+// memory → shared cache → Firestore.
 
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
 
-export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now } = {}) {
+export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now, cache: sharedCache = null } = {}) {
   const cache = new Map(); // key → { at, value }
 
   const remember = async (key, read) => {
     const hit = cache.get(key);
     if (hit && now() - hit.at < maxAgeMs) return hit.value;
-    const value = await read();
+    const value = await readThroughSharedCache(key, read);
     cache.set(key, { at: now(), value });
+    return value;
+  };
+
+  const readThroughSharedCache = async (key, read) => {
+    const shared = await sharedCache?.get(key);
+    if (shared !== null && shared !== undefined) return shared;
+    const value = await read();
+    if (sharedCache && isWorthSharing(value)) await sharedCache.set(key, value);
     return value;
   };
 
@@ -42,4 +52,11 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
 
     vocabularyIndex: (phase) => remember(`index/${phase}`, async () => (await db().collection('meta').doc(`vocabulary-${phase}`).get()).data()?.words || []),
   };
+}
+
+// Missing or empty answers are not shared: a lesson published later would stay hidden until the cache expires.
+function isWorthSharing(value) {
+  if (value === null || value === undefined) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  return typeof value !== 'object' || Object.keys(value).length > 0;
 }

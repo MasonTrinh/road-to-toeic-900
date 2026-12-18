@@ -50,6 +50,7 @@
   },
   "dependencies": {
     "@road-to-toeic/shared": "*",
+    "@upstash/redis": "^1.41.1",
     "firebase-admin": "^14.3.0"
   }
 }
