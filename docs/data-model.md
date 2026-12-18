@@ -92,6 +92,7 @@ See the [README](../README.md) for environment setup and web deployment, and the
 
 ## 5. With more users
 - Bundles + the browser cache keep read cost proportional to the number of session openings, not the number of items.
+- Content reads go through instance memory (60 s), then Upstash Redis (7 days, cleared by `push-content` and `push-exam`), then Firestore ([decision 0006](decisions/0006-redis-content-cache.md)). Progress is never cached.
 - Firestore's persistent cache could be enabled to reduce repeat reads (not enabled).
 - The leaderboard score is computed on the client; preventing cheating needs a Cloud Function (not built).
 - A bundle gets close to the 1 MiB document limit if a session grows large: move long audio/text into a second bundle.

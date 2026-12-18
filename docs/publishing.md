@@ -43,6 +43,8 @@ Project settings → Service accounts → Generate new private key, saved as
 5. Preview with `npm run push-content -- day-31 --dry` and publish with
    `npm run push-content -- day-31`. The preview writes local views. Omit the slug
    to publish all indexed lessons after changing shared items or moving words across phases.
+   The command then clears the lesson's keys in the Redis content cache; if it prints
+   `KHÔNG xóa được cache Redis`, run it again ([decision 0006](decisions/0006-redis-content-cache.md)).
 
 **Exams** use `npm run import-exam`, `npm run voice-exam -- <form>` and
 `npm run push-assets`. To import an authorized review export instead, run

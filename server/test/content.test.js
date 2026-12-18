@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { fakeContentRepository } from './fakes.js';
 import { contentRepository } from '../src/repositories/content.repository.js';
+import { redisCache } from '../src/integrations/redis.js';
 
 const app = () => testApp({ contentRepository: fakeContentRepository() });
 
@@ -52,4 +53,64 @@ test('the content repository keeps a read in memory for the cache time', async (
   now = 61_000;
   await repo.listDays();
   assert.equal(reads, 2);
+});
+
+// --- Redis as the second cache (shared by every server instance) ---
+
+function fakeSharedCache(store = new Map()) {
+  return {
+    store,
+    async get(key) { return store.has(key) ? store.get(key) : null; },
+    async set(key, value) { store.set(key, value); },
+  };
+}
+
+function countingDb(docs) {
+  const counter = { reads: 0 };
+  const db = () => ({ collection: () => ({ get: async () => { counter.reads += 1; return { docs: docs.map((d) => ({ data: () => d })) }; } }) });
+  return { db, counter };
+}
+
+test('ACC1: a value already in the shared cache is not read from Firestore', async () => {
+  const { db, counter } = countingDb([{ slug: 'from-firestore' }]);
+  const cache = fakeSharedCache(new Map([['days', [{ slug: 'from-redis' }]]]));
+  const repo = contentRepository(db, { cache });
+  assert.deepEqual(await repo.listDays(), [{ slug: 'from-redis' }]);
+  assert.equal(counter.reads, 0);
+});
+
+test('ACC2: a miss reads Firestore once and fills the shared cache for the next instance', async () => {
+  const { db, counter } = countingDb([{ slug: 'd' }]);
+  const cache = fakeSharedCache();
+  await contentRepository(db, { cache }).listDays();
+  assert.equal(counter.reads, 1);
+  assert.deepEqual(cache.store.get('days'), [{ slug: 'd' }]);
+  const second = contentRepository(db, { cache }); // new instance: empty memory
+  assert.deepEqual(await second.listDays(), [{ slug: 'd' }]);
+  assert.equal(counter.reads, 1);
+});
+
+const brokenRedis = () => redisCache({ client: { async get() { throw new Error('quota'); }, async set() { throw new Error('quota'); } } });
+
+test('ACC3: Redis failing on read still answers from Firestore', async () => {
+  const { db, counter } = countingDb([{ slug: 'd' }]);
+  assert.deepEqual(await contentRepository(db, { cache: brokenRedis() }).listDays(), [{ slug: 'd' }]);
+  assert.equal(counter.reads, 1);
+});
+
+test('ACC4: Redis failing on write still answers, and the next read in memory costs nothing', async () => {
+  const { db, counter } = countingDb([{ slug: 'd' }]);
+  const repo = contentRepository(db, { cache: brokenRedis() });
+  await repo.listDays();
+  assert.deepEqual(await repo.listDays(), [{ slug: 'd' }]);
+  assert.equal(counter.reads, 1);
+});
+
+test('ACC5: a missing lesson (404) or an empty answer is never stored in the shared cache', async () => {
+  const cache = fakeSharedCache();
+  const missingDoc = () => ({ collection: () => ({ doc: () => ({ get: async () => ({ exists: false, data: () => undefined }), collection: () => ({ get: async () => ({ forEach() {} }) }) }) }) });
+  assert.equal(await contentRepository(missingDoc, { cache }).dayFiles('nope'), null);
+  const { db } = countingDb([]);
+  assert.deepEqual(await contentRepository(db, { cache }).listDays(), []);
+  assert.equal(cache.store.size, 0);
 });
