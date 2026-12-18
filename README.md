@@ -19,11 +19,13 @@ npm test
 The default checks run without credentials, network access or private content.
 To use published lessons, copy `.env.example` to `.env.local` on first setup.
 Fill in the six `NEXT_PUBLIC_FIREBASE_*` values from the Firebase web app configuration,
-then run `npm run dev`. Enable Anonymous and Google sign-in in Firebase Authentication
+`NEXT_PUBLIC_API_URL=http://localhost:8080` and the API server's variables
+(see [infrastructure](docs/infrastructure.md#environment-variables)), then run `npm run dev`
+(web on 3000, API on 8080). Enable Anonymous and Google sign-in in Firebase Authentication
 and check the authorized domains for local development and deployment.
 
-The browser loads published lessons and exams from Firestore. Without Firebase the UI
-opens with empty lists and local progress only. To edit lesson content, restore the
+The browser loads published lessons and exams through the API server, which reads Firestore.
+Without the API the UI opens with empty lists and local progress only. To edit lesson content, restore the
 private `content/` directory from a backup. Git contains the app and tooling.
 
 ## Project structure
@@ -32,7 +34,7 @@ private `content/` directory from a backup. Git contains the app and tooling.
 web/               the Next.js app (own package.json; Vercel Root Directory = web)
   app/             routes, layouts, providers and /api handlers (dev, words)
   features/        screens, domain logic and state providers
-  services/        Firebase access, Firestore paths and progress serialization
+  services/        API calls (apiClient.js), Google sign-in and progress serialization
   shared/          UI components, hooks, helpers, events and TOEIC constants
   styles/          tokens, base styles, feature styles and event themes
   public/          static files; public/assets is local media staging (gitignored)
@@ -84,22 +86,11 @@ Start with `web/styles/tokens.css` and `web/app/globals.css`. Learner palettes l
 
 ## Deploying
 
-Set the six `NEXT_PUBLIC_FIREBASE_*` variables in Vercel. The optional `/dev`
-zone needs a server-only `DEV_ZONE_PASSWORD`. Theme writes use `FIREBASE_ADMIN_KEY`
-(JSON or base64) or the local service account file during development.
-Word lookup needs a server-only `GEMINI_API_KEY`.
-
 Two Vercel projects build from this repo: the web app (Root Directory `web`) and the API
-server (Root Directory `server`). A push deploys nothing by default. The tag in the LAST commit
-message of the push decides (`ignoreCommand` in `web/vercel.json` and `server/vercel.json`):
-
-| Tag in the commit message | Web | API server |
-| --- | --- | --- |
-| `[deploy]` | builds | builds |
-| `[deploy web]` | builds | skipped |
-| `[deploy server]` | skipped | builds |
-| none | skipped | skipped | The Git
-integration must be connected on the Vercel project for this to work.
+server (Root Directory `server`). A push deploys only when the last commit message carries
+`[deploy]`, `[deploy web]` or `[deploy server]`. Projects, domains, environment variables and
+limits are in [infrastructure](docs/infrastructure.md); steps and known failures in the
+[deploy runbook](docs/how-to/deploy.md).
 
 [Firestore rules](firestore.rules) allow public reads of published content and
 `customer` documents, including preferences. Progress requires a matching UID and

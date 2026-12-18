@@ -3,7 +3,10 @@
 ## Repository workflow
 
 Use the [development guide](docs/README.md) to select the feature entry point and
-the smallest check that reproduces the issue. Read [the data model](docs/data-model.md)
+the smallest check that reproduces the issue. Read [the product page](docs/product.md)
+before adding a feature, [infrastructure](docs/infrastructure.md) before touching hosting,
+domains or env variables, and [the deploy runbook](docs/how-to/deploy.md) before deploying.
+Record a choice between real options in [docs/decisions](docs/decisions/README.md). Read [the data model](docs/data-model.md)
 before changing persistent IDs, progress or cloud paths.
 
 - Before any UI work, read [the UI kit](docs/ui-kit.md): reuse its components and

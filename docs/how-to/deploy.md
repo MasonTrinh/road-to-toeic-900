@@ -1,0 +1,44 @@
+# How to deploy and check a deploy
+
+Hosting facts (projects, domains, variables) are in [infrastructure](../infrastructure.md).
+
+## Deploy
+
+1. Run the checks for what changed: `npm test`, plus `npm run build` for web changes and
+   `npm run test:server` for API changes.
+2. Commit. Put the tag in the **last** commit message of the push: `[deploy]`, `[deploy web]` or `[deploy server]`.
+   No tag means no deploy; never write a tag in a message by accident.
+3. Push `main`. Each Vercel project builds only if its folder (or a dependency) changed.
+4. Changed a `NEXT_PUBLIC_*` variable only? Vercel → web project → Deployments → current Production →
+   Redeploy, without the build cache. An empty tagged commit is skipped ("Not affected").
+
+## Check a deploy
+
+Run these against production after every deploy. They need no sign-in.
+
+```bash
+API=https://api.road-to-toiec-900.meanhoang.io.vn
+WEB=https://road-to-toiec-900.meanhoang.io.vn
+curl -s $API/healthz                                     # {"ok":true}
+curl -s -o /dev/null -w '%{http_code}\n' $API/app/v1/days  # 200
+curl -s -o /dev/null -w '%{http_code}\n' $API/app/v1/me    # 401 without a token
+curl -sI -H "Origin: $WEB" $API/app/v1/days | grep -i access-control-allow-origin
+```
+
+Then open the web in a browser and confirm: the home page lists days, requests go to `api.road-to-toiec-900…`,
+and none go to `firestore.googleapis.com`. Signed-in checks (progress sync, `/me`, leaderboard write)
+need a Google account in the browser.
+
+## Known failures and their causes
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| API build: `No entrypoint found which imports fastify` | Vercel looks for `app|index|server.js` (also under `src/`) that imports `fastify` | `server/src/server.js` creates the Fastify app itself; do not add `src/app.js` or `src/index.js` |
+| API `FUNCTION_INVOCATION_FAILED`, log `ERR_MODULE_NOT_FOUND '@road-to-toeic/shared'` | Vercel does not copy the workspace link into the function | Server imports `packages/shared` by relative path ([0004](../decisions/0004-server-imports-shared-by-relative-path.md)) |
+| API hangs then fails at cold start | Vercel's launcher replaces `listen()` with a stub that never calls back; an awaited `listen()` blocks the module | `await app.ready()`, then `app.listen()` without `await` |
+| API log `ERR_REQUIRE_ESM` from `jwks-rsa` / `jose` | `firebase-admin/auth` loads ESM-only `jose` through `require()`, refused on Vercel | Tokens are checked with `jose` directly ([0003](../decisions/0003-verify-firebase-tokens-with-jose.md)); do not import `firebase-admin/auth` in `server/` |
+| Web shows no lessons, console `NEXT_PUBLIC_API_URL is not set` | Variable missing at build time, or saved as type Secret | Set it as type Config, redeploy without cache |
+| Word lookup 503 "high demand" | Gemini overloaded (external) | Retry; not a bug in the app |
+
+To reproduce a Vercel-only failure locally, `vercel build` in the project folder and run the built
+function in an empty folder; `node --no-experimental-require-module` imitates the `require()` limit.

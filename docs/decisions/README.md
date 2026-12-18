@@ -1,0 +1,16 @@
+# Decision records
+
+One file per decision that chose between real options: `NNNN-what-was-decided.md`.
+Write one when a change picks a library, a host, a data shape or a rule that later work must follow.
+Never reuse a number. When a decision is reversed, set its status to `Superseded by NNNN` instead of deleting it.
+
+Each record: **Status**, **Context** (the problem and constraints), **Options**, **Decision**, **Consequences**.
+Keep it to one screen.
+
+| No | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-fastify-layered-api.md) | One API server with Fastify, layered folders, plain JavaScript | Accepted |
+| [0002](0002-host-api-on-vercel.md) | Host the API on Vercel Hobby, not Cloud Run | Accepted |
+| [0003](0003-verify-firebase-tokens-with-jose.md) | Check Firebase ID tokens with `jose`, not `firebase-admin/auth` | Accepted |
+| [0004](0004-server-imports-shared-by-relative-path.md) | Server imports `packages/shared` by relative path | Accepted |
+| [0005](0005-web-has-no-firestore-access.md) | The web app reads and writes data only through the API | Accepted |
