@@ -11,20 +11,9 @@ import { fetchDayIndex } from '@/features/lesson/api';
 import { phaseOf } from '@/features/lesson/phases';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { getVocabularyIndex, getVocabularyPhases } from '@/services/vocabularyIndexService';
-
-export const STARRED = 'starred';
-export const REVIEW = 'review';
-export const MINE = 'mine';
+import { MINE, REVIEW, STARRED, ownWords } from './savedWords';
 
 const byDayThenNo = (a, b) => (a.day === b.day ? a.no - b.no : String(a.day).localeCompare(String(b.day), undefined, { numeric: true }));
-
-/** Saved words, newest first, shaped like a lesson word. */
-function ownWords(progress) {
-  return Object.entries(progress.word || {})
-    .filter(([, entry]) => entry)
-    .sort(([, a], [, b]) => b.createdAt.localeCompare(a.createdAt))
-    .map(([id, entry], i) => ({ ...entry, id, no: i + 1, day: 'mine', image: null, own: true }));
-}
 
 export function useVocabularyBook(source) {
   const { progress, ready, synced, cloud, setStar, setVocab, saveWord } = useProgress();
