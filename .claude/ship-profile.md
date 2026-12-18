@@ -50,7 +50,7 @@ this file only says how the workflow uses them. Start with [docs/README.md](../d
 ## §9 Ship
 - Pre-push: `npm test` (all must pass), `npm run build` for web changes, `npm run test:server` for API changes, `npm run test:docs` when docs or scripts changed.
 - Commit and push the task branch automatically once an item has evidence. Merging into `main` and deploying wait for the owner's word.
-- Deploy = the tag in the last commit message of the push to `main` (`[deploy]`, `[deploy web]`, `[deploy server]`); never write a tag by accident. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).
+- Deploy = merging the task branch's pull request into `main` (every commit on `main` deploys the projects whose folder changed; branches never build). Merging waits for the owner's word. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).
 - Never stage: `.env*`, `.cache/`, `content/`, `extension/config.js`, `ext-key.pem`, `.playwright-cli/`, `scripts/test-day-24.mjs` (owner's file).
 
 ## §10 Auto-run: extra PARK items

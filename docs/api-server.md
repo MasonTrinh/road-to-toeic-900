@@ -48,8 +48,8 @@ Rules needed by both the web and the server live in [`packages/shared/`](../pack
 
 ## Hosting on Vercel
 
-A second Vercel project on the same repository, Root Directory `server`. It builds only when the last
-commit message of a push contains `[deploy]` or `[deploy server]` (`server/vercel.json`). Vercel finds the entry point
+A second Vercel project on the same repository, Root Directory `server`. It builds on commits to `main`
+that change `server/` (`server/vercel.json`). Vercel finds the entry point
 `src/server.js` (it calls `listen()`); no build command. Do not add a file named `src/app.js` or
 `src/index.js`: Vercel checks those names before `src/server.js`.
 
