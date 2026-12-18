@@ -18,3 +18,7 @@ export function transcriptText(transcript) {
 /** The text of one option, for the multiple-choice screen. */
 export const choiceText = (transcript, letter) =>
   (typeof transcript === 'object' && transcript?.[letter]) || null;
+
+/** The question read before the options (Part 2), for showing it once the question is solved. */
+export const spokenQuestion = (transcript) =>
+  (typeof transcript === 'object' && transcript?.Q) || null;

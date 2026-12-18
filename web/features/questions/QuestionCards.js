@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { choiceText } from '@/features/listening/transcript';
+import { choiceText, spokenQuestion } from '@/features/listening/transcript';
 
 export function QuestionCards({ questions, letters, resultOf, onPick, practice = false, disabled }) {
   const t = useTranslation();
@@ -15,7 +15,7 @@ export function QuestionCards({ questions, letters, resultOf, onPick, practice =
     return (
       <section className="clip-question card" key={q.id} id={'clip-' + q.id}>
         <h3><span data-tone={tone}>{q.no}</span>
-          {q.stem || q.question || q.text || (q.image ? t('Choose the sentence that describes the photograph.') : t('Choose the best response.'))}
+          {q.stem || q.question || q.text || (solved && spokenQuestion(q.transcript)) || (q.image ? t('Choose the sentence that describes the photograph.') : t('Choose the best response.'))}
         </h3>
         <div className="clip-options">
           {choices.map(letter => (
