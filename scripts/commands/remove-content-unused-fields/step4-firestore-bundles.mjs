@@ -18,7 +18,7 @@ export async function planBundlesAndDayCopies({ source }) {
     result.failures += reportSetsWithoutChoices(doc.ref.path, doc.data().listening?.items || []);
     const plan = planDocUpdate(doc.data(), {
       extraKeysByField: { listening: extraKeysFor('listening'), exercises: extraKeysFor('exercises') },
-      levelKeysByField: { exercises: levelKeysFor('exercises') },
+      levelKeysByField: { listening: levelKeysFor('listening'), exercises: levelKeysFor('exercises') },
       transform: withoutQuizFromBundle, transformLabel: 'quizSection',
     });
     collect(result.bundles, plan, doc);

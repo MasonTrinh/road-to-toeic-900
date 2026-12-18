@@ -155,20 +155,23 @@ const keyHistogram = (where) => {
 };
 const exerciseQuestions = (where) => scoped(where).flatMap(([p, data]) => (/^exercises\/|collections\/exercises$/.test(p) ? sets(p, data).flatMap((set) => set.questions) : []));
 const examNodes = (where) => scoped(where).filter(([p]) => p.startsWith('exam/')).flatMap(([, data]) => data.sets.flatMap((set) => [set, ...set.questions]));
+const listeningQuestions = (where) => scoped(where).flatMap(([p, data]) => (/^listening\/|collections\/listening$/.test(p) ? sets(p, data).flatMap((set) => set.questions) : []));
 const holds = (nodes, key) => nodes.filter((node) => key in node).length;
 const exerciseBefore = exerciseQuestions(before);
 const examBefore = examNodes(before);
 assert.ok(holds(exerciseBefore, 'explain') > 0 && holds(exerciseBefore, 'vi') > 0 && holds(examBefore, 'explanation') > 0, 'the dump has no explanation or translation to remove');
 assert.equal(holds(exerciseQuestions(after('')), 'explain') + holds(exerciseQuestions(after('')), 'vi'), 0, 'an exercise question still has explain or vi');
 assert.equal(holds(examNodes(after('')), 'explanation'), 0, 'an exam set or question still has explanation');
+assert.ok(holds(listeningQuestions(before), 'transcriptVi') > 0, 'the dump has no transcriptVi to remove');
+assert.equal(holds(listeningQuestions(after('')), 'transcriptVi'), 0, 'a listening question still has transcriptVi');
 const histogramBefore = keyHistogram(before);
 const histogramAfter = keyHistogram(after(''));
-const expectedDrop = { explain: holds(exerciseBefore, 'explain'), vi: holds(exerciseBefore, 'vi'), explanation: holds(examBefore, 'explanation') };
+const expectedDrop = { explain: holds(exerciseBefore, 'explain'), vi: holds(exerciseBefore, 'vi'), explanation: holds(examBefore, 'explanation'), transcriptVi: holds(listeningQuestions(before), 'transcriptVi') };
 const oldRemoval = new Set(['hasKey', ...SET_KEYS, 'note', 'choices']); // choices: added by add-listening-choices above
 const changedKeys = Object.keys({ ...histogramBefore, ...histogramAfter }).filter((key) => (histogramBefore[key] || 0) !== (histogramAfter[key] || 0) && !oldRemoval.has(key));
-assert.deepEqual(changedKeys.sort(), ['explain', 'explanation', 'vi'], `unintended key changes: ${changedKeys}`);
+assert.deepEqual(changedKeys.sort(), ['explain', 'explanation', 'transcriptVi', 'vi'], `unintended key changes: ${changedKeys}`);
 for (const [key, n] of Object.entries(expectedDrop)) assert.equal(histogramBefore[key] - (histogramAfter[key] || 0), n, `${key} dropped by the wrong amount`);
-const keptKeys = ['meaningVi', 'transcriptVi', 'nameVi', 'example'];
+const keptKeys = ['meaningVi', 'nameVi', 'example'];
 for (const key of keptKeys) assert.equal(histogramAfter[key], histogramBefore[key], `${key} must survive`);
 assert.ok(keptKeys.every((key) => histogramBefore[key] > 0), 'the dump lacks a kept field; nothing was tested');
 const viKept = (where) => scoped(where).filter(([p]) => /^(grammar|theory|vocabulary)\//.test(p)).reduce((n, [, data]) => n + (JSON.stringify(data).match(/"vi":/g) || []).length, 0);
@@ -176,7 +179,7 @@ assert.equal(viKept(after('')), viKept(before), 'grammar, theory and vocabulary 
 assert.ok(viKept(before) > 0, 'the dump has no grammar/theory/vocabulary vi');
 const bytesOf = (where, prefix) => Buffer.byteLength(JSON.stringify(Object.fromEntries(Object.entries(where).filter(([p]) => p.startsWith(prefix)))));
 console.log(`  exercises/{id} docs: ${bytesOf(before, 'exercises/')} -> ${bytesOf(after(''), 'exercises/')} bytes; exam/{form} docs: ${bytesOf(before, 'exam/')} -> ${bytesOf(after(''), 'exam/')} bytes (includes the earlier cleanup)`);
-console.log(`  explanations: removed ${JSON.stringify(expectedDrop)} (exercise questions explain/vi, exam sets and questions explanation); kept meaningVi ${histogramAfter.meaningVi}, transcriptVi ${histogramAfter.transcriptVi}, nameVi ${histogramAfter.nameVi}, grammar/theory/vocabulary vi ${viKept(before)}`);
+console.log(`  explanations: removed ${JSON.stringify(expectedDrop)} (exercise questions explain/vi, exam sets and questions explanation); kept meaningVi ${histogramAfter.meaningVi}, nameVi ${histogramAfter.nameVi}, grammar/theory/vocabulary vi ${viKept(before)}`);
 
 // The 60 sets that were dictation and now open as multiple choice (counted on the dump, before the cleanup).
 const listeningBefore = Object.entries(before).filter(([p]) => /^listening\/[^/]+$/.test(p)).map(([, set]) => set);

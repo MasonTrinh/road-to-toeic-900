@@ -24,7 +24,7 @@ for (const set of day.listening) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
     if (q.image) assert.ok(hasMedia(q.image), q.image);
-    if (!isGradable(set)) { assert.ok(q.transcript && q.transcriptVi, q.id); continue; }
+    if (!isGradable(set)) { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);

@@ -784,11 +784,6 @@
     "zh": "第{0}题文本",
     "ko": "{0}번 문제 대본"
   },
-  "Translation": {
-    "vi": "Bản dịch",
-    "zh": "翻译",
-    "ko": "번역"
-  },
   "Type what you hear…": {
     "vi": "Gõ lại lời bạn nghe…",
     "zh": "输入听到的内容…",

@@ -29,7 +29,7 @@ for(const set of day.listening){
 }
 const words=day.listening.at(-1);
 assert.ok(!isGradable(words));
-for(const q of words.questions){assert.equal(typeof q.transcript,'string');assert.ok(q.transcriptVi);}
+for(const q of words.questions){assert.equal(typeof q.transcript,'string');}
 assert.equal(words.questions[0].transcript,'aisle');assert.equal(words.questions[26].transcript,'mail');assert.equal(words.questions[45].transcript,'weight');
 assert.equal(day.vocabulary.length,57);assert.equal(new Set(day.vocabulary.map(q=>q.word)).size,57);
 assert.equal(day.vocabulary.filter(q=>q.word==='artificial').length,1,'One artificial card, no duplicate');

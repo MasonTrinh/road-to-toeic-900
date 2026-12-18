@@ -18,7 +18,7 @@ import { checkLine, fullLine } from './dictation';
  * Typing on removes the underlines (they describe the checked text, not the current one),
  * but a revealed answer stays: it is needed to finish typing.
  */
-export function DictationField({ answer, translation, value, onChange, minHeight }) {
+export function DictationField({ answer, value, onChange, minHeight }) {
   const t = useTranslation();
   const [checked, setChecked] = useState(null); // { text, result } | null
   const [gaveUp, setGaveUp] = useState(false);
@@ -95,11 +95,6 @@ export function DictationField({ answer, translation, value, onChange, minHeight
               {w.text}{' '}
             </span>
           ))}
-        </p>
-      )}
-      {translation && (done || gaveUp) && (
-        <p className="caption" style={{ whiteSpace: 'pre-line' }}>
-          <strong>{t('Translation')}</strong>: {translation}
         </p>
       )}
     </div>

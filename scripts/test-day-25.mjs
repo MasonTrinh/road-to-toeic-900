@@ -47,7 +47,7 @@ const answers = (code) => day.listening.find((s) => setPathFromId(s.id) === code
 assert.equal(answers('hw-2024-test-6-p3').slice(30), 'ADBADCCBB');
 assert.equal(answers('hw-2020-test-4-p3').slice(30), 'BACCBDADC');
 const words = day.listening.find((s) => setPathFromId(s.id) === 'words').questions;
-assert.equal(words[41].transcript, 'ship'); assert.ok(words.every((q) => q.transcriptVi || q.no === 19), 'dictation meanings');
+assert.equal(words[41].transcript, 'ship');
 for (const code of ['ets', 'class']) {
   for (const q of day.listening.find((s) => setPathFromId(s.id) === code).questions) {
     assert.ok(/^(W|M): /m.test(q.transcript), q.id);

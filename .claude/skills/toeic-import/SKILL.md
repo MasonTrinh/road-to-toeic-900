@@ -19,7 +19,7 @@ So: the script does the mechanical work, this skill does the judgement, and a va
 
 ## Non-negotiable rules
 
-**Answers.** If the material has an answer key, use it. If it has none, solve every multiple-choice question yourself so each choice set is fully answered (dictation sets are graded from the transcript and carry no answers). Record neither: a question carries no field saying where its answer or transcript came from. Import questions without an explanation or a translation of the question: no `explain`, `vi` or `explanation` field (the app shows none; `transcriptVi` of listening and the vocabulary and grammar translations stay). Do not invent other content: if you are not sure, leave the field `null` and tell the user.
+**Answers.** If the material has an answer key, use it. If it has none, solve every multiple-choice question yourself so each choice set is fully answered (dictation sets are graded from the transcript and carry no answers). Record neither: a question carries no field saying where its answer or transcript came from. Import questions without an explanation or a translation of the question: no `explain`, `vi`, `transcriptVi` or `explanation` field (the app shows none; the vocabulary and grammar translations stay). Do not invent other content: if you are not sure, leave the field `null` and tell the user.
 
 **Do not commit source material.** PDFs and loose images (answer keys) are already in `.gitignore`. Leave them there.
 
