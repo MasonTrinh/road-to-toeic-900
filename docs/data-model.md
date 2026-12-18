@@ -20,6 +20,8 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 | `meta/vocabulary-phase` | `{ phases: { wordId: phase } }`, used to know which Phase index to load | App |
 | `exam/{form}` | One document per 200-question exam paper | App |
 
+A vocabulary word stores no `no` and no `sourceUrls`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day and when the Phase index is built.
+
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 
 ### Session list and content

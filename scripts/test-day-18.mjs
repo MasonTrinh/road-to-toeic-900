@@ -33,7 +33,7 @@ assert.equal(new Set(words.questions.map(q=>q.sourceSentenceId)).size,47);
 for(const q of words.questions){assert.equal(typeof q.transcript,'string');assert.ok(q.transcriptVi);assert.equal(q.source.transcript,'whisper');}
 assert.equal(words.questions[0].transcript,'aisle');assert.equal(words.questions[26].transcript,'mail');assert.equal(words.questions[45].transcript,'weight');
 assert.equal(day.vocabulary.length,57);assert.equal(new Set(day.vocabulary.map(q=>q.word)).size,57);
-const artificial=day.vocabulary.find(q=>q.word==='artificial');assert.equal(artificial.sourceUrls.length,2,'Keep both vocabulary sources without a duplicate artificial card');
+assert.equal(day.vocabulary.filter(q=>q.word==='artificial').length,1,'One artificial card, no duplicate');
 for(const v of day.vocabulary){for(const accent of ['uk','us'])assert.ok(hasMedia(v.voice[accent]));}
 assert.ok(hasMedia('/assets/day-18/flashcard.pdf'));
 assert.equal(day.theory.length,8);

@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { numberByPosition } from '../../packages/shared/vocabularyNumbers.js';
 import { phaseOf } from '../../web/features/lesson/phases.js';
 
 /** → Map<phase, word[]> for the lessons in `slugs`. Each word also gets `day` (its lesson slug). */
@@ -16,7 +17,7 @@ export async function buildVocabularyIndex(root, slugs) {
     const { items } = JSON.parse(await readFile(file, 'utf8'));
     const phase = phaseOf(day);
     const list = byPhase.get(phase) || [];
-    for (const w of items) {
+    for (const w of numberByPosition(items)) {
       list.push({
         id: w.id, day: slug, no: w.no, word: w.word, pos: w.pos ?? null, ipa: w.ipa ?? {},
         meaningVi: w.meaningVi ?? null, voice: w.voice ?? null, group: w.group ?? null,

@@ -19,7 +19,7 @@ So: the script does the mechanical work, this skill does the judgement, and a va
 
 ## Non-negotiable rules
 
-**Do not invent anything.** Every field of a listening/exercise question must declare an honest `source` (vocabulary words carry no `source`):
+**Do not invent anything.** Every field of a listening/exercise question must declare an honest `source` (vocabulary words carry no `source`, `sourceUrls` or `no`):
 
 | `source` | Meaning | Needs review? |
 |---|---|---|
