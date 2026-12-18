@@ -1,5 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
-import { addCounts, byteLength, countUnexpectedChanges, defaultChoices, isSet, stripProvenance } from './strip.mjs';
+import { addCounts, byteLength, countUnexpectedChanges, stripProvenance } from './strip.mjs';
 
 /**
  * Shared by the Firestore steps. For one doc already read: the update that removes the keys, as
@@ -10,16 +10,12 @@ import { addCounts, byteLength, countUnexpectedChanges, defaultChoices, isSet, s
  * `transform(data)` returns the doc without what a step removes on its own (e.g. the `quiz` section): a field it
  * drops is deleted, a field it changes is rewritten; `transformLabel` names it in `counts`.
  */
-export function planDocUpdate(data, { extraKeys = [], extraKeysByField = {}, topLevelKeys = [], transform = null, transformLabel = 'transformed', addChoices = false, addChoicesFields = [] }) {
+export function planDocUpdate(data, { extraKeys = [], extraKeysByField = {}, topLevelKeys = [], transform = null, transformLabel = 'transformed' }) {
   const counts = {};
   const deleteFields = [];
   const rewrittenFields = {};
   let unexpectedChanges = 0;
   const transformed = transform ? transform(data) : data;
-  if (addChoices && isSet(data) && !('choices' in data)) {
-    rewrittenFields.choices = defaultChoices(data);
-    counts.choicesAdded = 1;
-  }
   for (const [field, original] of Object.entries(data)) {
     if (!(field in transformed)) {
       deleteFields.push(field);
@@ -28,10 +24,10 @@ export function planDocUpdate(data, { extraKeys = [], extraKeysByField = {}, top
     }
     const value = transformed[field];
     const fieldExtra = [...extraKeys, ...(extraKeysByField[field] || [])];
-    const { value: cleaned, counts: fieldCounts } = stripProvenance({ [field]: value }, { extraKeys: fieldExtra, topLevelKeys, rootNode: data, addChoices: addChoices || addChoicesFields.includes(field) });
+    const { value: cleaned, counts: fieldCounts } = stripProvenance({ [field]: value }, { extraKeys: fieldExtra, topLevelKeys, rootNode: data });
     const transformedHere = JSON.stringify(value) !== JSON.stringify(original);
     if (!Object.keys(fieldCounts).length && !transformedHere) continue;
-    unexpectedChanges += countUnexpectedChanges({ [field]: value }, cleaned, { extraKeys: fieldExtra, topLevelKeys, rootNode: data, addChoices: addChoices || addChoicesFields.includes(field) });
+    unexpectedChanges += countUnexpectedChanges({ [field]: value }, cleaned, { extraKeys: fieldExtra, topLevelKeys, rootNode: data });
     addCounts(counts, fieldCounts);
     if (transformedHere) counts[transformLabel] = (counts[transformLabel] || 0) + 1;
     if (!(field in cleaned)) deleteFields.push(field);

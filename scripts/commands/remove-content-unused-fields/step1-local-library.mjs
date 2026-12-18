@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isGradable } from '../../../web/features/listening/rules.js';
-import { addCounts, byteLength, countUnexpectedChanges, extraKeysFor, stripProvenance } from './strip.mjs';
+import { addCounts, byteLength, countUnexpectedChanges, extraKeysFor, reportSetsWithoutChoices, stripProvenance } from './strip.mjs';
 
 /** content/library/<collection>/*.json, content/days/*.json and content/exam/*.json, backup first. */
 export function removeFromLocalLibrary({ root, dryRun, backupDir }) {
@@ -24,10 +24,11 @@ export function removeFromLocalLibrary({ root, dryRun, backupDir }) {
       if (`${JSON.stringify(data, null, 2)}\n` !== text) result.filesNotInWriteFormat += 1;
       if (collection === 'listening') {
         result.listeningSetsHasKeyNotEqualToAnswers += data.items.filter((set) => Boolean(set.hasKey) !== isGradable(set)).length;
+        result.failures += reportSetsWithoutChoices(path.relative(root, file), data.items);
       }
       const extraKeys = extraKeysFor(collection);
-      const { value: cleaned, counts } = stripProvenance(data, { extraKeys, topLevelKeys, addChoices: collection === 'listening' });
-      result.unexpectedChanges += countUnexpectedChanges(data, cleaned, { extraKeys, topLevelKeys, addChoices: collection === 'listening' });
+      const { value: cleaned, counts } = stripProvenance(data, { extraKeys, topLevelKeys });
+      result.unexpectedChanges += countUnexpectedChanges(data, cleaned, { extraKeys, topLevelKeys });
       if (!Object.keys(counts).length) continue;
       result.filesChanged += 1;
       result.bytesSaved += byteLength(data) - byteLength(cleaned);

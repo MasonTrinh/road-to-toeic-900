@@ -11,6 +11,8 @@ export function createDocSource(db) {
   return {
     collection: (name) => read(name, () => db.collection(name).get()),
     /** days/{slug}/collections/{name}, all days in one query. */
+    /** Only the named docs (a missing one is skipped), e.g. days/{slug}/collections/listening for a few slugs. */
+    documents: (paths) => read(paths.join('|'), async () => ({ docs: (await db.getAll(...paths.map((docPath) => db.doc(docPath)))).filter((doc) => doc.exists) })),
     dayCopies: () => read('days/*/collections/*', () => db.collectionGroup('collections').get()),
   };
 }

@@ -17,9 +17,9 @@ export async function cleanFirestore({ db, dryRun, batchSize }) {
   const step3 = await planDaysManifestsExam({ source });
   const step4 = await planBundlesAndDayCopies({ source });
   const summary = {
-    step2FirestoreItems: { ...step2.result, failures: 0 },
+    step2FirestoreItems: step2.result,
     step3FirestoreDaysManifestsExam: { ...step3.result, failures: 0 },
-    step4FirestoreBundlesAndDayCopies: { ...step4.result, failures: 0 },
+    step4FirestoreBundlesAndDayCopies: step4.result,
   };
   if (dryRun) return summary;
 

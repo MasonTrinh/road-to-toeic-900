@@ -1,5 +1,5 @@
 import { planDocUpdate, updateObject } from './firestore-docs.mjs';
-import { addCounts, extraKeysFor } from './strip.mjs';
+import { addCounts, extraKeysFor, reportSetsWithoutChoices } from './strip.mjs';
 import { withoutQuizFromBundle } from './quiz-section.mjs';
 
 /**
@@ -8,16 +8,17 @@ import { withoutQuizFromBundle } from './quiz-section.mjs';
  * quiz/{id} docs are not edited but deleted.
  */
 export async function planBundlesAndDayCopies({ source }) {
-  const result = { bundles: {}, daysCollections: {}, quizDocsToDelete: 0, bytesSaved: 0, unexpectedChanges: 0 };
+  const result = { bundles: {}, daysCollections: {}, quizDocsToDelete: 0, bytesSaved: 0, unexpectedChanges: 0, failures: 0 };
   const updates = [];
   const deletes = [];
 
   const bundles = await source.collection('bundles');
   result.bundles = { docs: bundles.length, docsChanged: 0, removed: {} };
   for (const doc of bundles) {
+    result.failures += reportSetsWithoutChoices(doc.ref.path, doc.data().listening?.items || []);
     const plan = planDocUpdate(doc.data(), {
       extraKeysByField: { listening: extraKeysFor('listening'), exercises: extraKeysFor('exercises') },
-      addChoicesFields: ['listening'], transform: withoutQuizFromBundle, transformLabel: 'quizSection',
+      transform: withoutQuizFromBundle, transformLabel: 'quizSection',
     });
     collect(result.bundles, plan, doc);
   }
@@ -26,7 +27,8 @@ export async function planBundlesAndDayCopies({ source }) {
   result.daysCollections = { docs: copies.length, docsChanged: 0, removed: {} };
   for (const doc of copies) {
     if (doc.id === 'quiz') { deletes.push(doc); continue; }
-    collect(result.daysCollections, planDocUpdate(doc.data(), { extraKeys: extraKeysFor(doc.id), addChoices: doc.id === 'listening' }), doc);
+    if (doc.id === 'listening') result.failures += reportSetsWithoutChoices(doc.ref.path, doc.data().items || []);
+    collect(result.daysCollections, planDocUpdate(doc.data(), { extraKeys: extraKeysFor(doc.id) }), doc);
   }
 
   for (const doc of await source.collection('quiz')) deletes.push(doc);

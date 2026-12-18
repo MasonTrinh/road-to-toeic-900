@@ -3,12 +3,14 @@
 //  - where-it-came-from keys, `hasKey` of listening sets and the " · AI-generated answers" phrase of set subtitles
 //    (everywhere: local library, content/days, content/exam, Firestore item docs, days/manifests/exam docs, bundles,
 //    days/{slug}/collections/*);
-//  - at SET level only, in listening and exercise sets: `code`, `choices`, `kind`, `type`, `mode`, `relatedPart`
-//    (`code`, `choices` and `kind` go only when they equal what the app derives, else the set is kept and listed;
-//    a theory block's `type`, a passage's `kind` and an exam section's `kind` stay);
+//  - at SET level only, in listening and exercise sets: `code`, `kind`, `type`, `mode`, `relatedPart`
+//    (`code` and `kind` go only when they equal what the app derives, else the set is kept and listed;
+//    a theory block's `type`, a passage's `kind` and an exam section's `kind` stay; `choices` stays);
 //  - the removed `quiz` collection (days.collections, manifests.sections.quiz, bundles quiz, day copies, quiz/{id}).
 //   node scripts/commands/remove-content-unused-fields/index.mjs
-// Run order: deploy the app code first (the old web needs `code`, `kind`, `mode` in the data), run this, then `npm run build-content` (rebuilds content/<slug>/ views).
+// Run order: 1. node scripts/commands/add-listening-choices/index.mjs (every listening set must have `choices`; a set without it is
+// counted as a failure here and not patched), 2. deploy the app code (the old web needs `code`, `kind`, `mode` in the data),
+// 3. the cleanup commands: this one, then `npm run build-content` (rebuilds content/<slug>/ views).
 // Library files are backed up to content/.backup/remove-content-unused-fields-<date>/ before they change.
 
 import path from 'node:path';

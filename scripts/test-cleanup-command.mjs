@@ -1,10 +1,11 @@
-// Runs scripts/commands/remove-content-unused-fields against an in-memory copy of the Firestore dump
+// Runs scripts/commands/add-listening-choices and then remove-content-unused-fields against an in-memory copy of the Firestore dump
 // (content/.backup/firestore-before-cleanup-*): no Firestore access. Checks reads, writes and the result.
 //   node scripts/test-cleanup-command.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { FieldValue } from 'firebase-admin/firestore';
+import { run as addListeningChoices } from './commands/add-listening-choices/index.mjs';
 import { cleanFirestore } from './commands/remove-content-unused-fields/cleanup-firestore.mjs';
 import { hasPhoto, isGradable } from '../web/features/listening/rules.js';
 import { defaultChoices } from './commands/remove-content-unused-fields/strip.mjs';
@@ -30,10 +31,12 @@ const isDelete = (value) => value && typeof value.isEqual === 'function' && valu
 const docOf = (docPath) => {
   reads.set(docPath, (reads.get(docPath) || 0) + 1);
   const ref = { path: docPath, id: docPath.split('/').at(-1), async delete() { writes.set(docPath, (writes.get(docPath) || 0) + 1); deleted.add(docPath); store.delete(docPath); } };
-  return { id: ref.id, ref, updateTime: 'T', data: () => structuredClone(store.get(docPath)) };
+  return { id: ref.id, ref, exists: true, updateTime: 'T', data: () => structuredClone(store.get(docPath)) };
 };
 const snapshot = (paths) => ({ docs: paths.map(docOf), size: paths.length });
 const db = {
+  doc: (docPath) => ({ path: docPath }),
+  getAll: async (...refs) => refs.map((ref) => (store.has(ref.path) ? docOf(ref.path) : { exists: false })),
   collection: (name) => ({ get: async () => snapshot([...store.keys()].filter((p) => p.split('/').length === 2 && p.startsWith(`${name}/`))) }),
   collectionGroup: (name) => ({ get: async () => snapshot([...store.keys()].filter((p) => p.split('/').at(-2) === name)) }),
   batch() {
@@ -52,6 +55,45 @@ const db = {
     };
   },
 };
+
+// Step 0: add-listening-choices (runs before the deploy): a dry run changes nothing, the real run adds only `choices`.
+const listeningSetsIn = (docPath, data) => {
+  if (/^listening\/[^/]+$/.test(docPath)) return [data];
+  if (/^days\/[^/]+\/collections\/listening$/.test(docPath)) return data.items;
+  if (docPath.startsWith('bundles/')) return data.listening?.items || [];
+  return [];
+};
+const missingChoices = () => [...store].flatMap(([docPath, data]) => listeningSetsIn(docPath, data).filter((set) => !('choices' in set)).map((set) => `${docPath}:${set.id}`));
+const missingBefore = missingChoices();
+const resetCounters = () => { reads.clear(); writes.clear(); };
+const dryChoices = await addListeningChoices({ db, dryRun: true, batchSize: 200 });
+const choicesDryReads = [...reads.values()].reduce((n, c) => n + c, 0);
+assert.equal(writes.size, 0, 'dry run wrote');
+assert.equal(missingChoices().length, missingBefore.length, 'dry run changed the data');
+resetCounters();
+const choicesSummary = await addListeningChoices({ db, dryRun: false, batchSize: 200 });
+assert.ok([...reads.values()].every((n) => n === 1), 'add-listening-choices read a doc twice');
+assert.ok(![...reads.keys()].some((p) => !/^(listening\/[^/]+|bundles\/[^/]+|days\/[^/]+\/collections\/listening)$/.test(p)), 'add-listening-choices read a doc it does not need');
+assert.ok([...writes.values()].every((n) => n === 1), 'add-listening-choices wrote a doc twice');
+for (const step of Object.values(choicesSummary)) assert.equal((step.failures || 0) + (step.unexpectedChanges || 0), 0);
+assert.deepEqual(choicesSummary, dryChoices, 'dry and real run plan the same');
+assert.equal(missingChoices().length, 0, 'a listening set still lacks choices');
+assert.equal(missingBefore.length > 0, true, 'the dump has no set without choices; nothing was tested');
+for (const [docPath, data] of store) {
+  const stripped = structuredClone(data);
+  for (const set of listeningSetsIn(docPath, stripped)) if (missingBefore.includes(`${docPath}:${set.id}`)) delete set.choices;
+  assert.deepEqual(stripped, before[docPath], `${docPath}: more than the added choices changed`);
+}
+const choicesReads = reads.size;
+const choicesWrites = writes.size;
+const perLocation = { 'listening/{id}': 0, 'bundles/{slug}': 0, 'days/{slug}/collections/listening': 0 };
+for (const id of missingBefore) perLocation[id.startsWith('listening/') ? 'listening/{id}' : id.startsWith('bundles/') ? 'bundles/{slug}' : 'days/{slug}/collections/listening'] += 1;
+// Rerun: nothing left to add, nothing written.
+resetCounters();
+const rerun = await addListeningChoices({ db, dryRun: false, batchSize: 200 });
+assert.equal(writes.size, 0, 'rerun wrote');
+assert.equal(Object.values(rerun).reduce((n, step) => n + step.choicesAdded, 0), 0, 'rerun added choices');
+resetCounters();
 
 const summary = await cleanFirestore({ db, dryRun: false, batchSize: 200 });
 const dryReads = reads.size;
@@ -115,4 +157,6 @@ assert.deepEqual(broken, [], `sets that would look broken: ${JSON.stringify(brok
 console.log(`  dump: ${before ? Object.keys(before).length : 0} docs, ${dryReads} read once each, ${writes.size} written once each, ${setCount} sets checked after`);
 console.log(`  60-set check: ${sixty.length} dictation sets with answers; no Part 2 set offers D; audio, answer letter and Part 1 photo present in all`);
 console.log('  counts:', JSON.stringify(summary));
+console.log(`  add-listening-choices: sets without choices per location ${JSON.stringify(perLocation)}; dry run ${choicesDryReads} reads, real run ${choicesReads} reads and ${choicesWrites} writes; rerun 0 writes`);
+console.log('✓ add-listening-choices on the dump: every listening set has choices, the added key is the only difference, rerun writes nothing');
 console.log('✓ cleanup command on the dump: every doc read once and written once, set keys and quiz gone, other keys kept');
