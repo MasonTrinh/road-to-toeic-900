@@ -3,16 +3,17 @@ import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-30/${name}.json`, 'utf8'));
 const day = assemble('day-30', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
 assert.equal(day.no, 29); assert.equal(day.phase, 3); 
-assert.deepEqual(day.listening.map((s) => [s.code, s.part, s.questions.length]), [['hw-2023-test-6-p1', 1, 6], ['hw-2023-test-6-p2', 2, 25], ['hw-2023-test-6-p3', 3, 39], ['hw-2023-test-6-p4', 4, 30],
+assert.deepEqual(day.listening.map((s) => [setPathFromId(s.id), s.part, s.questions.length]), [['hw-2023-test-6-p1', 1, 6], ['hw-2023-test-6-p2', 2, 25], ['hw-2023-test-6-p3', 3, 39], ['hw-2023-test-6-p4', 4, 30],
   ['t2-p1', 1, 6], ['t2-p2', 2, 25], ['t2-p3', 3, 39], ['t2-p4', 4, 30]]);
 // The class web homework is the same library sets as Day 28; the rest is this day's Drive Test 2.
-const own = day.listening.filter((s) => s.code.startsWith('t2-'));
+const own = day.listening.filter((s) => setPathFromId(s.id).startsWith('t2-'));
 for (const set of own) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);

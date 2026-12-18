@@ -8,7 +8,7 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 
 | Firestore | What it is | Who reads it |
 |---|---|---|
-| `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` `quiz/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
+| `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
 | `manifests/{slug}` | Ordered ID list of one session (built from `content/days/{slug}.json`) | Scripts |
 | `bundles/{slug}` | The whole session, pre-assembled (the script enforces a 900,000-byte JSON limit) | **App: 1 read per session** |
 | `days/{slug}` | Light metadata + counts, used by the home page | App |
@@ -43,6 +43,10 @@ In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of
 - Parts 6-7 group adjacent questions of the same set and the same `passage`. A different document starts a new group. Parts 1, 2, 5 and text-input exercises show one question at a time. The exam room still records one choice per position on the answer sheet.
 - A reading passage can declare `passage.documents[]`. Each document has a `title`, an optional `original.src` and `blocks[]` of paragraphs `{type: 'paragraph', text}` or tables `{type: 'table', caption, columns, rows: [{cells: [...]}]}`. `graphicTable` uses the same table structure. Images must be URLs of already cropped regions.
 - With the older `passage.text`, a line of at least three `—` characters separates documents. A table is built only from at least two consecutive lines with cells separated by ` | `, with equal cell counts and no empty cell. Uncertain lines stay as plain text.
+
+**Set ids and URLs.** A listening or exercise set id is `d<number>-<short path>`; its URL segment is the id without that prefix (`d1-p11` is `/day/day-1/listen/p11`, derived by `setPathFromId` in `packages/shared/setPath.js`). The part after the prefix is short, has no diacritics and is unique within a Day's collection. There is no `code` field; ids never change because progress is keyed on them.
+
+**Set modes.** Listening and exercise sets carry no `kind`, `type`, `mode` or `relatedPart`. A listening set (`part` 1-4, with `choices`: Part 2 is A-C, other Parts A-D or a shorter run from A) opens as multiple choice when every question has an `answer`, with a switch to dictation, and as dictation only when it has no answers. An exercise set (`part` 5-7 or none) whose questions have no `options` is shown as rewrite cards, otherwise as multiple choice.
 
 ## 2. Progress (per learner, keyed by item)
 

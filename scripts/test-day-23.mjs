@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 
@@ -14,7 +15,7 @@ assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercis
 
 // Class web homework first (2023 Test 7 Part 1/2, 2023 Test 6 and 2020 Test 1 Part 3, WORD - DAY 7 dictation),
 // then Drive's Test 4 Part 1/2, Test 3/4 Part 3 homework and the lecture audio.
-assert.deepEqual(day.listening.map((s) => [s.code, s.questions.length]),
+assert.deepEqual(day.listening.map((s) => [setPathFromId(s.id), s.questions.length]),
   [['hw-2023-test-7-p1', 6], ['hw-2023-test-7-p2', 25], ['hw-2023-test-6-p3', 39], ['hw-2020-test-1-p3', 39], ['words', 50],
     ['t4-p1', 6], ['t4-p2', 25], ['t3-p3', 39], ['t4-p3', 39], ['ets', 8], ['class', 4]]);
 const EXAMS = { 'hw-2023-test-7-p1': 'e8700c88-dc25-4fa6-b860-058de6cd170f', 'hw-2023-test-7-p2': 'e8700c88-dc25-4fa6-b860-058de6cd170f',
@@ -26,7 +27,7 @@ assert.equal(new Set(ids).size, ids.length);
 const audio = day.listening.filter((s) => s.part === 3 && s.mode === 'choice').flatMap((s) => s.questions.map((q) => q.audio));
 for (const set of day.listening.filter((s) => s.part === 3 && s.mode === 'choice')) {
   // Each 3-question conversation has its own clip (2020 Test 1 numbers its groups 0 on the site).
-  assert.equal(new Set(set.questions.map((q) => q.audio)).size, 13, set.code);
+  assert.equal(new Set(set.questions.map((q) => q.audio)).size, 13, setPathFromId(set.id));
 }
 assert.equal(new Set(audio).size, 52);
 for (const set of day.listening) {
@@ -43,13 +44,13 @@ for (const set of day.listening) {
     } else for (const letter of set.choices) assert.ok(q.transcript[letter], q.id);
   }
 }
-const answers = (code) => day.listening.find((s) => s.code === code).questions.map((q) => q.answer).join('');
+const answers = (code) => day.listening.find((s) => setPathFromId(s.id) === code).questions.map((q) => q.answer).join('');
 assert.equal(answers('t4-p2'), 'ACBCACABAACCABAABCBBACACB');
 assert.equal(answers('hw-2020-test-1-p3').slice(30), 'CDACBDABD');
-const words = day.listening.find((s) => s.code === 'words').questions;
+const words = day.listening.find((s) => setPathFromId(s.id) === 'words').questions;
 assert.equal(words[17].transcript, 'hire'); assert.ok(words.every((q) => q.transcriptVi), 'dictation meanings');
 for (const code of ['ets', 'class']) {
-  for (const q of day.listening.find((s) => s.code === code).questions) {
+  for (const q of day.listening.find((s) => setPathFromId(s.id) === code).questions) {
     assert.ok(/^(W|M): /m.test(q.transcript), q.id);
   }
 }

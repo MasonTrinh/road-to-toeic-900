@@ -1,10 +1,9 @@
-// TOEIC constants match the real test, and every listening / exercise set in content/ has a clear type.
+// TOEIC constants match the real test.
 //   npm run test:toeic-types
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import {
-  FAMILY, PART_NUMBERS, PRACTICE_TYPES, TOEIC_PARTS, TOEIC_SECTIONS, TOTAL_QUESTIONS,
-  classifySet, getPart, partOfQuestionNumber, partsOfSection,
+  PART_NUMBERS, TOEIC_PARTS, TOEIC_SECTIONS, TOTAL_QUESTIONS,
+  getPart, partOfQuestionNumber, partsOfSection,
 } from '../web/shared/constants/toeic/index.js';
 import { PARTS } from '../web/features/exam/rules.js';
 
@@ -42,41 +41,3 @@ assert.equal(partOfQuestionNumber(101), 5);
 assert.equal(partOfQuestionNumber(201), null);
 assert.equal(getPart(8), null);
 console.log('✓ phòng thi lấy cấu trúc từ shared/constants/toeic');
-
-// 4. Every set in content/ can be classified: no "unknown".
-const counts = new Map();
-let sets = 0;
-const unknown = [];
-if (!process.argv.includes('--code-only') && existsSync('content')) {
-  for (const dir of readdirSync('content').filter((d) => d.startsWith('day-'))) {
-    for (const collection of ['listening', 'exercises']) {
-      const file = `content/${dir}/${collection}.json`;
-      if (!existsSync(file)) continue;
-      for (const set of JSON.parse(readFileSync(file, 'utf8')).items) {
-        const c = classifySet(set, collection);
-        sets += 1;
-        counts.set(c.type, (counts.get(c.type) || 0) + 1);
-        if (c.family === FAMILY.UNKNOWN) unknown.push(`${dir}/${collection}/${set.code || set.id}`);
-        if (c.family === FAMILY.TOEIC_PART) assert.equal(c.section, TOEIC_PARTS[c.part].section);
-        if (c.family === FAMILY.PRACTICE) assert.ok(PRACTICE_TYPES[c.type], c.type);
-      }
-    }
-  }
-  assert.deepEqual(unknown, [], `Bộ chưa phân loại được: ${unknown.join(', ')}`);
-  console.log(`✓ ${sets} bộ bài đều có type — ${[...counts].sort().map(([k, v]) => `${k}:${v}`).join(' ')}`);
-} else {
-  console.log('• bỏ qua phân loại dữ liệu riêng trong content/');
-}
-
-// 5. Type inferred from the data, and from a self-declared type.
-assert.equal(classifySet({ part: 3, mode: 'choice' }, 'listening').type, 'part-3');
-assert.equal(classifySet({ part: 4, mode: 'dictation' }, 'listening').type, 'listening-dictation');
-assert.equal(classifySet({ part: 4, mode: 'dictation' }, 'listening').relatedPart, 4);
-assert.equal(classifySet({ mode: 'dictation', code: 'words', part: 1 }, 'listening').type, 'vocabulary-dictation');
-assert.equal(classifySet({ mode: 'choice' }, 'listening').type, 'legacy-listening');
-assert.equal(classifySet({ part: 7, kind: 'choice' }, 'exercises').type, 'part-7');
-assert.equal(classifySet({ kind: 'rewrite' }, 'exercises').type, 'sentence-rewrite');
-assert.equal(classifySet({ kind: 'choice' }, 'exercises').type, 'grammar-drill');
-assert.equal(classifySet({ type: 'part-2' }, 'listening').part, 2);
-assert.equal(classifySet({ part: 5 }, 'listening').type, 'unknown');
-console.log('✓ classifySet: Part thật, bài luyện kỹ năng, bộ chưa ghi Part, và trường hợp lạ');

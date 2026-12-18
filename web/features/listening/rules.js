@@ -3,18 +3,15 @@
 
 export const CHOICES = ['A', 'B', 'C', 'D'];
 
-/**
- * A set's choices. Part 1 and Part 3 have four (A–D), Part 2 only three (A–C):
- * showing D on Part 2 would offer an option that does not exist.
- */
-export const choicesOf = (set) => set?.choices || CHOICES;
+/** A set's choices, as the set lists them: Part 2 has three (A–C), the other Parts four (A–D), a few sets two. */
+export const choicesOf = (set) => set.choices;
 
 /** A set can be graded when it has questions and every one of them has an answer. */
 export const isGradable = (set) =>
   Array.isArray(set?.questions) && set.questions.length > 0 && set.questions.every((q) => Boolean(q.answer));
 
-/** Explicit choice homework remains usable while it has no answers. */
-export const usesDictation = (set, writing) => writing || (!isGradable(set) && set.mode !== 'choice');
+/** A set opens as multiple choice; dictation is the learner's switch, or all there is when the set has no answers. */
+export const usesDictation = (set, writing) => writing || !isGradable(set);
 
 /**
  * Whether the set has a prompt photo. Only Part 1 describes pictures; Part 2 (Q&A)

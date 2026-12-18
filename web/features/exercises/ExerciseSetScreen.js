@@ -7,10 +7,12 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Textarea } from '@/shared/ui/atoms/Textarea';
+import { isRewriteSet } from './rules';
+import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ExerciseSetScreen({ slug, setId, day }) {
   const t = useTranslation();
-  const set = day.exercises.find((s) => s.code === setId);
+  const set = day.exercises.find((s) => setPathFromId(s.id) === setId);
 
   if (!set) {
     return <Notice>{t('Exercise set not found: “')}{setId}&rdquo;.</Notice>;
@@ -19,7 +21,7 @@ export function ExerciseSetScreen({ slug, setId, day }) {
   const nextSet = day.exercises[day.exercises.indexOf(set) + 1];
   return (
     <PracticeSet key={set.id} day={day} set={set} base={`/day/${slug}/exercises`} nextSet={nextSet}
-      renderResponse={set.kind === 'rewrite' ? item => <RewriteCard key={item.id} item={item} /> : null} />
+      renderResponse={isRewriteSet(set) ? item => <RewriteCard key={item.id} item={item} /> : null} />
   );
 }
 

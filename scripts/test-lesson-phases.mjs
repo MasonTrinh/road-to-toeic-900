@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { lessonPhases, phaseOf } from '../web/features/lesson/phases.js';
 import { hasPhoto, isGradable } from '../web/features/listening/rules.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 
@@ -68,8 +69,8 @@ assert.equal(nextListening.flatMap((set) => set.questions).length, 47);
 assert.equal(nextListening.filter(hasPhoto).flatMap((set) => set.questions).length, 30);
 const photoHomework = new Set(['hw4', 'hw5', 'hw6']);
 for (const set of nextListening) {
-  const keyed = photoHomework.has(set.code);
-  assert.equal(isGradable(set), keyed, set.code);
+  const keyed = photoHomework.has(setPathFromId(set.id));
+  assert.equal(isGradable(set), keyed, setPathFromId(set.id));
   if (set.fullAudio) assert.ok(hasMedia(set.fullAudio));
   for (const question of set.questions) {
     if (keyed) {

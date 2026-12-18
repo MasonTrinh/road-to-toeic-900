@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { choicesOf, hasPhoto, isGradable, usesDictation, countCorrect } from '../web/features/listening/rules.js';
+import { isRewriteSet } from '../web/features/exercises/rules.js';
 import { assemble } from '../web/features/lesson/schema.js';
 import { mediaChecker } from './lib/media.mjs';
 
@@ -20,9 +21,9 @@ for (const set of day.listening) {
     assert.ok(hasMedia(question.audio));
     assert.equal(Boolean(question.image), set.part === 1);
     if (question.image) assert.ok(hasMedia(question.image));
-    assert.ok(set.choices.includes(question.answer), `${question.id}: missing or invalid answer`);
+    assert.ok(choicesOf(set).includes(question.answer), `${question.id}: missing or invalid answer`);
     assert.ok(question.transcript && !question.transcript.raw);
-    for (const letter of set.choices) assert.ok(question.transcript[letter]);
+    for (const letter of choicesOf(set)) assert.ok(question.transcript[letter]);
     if (set.part === 2) assert.ok(question.transcript.Q);
     assert.equal(countCorrect(set, { [question.id]: { picked: question.answer, correct: true } }), 1);
     assert.equal(countCorrect(set, { [question.id]: { picked: 'A', correct: null } }), 0);
@@ -36,10 +37,10 @@ assert.equal(isGradable(unanswered), false);
 assert.equal(isGradable(halfAnswered), false);
 assert.equal(isGradable({ questions: [] }), false);
 assert.equal(isGradable({}), false);
-assert.equal(usesDictation(unanswered, false), true, 'sets without answers keep dictation');
-assert.equal(usesDictation({ ...unanswered, mode: 'choice' }, false), false, 'ungraded choice homework remains usable');
-assert.equal(usesDictation({ ...answered, mode: 'choice' }, false), false);
-assert.equal(usesDictation({ ...answered, mode: 'choice' }, true), true);
+assert.equal(usesDictation(unanswered, false), true, 'sets without answers open as dictation');
+assert.equal(usesDictation(answered, false), false, 'answered sets open as multiple choice');
+assert.equal(usesDictation(answered, true), true, 'the dictation switch turns dictation on');
+assert.equal(choicesOf({ part: 2, choices: ['A', 'B', 'C'] }).join(''), 'ABC', 'the set lists its letters');
 console.log('✓ Day 17: 4 answered sets, 62 answers and transcripts, media and choice/dictation behavior');
 
 assert.ok(day.has('exercises'));
@@ -49,7 +50,7 @@ assert.deepEqual(reading.map((q) => q.no), Array.from({ length: 17 }, (_, i) => 
 assert.equal(new Set(reading.map((q) => q.id)).size, 17);
 for (const set of day.exercises) {
   assert.equal(set.part, 7);
-  assert.equal(set.kind, 'choice');
+  assert.equal(isRewriteSet(set), false);
   for (const q of set.questions) {
     assert.deepEqual(Object.keys(q.options), ['A', 'B', 'C', 'D']);
     assert.ok(q.options[q.answer] && q.explain && q.vi && q.passage.text);

@@ -6,8 +6,7 @@
 //   · data shape    which fields a question of this Part needs (`fields`)
 //   · question types  the common kinds of question (`questionTypes`), for tagging later
 //
-// No React, no imports: runs directly in node. Self-practice exercises that belong to
-// no Part are in practiceTypes.js; do not put them here.
+// No React, no imports: runs directly in node.
 
 /**
  * How a Part is presented to the learner.

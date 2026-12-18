@@ -17,6 +17,8 @@ import { promisify } from 'node:util';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getLocalMediaFilePath } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
+import { choicesOf, isGradable } from '../web/features/listening/rules.js';
 
 const run = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -106,10 +108,10 @@ async function main() {
 
   try {
     for (const set of data.items) {
-      if (onlySet && set.code !== onlySet) continue;
-      // Part 3 question sets: options are printed in the test and the audio is the whole
+      if (onlySet && setPathFromId(set.id) !== onlySet) continue;
+      // Answered Part 3 sets: options are printed in the test and the audio is the whole
       // conversation; its text belongs to the matching conversation dictation set, not here.
-      if (set.part === 3 && set.mode === 'choice') continue;
+      if (set.part === 3 && isGradable(set)) continue;
 
       for (const q of set.questions) {
         if (q.transcript && !force) continue;
@@ -131,13 +133,13 @@ async function main() {
           // Part 2 is always a question plus three options, even when the set practices
           // by dictation: dictation still needs the question/option boundaries.
           const isPart2 = set.part === 2;
-          if (set.mode === 'choice' || isPart2) {
-            const letters = set.choices || ['A', 'B', 'C', 'D'];
+          if (isGradable(set) || isPart2) {
+            const letters = choicesOf(set);
             const split = splitChoices(text, letters, isPart2);
             if (split) {
               q.transcript = split;
               console.log(`${isPart2 ? 'câu hỏi + ' : ''}${letters.length} phương án ✓`);
-            } else if (set.mode === 'dictation') {
+            } else if (!isGradable(set)) {
               // Dictation grades the whole string and needs no option boundaries, and many
               // Part 2 drills never read "A, B, C". Keep the string.
               q.transcript = text.replace(/^\s*(Number|No\.?|Question)?\s*\d+[.:]?\s*/i, '');

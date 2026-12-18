@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 
@@ -13,11 +14,11 @@ assert.equal(day.no, 21); assert.equal(day.phase, 3);
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework (2020 Test 4 Part 1/2) first, then the Drive Part 3 chapters, then the web's D6 dictation.
-assert.deepEqual(day.listening.map((s) => [s.code, s.questions.length]),
+assert.deepEqual(day.listening.map((s) => [setPathFromId(s.id), s.questions.length]),
   [['hw-2020-test-4-p1', 6], ['hw-2020-test-4-p2', 25], ['ch8', 21], ['ch9', 21], ['words', 48]]);
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
 assert.equal(new Set(ids).size, ids.length);
-const words = day.listening.find((s) => s.code === 'words');
+const words = day.listening.find((s) => setPathFromId(s.id) === 'words');
 assert.equal(words.mode, 'dictation'); 
 for (const q of words.questions) {
   assert.ok(hasMedia(q.audio), q.audio);
@@ -40,7 +41,7 @@ for (const set of day.listening.filter((s) => s.mode !== 'dictation')) {
 // "Look at the graphic" conversations (19–21) carry the order form / coupon.
 const KEYS = { ch8: 'ADCCBDDBCCAAAACBDCCDA', ch9: 'CABBBCCDABADABCBCABAD' };
 for (const code of ['ch8', 'ch9']) {
-  const set = day.listening.find((s) => s.code === code);
+  const set = day.listening.find((s) => setPathFromId(s.id) === code);
   assert.equal(set.questions.map((q) => q.answer).join(''), KEYS[code]);
   assert.deepEqual(set.questions.filter((q) => q.image).map((q) => q.no), [19, 20, 21]);
 }

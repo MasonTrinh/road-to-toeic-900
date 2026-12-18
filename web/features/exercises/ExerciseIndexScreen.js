@@ -8,6 +8,8 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { isRewriteSet } from './rules';
+import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ExerciseIndexScreen({ slug, day }) {
   const t = useTranslation();
@@ -28,12 +30,12 @@ export function ExerciseIndexScreen({ slug, day }) {
         {day.exercises.map((set) => {
           const total = set.questions.length;
           const done = ready ? set.questions.filter((q) => state.listen[q.id]?.correct).length : 0;
-          const graded = set.kind !== 'rewrite';
+          const graded = !isRewriteSet(set);
 
           return (
             <NavCard
               key={set.id}
-              href={`/day/${slug}/exercises/${set.code}`}
+              href={`/day/${slug}/exercises/${setPathFromId(set.id)}`}
               art={<LearningArt kind={set.part === 7 ? 'book' : 'quiz'} />}
               tone={set.part === 7 ? 'peach' : 'sky'}
               title={set.title}

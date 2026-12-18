@@ -74,8 +74,9 @@ Use `content/day-1/*.json` as the reference. Field-by-field detail lives in `Eng
 Easy things to get wrong:
 
 - `listening` has **two levels**: `items` are the sets, and each set contains `questions`.
-- A set is fully answered or has no answers at all (dictation sets). The app grades a set only when every question has an `answer`; there is no flag for it.
-- `set.code` is used in the URL (`/listen/hw1`), so keep it short and free of diacritics.
+- A set is fully answered or has no answers at all. Answered: it opens as multiple choice (a switch offers dictation). No answers: dictation only. Sets carry no `kind`, `type`, `mode` or `relatedPart`.
+- A listening set has `part` 1-4 and `choices` (Part 2: `["A","B","C"]`, other Parts `["A","B","C","D"]`, or a shorter run from A); an exercise set has `part` 5-7 or none. An exercise whose questions have no `options` is a rewrite drill, otherwise the learner chooses.
+- A listening or exercise set's id is `d<number>-<short path>` (`d1-hw1`); the URL is the id without the `d<number>-` prefix (`/listen/hw1`), so keep that part short, free of diacritics and unique within the Day. There is no separate `code` field.
 - `theory`: the content is not uniform, so each block carries a `type`. Check `web/features/theory/TheoryBlock.js` for supported types and add renderers there.
 - `day.json` lists the `collections` this session **actually has**. Drop anything missing from the array and the app hides that activity by itself.
 

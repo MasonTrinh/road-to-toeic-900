@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 
@@ -30,11 +31,11 @@ for (const set of day.listening) {
   }
 }
 // Class web homework (study.thaylongtoeic.com, exam 2020 Test 3) comes first and is a different test from Drive's Test 3.
-assert.deepEqual(day.listening.slice(0, 2).map((s) => s.code), ['hw-2020-test-3-p1', 'hw-2020-test-3-p2']);
+assert.deepEqual(day.listening.slice(0, 2).map((s) => setPathFromId(s.id)), ['hw-2020-test-3-p1', 'hw-2020-test-3-p2']);
 assert.ok(day.listening.slice(0, 2).every((s) => s.questions.length));
 assert.notEqual(day.listening[1].questions[0].transcript.Q, day.listening[3].questions[0].transcript.Q);
 // Lecture ETS clips use the class key, not whisper; clip 6 (questions 16–18) is not on Drive.
-const ets = day.listening.find((s) => s.code === 'ets');
+const ets = day.listening.find((s) => setPathFromId(s.id) === 'ets');
 assert.deepEqual(ets.questions.map((q) => q.no), [1, 2, 3, 4, 5, 7, 8]);
 assert.ok(ets.questions.every((q) => q.transcript));
 

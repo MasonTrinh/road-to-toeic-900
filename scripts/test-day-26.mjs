@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 
@@ -13,7 +14,7 @@ assert.equal(day.no, 25); assert.equal(day.phase, 3);
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework (2023 Test 9 Part 3/4), Drive's Test 8 Part 1/2 and Test 1/2 Part 4, then the Part 4 lecture.
-assert.deepEqual(day.listening.map((s) => [s.code, s.part, s.questions.length]),
+assert.deepEqual(day.listening.map((s) => [setPathFromId(s.id), s.part, s.questions.length]),
   [['hw-2023-test-9-p3', 3, 39], ['hw-2023-test-9-p4', 4, 30], ['t8-p1', 1, 6], ['t8-p2', 2, 25],
     ['t1-p4', 4, 30], ['t2-p4', 4, 30], ['lecture', 4, 24]]);
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
@@ -28,14 +29,14 @@ for (const set of day.listening) {
   }
 }
 for (const code of ['hw-2023-test-9-p3', 'hw-2023-test-9-p4']) {
-  for (const q of day.listening.find((s) => s.code === code).questions) assert.equal(Boolean(q.image), /graphic/i.test(q.question), q.id);
+  for (const q of day.listening.find((s) => setPathFromId(s.id) === code).questions) assert.equal(Boolean(q.image), /graphic/i.test(q.question), q.id);
 }
-const answers = (code) => day.listening.find((s) => s.code === code).questions.map((q) => q.answer).join('');
+const answers = (code) => day.listening.find((s) => setPathFromId(s.id) === code).questions.map((q) => q.answer).join('');
 assert.equal(answers('hw-2023-test-9-p3').slice(30), 'BCABCDBCC');
 assert.equal(answers('hw-2023-test-9-p4').slice(-4), 'ACAC');
 // Lecture: the class key in CHAPTER 1.docx and Key.txt, eight talks cut from one recording.
 assert.equal(answers('lecture'), 'BCABDCBCABADCABBABADCDBA');
-const lecture = day.listening.find((s) => s.code === 'lecture').questions;
+const lecture = day.listening.find((s) => setPathFromId(s.id) === 'lecture').questions;
 assert.equal(new Set(lecture.map((q) => q.audio)).size, 8);
 assert.ok(lecture.every((q) => q.transcript));
 // Drive homework: the DAY 18 Key homework folder is the class key (Test 2 Part 4 corrected 95 and 96)
@@ -44,14 +45,14 @@ assert.equal(answers('t8-p1') + answers('t8-p2'), 'CCADBB' + 'CCBACABBAACABACABC
 assert.equal(answers('t1-p4'), 'BCDABCCADDCADBBCBADABADDDABBCA');
 assert.equal(answers('t2-p4'), 'CCBBADDCCBBCCABACBCDACABBABBAC');
 for (const code of ['t1-p4', 't2-p4']) {
-  for (const q of day.listening.find((s) => s.code === code).questions) {
+  for (const q of day.listening.find((s) => setPathFromId(s.id) === code).questions) {
   }
 }
 
-const sets = day.exercises.map((s) => [s.code, s.part, s.questions.length]);
+const sets = day.exercises.map((s) => [setPathFromId(s.id), s.part, s.questions.length]);
 assert.deepEqual(sets, [['web5', 5, 30], ['web6', 6, 16], ['nadj1', 5, 20], ['nadj2', 5, 20],
   ['read1', 7, 2], ['read2', 7, 5], ['read3', 7, 5], ['read4', 7, 5], ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
-const exercise = (code) => day.exercises.find((s) => s.code === code).questions;
+const exercise = (code) => day.exercises.find((s) => setPathFromId(s.id) === code).questions;
 for (const q of day.exercises.flatMap((s) => s.questions)) {
   assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain, q.id);
 }

@@ -26,8 +26,8 @@ export function removeFromLocalLibrary({ root, dryRun, backupDir }) {
         result.listeningSetsHasKeyNotEqualToAnswers += data.items.filter((set) => Boolean(set.hasKey) !== isGradable(set)).length;
       }
       const extraKeys = extraKeysFor(collection);
-      const { value: cleaned, counts } = stripProvenance(data, { extraKeys, topLevelKeys });
-      result.unexpectedChanges += countUnexpectedChanges(data, cleaned, { extraKeys, topLevelKeys });
+      const { value: cleaned, counts } = stripProvenance(data, { extraKeys, topLevelKeys, addChoices: collection === 'listening' });
+      result.unexpectedChanges += countUnexpectedChanges(data, cleaned, { extraKeys, topLevelKeys, addChoices: collection === 'listening' });
       if (!Object.keys(counts).length) continue;
       result.filesChanged += 1;
       result.bytesSaved += byteLength(data) - byteLength(cleaned);

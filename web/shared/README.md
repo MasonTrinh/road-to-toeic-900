@@ -8,7 +8,7 @@
 | `ui/templates/` | Screen layouts without domain content | ScreenLayout, SplitPane |
 | `ui/hooks/` | UI behavior | usePageSize |
 | `lib/` | Text, media, shuffling, label conversion and event context | englishLabels, EventProvider |
-| `constants/toeic/` | Part definitions, practice types and set classification | classifySet |
+| `constants/toeic/` | Part definitions and section structure of the real test | getPart, TOEIC_PARTS |
 
 Shared controls use `features/language/LanguageProvider` for translated labels.
 Keep learner state, account actions and lesson loading in [features](../features/README.md).

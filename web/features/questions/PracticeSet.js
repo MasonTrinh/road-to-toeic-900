@@ -14,6 +14,7 @@ import { transcriptText } from '@/features/listening/transcript';
 import { questionGroups, questionRange } from './groups';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';
+import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 function Player({ group, hideScript, autoPlay, loop, onPlayingChange }) {
   const t = useTranslation();
@@ -100,7 +101,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
       </Button>}
       {index < groups.length - 1
         ? <Button variant="primary" onClick={() => go(index + 1)}>{t('Next')}</Button>
-        : <Button variant="primary" href={nextSet ? base + '/' + nextSet.code : base}
+        : <Button variant="primary" href={nextSet ? base + '/' + setPathFromId(nextSet.id) : base}
             title={nextSet ? t(nextSet.title) : t('All sets complete — back to list →')}>
             {nextSet ? t('Next set') : t('Back to list')}
           </Button>}

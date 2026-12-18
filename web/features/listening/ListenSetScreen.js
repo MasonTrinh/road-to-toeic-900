@@ -8,13 +8,14 @@ import { Notice } from '@/shared/ui/atoms/Notice';
 import { Switch } from '@/shared/ui/atoms/Switch';
 import { DictationPanel } from './DictationPanel';
 import { choicesOf, isGradable, usesDictation } from './rules';
+import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ListenSetScreen({ slug, setId, day }) {
   const t = useTranslation();
-  const at = day.listening.findIndex(s => s.code === setId);
+  const at = day.listening.findIndex(s => setPathFromId(s.id) === setId);
   const set = day.listening[at];
   const { progress, ready, setDictation } = useProgress();
-  const [writing, setWriting] = useState(set?.mode === 'dictation');
+  const [writing, setWriting] = useState(false);
 
   if (!set) return <Notice>{t('Listening set not found: “')}{setId}&rdquo;.</Notice>;
 

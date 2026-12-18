@@ -12,6 +12,8 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { mediaChecker } from './lib/media.mjs';
+import { isRewriteSet } from '../web/features/exercises/rules.js';
+import { DAY_PREFIX, setPathFromId } from '../packages/shared/setPath.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SCHEMA_VERSION = 1;
@@ -63,6 +65,18 @@ function checkIds(file, items, seen, depth = 'id') {
   }
 }
 
+/** A set's URL path is its id without `d<number>-`: the id must have that prefix and no two sets of a Day may share the path. */
+function checkSetPaths(file, sets) {
+  const byPath = new Map();
+  for (const set of sets) {
+    if (!set.id) continue;
+    if (!DAY_PREFIX.test(set.id)) err(file, `${set.id} phải bắt đầu bằng d<số>- (phần còn lại là đường dẫn URL)`);
+    const urlPath = setPathFromId(set.id);
+    if (byPath.has(urlPath)) err(file, `${set.id} và ${byPath.get(urlPath)} cùng đường dẫn URL "${urlPath}"`);
+    else byPath.set(urlPath, set.id);
+  }
+}
+
 async function validateDay(slug) {
   const dir = `content/${slug}`;
   const seen = new Set();
@@ -108,8 +122,8 @@ async function validateDay(slug) {
     }
 
     if (name === 'listening') {
+      checkSetPaths(file, data.items);
       for (const set of data.items) {
-        if (!set.code) err(file, `${set.id} thiếu code (dùng làm URL)`);
         if (!(await assetExists(set.fullAudio)))
           err(file, `${set.id} fullAudio không tồn tại: ${set.fullAudio}`);
         if (!Array.isArray(set.questions)) {
@@ -118,11 +132,12 @@ async function validateDay(slug) {
         }
         checkIds(file, set.questions, seen, 'question id');
 
-        const letters = set.choices || ['A', 'B', 'C', 'D'];
-        if (set.part !== undefined && ![1, 2, 3, 4].includes(set.part))
-          err(file, `${set.id} part=${set.part}, chỉ nhận 1, 2, 3 hoặc 4`);
-        if (set.part === 2 && letters.length !== 3)
-          err(file, `${set.id} là Part 2 nhưng choices có ${letters.length} phương án, đáng lẽ 3`);
+        if (![1, 2, 3, 4].includes(set.part)) err(file, `${set.id} part=${set.part}, phải là 1, 2, 3 hoặc 4`);
+        const letters = Array.isArray(set.choices) ? set.choices : [];
+        // Letters are listed on every set: Part 2 is A-C, the other Parts A-D or a shorter run from A.
+        const listed = letters.join('');
+        if (!(set.part === 2 ? listed === 'ABC' : ['AB', 'ABC', 'ABCD'].includes(listed)))
+          err(file, `${set.id} choices=${JSON.stringify(set.choices)}: Part ${set.part} nhận ${set.part === 2 ? 'A/B/C' : 'A/B, A/B/C hoặc A/B/C/D'}`);
 
         for (const q of set.questions) {
           if (q.answer && !letters.includes(q.answer))
@@ -147,7 +162,7 @@ async function validateDay(slug) {
         const unsplit = set.questions.filter((q) => q.transcript?.raw).length;
         if (unsplit) warn(file, `${set.title}: ${unsplit} câu transcript còn dạng { raw }, chưa tách phương án`);
         // Part 3–4 question sets have printed options and need no transcript.
-        if (noScript && !([3, 4].includes(set.part) && set.mode === 'choice'))
+        if (noScript && !([3, 4].includes(set.part) && answered > 0))
           warn(file, `${set.title}: ${noScript} câu chưa có transcript (chưa chạy whisper)`);
       }
     }
@@ -165,10 +180,10 @@ async function validateDay(slug) {
     }
 
     if (name === 'exercises') {
+      checkSetPaths(file, data.items);
       for (const set of data.items) {
-        if (!set.code) err(file, `${set.id} thiếu code (dùng làm URL)`);
-        if (!['choice', 'rewrite'].includes(set.kind))
-          err(file, `${set.id} kind="${set.kind}", chỉ nhận choice hoặc rewrite`);
+        if (set.part !== undefined && ![5, 6, 7].includes(set.part))
+          err(file, `${set.id} part=${set.part}, bài tập chỉ nhận 5, 6, 7 hoặc không ghi part`);
         if (!Array.isArray(set.questions)) {
           err(file, `${set.id} thiếu mảng questions`);
           continue;
@@ -177,7 +192,7 @@ async function validateDay(slug) {
         for (const q of set.questions) {
           if (!q.text) err(file, `${q.id} thiếu text`);
           if (!q.answer) err(file, `${q.id} thiếu answer`);
-          if (set.kind === 'choice' && !q.options?.[q.answer])
+          if (!isRewriteSet(set) && !q.options?.[q.answer])
             err(file, `${q.id} answer="${q.answer}" không có trong options`);
         }
       }
