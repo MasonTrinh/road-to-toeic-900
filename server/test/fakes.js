@@ -74,28 +74,51 @@ export function fakeCustomerRepository(docs = new Map()) {
   };
 }
 
-/** Progress store keyed "collection/id"; each write gets an increasing fake server time. */
+/** Progress store keyed "collection/id"; each write call gets one increasing fake server time shared by all its docs (like one batch). */
 export function fakeProgressRepository() {
   const docs = new Map();
   let clock = 1_000_000;
-  const cursorOf = (t) => `${Math.floor(t / 1000)}.${String((t % 1000) * 1_000_000).padStart(9, '0')}`;
+  const COLLECTIONS = ['vocabulary', 'words', 'answers', 'dictation', 'exams'];
+  const markOf = (t) => `${Math.floor(t / 1000)}.${String((t % 1000) * 1_000_000).padStart(9, '0')}`;
+  const order = (mark) => { const [s, n] = mark.split('.'); return BigInt(s) * 1_000_000_000n + BigInt(n); };
+  const docsOf = (uid, name) => [...docs]
+    .map(([key, { syncedAt, ...data }]) => ({ owner: key.split('/')[0], name: key.split('/')[1], id: key.split('/')[2], mark: markOf(syncedAt), data }))
+    .filter((d) => d.owner === uid && d.name === name)
+    .sort((a, b) => (order(a.mark) < order(b.mark) ? -1 : order(a.mark) > order(b.mark) ? 1 : a.id < b.id ? -1 : 1));
+  const newerThan = (mark) => (d) => !mark || order(d.mark) > order(mark);
   return {
     docs,
-    async changesSince(uid, cursor) {
-      const rows = { vocabulary: [], words: [], answers: [], dictation: [], exams: [] };
-      let newest = cursor;
-      for (const [key, { syncedAt, ...data }] of docs) {
-        const [owner, collection, id] = key.split('/');
-        const at = cursorOf(syncedAt);
-        if (owner !== uid || (cursor && at <= cursor)) continue;
-        rows[collection].push({ id, ...data });
-        if (!newest || at > newest) newest = at;
+    async changesSince(uid, marks) {
+      const rows = {};
+      let newest = null;
+      for (const name of COLLECTIONS) {
+        rows[name] = docsOf(uid, name).filter(newerThan(marks[name])).map((d) => ({ id: d.id, ...d.data }));
+        for (const mark of [marks[name], ...docsOf(uid, name).filter(newerThan(marks[name])).map((d) => d.mark)]) if (mark && (!newest || order(mark) > order(newest))) newest = mark;
       }
       return { rows, cursor: newest };
     },
+    async changesPage(uid, { marks, after, limit }) {
+      const rows = Object.fromEntries(COLLECTIONS.map((name) => [name, []]));
+      const newMarks = { ...marks };
+      let last = null;
+      let remaining = limit;
+      for (const name of COLLECTIONS.slice(after ? COLLECTIONS.indexOf(after.collection) : 0)) {
+        const resumed = after && after.collection === name;
+        const found = docsOf(uid, name).filter((d) => (resumed ? order(d.mark) > order(after.syncedAt) || (d.mark === after.syncedAt && d.id > after.docId) : newerThan(marks[name])(d)));
+        const taken = found.slice(0, remaining);
+        for (const d of taken) {
+          rows[name].push({ id: d.id, ...d.data });
+          last = { collection: name, syncedAt: d.mark, docId: d.id };
+          newMarks[name] = d.mark;
+        }
+        remaining -= taken.length;
+        if (found.length > taken.length) return { rows, marks: newMarks, last, more: true };
+      }
+      return { rows, marks: newMarks, last, more: false };
+    },
     async write(uid, writes) {
+      clock += 1;
       for (const { collection, id, data } of writes) {
-        clock += 1;
         const key = `${uid}/${collection}/${id}`;
         docs.set(key, { ...(docs.get(key) || {}), ...data, syncedAt: clock });
       }

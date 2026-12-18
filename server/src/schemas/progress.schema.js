@@ -1,7 +1,14 @@
-import { COLLECTIONS, CURSOR_PATTERN, ITEM_ID_PATTERN, MAX_WRITES } from '../rules/progress.rules.js';
+import { COLLECTIONS, CURSOR_PATTERN, ITEM_ID_PATTERN, MAX_WRITES, PAGE_LIMIT_MAX, TOKEN_PATTERN } from '../rules/progress.rules.js';
 
 export const changesSchema = {
-  querystring: { type: 'object', properties: { since: { type: 'string', pattern: CURSOR_PATTERN } } },
+  querystring: {
+    type: 'object',
+    properties: {
+      since: { type: 'string', pattern: CURSOR_PATTERN },
+      limit: { type: 'integer', minimum: 1, maximum: PAGE_LIMIT_MAX },
+      page: { type: 'string', pattern: TOKEN_PATTERN },
+    },
+  },
 };
 
 export const batchSchema = {

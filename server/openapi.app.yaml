@@ -85,8 +85,16 @@ paths:
     get:
       summary: Progress written after the cursor, as the app's flat store
       operationId: progressChanges
-      parameters: [{name: since, in: query, required: false, schema: {type: string, pattern: "^[0-9]{1,12}[.][0-9]{9}$"}, description: "Cursor from the previous answer; leave out to pull everything"}]
-      responses: {"200": {description: "state (flat store, see packages/shared/progress/shape.js) and cursor"}, "401": {$ref: "#/components/responses/Error"}}
+      description: "Without limit: everything after since, and one cursor. With limit: at most that many docs per call, walking the collections in a fixed order; follow page while more is true. The cursor comes only with the last page. An old client that sends no limit gets exactly the unpaged answer."
+      parameters:
+        - {name: since, in: query, required: false, schema: {type: string, pattern: "^[0-9]{1,12}[.][0-9]{9}$|^[A-Za-z0-9_-]{1,2000}$"}, description: "Cursor from the previous answer (old form seconds.nanos, or the new opaque form); leave out to pull everything. Not allowed together with page"}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 200}, description: "Page size; turns paging on"}
+        - {name: page, in: query, required: false, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,2000}$"}, description: "page of the previous answer; needs limit, not allowed together with since"}
+      responses:
+        "200":
+          description: "state (flat store, see packages/shared/progress/shape.js) and cursor. With limit: more (true while pages remain), page (next call, only when more) and cursor (only when more is false; null when nothing was ever written)"
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
   /app/v1/progress/batch:
     post:
       summary: Write progress docs made with docsFor()
