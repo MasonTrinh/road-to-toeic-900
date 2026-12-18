@@ -4,6 +4,7 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { StarToggle } from '@/shared/ui/atoms/StarToggle';
 import { Speak } from '@/shared/ui/molecules/Speak';
+import { contextSentence } from './savedWords';
 
 /** One pronunciation line: accent label, IPA, play button. */
 function IpaLine({ label, ipa, word, lang, voice, src }) {
@@ -50,7 +51,7 @@ export function Flashcard({ card, flipped, starred, onFlip, onToggleStar }) {
       <div className="flashcard-inner">
         <div className="flashcard-face" inert={flipped} aria-hidden={flipped}>
           <StarCorner word={card.word} starred={starred} onToggle={onToggleStar} />
-          <Badge eyebrow>{card.group}</Badge>
+          {card.group && <Badge eyebrow>{card.group}</Badge>}
           <div className="word">{card.word}</div>
           {/* One line per accent, labels and IPA aligned. Free wrapping would break
               anywhere and drop the UK speaker next to the US IPA. */}
@@ -81,6 +82,7 @@ export function Flashcard({ card, flipped, starred, onFlip, onToggleStar }) {
           <Badge>{card.pos}</Badge>
           <div className="meaning">{card.meaningVi}</div>
           {card.example && <div className="example-vi">{card.example.en}</div>}
+          {card.context && <div className="caption context-clamp">“{contextSentence(card.context, card.word)}”</div>}
         </div>
       </div>
     </div>

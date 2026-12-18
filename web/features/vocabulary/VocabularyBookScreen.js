@@ -3,6 +3,7 @@
 // Cross-lesson vocabulary book: review starred words, words to revise, your own saved words or
 // a whole Phase, and play games on exactly those. Data comes from useVocabularyBook.
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { VocabularyGames } from '@/features/game/GameScreen';
@@ -12,21 +13,32 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { filterVocabulary, isKnown } from './filters';
-import { MINE, REVIEW, STARRED, useVocabularyBook } from './useVocabularyBook';
+import { MINE, REVIEW, STARRED, tabFromSource } from './savedWords';
+import { useVocabularyBook } from './useVocabularyBook';
 import { VocabRow } from './VocabRow';
 import { VocabTableSkeleton } from './VocabTableSkeleton';
 
 export function VocabularyBookScreen() {
   const t = useTranslation();
-  const [source, setSource] = useState(STARRED);
+  const router = useRouter();
+  const pathname = usePathname();
+  const sourceParam = useSearchParams().get('source');
+  const [phaseIds, setPhaseIds] = useState([]);
+  const source = tabFromSource(sourceParam, phaseIds);
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
   const { ready, error, words, phases, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
   const [removed, setRemoved] = useState(null);
+  useEffect(() => setPhaseIds(phases), [phases]);
   useEffect(() => setPage(0), [query, source]);
   useEffect(() => setRemoved(null), [source]);
+
+  // Replace, not push: Back from the cards page must land on this tab, not step through tab switches.
+  function setSource(id) {
+    router.replace(`${pathname}?source=${id}`, { scroll: false });
+  }
 
   function remove(word) {
     setRemoved({ id: word.id, entry: progress.word[word.id] });
@@ -66,6 +78,9 @@ export function VocabularyBookScreen() {
           <Button variant="primary" disabled={!ready || words.length < 1} onClick={() => setPlaying(true)}>
             {t('Play games')} {ready && words.length ? `(${words.length})` : ''}
           </Button>
+          {ready && source === MINE && words.length > 0 && (
+            <Button href="/vocabulary/cards">{t('Study as flashcards ({0})', [words.length])}</Button>
+          )}
         </div>
       </PageHeader>
 
