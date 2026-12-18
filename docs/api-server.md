@@ -58,6 +58,24 @@ Environment variables of that project: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_E
 `POST /app/v1/progress/batch` accepts at most 4,500,000 bytes and `GET /app/v1/exams` (all papers in one
 answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are added.
 
+## Paged progress pull
+
+`GET /app/v1/progress/changes` answers everything at once unless the caller sends `limit`.
+
+- `limit` (integer 1 to 200): at most that many docs per call. The collections are walked in a fixed order
+  (`vocabulary, words, answers, dictation, exams`), each by `syncedAt` then doc id, so a page may end inside
+  a group of docs written at the same moment. The answer has `state`, `more`, and `page` (when `more`);
+  `cursor` comes only with the last page.
+- `page`: the `page` of the previous answer. It needs `limit` and cannot be sent with `since`.
+- `since`: the `cursor` of a finished walk. The new cursor is opaque text with one mark per collection. The
+  old `seconds.nanos` text is still accepted and means the same mark for every collection.
+- Without `limit` the answer is the old one: all docs and one old-format cursor. An old web keeps working.
+- The 200 comes from the 4.5 MB response cap of Vercel: the largest doc is a full 200-question exam attempt,
+  about 16 KB (estimated from the code, not measured on real data), and 200 x 16 KB = 3.2 MB.
+- Compatibility: the web sends `limit=200` and merges all pages before the sync engine sees them
+  ([pullPages.js](../web/features/progress/pullPages.js)). A server from before paging ignores `limit` and sends no
+  `more`: the web then treats that one answer as everything. Deploy the server first or the web first, both work.
+
 ## Numbers without a measured basis
 
 - `LOOKUPS_PER_MINUTE = 10` in [rateLimit.js](../server/src/middleware/rateLimit.js): replace with a share of the Gemini quota.

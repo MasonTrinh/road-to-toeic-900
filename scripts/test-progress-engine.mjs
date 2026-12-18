@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { EMPTY } from '../packages/shared/progress/merge.js';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from '../web/features/progress/engine.js';
 import { docsFor, stateFromDocs } from '../packages/shared/progress/shape.js';
+import { pullPages } from '../web/features/progress/pullPages.js';
 
 /** Fake cloud: each write gets an increasing `syncedAt`, like server time. */
 function fakeCloud() {
@@ -168,4 +169,65 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   const doc = docsFor(setEntry({ ...EMPTY }, 'vocab', 'd1-v01', 'known', T(1)), ['vocab/d1-v01'])[0];
   assert.deepEqual(Object.keys(doc.data).sort(), ['status', 'statusAt', 'updatedAt']);
   console.log('✓ doc tiến độ không chứa buổi: chuyển item giữa các buổi không mất tiến độ');
+}
+
+// 10) Paged pull (web/features/progress/pullPages.js): all pages merged before the engine sees them.
+/** Fake paged server over a doc list; `old` ignores `limit` and sends no `more`, like a server from before paging. */
+function pagedServer(docs, { old = false, failOn = 0 } = {}) {
+  const calls = [];
+  const fetchPage = async (query) => {
+    calls.push(query);
+    if (failOn && calls.length === failOn) throw new Error('page failed');
+    const from = query.page ? Number(query.page) : 0;
+    const size = old ? docs.length : query.limit;
+    const slice = docs.slice(from, from + size);
+    const rows = { vocabulary: [], words: [], answers: [], dictation: [], exams: [] };
+    for (const { collection, id, data } of slice) rows[collection].push({ id, ...data });
+    if (old) return { state: stateFromDocs(rows), cursor: 'server-cursor' };
+    const more = from + size < docs.length;
+    return more ? { state: stateFromDocs(rows), more, page: String(from + size) } : { state: stateFromDocs(rows), more, cursor: 'last-cursor' };
+  };
+  return { calls, fetchPage };
+}
+const cloudDocs = [
+  ...['a', 'b', 'c', 'd', 'e'].map((id) => ({ collection: 'vocabulary', id, data: { status: 'known', updatedAt: T(1) } })),
+  ...['q1', 'q2', 'q3'].map((id) => ({ collection: 'answers', id, data: { picked: 'A', correct: true, tries: 1, updatedAt: T(1) } })),
+];
+const pushed = () => { const log = []; return { log, push: async (state, keys) => { log.push(...keys); } }; };
+
+// 13) New web, new server, several pages, fresh device.
+{
+  const server = pagedServer(cloudDocs);
+  const { log, push } = pushed();
+  const r = await sync({ uid: 'u', state: { ...EMPTY, updatedAt: '' }, meta: { ...EMPTY_META }, pull: (cursor) => pullPages({ fetchPage: server.fetchPage, since: cursor, limit: 3 }), push });
+  assert.equal(server.calls.length, 3, '8 docs, 3 per page → 3 calls');
+  assert.deepEqual(server.calls.map((q) => [q.limit, q.page]), [[3, undefined], [3, '3'], [3, '6']]);
+  assert.deepEqual(Object.keys(r.state.vocab).sort(), ['a', 'b', 'c', 'd', 'e']);
+  assert.deepEqual(Object.keys(r.state.listen).sort(), ['q1', 'q2', 'q3']);
+  assert.equal(r.meta.cursor, 'last-cursor');
+  assert.deepEqual(log, [], 'planPush saw the union of the pages: nothing to push');
+  console.log('✓ kéo nhiều trang: gộp đủ rồi mới đưa cho engine, cursor của trang cuối, không đẩy lại gì');
+}
+
+// 14) A page fails: the pull throws and the stored cursor stays.
+{
+  const server = pagedServer(cloudDocs, { failOn: 2 });
+  const { log, push } = pushed();
+  const meta = { owner: 'u', cursor: 'old-cursor', dirty: {} };
+  const r = await sync({ uid: 'u', state: { ...EMPTY, updatedAt: '' }, meta, pull: (cursor) => pullPages({ fetchPage: server.fetchPage, since: cursor, limit: 3 }), push });
+  assert.ok(r.error);
+  assert.equal(r.meta.cursor, 'old-cursor');
+  assert.deepEqual(log, []);
+  console.log('✓ trang 2 lỗi: báo lỗi, cursor giữ nguyên, không đẩy gì lên');
+}
+
+// 15) Old server: no `more` → one call, everything, the server's cursor.
+{
+  const server = pagedServer(cloudDocs, { old: true });
+  const { push } = pushed();
+  const r = await sync({ uid: 'u', state: { ...EMPTY, updatedAt: '' }, meta: { ...EMPTY_META }, pull: (cursor) => pullPages({ fetchPage: server.fetchPage, since: cursor, limit: 3 }), push });
+  assert.equal(server.calls.length, 1);
+  assert.equal(Object.keys(r.state.vocab).length, 5);
+  assert.equal(r.meta.cursor, 'server-cursor');
+  console.log('✓ server cũ không có more: gọi đúng 1 lần, lấy đủ, cursor của server');
 }
