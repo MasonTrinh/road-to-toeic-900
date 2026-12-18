@@ -1,5 +1,5 @@
 import { planDocUpdate, updateObject } from './firestore-docs.mjs';
-import { addCounts, extraKeysFor, reportSetsWithoutChoices } from './strip.mjs';
+import { addCounts, extraKeysFor, levelKeysFor, reportSetsWithoutChoices } from './strip.mjs';
 
 /** Firestore {collection}/{id}: one doc per item. `vocabulary` is included for the singular `sourceUrl` words still carry. */
 export async function planItemDocs({ source, collections }) {
@@ -10,7 +10,7 @@ export async function planItemDocs({ source, collections }) {
     const stats = { docs: docs.length, docsChanged: 0, removed: {} };
     for (const doc of docs) {
       if (collection === 'listening') result.failures += reportSetsWithoutChoices(doc.ref.path, [doc.data()]);
-      const plan = planDocUpdate(doc.data(), { extraKeys: extraKeysFor(collection) });
+      const plan = planDocUpdate(doc.data(), { extraKeys: extraKeysFor(collection), ...levelKeysFor(collection) });
       if (!Object.keys(plan.counts).length) continue;
       stats.docsChanged += 1;
       addCounts(stats.removed, plan.counts);

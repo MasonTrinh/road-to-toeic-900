@@ -11,7 +11,7 @@ const day=assemble('day-18',{day:read('day'),theory:read('theory'),vocabulary:re
 assert.equal(day.no,18);assert.equal(day.phase,2);
 assert.deepEqual(day.collections,['theory','vocabulary','listening','exercises']);
 assert.deepEqual(day.exercises.map(s=>s.questions.length),[3,3,3,4,4,4],'Drive Part 7 Unit 4: 6 passages, 21 questions');
-for(const q of day.exercises.flatMap(s=>s.questions)){assert.ok(['A','B','C','D'].includes(q.answer));assert.ok(q.passage.text&&q.vi&&q.explain);}
+for(const q of day.exercises.flatMap(s=>s.questions)){assert.ok(['A','B','C','D'].includes(q.answer));assert.ok(q.passage.text);}
 assert.deepEqual(day.listening.map(s=>s.questions.length),[6,6,25,25,47]);
 const questions=day.listening.flatMap(s=>s.questions);
 assert.equal(questions.length,109);assert.equal(new Set(questions.map(q=>q.id)).size,109);

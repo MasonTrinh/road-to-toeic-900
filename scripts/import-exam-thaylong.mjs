@@ -76,9 +76,9 @@ for (const spec of PARTS) {
       set.passage = { text: plain(card.question.text) || null, images: images(card.question).map(media) };
       assert.ok(set.passage.text || set.passage.images.length, `Missing passage ${card.index}`);
     }
-    if (card.hasChild && card.answer?.hint) set.explanation = plain(card.answer.hint);
-    if ((part === 3 || part === 4) && set.explanation) {
-      set.script = set.explanation.split('\n').filter((s) => s !== 'TRANSCRIPT:')
+    const setHint = card.hasChild && card.answer?.hint ? plain(card.answer.hint) : null;
+    if ((part === 3 || part === 4) && setHint) {
+      set.script = setHint.split('\n').filter((s) => s !== 'TRANSCRIPT:')
         .map((text) => ({ voice: 'source', text, pause: 0 }));
     }
     set.questions = (card.hasChild ? card.childCards : [card]).map((c) => {
@@ -97,8 +97,8 @@ for (const spec of PARTS) {
         q.options = Object.fromEntries(c.choices.map((choice) => [letter(choice), plain(choice.content).replace(/^\([A-D]\)\s*/, '')]));
         assert.deepEqual(Object.keys(q.options), ['A', 'B', 'C', 'D']);
       }
-      if (c.answer?.hint) q.explanation = plain(c.answer.hint);
-      if (part <= 2 && q.explanation) q.script = q.explanation.split('\n')
+      const hint = c.answer?.hint ? plain(c.answer.hint) : null;
+      if (part <= 2 && hint) q.script = hint.split('\n')
         .map((text) => ({ voice: 'source', text: text.replace(/^\(([A-D])\)\s*/, '$1. '), pause: 0 }));
       return q;
     });

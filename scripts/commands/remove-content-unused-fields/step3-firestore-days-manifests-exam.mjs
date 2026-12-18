@@ -1,5 +1,5 @@
 import { planDocUpdate, updateObject } from './firestore-docs.mjs';
-import { addCounts } from './strip.mjs';
+import { addCounts, levelKeysFor } from './strip.mjs';
 import { withoutQuizFromDay, withoutQuizFromManifest } from './quiz-section.mjs';
 
 const TARGETS = [
@@ -16,7 +16,7 @@ export async function planDaysManifestsExam({ source }) {
     const docs = await source.collection(collection);
     const stats = { docs: docs.length, docsChanged: 0, removed: {} };
     for (const doc of docs) {
-      const plan = planDocUpdate(doc.data(), { topLevelKeys, transform, transformLabel: 'quizSection' });
+      const plan = planDocUpdate(doc.data(), { ...levelKeysFor(collection), topLevelKeys, transform, transformLabel: 'quizSection' });
       if (!Object.keys(plan.counts).length) continue;
       stats.docsChanged += 1;
       addCounts(stats.removed, plan.counts);

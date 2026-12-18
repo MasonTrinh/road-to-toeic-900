@@ -1,5 +1,5 @@
 // English display labels for lesson metadata, including older Firestore content.
-// Learning material (meanings, translations, and explanations) stays unchanged.
+// Learning material (meanings and translations) stays unchanged.
 const LABELS = {
   'Part 1 – Tranh tả vật & tranh hỗn hợp': 'Part 1 – Objects and mixed photographs',
   'Động từ, các thì & câu bị động — Part 1, Part 3': 'Verbs, tenses, and passive voice — Parts 1 and 3',

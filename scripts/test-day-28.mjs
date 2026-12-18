@@ -54,7 +54,7 @@ const sets = day.exercises.map((s) => [setPathFromId(s.id), s.part, s.questions.
 assert.deepEqual(sets, [['read1', 7, 2], ['read2', 7, 5], ['read3', 7, 5], ['read4', 7, 5],
   ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
 for (const q of day.exercises.flatMap((s) => s.questions)) {
-  assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain && q.passage?.text, q.id);
+  assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.passage?.text, q.id);
 }
 
 assert.equal(day.vocabulary.length, 26);

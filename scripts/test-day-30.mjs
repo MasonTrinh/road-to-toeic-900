@@ -38,7 +38,6 @@ assert.deepEqual([5, 6, 7].map((p) => day.exercises.filter((s) => s.part === p).
 for (const set of day.exercises) {
   for (const q of set.questions) {
     assert.ok(Object.keys(q.options).includes(q.answer), q.id);
-    assert.ok(q.vi && q.explain, q.id);
     if (set.part >= 6) assert.ok(q.passage?.text, q.id);
   }
 }

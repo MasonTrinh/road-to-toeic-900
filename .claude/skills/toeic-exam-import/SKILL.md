@@ -24,7 +24,7 @@ afterwards (it skips mp3 files that already exist locally, only re-measures). `p
 copies, so after step 4 it generates them again.
 
 A second importer, `scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`,
-reads an authorized review export and downloads its original media. A paper is identified by its form id (the file name); a rerun may overwrite an existing file only when its year matches.
+reads an authorized review export and downloads its original media. An exam set or question carries no `explanation` field: the source's answer explanation is used only to build `script` and is not stored. A paper is identified by its form id (the file name); a rerun may overwrite an existing file only when its year matches.
 
 ## Step 1 — adapt the importer to the new PDF
 

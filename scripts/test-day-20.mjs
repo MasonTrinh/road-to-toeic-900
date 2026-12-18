@@ -42,7 +42,7 @@ assert.ok(ets.questions.every((q) => q.transcript));
 
 assert.deepEqual(day.exercises.map((s) => s.questions.length), [2, 3, 3, 3, 4, 4]);
 for (const q of day.exercises.flatMap((s) => s.questions)) {
-  assert.ok(['A', 'B', 'C', 'D'].includes(q.answer)); assert.ok(q.passage.text && q.vi && q.explain);
+  assert.ok(['A', 'B', 'C', 'D'].includes(q.answer)); assert.ok(q.passage.text);
 }
 
 assert.equal(day.vocabulary.length, 24);

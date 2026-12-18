@@ -15,6 +15,14 @@ export const LISTENING_KEYS = ['hasKey'];
 // and reported in `keptSetKeys`. `choices` stays: the app reads the letters from the set only, so a listening set
 // without it is a failure (`add-listening-choices` adds it before the deploy).
 export const SET_LEVEL_KEYS = ['code', 'kind', 'type', 'mode', 'relatedPart'];
+// Answer explanations and question translations. Removed only where they sit: `QUESTION_LEVEL_KEYS` on a question
+// inside a set's `questions` array, `SET_LEVEL_EXPLANATION_KEYS` on a set. Anything else named `vi` (vocabulary
+// `meaningVi`/`example.vi`, grammar and theory `vi`) or `explanation` elsewhere stays. They count as
+// `question.<key>` and `set.<key>`.
+export const QUESTION_LEVEL_KEYS = { exercises: ['explain', 'vi'], exam: ['explanation'] };
+export const SET_LEVEL_EXPLANATION_KEYS = { exam: ['explanation'] };
+/** { setKeys, questionKeys } for one collection, to spread into the strip options. */
+export const levelKeysFor = (collection) => ({ setKeys: SET_LEVEL_EXPLANATION_KEYS[collection] || [], questionKeys: QUESTION_LEVEL_KEYS[collection] || [] });
 export const defaultChoices = (set) => (set.part === 2 ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D']);
 export const keptSetKeys = [];
 export const isSet = (node) => Array.isArray(node?.questions) && typeof node.id === 'string';
@@ -44,14 +52,26 @@ export const SUBTITLE_AI_PHRASE = ' · AI-generated answers';
  * Copy of `value` without the listed keys. `counts` gets one tick per removed key (plus `subtitleAiPhrase`).
  * Key order and array order of everything that stays are kept.
  */
-export function stripProvenance(value, { extraKeys = [], topLevelKeys = [], counts = {}, rootNode = null } = {}) {
+export function stripProvenance(value, { extraKeys = [], setKeys = [], questionKeys = [], topLevelKeys = [], counts = {}, rootNode = null } = {}) {
   const drop = new Set([...PROVENANCE_KEYS, ...extraKeys]);
-  const walk = (node, depth) => {
+  const walk = (node, depth, isQuestion = false) => {
     if (Array.isArray(node)) return node.map((item) => walk(item, depth + 1));
     if (node === null || typeof node !== 'object') return node;
     const copy = {};
     for (const [key, child] of Object.entries(node)) {
       const owner = depth === 0 && rootNode ? rootNode : node;
+      if (isQuestion && questionKeys.includes(key)) {
+        counts[`question.${key}`] = (counts[`question.${key}`] || 0) + 1;
+        continue;
+      }
+      if (setKeys.includes(key) && isSet(owner)) {
+        counts[`set.${key}`] = (counts[`set.${key}`] || 0) + 1;
+        continue;
+      }
+      if (key === 'questions' && Array.isArray(child) && isSet(owner)) {
+        copy[key] = child.map((question) => walk(question, depth + 2, true));
+        continue;
+      }
       if (drop.has(key) && !isRedundantSetKey(key, owner)) noteKeptSetKey(key, owner);
       if ((drop.has(key) && isRedundantSetKey(key, owner)) || (depth === 0 && topLevelKeys.includes(key))) {
         counts[key] = (counts[key] || 0) + 1;
@@ -73,19 +93,25 @@ export function stripProvenance(value, { extraKeys = [], topLevelKeys = [], coun
  * Independent check that `after` is `before` minus the listed keys: same keys in the same order,
  * same array lengths and order, same scalars (a subtitle may lose the AI phrase). Returns the number of differences.
  */
-export function countUnexpectedChanges(before, after, { extraKeys = [], topLevelKeys = [], rootNode = null } = {}) {
+export function countUnexpectedChanges(before, after, { extraKeys = [], setKeys = [], questionKeys = [], topLevelKeys = [], rootNode = null } = {}) {
   const drop = new Set([...PROVENANCE_KEYS, ...extraKeys]);
   let problems = 0;
-  const compare = (a, b, depth, key) => {
+  const compare = (a, b, depth, key, isQuestion = false) => {
     if (Array.isArray(a)) {
       if (!Array.isArray(b) || a.length !== b.length) { problems += 1; return; }
       a.forEach((item, index) => compare(item, b[index], depth + 1));
     } else if (a !== null && typeof a === 'object') {
       if (b === null || typeof b !== 'object' || Array.isArray(b)) { problems += 1; return; }
       const owner = depth === 0 && rootNode ? rootNode : a;
-      const expectedKeys = Object.keys(a).filter((k) => !(drop.has(k) && isRedundantSetKey(k, owner)) && !(depth === 0 && topLevelKeys.includes(k)));
+      const expectedKeys = Object.keys(a).filter((k) => !(drop.has(k) && isRedundantSetKey(k, owner)) && !(depth === 0 && topLevelKeys.includes(k))
+        && !(isQuestion && questionKeys.includes(k)) && !(setKeys.includes(k) && isSet(owner)));
       if (expectedKeys.join('\u0000') !== Object.keys(b).join('\u0000')) { problems += 1; return; }
-      for (const k of expectedKeys) compare(a[k], b[k], depth + 1, k);
+      for (const k of expectedKeys) {
+        if (k === 'questions' && Array.isArray(a[k]) && isSet(owner)) {
+          if (!Array.isArray(b[k]) || a[k].length !== b[k].length) { problems += 1; continue; }
+          a[k].forEach((question, index) => compare(question, b[k][index], depth + 2, undefined, true));
+        } else compare(a[k], b[k], depth + 1, k);
+      }
     } else if (a !== b) {
       const subtitleEdit = key === 'subtitle' && typeof a === 'string' && a.split(SUBTITLE_AI_PHRASE).join('') === b;
       if (!subtitleEdit) problems += 1;

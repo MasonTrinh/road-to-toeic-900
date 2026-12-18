@@ -58,7 +58,7 @@ const reading = day.exercises.filter((s) => s.part === 7);
 assert.deepEqual(reading.map((s) => s.questions.length), [2, 5, 5, 5, 5, 5]);
 assert.equal(reading.flatMap((s) => s.questions).map((q) => q.answer).join(''), 'BABCDDBBDACCBDCADCABDCBDCBA');
 for (const q of reading.flatMap((s) => s.questions)) {
-  assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain && q.passage.text, q.id);
+  assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.passage.text, q.id);
 }
 const grammar = day.exercises.filter((s) => s.part === 5);
 assert.deepEqual(grammar.map((s) => [s.id, s.questions.length]), [['d24-p5-2020-t2', 30]]);

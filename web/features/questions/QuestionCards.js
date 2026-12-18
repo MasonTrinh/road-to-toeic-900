@@ -33,8 +33,6 @@ export function QuestionCards({ questions, letters, resultOf, onPick, practice =
           {!q.answer ? picked ? t('Answer {0} saved. Not graded: the official answer key is unavailable.', [picked]) : t('No answer key')
             : graded ? solved ? t('Correct on try {0}', [result.tries]) : t('Incorrect. Try again.') : null}
         </small>}
-        {solved && q.explain && <p>{q.explain}</p>}
-        {solved && q.vi && <p><strong>{t('Translation')}</strong> · {q.vi}</p>}
       </section>
     );
   });

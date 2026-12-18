@@ -62,7 +62,7 @@ const sets = day.exercises.map((s) => [setPathFromId(s.id), s.part, s.questions.
 assert.deepEqual(sets, [['adj1', 5, 20], ['adj2', 5, 20], ['read1', 7, 2], ['read2', 7, 5], ['read3', 7, 5], ['read4', 7, 5],
   ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
 for (const q of day.exercises.flatMap((s) => s.questions)) {
-  assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain, q.id);
+  assert.ok(Object.keys(q.options).includes(q.answer), q.id);
 }
 for (const q of day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions)) assert.ok(q.passage?.text, q.id);
 

@@ -6,11 +6,12 @@ import { addCounts, byteLength, countUnexpectedChanges, stripProvenance } from '
  * { deleteFields: [...], rewrittenFields: { field: cleanedValue } }, plus counts and bytes.
  * A top-level key that is a provenance key is deleted; any other top-level field that holds
  * provenance deeper down (arrays, objects) is rewritten whole, never by dotted path.
- * `extraKeysByField` adds keys for one field only (e.g. { listening: [...] } inside a bundle).
+ * `extraKeysByField` adds keys for one field only (e.g. { listening: [...] } inside a bundle); `levelKeysByField` does the
+ * same for the set-level and question-level keys (e.g. { exercises: { questionKeys } }).
  * `transform(data)` returns the doc without what a step removes on its own (e.g. the `quiz` section): a field it
  * drops is deleted, a field it changes is rewritten; `transformLabel` names it in `counts`.
  */
-export function planDocUpdate(data, { extraKeys = [], extraKeysByField = {}, topLevelKeys = [], transform = null, transformLabel = 'transformed' }) {
+export function planDocUpdate(data, { extraKeys = [], extraKeysByField = {}, setKeys = [], questionKeys = [], levelKeysByField = {}, topLevelKeys = [], transform = null, transformLabel = 'transformed' }) {
   const counts = {};
   const deleteFields = [];
   const rewrittenFields = {};
@@ -24,10 +25,11 @@ export function planDocUpdate(data, { extraKeys = [], extraKeysByField = {}, top
     }
     const value = transformed[field];
     const fieldExtra = [...extraKeys, ...(extraKeysByField[field] || [])];
-    const { value: cleaned, counts: fieldCounts } = stripProvenance({ [field]: value }, { extraKeys: fieldExtra, topLevelKeys, rootNode: data });
+    const levels = { setKeys: [...setKeys, ...(levelKeysByField[field]?.setKeys || [])], questionKeys: [...questionKeys, ...(levelKeysByField[field]?.questionKeys || [])] };
+    const { value: cleaned, counts: fieldCounts } = stripProvenance({ [field]: value }, { extraKeys: fieldExtra, ...levels, topLevelKeys, rootNode: data });
     const transformedHere = JSON.stringify(value) !== JSON.stringify(original);
     if (!Object.keys(fieldCounts).length && !transformedHere) continue;
-    unexpectedChanges += countUnexpectedChanges({ [field]: value }, cleaned, { extraKeys: fieldExtra, topLevelKeys, rootNode: data });
+    unexpectedChanges += countUnexpectedChanges({ [field]: value }, cleaned, { extraKeys: fieldExtra, ...levels, topLevelKeys, rootNode: data });
     addCounts(counts, fieldCounts);
     if (transformedHere) counts[transformLabel] = (counts[transformLabel] || 0) + 1;
     if (!(field in cleaned)) deleteFields.push(field);

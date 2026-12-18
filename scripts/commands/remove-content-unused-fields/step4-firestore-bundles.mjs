@@ -1,5 +1,5 @@
 import { planDocUpdate, updateObject } from './firestore-docs.mjs';
-import { addCounts, extraKeysFor, reportSetsWithoutChoices } from './strip.mjs';
+import { addCounts, extraKeysFor, levelKeysFor, reportSetsWithoutChoices } from './strip.mjs';
 import { withoutQuizFromBundle } from './quiz-section.mjs';
 
 /**
@@ -18,6 +18,7 @@ export async function planBundlesAndDayCopies({ source }) {
     result.failures += reportSetsWithoutChoices(doc.ref.path, doc.data().listening?.items || []);
     const plan = planDocUpdate(doc.data(), {
       extraKeysByField: { listening: extraKeysFor('listening'), exercises: extraKeysFor('exercises') },
+      levelKeysByField: { exercises: levelKeysFor('exercises') },
       transform: withoutQuizFromBundle, transformLabel: 'quizSection',
     });
     collect(result.bundles, plan, doc);
@@ -28,7 +29,7 @@ export async function planBundlesAndDayCopies({ source }) {
   for (const doc of copies) {
     if (doc.id === 'quiz') { deletes.push(doc); continue; }
     if (doc.id === 'listening') result.failures += reportSetsWithoutChoices(doc.ref.path, doc.data().items || []);
-    collect(result.daysCollections, planDocUpdate(doc.data(), { extraKeys: extraKeysFor(doc.id) }), doc);
+    collect(result.daysCollections, planDocUpdate(doc.data(), { extraKeys: extraKeysFor(doc.id), ...levelKeysFor(doc.id) }), doc);
   }
 
   for (const doc of await source.collection('quiz')) deletes.push(doc);

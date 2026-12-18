@@ -54,7 +54,7 @@ assert.deepEqual(sets, [['web5', 5, 30], ['web6', 6, 16], ['nadj1', 5, 20], ['na
   ['read1', 7, 2], ['read2', 7, 5], ['read3', 7, 5], ['read4', 7, 5], ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
 const exercise = (code) => day.exercises.find((s) => setPathFromId(s.id) === code).questions;
 for (const q of day.exercises.flatMap((s) => s.questions)) {
-  assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain, q.id);
+  assert.ok(Object.keys(q.options).includes(q.answer), q.id);
 }
 assert.equal(exercise('web5').map((q) => q.answer).join(''), 'BBCAADACDCCADAADACBCABCDBDABDA');
 assert.equal(exercise('web6').map((q) => q.answer).join(''), 'ACDAABCDCBBAABCD');

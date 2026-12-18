@@ -53,7 +53,7 @@ for (const code of ['ets', 'class']) {
 assert.deepEqual(day.exercises.map((s) => s.questions.length), [2, 4, 3, 4, 3, 4]);
 assert.equal(day.exercises.flatMap((s) => s.questions).map((q) => q.answer).join(''), 'CDBACDCCBBDDCBDBCDBA');
 for (const q of day.exercises.flatMap((s) => s.questions)) {
-  assert.ok(['A', 'B', 'C', 'D'].includes(q.answer), q.id); assert.ok(q.vi && q.explain && q.passage.text, q.id);
+  assert.ok(['A', 'B', 'C', 'D'].includes(q.answer), q.id); assert.ok(q.passage.text, q.id);
 }
 
 assert.equal(day.vocabulary.length, 24);

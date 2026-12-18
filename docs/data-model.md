@@ -46,6 +46,8 @@ In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of
 
 **Set ids and URLs.** A listening or exercise set id is `d<number>-<short path>`; its URL segment is the id without that prefix (`d1-p11` is `/day/day-1/listen/p11`, derived by `setPathFromId` in `packages/shared/setPath.js`). The part after the prefix is short, has no diacritics and is unique within a Day's collection. There is no `code` field; ids never change because progress is keyed on them.
 
+**No explanations or question translations.** An exercise question has no `explain` or `vi`, and an exam set or question has no `explanation`; no screen shows them and imports do not create them. What stays: vocabulary `meaningVi` and `example.vi`, grammar and theory `vi`, listening `transcriptVi`, `nameVi`.
+
 **Set modes.** Listening and exercise sets carry no `kind`, `type`, `mode` or `relatedPart`. A listening set (`part` 1-4, with `choices`: Part 2 is A-C, other Parts A-D or a shorter run from A) opens as multiple choice when every question has an `answer`, with a switch to dictation, and as dictation only when it has no answers. An exercise set (`part` 5-7 or none) whose questions have no `options` is shown as rewrite cards, otherwise as multiple choice.
 
 ## 2. Progress (per learner, keyed by item)

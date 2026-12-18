@@ -1,9 +1,9 @@
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isGradable } from '../../../web/features/listening/rules.js';
-import { addCounts, byteLength, countUnexpectedChanges, extraKeysFor, reportSetsWithoutChoices, stripProvenance } from './strip.mjs';
+import { addCounts, byteLength, countUnexpectedChanges, extraKeysFor, levelKeysFor, reportSetsWithoutChoices, stripProvenance } from './strip.mjs';
 
-/** content/library/<collection>/*.json, content/days/*.json and content/exam/*.json, backup first. */
+/** content/library/<collection>/*.json, content/days/*.json and content/exam/*.json, backup first. content/<slug>/ views are rebuilt by build-content. */
 export function removeFromLocalLibrary({ root, dryRun, backupDir }) {
   const result = {
     files: 0, filesChanged: 0, bytesSaved: 0, filesNotInWriteFormat: 0,
@@ -27,8 +27,9 @@ export function removeFromLocalLibrary({ root, dryRun, backupDir }) {
         result.failures += reportSetsWithoutChoices(path.relative(root, file), data.items);
       }
       const extraKeys = extraKeysFor(collection);
-      const { value: cleaned, counts } = stripProvenance(data, { extraKeys, topLevelKeys });
-      result.unexpectedChanges += countUnexpectedChanges(data, cleaned, { extraKeys, topLevelKeys });
+      const options = { extraKeys, ...levelKeysFor(collection), topLevelKeys };
+      const { value: cleaned, counts } = stripProvenance(data, options);
+      result.unexpectedChanges += countUnexpectedChanges(data, cleaned, options);
       if (!Object.keys(counts).length) continue;
       result.filesChanged += 1;
       result.bytesSaved += byteLength(data) - byteLength(cleaned);
@@ -36,6 +37,7 @@ export function removeFromLocalLibrary({ root, dryRun, backupDir }) {
       addCounts(result.removedPerCollection[collection], counts);
       if (dryRun) continue;
       const backupFile = path.join(backupDir, path.relative(path.join(root, 'content'), file));
+      if (existsSync(backupFile)) throw new Error(`backup ${path.relative(root, backupFile)} already exists; use another backup folder name`);
       mkdirSync(path.dirname(backupFile), { recursive: true });
       copyFileSync(file, backupFile);
       writeFileSync(file, `${JSON.stringify(cleaned, null, 2)}\n`);

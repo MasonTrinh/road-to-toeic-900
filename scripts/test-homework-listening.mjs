@@ -53,7 +53,7 @@ for (const set of day.exercises) {
   assert.equal(isRewriteSet(set), false);
   for (const q of set.questions) {
     assert.deepEqual(Object.keys(q.options), ['A', 'B', 'C', 'D']);
-    assert.ok(q.options[q.answer] && q.explain && q.vi && q.passage.text);
+    assert.ok(q.options[q.answer] && q.passage.text);
   }
 }
 const bus = day.exercises.at(-1);

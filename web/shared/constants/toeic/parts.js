@@ -164,7 +164,7 @@ export const TOEIC_PARTS = Object.freeze({
       audioPer: null,
       blankMarker: '-------',
     },
-    fields: { required: ['text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
+    fields: { required: ['text', 'options', 'answer'], transcriptShape: null },
     questionTypes: [
       'part-of-speech', // part of speech / word form
       'verb-tense-voice',
@@ -194,7 +194,7 @@ export const TOEIC_PARTS = Object.freeze({
       audioPer: null,
       passageKinds: ['email', 'memo', 'notice', 'article', 'letter', 'advertisement', 'announcement'],
     },
-    fields: { required: ['passage', 'text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
+    fields: { required: ['passage', 'text', 'options', 'answer'], transcriptShape: null },
     questionTypes: [
       'word-form-grammar',
       'vocabulary',
@@ -229,7 +229,7 @@ export const TOEIC_PARTS = Object.freeze({
       'email', 'letter', 'memo', 'notice', 'advertisement', 'article', 'form', 'web-page',
       'text-message-chain', 'online-chat', 'schedule', 'invoice-receipt', 'review', 'press-release',
     ],
-    fields: { required: ['passage', 'text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
+    fields: { required: ['passage', 'text', 'options', 'answer'], transcriptShape: null },
     questionTypes: [
       'main-idea-purpose',
       'detail',
