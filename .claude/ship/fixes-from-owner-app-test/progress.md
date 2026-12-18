@@ -1,0 +1,45 @@
+# fixes-from-owner-app-test — progress
+
+Branch: `bugfix/fixes-from-owner-app-test` · PR #4 (not merged) · head `fc17e62`
+Rule: code only, no tests (owner tests). Do NOT read Firestore before **2026-12-19 15:00 (Vietnam)** — daily read quota was used up.
+
+## Done
+- PR #4 original work (items 1–11 in the PR description): see PR. Head was `cabf8ed`.
+- `fc17e62` — vocabulary page redesign + meta cleanup (code only, NOT tested, NOT run):
+  - Server: `GET /vocabulary?limit&after`, `GET /vocabulary/by-ids?ids=a&ids=b` (max 50), `GET /vocabulary/find?text=`; old `/vocabulary/phases` and `/vocabulary/index/:phase` removed. openapi, content.test.js and fakes.js updated to match (not run).
+  - Web: tabs Starred / All / My words (tab "To review" and Phase tabs removed); All pages by id with a "Load more words" button; `#` column dropped on this page only (`VocabRow showNo={false}`); `web/services/vocabularyService.js` replaces `vocabularyIndexService.js`; word lookup uses `/vocabulary/find`.
+  - Scripts: `push-content.mjs` no longer writes `meta/*`; removed `scripts/lib/vocabulary-index.mjs` and `remove-vocabulary-unused-fields/step5-phase-indexes.mjs`; `test-vocabulary-numbers.mjs` and `test-saved-cards.mjs` edited to match (not run).
+  - Docs: `docs/data-model.md`, `docs/db-design.html`, ADR 0005, `paths.js` comment.
+  - New command `scripts/commands/delete-meta-vocabulary-docs` (see below).
+  - New report `docs/data-model-report.html` (current data model, collections and fields, legacy list, review points).
+
+## Commands (all `DRY_RUN = true`, none run on Firestore)
+| Command | When | Expected |
+| --- | --- | --- |
+| `scripts/commands/add-listening-choices` | BEFORE merge, dry run then real | 58 sets; without it the new web crashes on those sets |
+| `scripts/commands/remove-vocabulary-unused-fields` | after merge + deploy | 1786 words with `no`/`group`, 1 with `sourceUrls`, 28 numbers change, 0 other changes (step 5 is gone: it no longer touches `meta/*`) |
+| `scripts/commands/remove-content-unused-fields` | after the one above | 0 unexpected changes, 0 failures |
+| `scripts/commands/delete-meta-vocabulary-docs` (NEW) | only after the new web is deployed | deletes `meta/days`, `meta/vocabulary-{n}`, `meta/vocabulary-phase`; backs up to `content/.backup/`; never touches `meta/theme` |
+
+Backup and `.cache/firebase-admin.json` exist only on the work machine: run the commands there or copy them first.
+
+## Not done yet
+1. Check the screens at 390 and 1280 with backup data (incl. the new 3-tab Vocabulary page; ui-review skill).
+2. After 2026-12-19 15:00: confirm `/app/v1/days/day-1/bundle` is 200, then in order: `add-listening-choices` (dry → real) → merge → wait for deploy and check it runs the new code → `remove-vocabulary-unused-fields` → `remove-content-unused-fields` → compare with `content/.backup/firestore-before-cleanup-2026-12-18/` → `delete-meta-vocabulary-docs` (dry → real) → delete the `AI-generated answers` message and old subtitle keys.
+3. Unused `messages.json` keys: "Phase {0}" may now be unused on the Vocabulary page (still used elsewhere? check) — left alone.
+4. Known limits of the All tab: id string order (`d10-…` before `d2-…`); search and Play games only cover loaded words.
+
+## Waiting for the owner
+- Sync the local content library from Firestore before any `push-content` (work-machine copy is older than production).
+- Cache lesson content on Vercel so lessons open when the quota is used up.
+- Words saved by the extension can duplicate lesson words (the app stars the lesson word instead).
+- Spaced-repetition flashcards (`box`, `dueAt`): separate PR (recommended) or inside PR #4 — not chosen yet.
+
+## Later tasks (separate PRs, owner approval needed)
+- Language review: `theory` (15 items still say answers came from AI), `grammar`, `meaningVi`/`example.vi`, Vietnamese set titles, word lookup always answering in Vietnamese.
+- `day`/`order` fields on `vocabulary/{id}` instead of ids; drop `manifests`, `days/{slug}/collections`; exam restructure (flatten papers, split list from content).
+
+## Local state
+- `stash@{0}` on `main`: unfinished 6-line edit to `scripts/validate-content.mjs` (`git stash pop` may conflict, this branch also edits that file).
+- Untracked `public/` is not part of this work.
+- Abandoned server patch ("server assembles all words") is on the work machine only: `.claude/ship/fixes-from-owner-app-test/abandoned-server-vocabulary-endpoint.patch`. Do not use it.
