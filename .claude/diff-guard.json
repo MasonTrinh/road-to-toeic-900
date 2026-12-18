@@ -1,0 +1,5 @@
+{
+  "mainBranch": "main",
+  "coreFiles": ["packages/shared/score.js", "packages/shared/progress/merge.js", "packages/shared/progress/shape.js"],
+  "codePath": "^(web|server|packages|extension)/.+\\.(js|mjs)$"
+}
