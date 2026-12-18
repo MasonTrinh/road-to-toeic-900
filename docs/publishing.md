@@ -38,7 +38,7 @@ Project settings → Service accounts → Generate new private key, saved as
    to `mhoang0000/toeic900-assets`. Run `npm run push-assets` to upload, check the
    remote inventory, rewrite references and remove uploaded local copies.
 4. Run `npm run validate` to rebuild views and check IDs, media, answer keys and
-   unreviewed fields. Run `npm run test:content-library` to check references, duplicate
+   sets answered for only some of their questions. Run `npm run test:content-library` to check references, duplicate
    display numbers and orphaned items. For a full regression pass use `npm run check:content`.
 5. Preview with `npm run push-content -- day-31 --dry` and publish with
    `npm run push-content -- day-31`. The preview writes local views. Omit the slug

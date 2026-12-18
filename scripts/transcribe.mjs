@@ -9,8 +9,7 @@
 //   Dictation usually stores a string. Choice questions and Part 2 may store the split
 //   parts, or a raw string to review. Part 3 choice sets are skipped.
 //
-// NOTE: whisper WILL get rare words and fast voices wrong. Everything written carries
-// source 'whisper' = a draft awaiting review, NOT an official answer.
+// NOTE: whisper WILL get rare words and fast voices wrong, so review what it wrote.
 
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
@@ -154,7 +153,6 @@ async function main() {
             console.log(`"${text.slice(0, 60)}${text.length > 60 ? '…' : ''}"`);
           }
 
-          q.source = { ...q.source, transcript: 'whisper' };
           done++;
         } catch (e) {
           console.log(`✖ ${e.message.split('\n')[0]}`);
@@ -173,7 +171,7 @@ async function main() {
     console.log(`⚠ ${unsplit.length} câu không tách được phương án, đang để ở dạng { raw }:`);
     console.log(`  ${unsplit.join(', ')}`);
   }
-  console.log('⚠ Toàn bộ mang source "whisper" — là BẢN NHÁP, phải soát lại trước khi tin.');
+  console.log('⚠ Bản chép của whisper có thể sai từ hiếm hoặc giọng nhanh — soát lại trước khi tin.');
 }
 
 main().catch((e) => {

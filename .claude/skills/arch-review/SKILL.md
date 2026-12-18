@@ -64,7 +64,7 @@ Mechanical checks cannot answer this. For every **added or moved** component in 
 1. **Does it read learner state?** Keep `useAuth`, `useProgress` and `useDay` in features.
    Move direct Firebase access into services.
 2. **Does it know the shape of our data?** Touching `word` / `meaningVi` / `questions` / `tokens` /
-   `hasKey` / `slug` counts as domain knowledge → **feature**.
+   `transcript` / `slug` counts as domain knowledge → **feature**.
    *Precedent: `AccountMenu` and `CopyUnknown` look like organisms and are not — they live in
    `web/features/auth` and `web/features/vocabulary` for exactly this reason.*
 3. **Otherwise it is presentation.** Pick the atomic level by what it composes, not by how big it is:
@@ -114,6 +114,6 @@ with speculative advice.
 
 ## What is out of scope
 
-Content rules (`source`, `schemaVersion`, id stability, answer keys) belong to **`toeic-import`**,
+Content rules (`schemaVersion`, id stability, answer keys) belong to **`toeic-import`**,
 not here. General bug hunting belongs to `/code-review`. This skill answers exactly one question:
 **is the diff still honest about the two axes?**

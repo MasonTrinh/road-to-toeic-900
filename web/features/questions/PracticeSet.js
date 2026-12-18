@@ -117,11 +117,8 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
       )}>
       <QuestionStage questions={questions} controls={controls}>
         {renderResponse ? renderResponse(questions[0]) : (
-          <>
-            <QuestionCards questions={questions} letters={letters} practice
-              disabled={!ready} resultOf={resultOf} onPick={pick} />
-            {questions.some(q => q.source?.answer === 'ai') && <p className="caption">{t('AI-generated answers')}</p>}
-          </>
+          <QuestionCards questions={questions} letters={letters} practice
+            disabled={!ready} resultOf={resultOf} onPick={pick} />
         )}
       </QuestionStage>
     </ScreenLayout>

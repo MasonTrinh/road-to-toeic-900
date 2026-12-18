@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-29/${name}.json`, 'utf8'));
 const day = assemble('day-29', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 28); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 20);
+assert.equal(day.no, 28); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web 2023 Test 6 (Parts 1–3 reused from days 22–23, Part 4 new), Drive Full Test 1, Test 5 Part 4, Chapter 6 lecture.
@@ -26,7 +26,6 @@ for (const set of day.listening) {
     if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
     // Full Test 1 and Test 5 Part 4 carry the official key from the next day's KEY HOMEWORK folder.
-    assert.equal(q.source.answer, /^(?:t1-|t5-p4)/.test(set.code) ? 'drive' : 'ai', q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);
     if (set.part >= 3 && set.code !== 'hw-2023-test-6-p3') assert.ok(q.transcript, q.id);
@@ -54,7 +53,7 @@ for (const q of day.listening.filter((s) => s.part >= 3 && s.mode === 'choice').
 }
 // The lecture key has transcripts but no question texts, so the talks are dictation only.
 const ch6 = day.listening.find((s) => s.code === 'ch6');
-assert.ok(ch6.questions.every((q) => q.source.transcript === 'drive'));
+assert.ok(ch6.questions.every((q) => q.transcript));
 assert.ok(!/\b(?:M-Au|W-Br|M-Cn|W-Am)\b/.test(ch6.questions.map((q) => q.transcript).join(' ')));
 
 const sets = day.exercises.map((s) => [s.code, s.part, s.questions.length]);
@@ -62,7 +61,6 @@ assert.deepEqual(sets, [['adj1', 5, 20], ['adj2', 5, 20], ['read1', 7, 2], ['rea
   ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
 for (const q of day.exercises.flatMap((s) => s.questions)) {
   assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain, q.id);
-  assert.equal(q.source.answer, 'ai', q.id);
 }
 for (const q of day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions)) assert.ok(q.passage?.text, q.id);
 

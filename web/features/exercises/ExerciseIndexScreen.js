@@ -4,7 +4,6 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { countExercises } from '@/features/lesson/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
-import { Callout } from '@/shared/ui/atoms/Callout';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
@@ -14,9 +13,6 @@ export function ExerciseIndexScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready } = useProgress();
   const reading = day.exercises.some((set) => set.part === 7);
-  const aiKeyed = day.exercises.some((set) =>
-    set.questions.some((q) => q.source?.answer === 'ai'),
-  );
 
   return (
     <>
@@ -50,12 +46,6 @@ export function ExerciseIndexScreen({ slug, day }) {
           );
         })}
       </div>
-
-      {aiKeyed && (
-        <Callout style={{ marginTop: 'var(--space-6)' }}>
-          <strong>{t('AI-generated answers')}</strong> {t('— the material does not include an official answer key. Check any doubtful answers with your class.')}
-        </Callout>
-      )}
     </>
   );
 }

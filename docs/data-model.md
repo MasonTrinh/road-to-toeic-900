@@ -20,7 +20,7 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 | `meta/vocabulary-phase` | `{ phases: { wordId: phase } }`, used to know which Phase index to load | App |
 | `exam/{form}` | One document per 200-question exam paper | App |
 
-A vocabulary word stores no `no` and no `sourceUrls`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day and when the Phase index is built.
+A vocabulary word stores no `no`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day and when the Phase index is built.
 
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 
@@ -30,7 +30,7 @@ A bundle is **derived data**: after changing items or lists, `npm run push-conte
 The home page then loads the full content of the sessions in the open Phase. The app keeps
 the list and the successfully loaded sessions in memory until the page is reloaded.
 
-`slug` is the path key, `no` is the display number, `sourceDay` is the session number in the source material.
+`slug` is the path key and `no` is the display number.
 For example `day-25` displays as Day 24. When merging lessons, keep word and question IDs, and check
 the old `days/{slug}` on Firestore too. `push-content` only writes the selected sessions, so
 removing a slug from `content/days.json` can still leave a duplicate card on the home page.

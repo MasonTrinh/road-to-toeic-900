@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-28/${name}.json`, 'utf8'));
 const day = assemble('day-28', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 27); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 19);
+assert.equal(day.no, 27); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web full test (2022 Test 10), Drive's Full Test 10 and Test 4 Part 4, then the Chapter 5 lecture talks.
@@ -25,7 +25,6 @@ for (const set of day.listening) {
     if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
     // Full Test 10 and Test 4 Part 4 carry the official key from the next day's KEY HW folder; web sets stay AI-answered.
-    assert.equal(q.source.answer, /^(?:t10-|t4-p4)/.test(set.code) ? 'drive' : 'ai', q.id);
     assert.ok(q.transcript, q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);
@@ -47,14 +46,13 @@ for (const q of day.listening.filter((s) => s.part >= 3 && s.mode === 'choice').
   assert.ok(!/\b(?:number|#)\s*\d{2,3}\b|refer to the following/i.test(q.transcript), q.id);
 }
 // The lecture key has transcripts but no question texts, so the talks are dictation only.
-assert.ok(day.listening.find((s) => s.code === 'ch5').questions.every((q) => q.source.transcript === 'drive'));
+assert.ok(day.listening.find((s) => s.code === 'ch5').questions.every((q) => q.transcript));
 
 const sets = day.exercises.map((s) => [s.code, s.part, s.questions.length]);
 assert.deepEqual(sets, [['read1', 7, 2], ['read2', 7, 5], ['read3', 7, 5], ['read4', 7, 5],
   ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
 for (const q of day.exercises.flatMap((s) => s.questions)) {
   assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain && q.passage?.text, q.id);
-  assert.equal(q.source.answer, 'ai', q.id);
 }
 
 assert.equal(day.vocabulary.length, 26);

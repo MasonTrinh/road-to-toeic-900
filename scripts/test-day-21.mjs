@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-21/${name}.json`, 'utf8'));
 const day = assemble('day-21', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 21); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 12);
+assert.equal(day.no, 21); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework (2020 Test 4 Part 1/2) first, then the Drive Part 3 chapters, then the web's D6 dictation.
@@ -18,7 +18,7 @@ assert.deepEqual(day.listening.map((s) => [s.code, s.questions.length]),
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
 assert.equal(new Set(ids).size, ids.length);
 const words = day.listening.find((s) => s.code === 'words');
-assert.equal(words.mode, 'dictation'); assert.equal(words.source, 'thaylong');
+assert.equal(words.mode, 'dictation'); 
 for (const q of words.questions) {
   assert.ok(hasMedia(q.audio), q.audio);
   assert.ok(q.transcript && q.transcript === q.transcript.trim(), q.id);
@@ -27,11 +27,9 @@ for (const set of day.listening.filter((s) => s.mode !== 'dictation')) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
     assert.ok(set.choices.includes(q.answer), q.id);
-    // Chapter 8/9 keys and conversations come from the DAY 13 KEY HW folder; the web sets stay AI-answered.
     if (set.part === 3) {
-      assert.equal(q.source.answer, 'drive', q.id); assert.equal(q.source.transcript, 'drive', q.id);
       assert.ok(/^(W|M\d?): /m.test(q.transcript), q.id);
-    } else assert.equal(q.source.answer, 'ai', q.id);
+    }
     if (q.image) assert.ok(hasMedia(q.image), q.image);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part === 2) assert.ok(q.transcript.Q, q.id);
@@ -53,10 +51,10 @@ for (const q of day.exercises.flatMap((s) => s.questions)) {
 }
 // Part 5: the key comes from the explanation file, and the chosen word appears in its own translation's sentence.
 for (const q of day.exercises.filter((s) => s.part === 5).flatMap((s) => s.questions)) {
-  assert.equal(q.source.answer, 'drive'); assert.ok(q.text.includes('______'), q.id);
+  assert.ok(q.text.includes('______'), q.id);
 }
 for (const q of day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions)) {
-  assert.equal(q.source.answer, 'drive'); assert.ok(q.passage.text, q.id);
+  assert.ok(q.passage.text, q.id);
 }
 
 assert.equal(day.vocabulary.length, 25);

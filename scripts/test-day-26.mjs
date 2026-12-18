@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-26/${name}.json`, 'utf8'));
 const day = assemble('day-26', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 25); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 17);
+assert.equal(day.no, 25); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework (2023 Test 9 Part 3/4), Drive's Test 8 Part 1/2 and Test 1/2 Part 4, then the Part 4 lecture.
@@ -23,7 +23,6 @@ for (const set of day.listening) {
     assert.ok(hasMedia(q.audio), q.audio);
     if (q.image) assert.ok(hasMedia(q.image), q.image);
     assert.ok(set.choices.includes(q.answer), q.id);
-    assert.equal(q.source.answer, set.code.startsWith('hw-') ? 'ai' : 'drive', q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);
   }
@@ -38,7 +37,7 @@ assert.equal(answers('hw-2023-test-9-p4').slice(-4), 'ACAC');
 assert.equal(answers('lecture'), 'BCABDCBCABADCABBABADCDBA');
 const lecture = day.listening.find((s) => s.code === 'lecture').questions;
 assert.equal(new Set(lecture.map((q) => q.audio)).size, 8);
-assert.ok(lecture.every((q) => q.transcript && q.source.transcript === 'drive'));
+assert.ok(lecture.every((q) => q.transcript));
 // Drive homework: the DAY 18 Key homework folder is the class key (Test 2 Part 4 corrected 95 and 96)
 // and holds the official Part 4 transcripts, except Test 1 talk 92-94, which stays whisper.
 assert.equal(answers('t8-p1') + answers('t8-p2'), 'CCADBB' + 'CCBACABBAACABACABCCACACBA');
@@ -46,7 +45,6 @@ assert.equal(answers('t1-p4'), 'BCDABCCADDCADBBCBADABADDDABBCA');
 assert.equal(answers('t2-p4'), 'CCBBADDCCBBCCABACBCDACABBABBAC');
 for (const code of ['t1-p4', 't2-p4']) {
   for (const q of day.listening.find((s) => s.code === code).questions) {
-    assert.equal(q.source.transcript, code === 't1-p4' && q.no >= 92 && q.no <= 94 ? 'whisper' : 'drive', q.id);
   }
 }
 
@@ -62,11 +60,11 @@ assert.equal(exercise('web6').map((q) => q.answer).join(''), 'ACDAABCDCBBAABCD')
 assert.ok(exercise('web6').every((q) => q.passage.text.includes(`(${q.no})`)), 'Part 6 passage shows its blank');
 // Grammar key: the bold option in GRAMMAR KEY N ADJ ADV.docx.
 assert.equal([...exercise('nadj1'), ...exercise('nadj2')].map((q) => q.answer).join(''), 'BDACABCBBBCAAABCADBDBDDBBBDCCDACBBACCDDB');
-assert.ok([...exercise('nadj1'), ...exercise('nadj2')].every((q) => q.source.answer === 'drive'));
+assert.ok([...exercise('nadj1'), ...exercise('nadj2')].every((q) => q.answer));
 // Part 7 Unit 2: the highlighted key PDF in Key homework.
 assert.equal(day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions).map((q) => q.answer).join(''),
   'ABACDCBBDBCAABCDCDBDACDBDCDBCBADCABAB');
-assert.ok(day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions).every((q) => q.source.answer === 'drive' && q.passage.text));
+assert.ok(day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions).every((q) => q.answer && q.passage.text));
 
 assert.equal(day.vocabulary.length, 24);
 assert.ok(day.vocabulary.every((w) => w.group === 'Topic 09 — Real Estate & Banking' && w.voice?.us && w.voice?.uk && w.meaningVi));

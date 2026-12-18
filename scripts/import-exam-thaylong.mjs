@@ -21,8 +21,10 @@ const examDir = path.dirname(output);
 await mkdir(examDir, { recursive: true });
 const existing = await Promise.all((await readdir(examDir)).filter((f) => f.endsWith('.json'))
   .map(async (file) => JSON.parse(await readFile(path.join(examDir, file), 'utf8'))));
-const previous = existing.find((f) => f.sourceExamId === exam.id);
-assert.ok(!previous || previous.form === formId, `Source already imported as ${previous?.form}; reuse that form id`);
+// A paper is identified by its form id (the file name). A rerun may only overwrite a file of the same year and test number.
+const year = Number(exam.name.match(/\b20\d{2}\b/)?.[0]) || null;
+const previous = existing.find((f) => f.form === formId);
+assert.ok(!previous || previous.year === year, `${formId} already holds a ${previous?.year} paper, this export is ${year}`);
 const paperNo = number === undefined ? previous?.no ?? Math.max(0, ...existing.map((f) => f.no)) + 1 : Number(number);
 assert.ok(!previous || previous.no === paperNo, 'Preserve the existing test number on reimport');
 assert.ok(!existing.some((f) => f.form !== formId && f.no === paperNo), `Test ${paperNo} already exists`);
@@ -82,7 +84,7 @@ for (const spec of PARTS) {
       assert.equal(correct.length, 1, `Question ${c.index}: missing or ambiguous answer`);
       const letter = (choice) => plain(choice.content).match(/^\(([A-D])\)/)?.[1];
       assert.ok(letter(correct[0]), `Invalid answer at ${c.index}`);
-      const q = { id: `${formId}-q${c.index}`, sourceId: c.id, no: c.index, part, answer: letter(correct[0]) };
+      const q = { id: `${formId}-q${c.index}`, no: c.index, part, answer: letter(correct[0]) };
       if (part <= 2) {
         q.audio = media(c.question.soundUrl);
         if (part === 1) q.image = media(c.question.imageUrl);
@@ -103,12 +105,6 @@ for (const spec of PARTS) {
 }
 const questions = sets.flatMap((s) => s.questions);
 assert.deepEqual(questions.map((q) => q.no), Array.from({ length: 200 }, (_, i) => i + 1));
-
-// Check an existing output before downloading. Reruns may update the same source only.
-try {
-  const previous = JSON.parse(await readFile(output, 'utf8'));
-  assert.equal(previous.sourceExamId, exam.id, 'Output already belongs to another source exam');
-} catch (error) { if (error.code !== 'ENOENT') throw error; }
 
 const pending = [...files];
 async function download() {
@@ -136,11 +132,7 @@ for (const entity of [...sets, ...questions]) {
   assert.ok(entity.audioSeconds > 0, 'Invalid audio duration');
 }
 const form = { collection: 'exam', form: formId, no: paperNo, title: `Test ${paperNo}`,
-  year: Number(exam.name.match(/\b20\d{2}\b/)?.[0]) || null,
-  source: `Lớp TOEIC Thầy Long — ${exam.name}`, sourceExamId: exam.id,
-  sourceUrl: `https://study.thaylongtoeic.com/full-test/${exam.id}`,
-  note: 'Imported from the source review page. Original audio and images stored locally.',
-  schemaVersion: 2, sets };
+  year, schemaVersion: 2, sets };
 await mkdir(path.dirname(output), { recursive: true });
 await writeFile(output, `${JSON.stringify(form, null, 2)}\n`);
 console.log(`${path.relative(root, output)}: ${questions.length} questions, ${files.size} media files, ${Buffer.byteLength(JSON.stringify(form))} JSON bytes`);

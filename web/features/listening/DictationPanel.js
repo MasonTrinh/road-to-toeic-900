@@ -2,7 +2,6 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { Notice } from '@/shared/ui/atoms/Notice';
-import { AnswerNote } from './AnswerNote';
 import { DictationField } from './DictationField';
 import { canGrade, spokenText } from './dictation';
 import { CHOICES } from './rules';
@@ -60,8 +59,6 @@ export function DictationPanel({ item, slug, value, onChange }) {
         onChange={onChange}
         minHeight={nhieuPhuongAn ? 132 : 96}
       />
-
-      {item.source?.transcript !== 'drive' && <AnswerNote />}
     </>
   );
 }

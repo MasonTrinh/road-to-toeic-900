@@ -9,8 +9,12 @@ export const CHOICES = ['A', 'B', 'C', 'D'];
  */
 export const choicesOf = (set) => set?.choices || CHOICES;
 
-/** Explicit choice homework remains usable while its answer key is unavailable. */
-export const usesDictation = (set, writing) => writing || (!set.hasKey && set.mode !== 'choice');
+/** A set can be graded when it has questions and every one of them has an answer. */
+export const isGradable = (set) =>
+  Array.isArray(set?.questions) && set.questions.length > 0 && set.questions.every((q) => Boolean(q.answer));
+
+/** Explicit choice homework remains usable while it has no answers. */
+export const usesDictation = (set, writing) => writing || (!isGradable(set) && set.mode !== 'choice');
 
 /**
  * Whether the set has a prompt photo. Only Part 1 describes pictures; Part 2 (Q&A)

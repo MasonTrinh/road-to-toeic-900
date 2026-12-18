@@ -19,22 +19,13 @@ So: the script does the mechanical work, this skill does the judgement, and a va
 
 ## Non-negotiable rules
 
-**Do not invent anything.** Every field of a listening/exercise question must declare an honest `source` (vocabulary words carry no `source`, `sourceUrls` or `no`):
-
-| `source` | Meaning | Needs review? |
-|---|---|---|
-| `pdf` | Verbatim from the session's PDF | No |
-| `drive` | From another file in Drive (answer key…) | No |
-| `ai` | You filled it in because the material left it blank | **Yes** |
-| `whisper` | Machine-transcribed from audio | **Yes** |
-
-If you are not sure, leave it `null` and tell the user. **Never guess and then label it `pdf`.**
+**Answers.** If the material has an answer key, use it. If it has none, solve every multiple-choice question yourself so each choice set is fully answered (dictation sets are graded from the transcript and carry no answers). Record neither: a question carries no field saying where its answer or transcript came from. Do not invent other content: if you are not sure, leave the field `null` and tell the user.
 
 **Do not commit source material.** PDFs and loose images (answer keys) are already in `.gitignore`. Leave them there.
 
 **Media is not in git.** Audio, images and PDFs live on the Hugging Face dataset `mhoang0000/toeic900-assets` (`scripts/lib/media.mjs`). Scripts write new media to `web/public/assets/` (gitignored staging) with `/assets/...` refs; `npm run push-assets` uploads only those files, rewrites the refs in `content/` to CDN URLs and deletes the local copies. Publish the validated lesson with `npm run push-content -- <slug>`. `validate-content` fails with "chưa đẩy lên CDN" while any ref still points at a local-only file. Upload auth is `HF_TOKEN` in `.env.local` (fine-grained, write to this dataset only). push-assets loads it. On 401, ask the owner to refresh the token at huggingface.co/settings/tokens and put the new value in `.env.local`.
 
-**Never store Drive links or author names in any file.** Take the content only, not its provenance. `import-day.mjs` itself records the folder link in `content/<slug>.raw.json` (gitignored): do not copy it anywhere else.
+**Never store Drive links or author names in any file.** Take the content only.
 
 ---
 
@@ -83,7 +74,7 @@ Use `content/day-1/*.json` as the reference. Field-by-field detail lives in `Eng
 Easy things to get wrong:
 
 - `listening` has **two levels**: `items` are the sets, and each set contains `questions`.
-- `hasKey: false` when the material ships no answer key. **Be honest** — do not invent answers so the app looks complete. The app already has a "this set has no answer key" state.
+- A set is fully answered or has no answers at all (dictation sets). The app grades a set only when every question has an `answer`; there is no flag for it.
 - `set.code` is used in the URL (`/listen/hw1`), so keep it short and free of diacritics.
 - `theory`: the content is not uniform, so each block carries a `type`. Check `web/features/theory/TheoryBlock.js` for supported types and add renderers there.
 - `day.json` lists the `collections` this session **actually has**. Drop anything missing from the array and the app hides that activity by itself.
@@ -116,13 +107,12 @@ npm run push-content -- <slug> --dry
 npm run push-content -- <slug>
 ```
 
-The validator checks: schemaVersion, `day` matching the folder, duplicate `id`s, asset paths that actually exist, answers and options that do not match the set's choices, `hasKey` contradicting `answer`, and it counts fields still marked `source: ai/whisper`.
+The validator checks: schemaVersion, `day` matching the folder, duplicate `id`s, asset paths that actually exist, answers and options that do not match the set's choices, and sets answered for only some of their questions.
 
-**Every error must be fixed.** Warnings are not blocking, but **you must tell the user what is still missing** — do not report "done" while 46 AI-derived answers are still unreviewed.
+**Every error must be fixed.** Warnings are not blocking, but **you must tell the user what is still missing**.
 
 The final report must state:
 - What was imported (word count, listening question count, image count)
-- Which question parts are `source: ai` and need the user's review
 - What is still `null` and why
 
 ---
@@ -157,6 +147,6 @@ unsplit `raw` output before publishing.
 
 3. **Cross-check against the answer key.** The official key says which option is correct, and the transcript says what that option contains — the two must be consistent. A mismatch means one of them is wrong.
 
-**Whisper does not know which answer is correct.** It can transcribe all four options, but which one describes the picture correctly is in the **image**, not the audio. The answer must come from the answer key in Drive, or from looking at the picture — and declare the right `source` (`drive` vs `ai`).
+**Whisper does not know which answer is correct.** It can transcribe all four options, but which one describes the picture correctly is in the **image**, not the audio. The answer must come from the answer key in Drive, or from looking at the picture.
 
-Every field the script writes carries `source.transcript: "whisper"` = **a draft**. If you only re-split the machine's words, leave it as `whisper`; change it to `pdf` only once you have checked it against the original material and confirmed it.
+Review the machine's words against the original material before publishing; transcripts carry no marker saying they were machine-written.

@@ -63,21 +63,6 @@ function checkIds(file, items, seen, depth = 'id') {
   }
 }
 
-/** Counts fields still sourced 'ai'/'whisper', the ones that must be reviewed by hand. */
-function countUnreviewed(items) {
-  let n = 0;
-  for (const it of items) {
-    const s = it.source;
-    if (!s) continue;
-    if (typeof s === 'string') {
-      if (s === 'ai' || s === 'whisper') n += 1;
-    } else {
-      n += Object.values(s).filter((v) => v === 'ai' || v === 'whisper').length;
-    }
-  }
-  return n;
-}
-
 async function validateDay(slug) {
   const dir = `content/${slug}`;
   const seen = new Set();
@@ -110,9 +95,6 @@ async function validateDay(slug) {
     checkNoLocalOnlyMediaRefs(file, data);
     if (!Array.isArray(data.items)) continue;
     checkIds(file, data.items, seen);
-
-    const unreviewed = name === 'vocabulary' ? 0 : countUnreviewed(data.items);
-    if (unreviewed) warn(file, `${unreviewed} field còn là bản nháp của máy (source ai/whisper)`);
 
     // --- per-collection checks ---
     if (name === 'vocabulary') {
@@ -149,10 +131,11 @@ async function validateDay(slug) {
             err(file, `${q.id} options có ${Object.keys(q.options).join('/')}, bộ khai ${letters.join('/')}`);
           if (!(await assetExists(q.audio))) err(file, `${q.id} audio không tồn tại: ${q.audio}`);
           if (!(await assetExists(q.image))) err(file, `${q.id} ảnh không tồn tại: ${q.image}`);
-          if (set.hasKey && !q.answer) err(file, `${q.id} bộ có hasKey nhưng thiếu answer`);
-          if (!set.hasKey && q.answer)
-            err(file, `${q.id} có answer nhưng bộ khai hasKey=false — sửa hasKey thành true`);
         }
+        // A set is either fully answered or not answered at all.
+        const answered = set.questions.filter((q) => q.answer).length;
+        if (answered > 0 && answered < set.questions.length)
+          err(file, `${set.id} chỉ có answer cho ${answered}/${set.questions.length} câu — phải đủ hoặc không câu nào`);
 
         // Only Part 1 has a question photo; Parts 2/3 without one is correct.
         const noImage = set.questions.filter((q) => !q.image).length;
@@ -197,8 +180,6 @@ async function validateDay(slug) {
           if (set.kind === 'choice' && !q.options?.[q.answer])
             err(file, `${q.id} answer="${q.answer}" không có trong options`);
         }
-        const unreviewedQ = countUnreviewed(set.questions);
-        if (unreviewedQ) warn(file, `${set.title}: ${unreviewedQ} field còn là bản nháp của máy (source ai/whisper)`);
       }
     }
 

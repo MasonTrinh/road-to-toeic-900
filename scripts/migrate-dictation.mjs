@@ -127,7 +127,7 @@ async function dictationQuestions() {
     if (!existsSync(file)) continue;
     const data = await readJson(file);
     for (const set of data.items) {
-      const kieu = set.mode === 'dictation' ? 'chep' : set.hasKey ? null : 'ghichu';
+      const kieu = set.mode === 'dictation' ? 'chep' : set.questions.every((q) => q.answer) ? null : 'ghichu';
       if (!kieu) continue;
       for (const q of set.questions)
         map.set(q.id, { prompts: q.prompts || [], transcript: q.transcript, kieu });

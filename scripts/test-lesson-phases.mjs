@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lessonPhases, phaseOf } from '../web/features/lesson/phases.js';
-import { hasPhoto } from '../web/features/listening/rules.js';
+import { hasPhoto, isGradable } from '../web/features/listening/rules.js';
 import { mediaChecker } from './lib/media.mjs';
 
 const hasMedia = await mediaChecker();
@@ -50,9 +50,8 @@ assert.equal([...assets].filter((asset) => asset.endsWith('.jpg')).length, 54);
 for (const question of exercises.flatMap((set) => set.questions)) {
   assert.ok(question.passage?.text, `${question.id}: missing reading passage`);
   assert.ok(question.options[question.answer], `${question.id}: invalid answer`);
-  assert.equal(question.source.answer, 'ai', 'Derived answers must not be labeled official');
 }
-console.log('✓ Phase 1/2, older cloud metadata, Day 10 content, all 104 assets and answer sources');
+console.log('✓ Phase 1/2, older cloud metadata, Day 10 content, all 104 assets and answers');
 
 const nextVocab = read('content/day-11/vocabulary.json').items;
 const nextListening = read('content/day-11/listening.json').items;
@@ -70,17 +69,15 @@ assert.equal(nextListening.filter(hasPhoto).flatMap((set) => set.questions).leng
 const photoHomework = new Set(['hw4', 'hw5', 'hw6']);
 for (const set of nextListening) {
   const keyed = photoHomework.has(set.code);
-  assert.equal(set.hasKey, keyed, set.code);
+  assert.equal(isGradable(set), keyed, set.code);
   if (set.fullAudio) assert.ok(hasMedia(set.fullAudio));
   for (const question of set.questions) {
     if (keyed) {
       assert.match(question.answer, /^[A-D]$/, question.id);
-      assert.equal(question.source.answer, 'drive', question.id);
     } else {
       assert.equal(question.answer, null, question.id);
     }
     assert.ok(question.transcript && !question.transcript.raw);
-    assert.equal(question.source.transcript, 'whisper');
     assert.ok(hasMedia(question.audio));
     if (hasPhoto(set)) {
       assert.ok(hasMedia(question.image));
@@ -91,6 +88,5 @@ for (const set of nextListening) {
 assert.equal(nextReading.flatMap((set) => set.questions).length, 10);
 for (const question of nextReading.flatMap((set) => set.questions)) {
   assert.ok(question.passage.text && question.options[question.answer]);
-  assert.equal(question.source.answer, 'ai');
 }
-console.log('✓ Day 11: 156 words, 312 voices, 47 dictations, 30 photos, 10 reading questions and honest draft sources');
+console.log('✓ Day 11: 156 words, 312 voices, 47 dictations, 30 photos, 10 reading questions');

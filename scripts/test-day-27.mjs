@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-27/${name}.json`, 'utf8'));
 const day = assemble('day-27', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 26); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 18);
+assert.equal(day.no, 26); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework (2020 Test 2 Part 3/4, WORD - DAY 8 dictation), then Drive's Full Test 4 and Test 2 Part 4.
@@ -24,7 +24,6 @@ for (const set of day.listening) {
     if (q.image) assert.ok(hasMedia(q.image), q.image);
     if (set.mode === 'dictation') { assert.ok(q.transcript && q.transcriptVi, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
-    assert.equal(q.source.answer, 'ai', q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);
   }
@@ -46,7 +45,6 @@ assert.deepEqual(sets, [['web6', 6, 16], ['read1', 7, 2], ['read2', 7, 5], ['rea
   ['read5', 7, 5], ['read6', 7, 5], ['read7', 7, 5], ['read8', 7, 5]]);
 for (const q of day.exercises.flatMap((s) => s.questions)) {
   assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain && q.passage?.text, q.id);
-  assert.equal(q.source.answer, 'ai', q.id);
 }
 const web6 = day.exercises.find((s) => s.code === 'web6').questions;
 assert.equal(web6.map((q) => q.answer).join(''), 'ADBBDCACCBABDCDA');

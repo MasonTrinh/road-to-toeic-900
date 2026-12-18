@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-25/${name}.json`, 'utf8'));
 const day = assemble('day-25', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 24); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 16);
+assert.equal(day.no, 24); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework first (2024 Test 6 Part 1/2/3, 2020 Test 4 Part 3, WORD - DAY 3 dictation),
@@ -21,8 +21,6 @@ assert.deepEqual(day.listening.map((s) => [s.code, s.questions.length]),
 const EXAMS = { 'hw-2024-test-6-p1': 'ce736b28-62b6-4877-b761-335528119987', 'hw-2024-test-6-p2': 'ce736b28-62b6-4877-b761-335528119987',
   'hw-2024-test-6-p3': 'ce736b28-62b6-4877-b761-335528119987', 'hw-2020-test-4-p3': '58cebf4a-9172-4a2f-ab84-43d858f26240' };
 for (const set of day.listening.slice(0, 5)) {
-  assert.equal(set.source, 'thaylong'); assert.equal(set.sourceExamId, EXAMS[set.code]);
-  for (const q of set.questions) assert.equal(q.source.audio, 'thaylong', q.id);
 }
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
 assert.equal(new Set(ids).size, ids.length);
@@ -35,7 +33,6 @@ for (const set of day.listening) {
     if (q.image) assert.ok(hasMedia(q.image), q.image);
     if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
-    assert.equal(q.source.answer, ['t5-p1', 't5-p2', 'ybm1-p3', 'ybm2-p3'].includes(set.code) ? 'drive' : 'ai', q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part === 2) assert.ok(q.transcript.Q, q.id);
     if (set.part === 3) {
@@ -51,7 +48,7 @@ const words = day.listening.find((s) => s.code === 'words').questions;
 assert.equal(words[41].transcript, 'ship'); assert.ok(words.every((q) => q.transcriptVi || q.no === 19), 'dictation meanings');
 for (const code of ['ets', 'class']) {
   for (const q of day.listening.find((s) => s.code === code).questions) {
-    assert.equal(q.source.transcript, 'drive'); assert.ok(/^(W|M): /m.test(q.transcript), q.id);
+    assert.ok(/^(W|M): /m.test(q.transcript), q.id);
   }
 }
 
@@ -60,7 +57,6 @@ assert.deepEqual(reading.map((s) => s.questions.length), [2, 5, 5, 5, 5, 5]);
 assert.equal(reading.flatMap((s) => s.questions).map((q) => q.answer).join(''), 'BABCDDBBDACCBDCADCABDCBDCBA');
 for (const q of reading.flatMap((s) => s.questions)) {
   assert.ok(Object.keys(q.options).includes(q.answer), q.id); assert.ok(q.vi && q.explain && q.passage.text, q.id);
-  assert.equal(q.source.answer, 'drive', q.id);
 }
 const grammar = day.exercises.filter((s) => s.part === 5);
 assert.deepEqual(grammar.map((s) => [s.id, s.questions.length]), [['d24-p5-2020-t2', 30]]);

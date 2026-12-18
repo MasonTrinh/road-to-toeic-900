@@ -9,7 +9,7 @@ const hasMedia = await mediaChecker();
 const read = (name) => JSON.parse(readFileSync(`content/day-23/${name}.json`, 'utf8'));
 const day = assemble('day-23', { day: read('day'), theory: read('theory'), vocabulary: read('vocabulary'), listening: read('listening'), exercises: read('exercises') });
 
-assert.equal(day.no, 23); assert.equal(day.phase, 3); assert.equal(day.sourceDay, 14);
+assert.equal(day.no, 23); assert.equal(day.phase, 3); 
 assert.deepEqual(day.collections, ['theory', 'vocabulary', 'listening', 'exercises']);
 
 // Class web homework first (2023 Test 7 Part 1/2, 2023 Test 6 and 2020 Test 1 Part 3, WORD - DAY 7 dictation),
@@ -20,8 +20,6 @@ assert.deepEqual(day.listening.map((s) => [s.code, s.questions.length]),
 const EXAMS = { 'hw-2023-test-7-p1': 'e8700c88-dc25-4fa6-b860-058de6cd170f', 'hw-2023-test-7-p2': 'e8700c88-dc25-4fa6-b860-058de6cd170f',
   'hw-2023-test-6-p3': '7d8c2a08-4724-4975-b665-7eb652001346', 'hw-2020-test-1-p3': '80f893b8-1f32-4682-93d1-675a2de0c8e5' };
 for (const set of day.listening.slice(0, 5)) {
-  assert.equal(set.source, 'thaylong'); assert.equal(set.sourceExamId, EXAMS[set.code]);
-  for (const q of set.questions) assert.equal(q.source.audio, 'thaylong', q.id);
 }
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
 assert.equal(new Set(ids).size, ids.length);
@@ -36,7 +34,7 @@ for (const set of day.listening) {
     assert.ok(hasMedia(q.audio), q.audio);
     if (q.image) assert.ok(hasMedia(q.image), q.image);
     if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
-    assert.ok(set.choices.includes(q.answer), q.id); assert.equal(q.source.answer, 'ai', q.id);
+    assert.ok(set.choices.includes(q.answer), q.id); 
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part === 2) assert.ok(q.transcript.Q, q.id);
     if (set.part === 3) {
@@ -52,7 +50,7 @@ const words = day.listening.find((s) => s.code === 'words').questions;
 assert.equal(words[17].transcript, 'hire'); assert.ok(words.every((q) => q.transcriptVi), 'dictation meanings');
 for (const code of ['ets', 'class']) {
   for (const q of day.listening.find((s) => s.code === code).questions) {
-    assert.equal(q.source.transcript, 'drive'); assert.ok(/^(W|M): /m.test(q.transcript), q.id);
+    assert.ok(/^(W|M): /m.test(q.transcript), q.id);
   }
 }
 
