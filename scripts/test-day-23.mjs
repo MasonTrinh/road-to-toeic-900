@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
+import { isGradable } from '../web/features/listening/rules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
@@ -24,8 +25,8 @@ for (const set of day.listening.slice(0, 5)) {
 }
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
 assert.equal(new Set(ids).size, ids.length);
-const audio = day.listening.filter((s) => s.part === 3 && s.mode === 'choice').flatMap((s) => s.questions.map((q) => q.audio));
-for (const set of day.listening.filter((s) => s.part === 3 && s.mode === 'choice')) {
+const audio = day.listening.filter((s) => s.part === 3 && isGradable(s)).flatMap((s) => s.questions.map((q) => q.audio));
+for (const set of day.listening.filter((s) => s.part === 3 && isGradable(s))) {
   // Each 3-question conversation has its own clip (2020 Test 1 numbers its groups 0 on the site).
   assert.equal(new Set(set.questions.map((q) => q.audio)).size, 13, setPathFromId(set.id));
 }
@@ -34,7 +35,7 @@ for (const set of day.listening) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
     if (q.image) assert.ok(hasMedia(q.image), q.image);
-    if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
+    if (!isGradable(set)) { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id); 
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part === 2) assert.ok(q.transcript.Q, q.id);

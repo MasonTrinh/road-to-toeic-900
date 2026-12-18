@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
+import { isGradable } from '../web/features/listening/rules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
@@ -19,7 +20,7 @@ assert.equal(new Set(ids).size, ids.length);
 for (const set of day.listening) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
-    if (set.mode === 'choice') {
+    if (isGradable(set)) {
       assert.ok(set.choices.includes(q.answer), q.id);
       if (set.part === 1) assert.ok(hasMedia(q.image));
       if (set.part === 2) assert.ok(q.transcript.Q, q.id);

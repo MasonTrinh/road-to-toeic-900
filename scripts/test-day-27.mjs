@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
+import { isGradable } from '../web/features/listening/rules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
@@ -23,7 +24,7 @@ for (const set of day.listening) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
     if (q.image) assert.ok(hasMedia(q.image), q.image);
-    if (set.mode === 'dictation') { assert.ok(q.transcript && q.transcriptVi, q.id); continue; }
+    if (!isGradable(set)) { assert.ok(q.transcript && q.transcriptVi, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
     if (set.part === 1) assert.ok(q.image, q.id);
     if (set.part >= 3) for (const letter of set.choices) assert.ok(q.options[letter], q.id);

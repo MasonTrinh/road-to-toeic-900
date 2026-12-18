@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
+import { isGradable } from '../web/features/listening/rules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
@@ -24,7 +25,7 @@ for (const set of day.listening) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
     if (q.image) assert.ok(hasMedia(q.image), q.image);
-    if (set.mode === 'dictation') { assert.ok(q.transcript, q.id); continue; }
+    if (!isGradable(set)) { assert.ok(q.transcript, q.id); continue; }
     assert.ok(set.choices.includes(q.answer), q.id);
     // Full Test 1 and Test 5 Part 4 carry the official key from the next day's KEY HOMEWORK folder.
     if (set.part === 1) assert.ok(q.image, q.id);
@@ -48,7 +49,7 @@ assert.deepEqual(withImage('t5-p4'), [96, 99]);
 const test1 = day.listening.filter((s) => setPathFromId(s.id).startsWith('t1-')).flatMap((s) => s.questions);
 assert.equal(new Set(test1.map((q) => q.audio)).size, 6 + 25 + 13 + 10);
 // Part 3–4 transcripts keep only the talk: the read-out questions are cut off.
-for (const q of day.listening.filter((s) => s.part >= 3 && s.mode === 'choice').flatMap((s) => s.questions)) {
+for (const q of day.listening.filter((s) => s.part >= 3 && isGradable(s)).flatMap((s) => s.questions)) {
   if (typeof q.transcript !== 'string') continue;
   assert.ok(!/\b(?:number|#)\s*\d{2,3}\b|refer to the following/i.test(q.transcript), q.id);
 }

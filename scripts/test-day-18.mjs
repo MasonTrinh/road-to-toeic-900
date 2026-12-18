@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
+import { isGradable } from '../web/features/listening/rules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 
@@ -18,7 +19,7 @@ for(const set of day.listening){
  for(const q of set.questions){
   assert.ok(hasMedia(q.audio));
   assert.ok(q.transcript && !q.transcript.raw);
-  if(set.mode!=='dictation'){
+  if(isGradable(set)){
    assert.ok(set.choices.includes(q.answer));
    for(const letter of set.choices)assert.ok(q.transcript[letter]);
    if(set.part===1)assert.ok(hasMedia(q.image));
@@ -27,7 +28,7 @@ for(const set of day.listening){
  }
 }
 const words=day.listening.at(-1);
-assert.equal(words.mode,'dictation');
+assert.ok(!isGradable(words));
 for(const q of words.questions){assert.equal(typeof q.transcript,'string');assert.ok(q.transcriptVi);}
 assert.equal(words.questions[0].transcript,'aisle');assert.equal(words.questions[26].transcript,'mail');assert.equal(words.questions[45].transcript,'weight');
 assert.equal(day.vocabulary.length,57);assert.equal(new Set(day.vocabulary.map(q=>q.word)).size,57);

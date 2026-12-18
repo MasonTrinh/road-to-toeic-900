@@ -1,6 +1,7 @@
 ﻿import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/schema.js';
+import { isGradable } from '../web/features/listening/rules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
@@ -19,12 +20,12 @@ assert.deepEqual(day.listening.map((s) => [setPathFromId(s.id), s.questions.leng
 const ids = day.listening.flatMap((s) => s.questions.map((q) => q.id));
 assert.equal(new Set(ids).size, ids.length);
 const words = day.listening.find((s) => setPathFromId(s.id) === 'words');
-assert.equal(words.mode, 'dictation'); 
+assert.ok(!isGradable(words)); 
 for (const q of words.questions) {
   assert.ok(hasMedia(q.audio), q.audio);
   assert.ok(q.transcript && q.transcript === q.transcript.trim(), q.id);
 }
-for (const set of day.listening.filter((s) => s.mode !== 'dictation')) {
+for (const set of day.listening.filter((s) => isGradable(s))) {
   for (const q of set.questions) {
     assert.ok(hasMedia(q.audio), q.audio);
     assert.ok(set.choices.includes(q.answer), q.id);
