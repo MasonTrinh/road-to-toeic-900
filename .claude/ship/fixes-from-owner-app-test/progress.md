@@ -26,7 +26,7 @@ Backup and `.cache/firebase-admin.json` exist only on the work machine: run the 
 ## Not done yet
 1. Check the screens at 390 and 1280 with backup data (incl. the new 3-tab Vocabulary page; ui-review skill).
 2. After 2026-12-19 15:00: confirm `/app/v1/days/day-1/bundle` is 200, then in order: `add-listening-choices` (dry → real) → merge → wait for deploy and check it runs the new code → `remove-vocabulary-unused-fields` → `remove-content-unused-fields` → compare with `content/.backup/firestore-before-cleanup-2026-12-18/` → `delete-meta-vocabulary-docs` (dry → real) → delete the `AI-generated answers` message and old subtitle keys.
-3. Unused `messages.json` keys: "Phase {0}" may now be unused on the Vocabulary page (still used elsewhere? check) — left alone.
+3. ~~Unused `messages.json` keys~~ checked 2026-12-18: "Phase {0}" (HomeScreen.js), "To review" (GameScreen.js), "★ Starred", "My words" are all still used. Nothing to delete.
 4. Known limits of the All tab: id string order (`d10-…` before `d2-…`); search and Play games only cover loaded words.
 
 ## Waiting for the owner
