@@ -28,6 +28,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { buildBundle, buildDayFiles, readDayIndex, readJson, readLibrary, readManifest, writeView } from './lib/content.mjs';
 import { buildVocabularyIndex } from './lib/vocabulary-index.mjs';
+import { clearContentCache, contentCacheClientFromEnv, reportCacheClear } from './lib/contentCache.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');
@@ -133,6 +134,7 @@ async function main() {
   set('meta/days', { days: list });
 
   if (writer) await writer.close();
+  if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { slugs, phases: touched.map(([phase]) => phase) }));
   if (failed) process.exitCode = 1;
   console.log(dry ? '\n(--dry: chưa ghi gì cả)' : failed ? '\n✖ đẩy xong nhưng có lỗi ở trên' : '\n✓ đã đẩy lên Firestore');
 }

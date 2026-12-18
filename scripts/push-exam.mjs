@@ -21,6 +21,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { clearContentCache, contentCacheClientFromEnv, reportCacheClear } from './lib/contentCache.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');
@@ -75,6 +76,12 @@ async function main() {
   for (const d of stale) {
     console.log(`  xoá  ${d.ref.path}`);
     if (!dry) await d.ref.delete();
+  }
+
+  if (!dry) {
+    const published = forms.map((f) => f.form.form);
+    const removed = stale.filter((d) => d.ref.parent.id === 'exam').map((d) => d.id);
+    reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { forms: [...published, ...removed] }));
   }
 
   console.log(dry ? '\n(--dry: chưa ghi, chưa xoá gì cả)' : '\n✓ Firestore đã khớp content/exam');
