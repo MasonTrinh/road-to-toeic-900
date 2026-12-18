@@ -8,7 +8,7 @@
 //    a theory block's `type`, a passage's `kind` and an exam section's `kind` stay; `choices` stays);
 //  - answer explanations and question translations: in `exercises` (items, bundles, day copies, library) the `explain` and
 //    `vi` of every question; in `exam` papers the `explanation` of every question and of every set. Vocabulary
-//    `meaningVi`/`example.vi`, in `listening` the `transcriptVi` of every question; grammar and theory `vi` and `nameVi` stay;
+//    `meaningVi`/`example.vi`, in `listening` the `transcriptVi`, `lines` and `prompts` of every question (theory `lines` stays); grammar and theory `vi` and `nameVi` stay;
 //  - the removed `quiz` collection (days.collections, manifests.sections.quiz, bundles quiz, day copies, quiz/{id}).
 //   node scripts/commands/remove-content-unused-fields/index.mjs
 // Run order: 1. node scripts/commands/add-listening-choices/index.mjs (every listening set must have `choices`; a set without it is

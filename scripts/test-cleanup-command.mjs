@@ -163,13 +163,14 @@ assert.ok(holds(exerciseBefore, 'explain') > 0 && holds(exerciseBefore, 'vi') > 
 assert.equal(holds(exerciseQuestions(after('')), 'explain') + holds(exerciseQuestions(after('')), 'vi'), 0, 'an exercise question still has explain or vi');
 assert.equal(holds(examNodes(after('')), 'explanation'), 0, 'an exam set or question still has explanation');
 assert.ok(holds(listeningQuestions(before), 'transcriptVi') > 0, 'the dump has no transcriptVi to remove');
-assert.equal(holds(listeningQuestions(after('')), 'transcriptVi'), 0, 'a listening question still has transcriptVi');
+for (const key of ['transcriptVi', 'lines', 'prompts']) assert.equal(holds(listeningQuestions(after('')), key), 0, `a listening question still has ${key}`);
+assert.ok(holds(listeningQuestions(before), 'lines') > 0 && holds(listeningQuestions(before), 'prompts') > 0, 'the dump has no lines or prompts to remove');
 const histogramBefore = keyHistogram(before);
 const histogramAfter = keyHistogram(after(''));
-const expectedDrop = { explain: holds(exerciseBefore, 'explain'), vi: holds(exerciseBefore, 'vi'), explanation: holds(examBefore, 'explanation'), transcriptVi: holds(listeningQuestions(before), 'transcriptVi') };
+const expectedDrop = { explain: holds(exerciseBefore, 'explain'), vi: holds(exerciseBefore, 'vi'), explanation: holds(examBefore, 'explanation'), transcriptVi: holds(listeningQuestions(before), 'transcriptVi'), lines: holds(listeningQuestions(before), 'lines'), prompts: holds(listeningQuestions(before), 'prompts') };
 const oldRemoval = new Set(['hasKey', ...SET_KEYS, 'note', 'choices']); // choices: added by add-listening-choices above
 const changedKeys = Object.keys({ ...histogramBefore, ...histogramAfter }).filter((key) => (histogramBefore[key] || 0) !== (histogramAfter[key] || 0) && !oldRemoval.has(key));
-assert.deepEqual(changedKeys.sort(), ['explain', 'explanation', 'transcriptVi', 'vi'], `unintended key changes: ${changedKeys}`);
+assert.deepEqual(changedKeys.sort(), ['explain', 'explanation', 'lines', 'prefix', 'prompts', 'suffix', 'transcriptVi', 'vi'], `unintended key changes: ${changedKeys}`);
 for (const [key, n] of Object.entries(expectedDrop)) assert.equal(histogramBefore[key] - (histogramAfter[key] || 0), n, `${key} dropped by the wrong amount`);
 const keptKeys = ['meaningVi', 'nameVi', 'example'];
 for (const key of keptKeys) assert.equal(histogramAfter[key], histogramBefore[key], `${key} must survive`);

@@ -17,10 +17,10 @@ export const LISTENING_KEYS = ['hasKey'];
 export const SET_LEVEL_KEYS = ['code', 'kind', 'type', 'mode', 'relatedPart'];
 // Answer explanations and question translations. Removed only where they sit: `QUESTION_LEVEL_KEYS` on a question
 // inside a set's `questions` array, `SET_LEVEL_EXPLANATION_KEYS` on a set. Listening questions lose `transcriptVi`
-// (the dictation translation). Anything else named `vi` (vocabulary
+// (the dictation translation) and `lines`, `prompts` (old fill-in-the-blank templates nothing reads). Anything else named `vi` (vocabulary
 // `meaningVi`/`example.vi`, grammar and theory `vi`) or `explanation` elsewhere stays. They count as
 // `question.<key>` and `set.<key>`.
-export const QUESTION_LEVEL_KEYS = { exercises: ['explain', 'vi'], listening: ['transcriptVi'], exam: ['explanation'] };
+export const QUESTION_LEVEL_KEYS = { exercises: ['explain', 'vi'], listening: ['transcriptVi', 'lines', 'prompts'], exam: ['explanation'] };
 export const SET_LEVEL_EXPLANATION_KEYS = { exam: ['explanation'] };
 /** { setKeys, questionKeys } for one collection, to spread into the strip options. */
 export const levelKeysFor = (collection) => ({ setKeys: SET_LEVEL_EXPLANATION_KEYS[collection] || [], questionKeys: QUESTION_LEVEL_KEYS[collection] || [] });
