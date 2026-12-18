@@ -1,8 +1,8 @@
 # Ship core — rules shared by every `ship-*` skill
 
-Read by `/ship`, `/ship-auto`, `/ship-bugs`, `/ship-fix`, `/ship-verify`, `/ship-review`. Project-specific facts live in `.claude/ship-profile.md` (**profile §N**).
+Read by `/jship`, `/ship-auto`, `/ship-bugs`, `/ship-fix`, `/ship-verify`, `/ship-review`. Project-specific facts live in `.claude/ship-profile.md` (**profile §N**).
 
-**Pieces:** blocks `.claude/workflow/blocks/K0…K7` + `P-product.md` (what each step does) · roles `.claude/roles/*.md` + profile §11 (who does it — give every subagent the file paths and have it read them first; never paste their text: pasting doubles the parent's context and goes stale, the owner's notes #2) · `.claude/workflow/grill-me.md` (when and how to ask) · `.claude/workflow/auto-decide.md` (deciding alone, auto only) · templates `.claude/skills/ship/templates/`.
+**Pieces:** blocks `.claude/workflow/blocks/K0…K7` + `P-product.md` (what each step does) · roles `.claude/roles/*.md` + profile §11 (who does it — give every subagent the file paths and have it read them first; never paste their text: pasting doubles the parent's context and goes stale, the owner's notes #2) · `.claude/workflow/grill-me.md` (when and how to ask) · `.claude/workflow/auto-decide.md` (deciding alone, auto only) · templates `.claude/skills/jship/templates/`.
 
 ## Which skill (Step 0 of every flow)
 Run **K0**, read the state (`/branch-focus`, the task source's status + latest comments, existing `.claude/ship/<slug>/progress.md`), then say which flow and why in one line (he can overrule):
@@ -11,8 +11,8 @@ Run **K0**, read the state (`/branch-focus`, the task source's status + latest c
 |---|---|---|
 | Brand-new app / empty repo, from an idea | `/ship-new` | `NEW` |
 | The whole diff fits in ONE sentence — one surface, no new setting/field, no shared component | `/ship-fix` | `LITE` |
-| Task not started, needs understanding + a plan | `/ship` | `SHIP` |
-| Branch has commits / `progress.md` exists | `/ship` (resume) | `CONTINUE` |
+| Task not started, needs understanding + a plan | `/jship` | `SHIP` |
+| Branch has commits / `progress.md` exists | `/jship` (resume) | `CONTINUE` |
 | Plan approved at Gate 2, owner leaves the machine running | `/ship-auto` | `SHIP`/`CONTINUE` + `auto: on` |
 | Tester/UAT bug list on a branch | `/ship-bugs` | `STABILIZE` |
 | "Is this really fixed?" / "prove it" on any change | `/ship-verify` | — |
@@ -79,7 +79,7 @@ Laws: `progress.md` is a projection of the plan (or bug list), not a journal —
 - **A page shown to the owner has no broken image:** before `open` of any local HTML (`tmp/mockups/index.html`, `report.html`, `plan.html`), run `node .claude/scripts/page-images-check.mjs <page>`; exit 2 → fix the paths / re-shoot first (/ship-learn 2026-11-16: "ảnh lỗi vậy ???").
 - A turn answering his pushback shows what was checked: re-read it, name the `file:line` and what you found (incl. "anh đúng" or "không verify được"). "đã sửa rồi anh" without an image or test output is the highest-risk sentence here.
 - The same fix rejected twice → stop, log what failed, new implementer (roles/parent.md).
-- Commit = automatic once the item has its evidence, one commit per item (K6, owner 2026-11-02); `/ship` and `/ship-auto` commit per phase after the single K5 review. Push of the task branch follows each commit automatically (K6, owner 2026-11-03); new MR / deploy / retest = separate explicit instruction (K7).
+- Commit = automatic once the item has its evidence, one commit per item (K6, owner 2026-11-02); `/jship` and `/ship-auto` commit per phase after the single K5 review. Push of the task branch follows each commit automatically (K6, owner 2026-11-03); new MR / deploy / retest = separate explicit instruction (K7).
 - Blocked or ambiguous → ask in grill-me shape; narrate while working; in chat name every decision in a few plain words — its D-number lives only in `decisions.md` (owner 2026-10-27 "đặt tên cho rõ ràng nhé"; checked by the work-brain Stop hook).
 - Bugs reported by a tester/QA (any `ship-*` flow, not only `/ship-bugs`) → once the owner says the fixes are on the test env: retest, then report back where the tester wrote them — per bug a plain-language explanation + screenshot, tick, one comment tagging the tester (`.claude/workflow/tester-report.md`; case study 2026-10-13).
 

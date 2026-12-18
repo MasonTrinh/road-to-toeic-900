@@ -19,7 +19,7 @@ Started with `/ship-manager` (`.claude/skills/ship-manager/SKILL.md`) in a termi
   ```
   orca worktree create --name <name> --base-branch <base> --no-parent --comment "<task link / ticket id>" --json
   <profile §20: install the kit into the new worktree>
-  bash .claude/scripts/orca-handoff.sh <path> <name> '<profile §20: session command>' '<first prompt, e.g. /ship <task url>>'
+  bash .claude/scripts/orca-handoff.sh <path> <name> '<profile §20: session command>' '<first prompt, e.g. /jship <task url>>'
   ```
   Report the workspace as started only on `orca-handoff: landed`; exit 1 → tell the owner it did not land, with the screen tail (/ship-learn 2026-11-24: "ko gửi đc cái gửi lại nhé").
   The new session runs in the same permission mode as the other task sessions (profile §20); a different mode makes cross-session messages wait for the owner's approval.

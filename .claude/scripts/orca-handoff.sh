@@ -4,7 +4,7 @@
 # (owner 2026-11-17 "[Image #17] ???", 2026-11-18 "ko gửi đc cái gửi lại nhé").
 #
 #   bash .claude/scripts/orca-handoff.sh <worktree path> <terminal title> <session command> <prompt text>
-#   e.g. orca-handoff.sh ~/workspaces/foo foo 'claude -n foo --model opus' '/ship .claude/ship/foo/problem.md'
+#   e.g. orca-handoff.sh ~/workspaces/foo foo 'claude -n foo --model opus' '/jship .claude/ship/foo/problem.md'
 #
 # Steps: create the terminal running <session command> → wait for the TUI → send the prompt → read the rendered
 # screen until the session shows it is working on it. Exit 0 = landed (prints the terminal handle);

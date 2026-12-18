@@ -1,9 +1,9 @@
 ---
-name: ship
-description: Use when the owner hands over a feature or task that needs understanding and a plan before code ("/ship <task-url>", "ship task này", "làm task này từ đầu đến cuối"), or when resuming a branch that already has `.claude/ship/<slug>/progress.md`. Not for one-sentence changes (/ship-fix) or tester bug lists (/ship-bugs).
+name: jship
+description: Use when the owner hands over a feature or task that needs understanding and a plan before code ("/jship <task-url>", "ship task này", "làm task này từ đầu đến cuối"), or when resuming a branch that already has `.claude/ship/<slug>/progress.md`. Not for one-sentence changes (/ship-fix) or tester bug lists (/ship-bugs).
 ---
 
-# /ship — feature with gates (modes SHIP / CONTINUE)
+# /jship — feature with gates (modes SHIP / CONTINUE)
 
 Read first: `.claude/workflow/ship-core.md` (skill routing, gate protocol, `--note`, who runs what, discoveries, artifacts, resume, rules) and `.claude/ship-profile.md`.
 
@@ -47,7 +47,7 @@ Only after Gate 0 is confirmed. The project's spec tool (profile §1): 1a verify
 - After his "move": **generate `progress.md` from `plan.html` §4** — each phase `### ⬜ Phase N — name`, its Pattern line, its **Acceptance** lines (from 2c+, one `- [ ] ACC:` each), one `- [ ]` per `<li>` naming its file, its Verify line, plus the template's fixed rows. "move auto" → `/ship-auto`.
 
 ### Batch flow (owner 2026-10-29: "code 1 lượt rồi review xong hết các phase mới verify 1 thể" · "commit từng phase … qua review là commit luôn")
-Code every phase first (K3), then ONE K5 review over the whole diff, fix its must-fix items, then commit **one commit per phase without asking** (K6 standing consent for /ship), then ONE K4 verify (tests + screenshots) over all phases; verify findings get their own fix commits. The per-phase steps below still describe what each phase's code must satisfy; their per-phase confirm/commit gates are replaced by this batch flow. FE live-try (K3) still happens before code when the phase changes what users see.
+Code every phase first (K3), then ONE K5 review over the whole diff, fix its must-fix items, then commit **one commit per phase without asking** (K6 standing consent for /jship), then ONE K4 verify (tests + screenshots) over all phases; verify findings get their own fix commits. The per-phase steps below still describe what each phase's code must satisfy; their per-phase confirm/commit gates are replaced by this batch flow. FE live-try (K3) still happens before code when the phase changes what users see.
 
 ### Per phase
 1. Light touchpoint re-check (only files an earlier phase changed). No new fan-out.

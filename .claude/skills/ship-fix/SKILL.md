@@ -1,6 +1,6 @@
 ---
 name: ship-fix
-description: Use when the change can be described in one sentence ("đổi label X thành Y", "thêm field Z vào response W", "fix typo/margin ở …") — one surface, no new setting or stored field, no shared component touched. Not for anything that needs a plan or touches several surfaces (/ship).
+description: Use when the change can be described in one sentence ("đổi label X thành Y", "thêm field Z vào response W", "fix typo/margin ở …") — one surface, no new setting or stored field, no shared component touched. Not for anything that needs a plan or touches several surfaces (/jship).
 ---
 
 # /ship-fix — one-sentence change (mode LITE)
@@ -13,4 +13,4 @@ Source: Anthropic best practices *"If you could describe the diff in one sentenc
 3. K3 implementer → K4 verifier (evidence unchanged: image / fail→pass + revert check; FE live-try approval still applies).
 4. K6 commit (automatic). K5 once (one reviewer), then K7 only when told. Fix commits and master merges after it get their own review before MERGE-DEPLOY / report (`review-gate.mjs` exit 0, K5 step 6–7).
 
-**Escalate to `/ship`** the moment it stops being one sentence: a shared component or another surface is touched, a new setting/field appears, or the scope guard blocks a second file. Tell him: *"việc này to hơn 1 câu vì …, em chuyển sang /ship"* and set `mode: SHIP`.
+**Escalate to `/jship`** the moment it stops being one sentence: a shared component or another surface is touched, a new setting/field appears, or the scope guard blocks a second file. Tell him: *"việc này to hơn 1 câu vì …, em chuyển sang /jship"* and set `mode: SHIP`.

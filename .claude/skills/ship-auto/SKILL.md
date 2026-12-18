@@ -1,16 +1,16 @@
 ---
 name: ship-auto
-description: Use when a /ship plan has passed Gate 2 and the owner wants the rest to run unattended ("move auto", "treo máy", "chạy auto qua đêm", "--auto"), or when he says "dừng auto" / asks how an auto run went.
+description: Use when a /jship plan has passed Gate 2 and the owner wants the rest to run unattended ("move auto", "treo máy", "chạy auto qua đêm", "--auto"), or when he says "dừng auto" / asks how an auto run went.
 ---
 
 # /ship-auto — unattended run after Gate 2
 
 Read first: `.claude/workflow/ship-core.md`, `.claude/workflow/auto-decide.md`, `.claude/ship-profile.md` (§5, §6, §10).
-For big features the owner leaves the machine running. Gate 1 and Gate 2 stay in `/ship` (a wrong plan makes every later phase wrong). Everything after Gate 2 runs without him; he reads `report.html` at the end.
+For big features the owner leaves the machine running. Gate 1 and Gate 2 stay in `/jship` (a wrong plan makes every later phase wrong). Everything after Gate 2 runs without him; he reads `report.html` at the end.
 
 For big features the owner leaves the machine running. Gate 1 and Gate 2 are **unchanged** (a wrong plan makes every later phase wrong). Everything after Gate 2 runs without him; he reads `report.html` at the end.
 
-## Start (only on "move auto" at Gate 2 of `/ship`, or `--auto` given and Gate 2 passed)
+## Start (only on "move auto" at Gate 2 of `/jship`, or `--auto` given and Gate 2 passed)
 1. Preflight, all in one message — anything failing is fixed or parked BEFORE he leaves: `git status` clean except this task · auth per profile §6 · disk `df -h /` · dev stack needed? (profile §5) and who owns the ports · browser connected if any phase needs FE verification (not connected → those K4 checks are parked, BE phases still run).
 2. Ask him ONE line: *"Cho chạy đến mấy giờ?"* → `auto_until: YYYY-MM-DD HH:MM` (no answer = no limit, say so).
 3. State block: `auto: on`, `auto_driver: script`, `auto_until: …`, `awaiting: none`, `gate: none`. NOW → "AUTO — Phase 1".
@@ -31,7 +31,7 @@ For big features the owner leaves the machine running. Gate 1 and Gate 2 are **u
 
 ## End
 1. K5 once over the whole branch (cross-phase issues). Must-fix → own commit; the rest go to the report.
-2. Render `.claude/skills/ship/templates/report.html` → `.claude/ship/<slug>/report.html` (copy, fill placeholders, never edit its `<style>`), `open` it.
+2. Render `.claude/skills/jship/templates/report.html` → `.claude/ship/<slug>/report.html` (copy, fill placeholders, never edit its `<style>`), `open` it.
 3. State: `auto: done`, `awaiting: user`; NOW → "AUTO xong — đọc report.html"; "Waiting on user" = the parked list + the D-auto decisions to confirm. Every parked scope/UX item carries a product Decide card (block P, `opus`) so he can decide in one read.
 4. Never push, deploy or post to the task tracker / chat.
 

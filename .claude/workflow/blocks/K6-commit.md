@@ -9,8 +9,8 @@ A confirmed item (K4 evidence) or accepted review fixes.
 
 ## When to commit (no asking)
 - **Tester bug / `/bug-check` fix / `/ship-fix`:** right after that item's evidence exists (K4: after-image, or fail→pass + revert check) and its cheap checks pass (unit tests + eslint of its files + `node .claude/scripts/diff-guard.mjs` exit 0).
-- **`/ship` feature (batch flow, owner 2026-10-29):** all phases coded → the ONE K5 review has no must-fix left → one commit per phase. Split the tree by phase: stage explicit paths; a file shared by several phases is split by hunk (`git diff <file>` → filtered patch → `git apply --cached`), each commit names its phase. Then ONE K4 verify over all phases; its fixes get their own commits.
-- **`/ship-auto`:** same as `/ship`, plus one **separate** commit per auto decision tagged `[D-auto-<N>]` (`.claude/workflow/auto-decide.md`); write the sha into its `decisions.md` entry.
+- **`/jship` feature (batch flow, owner 2026-10-29):** all phases coded → the ONE K5 review has no must-fix left → one commit per phase. Split the tree by phase: stage explicit paths; a file shared by several phases is split by hunk (`git diff <file>` → filtered patch → `git apply --cached`), each commit names its phase. Then ONE K4 verify over all phases; its fixes get their own commits.
+- **`/ship-auto`:** same as `/jship`, plus one **separate** commit per auto decision tagged `[D-auto-<N>]` (`.claude/workflow/auto-decide.md`); write the sha into its `decisions.md` entry.
 - No evidence yet, or a check failed → do not commit; report the item as not done.
 - The item report says what was committed (sha + one line), not a question.
 - **Push right after the commit**, every flow (incl. `/ship-auto`): `git push -u origin <task branch>`. An MR that already exists updates by itself; never add MR-create options. The report gives sha + "đã push". Push fails (rejected: remote moved, hook, network) → do not force; `git fetch` + report the reason, keep the commit local.

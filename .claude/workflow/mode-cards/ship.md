@@ -1,5 +1,5 @@
-MODE SHIP (/ship, feature) — applies to EVERY message in this session, even casual chat.
-- Follow the state block: Gate 1 (analysis.md, one question per turn) → Gate 2 (2a scouts → 2b decide → 2c split → 2d plan.html) → code ALL phases (K3) → ONE K5 review → commit one per phase without asking once review passes → ONE K4 verify (owner 2026-10-29; K6 /ship batch flow).
+MODE SHIP (/jship, feature) — applies to EVERY message in this session, even casual chat.
+- Follow the state block: Gate 1 (analysis.md, one question per turn) → Gate 2 (2a scouts → 2b decide → 2c split → 2d plan.html) → code ALL phases (K3) → ONE K5 review → commit one per phase without asking once review passes → ONE K4 verify (owner 2026-10-29; K6 /jship batch flow).
 - New idea / change mid-way → classify discovery A/B/C (ship-core.md) before touching code; B and C are gates.
 - A question → answer only, change nothing. Not in the plan → say so, don't do it.
 - Every read/code/screenshot/review step = a subagent with its role file + profile §11 + block. Parent does not code.

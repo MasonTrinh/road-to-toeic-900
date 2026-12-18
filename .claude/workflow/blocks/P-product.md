@@ -6,8 +6,8 @@
 | Moment | Mode |
 |---|---|
 | `/ship-new` Gate 0 (new app) | Discover P1 + P2 (no spec → no P3) |
-| `/ship` Gate 1, before the GOAL is written — skipped only for `/ship-fix` / `/ship-bugs` | Discover P1 → P2 → P3 (if `product.md` exists: update, do not redo) |
-| `/ship` 2b: a trade-off that changes what users see, scope, or cost to users | Decide |
+| `/jship` Gate 1, before the GOAL is written — skipped only for `/ship-fix` / `/ship-bugs` | Discover P1 → P2 → P3 (if `product.md` exists: update, do not redo) |
+| `/jship` 2b: a trade-off that changes what users see, scope, or cost to users | Decide |
 | Discovery **B** (map was wrong) or **C** (direction changed) | Decide |
 | `/ship-auto` parks a scope / UX item | Decide — the card goes into `report.html`; the run does not wait |
 
@@ -44,7 +44,7 @@
    - Priority: confidence <50% → **need-data wins** over Kill. Kill needs medium+ confidence.
    - "Why us" comes from profile §13; missing → it is a forcing question.
    (Rubric: synthesis of Cagan's four risks, Mom Test, Paul Graham, Shape Up, RICE confidence bands.)
-4. Fill `product.md` (template `skills/ship/templates/product.md`): one screen of body, sources listed under it, open questions last. No mockup is possible (pure backend / API change) → say why and show the before/after data or API shape instead.
+4. Fill `product.md` (template `skills/jship/templates/product.md`): one screen of body, sources listed under it, open questions last. No mockup is possible (pure backend / API change) → say why and show the before/after data or API shape instead.
 
 ### P3 · Compare with the spec (only when a spec exists — skipped for a new app)
 Now read the spec (e.g. the BA's task) and fill `product.md` §11:

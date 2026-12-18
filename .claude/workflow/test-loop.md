@@ -1,7 +1,7 @@
 # Test loop — pick local or staging, then test → fix → retest until it passes
 
 Why: the owner picks where a task is tested once; then test → fix → retest runs by itself and the other session only merges and deploys (owner 2026-11-03).
-Used by K4 (and K7 retest) in every flow: `/ship`, `/ship-bugs`, `/ship-fix`, `/bug-check` fix sessions, `/ship-verify`.
+Used by K4 (and K7 retest) in every flow: `/jship`, `/ship-bugs`, `/ship-fix`, `/bug-check` fix sessions, `/ship-verify`.
 
 ## 1. Ask once per task: local or staging
 At the first K4 of the task, unless `progress.md` already has `test_target:` or the owner named it this task, ask ONE question (grill-me shape):

@@ -5,7 +5,7 @@
 # Khi chạy nhiều feature song song thì nút thắt là user, nên thứ cần thấy trước tiên là
 # "cái nào đang chờ tôi", không phải "cái nào đang chạy".
 #
-# Đọc khối `<!-- state ... -->` ở đầu progress.md (skills/ship/templates/progress.md).
+# Đọc khối `<!-- state ... -->` ở đầu progress.md (skills/jship/templates/progress.md).
 # Task cũ chưa có khối đó vẫn hiện, cột state để "—".
 
 #
@@ -169,7 +169,7 @@ if done_n:
 no_state = [r for r in rows if r["gate"] == "—"]
 if no_state:
     print(f"\n({len(no_state)}/{len(rows)} task chưa có khối `state` — chỉ hiện NOW. Thêm header từ "
-          f".claude/skills/ship/templates/progress.md để lên bảng đầy đủ.)")
+          f".claude/skills/jship/templates/progress.md để lên bảng đầy đủ.)")
 PY
 
 echo

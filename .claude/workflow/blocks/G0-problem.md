@@ -1,6 +1,6 @@
 # G0 — Problem check (Gate 0): understand and see the problem before any research, grill or plan
 
-**Role:** parent, with one `scout` (`model: opus`) for the source + code and one `verifier` (`model: sonnet`) for the reproduction, dispatched in parallel. **Used by:** `/ship` (step 0b), right after K0. Always needs the owner, also with `--auto`.
+**Role:** parent, with one `scout` (`model: opus`) for the source + code and one `verifier` (`model: sonnet`) for the reproduction, dispatched in parallel. **Used by:** `/jship` (step 0b), right after K0. Always needs the owner, also with `--auto`.
 
 Why (owner 2026-11-16): *"tôi chạy ship nó chạy 1 lúc lâu rồi nó ra câu hỏi trong khi chưa chắc nó hiểu đúng vấn đề mà chính tôi cũng chưa hiểu vấn đề này nên là cần có 1 gate xác định vấn đề verify tái hiện rồi báo tôi là đã hiểu đúng vấn đề chưa rồi mới sang grill me"*. A long product research and a grill built on a wrong reading of the task waste the run and the owner's answers; the owner may not understand the problem yet either, so this report must also explain it to him.
 
