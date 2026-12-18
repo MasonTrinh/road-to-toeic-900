@@ -62,26 +62,28 @@ async function main() {
   initializeApp({ credential: cert(await readJson(KEY_PATH)) });
   const store = getFirestore();
 
-  // Step 4: write each exam.
-  for (const { file, form, bytes } of forms) {
-    const n = form.sets.reduce((k, s) => k + s.questions.length, 0);
-    console.log(`  ghi  exam/${form.form}  ← ${file}  (${form.title}, ${n} câu, ${(bytes / 1024).toFixed(0)} KB)`);
-    if (!dry) await store.doc(`exam/${form.form}`).set(form);
-  }
+  // Steps 4 and 5 may stop half way (network, quota); the Redis cache is cleared for every exam they reached.
+  const touched = new Set();
+  try {
+    // Step 4: write each exam.
+    for (const { file, form, bytes } of forms) {
+      const n = form.sets.reduce((k, s) => k + s.questions.length, 0);
+      console.log(`  ghi  exam/${form.form}  ← ${file}  (${form.title}, ${n} câu, ${(bytes / 1024).toFixed(0)} KB)`);
+      touched.add(form.form);
+      if (!dry) await store.doc(`exam/${form.form}`).set(form);
+    }
 
-  // Step 5: delete Firestore exams no longer in content/exam/, and the old collection.
-  const keep = new Set(forms.map((f) => f.form.form));
-  const stale = (await store.collection('exam').get()).docs.filter((d) => !keep.has(d.id));
-  for (const name of LEGACY_COLLECTIONS) stale.push(...(await store.collection(name).get()).docs);
-  for (const d of stale) {
-    console.log(`  xoá  ${d.ref.path}`);
-    if (!dry) await d.ref.delete();
-  }
-
-  if (!dry) {
-    const published = forms.map((f) => f.form.form);
-    const removed = stale.filter((d) => d.ref.parent.id === 'exam').map((d) => d.id);
-    reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { forms: [...published, ...removed] }));
+    // Step 5: delete Firestore exams no longer in content/exam/, and the old collection.
+    const keep = new Set(forms.map((f) => f.form.form));
+    const stale = (await store.collection('exam').get()).docs.filter((d) => !keep.has(d.id));
+    for (const name of LEGACY_COLLECTIONS) stale.push(...(await store.collection(name).get()).docs);
+    for (const d of stale) {
+      console.log(`  xoá  ${d.ref.path}`);
+      if (d.ref.parent.id === 'exam') touched.add(d.id);
+      if (!dry) await d.ref.delete();
+    }
+  } finally {
+    if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { forms: [...touched] }));
   }
 
   console.log(dry ? '\n(--dry: chưa ghi, chưa xoá gì cả)' : '\n✓ Firestore đã khớp content/exam');

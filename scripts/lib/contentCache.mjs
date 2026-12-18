@@ -15,15 +15,21 @@ export function contentCacheClientFromEnv(env = loadedEnv()) {
   return url && token ? new Redis({ url, token }) : null;
 }
 
+// A server that started reading Firestore before the publish may write the OLD content into Redis
+// after the first delete. A second delete after this pause removes it (decision 0006).
+const SECOND_DELETE_AFTER_MS = 5000;
+
 /**
- * Deletes the cached keys of what was just published: `{ slugs, phases, forms }`.
+ * Deletes the cached keys of what was just published: `{ slugs, phases, forms }`, twice with a pause between.
  * → `{ status: 'cleared', count }`, `{ status: 'skipped' }` (no client) or `{ status: 'failed', error }`.
  */
-export async function clearContentCache(client, published) {
+export async function clearContentCache(client, published, { sleep = pause } = {}) {
   if (!client) return { status: 'skipped', count: 0 };
   const keys = redisKeysToClear(published);
   if (!keys.length) return { status: 'cleared', count: 0 };
   try {
+    await client.del(...keys);
+    await sleep(SECOND_DELETE_AFTER_MS);
     await client.del(...keys);
     return { status: 'cleared', count: keys.length };
   } catch (e) {
@@ -40,6 +46,8 @@ export function reportCacheClear(result) {
     process.exitCode = 1;
   }
 }
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function loadedEnv() {
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);

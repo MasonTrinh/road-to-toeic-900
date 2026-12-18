@@ -26,7 +26,11 @@ export function redisCache({ url, token, client = null, maxValueBytes = MAX_VALU
 
     async set(key, value) {
       try {
-        if (Buffer.byteLength(JSON.stringify(value)) > maxValueBytes) return;
+        const size = Buffer.byteLength(JSON.stringify(value));
+        if (size > maxValueBytes) {
+          console.warn(`[redis] ${key} nặng ${size} byte, quá giới hạn ${maxValueBytes} — không cache`);
+          return;
+        }
         await withTimeout(redis.set(redisKeyOf(key), value, { ex: CONTENT_CACHE_TTL_SECONDS }), timeoutMs);
       } catch (e) {
         console.warn(`[redis] không ghi được ${key}:`, e.message);
