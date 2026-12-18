@@ -27,6 +27,14 @@ for (const file of files) {
     }
   });
 }
+// Every page in docs/ must be reachable: linked from docs/README.md or from the README.md of its own folder.
+for (const file of files.filter((name) => name.startsWith('docs/') && !name.endsWith('/README.md'))) {
+  const indexes = ['docs/README.md', join(dirname(file), 'README.md')];
+  const linked = indexes.some((index) => existsSync(index) && [...readFileSync(index, 'utf8').matchAll(/\]\(([^)#]+)/g)]
+    .some(([, target]) => resolve(dirname(index), decodeURIComponent(target)) === resolve(file)));
+  if (!linked) errors.push(file + ' is not linked from docs/README.md or its folder README.md');
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
