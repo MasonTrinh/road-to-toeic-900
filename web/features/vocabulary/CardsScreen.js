@@ -13,6 +13,7 @@ import { Flashcard } from './Flashcard';
 import { SwipeFlashcard } from './SwipeFlashcard';
 import { notKnownYet } from './filters';
 
+// `slug` is the Day being studied; without it the deck is the learner's saved words (no Day page, no images).
 export function CardsScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready, setVocab, setStar, resetVocab } = useProgress();
@@ -71,7 +72,7 @@ export function CardsScreen({ slug, day }) {
       <PageHeader
         eyebrow={day.title}
         title={t('Flashcards')}
-        subtitle={t('Recall the meaning from the word and IPA on the front. Flip to see the meaning and image.')}
+        subtitle={slug ? t('Recall the meaning from the word and IPA on the front. Flip to see the meaning and image.') : t('Recall the meaning from the word and IPA on the front. Flip to see the meaning.')}
       >
         <div style={{ marginTop: 'var(--space-5)' }}>
           <Progress percent={(known / total) * 100} label={t('{0} / {1} Known', [known, total])} />
@@ -121,7 +122,11 @@ export function CardsScreen({ slug, day }) {
               {t('↺ Review all words')}
             </Button>
             <span className="caption">
-              {t('Known cards are hidden. Star words you want to review, then find them in the')} <Link href={`/day/${slug}/vocab`}>{t('vocabulary list')}</Link>.
+              {slug ? (
+                <>{t('Known cards are hidden. Star words you want to review, then find them in the')} <Link href={`/day/${slug}/vocab`}>{t('vocabulary list')}</Link>.</>
+              ) : (
+                t('Known cards are hidden. Star words you want to review.')
+              )}
             </span>
           </div>
         </div>
