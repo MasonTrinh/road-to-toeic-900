@@ -6,11 +6,10 @@ Hosting facts (projects, domains, variables) are in [infrastructure](../infrastr
 
 1. Run the checks for what changed: `npm test`, plus `npm run build` for web changes and
    `npm run test:server` for API changes.
-2. Commit. Put the tag in the **last** commit message of the push: `[deploy]`, `[deploy web]` or `[deploy server]`.
-   No tag means no deploy; never write a tag in a message by accident.
-3. Push `main`. Each Vercel project builds only if its folder (or a dependency) changed.
+2. Commit on a branch, push it and open a pull request. Branches never build.
+3. Merge the pull request into `main`: each Vercel project whose folder changed builds and goes to production.
 4. Changed a `NEXT_PUBLIC_*` variable only? Vercel → web project → Deployments → current Production →
-   Redeploy, without the build cache. An empty tagged commit is skipped ("Not affected").
+   Redeploy, without the build cache. An empty commit is skipped ("Not affected").
 
 ## Check a deploy
 

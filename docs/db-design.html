@@ -76,7 +76,7 @@ progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }<
 <tr><td>Đẩy nội dung (item, manifest, bundle, chỉ mục)</td><td><code>npm run push-content</code></td></tr>
 <tr><td>Sao lưu Firestore + <code>content/</code></td><td><code>node scripts/backup-firestore.mjs</code></td></tr>
 <tr><td>Chuyển tiến độ cũ → mới</td><td><code>node scripts/migrate-progress.mjs [--dry] [--delete-old]</code></td></tr></table>
-<p class="mut"><code>content/</code> bị gitignore (có bản quyền) — phải tự sao lưu. Deploy web: commit có <code>[deploy]</code>.</p>
+<p class="mut"><code>content/</code> bị gitignore (có bản quyền) — phải tự sao lưu. Deploy: merge pull request vào <code>main</code>.</p>
 
 <h2>7. Khi nhiều người dùng hơn</h2>
 <ul><li>Chi phí đọc theo số lượt mở buổi, không theo số item (nhờ bundle + cache).</li>

@@ -53,20 +53,12 @@ redeploy the web project without the build cache. Locally, `.cache/firebase-admi
 
 ## Deploys
 
-A push to `main` deploys nothing unless the **last commit message of the push** has a tag
-(`ignoreCommand` in `web/vercel.json` and `server/vercel.json`):
-
-| Tag | Web | API |
-| --- | --- | --- |
-| `[deploy]` | builds | builds |
-| `[deploy web]` | builds | skipped |
-| `[deploy server]` | skipped | builds |
-| none | skipped | skipped |
-
-Write the literal tag only when a deploy is meant. Vercel also skips a project whose Root Directory
-did not change in the commit ("Skipped - Not affected"), so an empty commit with a tag does not build;
-use **Redeploy** in the dashboard instead. Firestore rules (`firestore.rules`) and lesson content are
-published separately; see [publishing](publishing.md).
+**A commit on `main` deploys; other branches never build** (`ignoreCommand` in `web/vercel.json` and
+`server/vercel.json` checks `VERCEL_GIT_COMMIT_REF`). Work happens on a branch and reaches production by merging
+its pull request; not merging is how a change is held back. Vercel also skips a project whose Root Directory did not
+change in the commit ("Skipped - Not affected"): a merge that only touches `web/` builds the web, `docs/` builds nothing.
+To deploy without a code change (for example after changing a `NEXT_PUBLIC_*` variable), use **Redeploy** in the dashboard.
+Firestore rules (`firestore.rules`) and lesson content are published separately; see [publishing](publishing.md).
 
 ## Limits that shape the code
 

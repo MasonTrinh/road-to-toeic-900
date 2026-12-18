@@ -87,8 +87,8 @@ Start with `web/styles/tokens.css` and `web/app/globals.css`. Learner palettes l
 ## Deploying
 
 Two Vercel projects build from this repo: the web app (Root Directory `web`) and the API
-server (Root Directory `server`). A push deploys only when the last commit message carries
-`[deploy]`, `[deploy web]` or `[deploy server]`. Projects, domains, environment variables and
+server (Root Directory `server`). A commit on `main` (a merged pull request) deploys the
+projects whose folder changed; other branches never build. Projects, domains, environment variables and
 limits are in [infrastructure](docs/infrastructure.md); steps and known failures in the
 [deploy runbook](docs/how-to/deploy.md).
 
