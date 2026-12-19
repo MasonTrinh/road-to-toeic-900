@@ -15,6 +15,27 @@ Before the first deploy that includes the content cache, add `UPSTASH_REDIS_REST
 (from the Upstash database page, REST API) to the `server` Vercel project and to `.env.local`, then redeploy the server.
 Without them the API still works and reads Firestore directly.
 
+## What deploys what (every mechanism there is)
+
+Audited on 2026-12-19 against the repository and the Vercel account. There is **no GitHub Actions workflow and no CI**:
+nothing runs `npm test` before a merge, so run it yourself first (step 1 above).
+
+| What | How it ships | Trigger | Who |
+| --- | --- | --- | --- |
+| Web (`web/`) | Vercel project `road-to-toiec-900` (Root Directory `web`, Next.js). `prebuild` packs `extension/` into `web/public/extension/*.zip` | merge into `main` that changes `web/` or what it imports | Vercel Git integration |
+| API (`server/`) | Vercel project `server` (Root Directory `server`, Fastify) | merge into `main` that changes `server/` or `packages/shared` | Vercel Git integration |
+| Other branches | never build: `ignoreCommand` in `web/vercel.json` and `server/vercel.json` cancels them. A "Canceled" preview on a branch is normal | | |
+| Firestore rules (`firestore.rules`) | `npx firebase-tools deploy --only firestore:rules --project road-to-toiec-900` (`firebase.json` holds only this) | by hand, after `firebase login`; not run by any deploy | owner (not run in this audit) |
+| Lessons, exams, vocabulary | `npm run push-content`, `push-exam` (they also clear the Redis cache) | by hand | owner, needs `.cache/firebase-admin.json` |
+| Media (audio, images) | `npm run push-assets` to the Hugging Face dataset | by hand | owner, needs `HF_TOKEN` |
+| One-off data fixes | `scripts/commands/<name>/`, each with a dry run first | by hand, after the web and API deploy | owner |
+| Browser extension | `scripts/build-extension-zip.mjs`; installed from the zip on the site | by hand: rebuild and reload | owner |
+
+**Do not add a second Vercel project for the same folder.** Running `vercel pull --yes` or `vercel deploy --yes` in a
+folder that is not linked creates a new project named after the folder and connects it to the repository, and then
+every push builds it too (this happened with a project called `web`). Link first: `vercel link --project <name>`, or
+use the repository root, where `.vercel/project.json` points at the right project.
+
 ## Check a deploy
 
 Run these against production after every deploy. They need no sign-in.
