@@ -1,6 +1,6 @@
 // Replaces the learner's key. The old key stops working at once (it no longer matches any doc).
 
-import { generateExtensionKey } from '../../rules/keyRules.js';
+import { generateExtensionKey } from '../../rules/apiKeyRules.js';
 
 /**
  * Replaces the learner's key. The old key stops working at once (it no longer matches any doc).

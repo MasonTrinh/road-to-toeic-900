@@ -6,7 +6,7 @@ import {
   handleRemoveSavedWord,
   handleSaveWord,
 } from '../../controllers/wordController.js';
-import { authenticateByExtensionKey } from '../../middleware/authenticateByExtensionKey.js';
+import { authenticateByExtensionKey } from '../../middleware/authenticateByApiKey.js';
 import { limitWordLookupsPerMinute } from '../../middleware/limitWordLookupsPerMinute.js';
 import { requireIdentifiedLearner } from '../../middleware/requireIdentifiedLearner.js';
 import { lookUpWordSchema, saveWordSchema, savedWordIdSchema } from '../../schemas/wordSchema.js';

@@ -5,7 +5,7 @@ import Fastify from 'fastify';
 import compress from '@fastify/compress';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { registerHealthRoutes } from './routes/healthRoutes.js';
-import { registerAppKeyRoutes } from './routes/app/keyRoutes.js';
+import { registerAppKeyRoutes } from './routes/app/apiKeyRoutes.js';
 import { registerAppWordRoutes } from './routes/app/wordRoutes.js';
 import { registerAppContentRoutes } from './routes/app/contentRoutes.js';
 import { registerAppMeRoutes } from './routes/app/meRoutes.js';

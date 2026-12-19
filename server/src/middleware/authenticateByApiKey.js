@@ -2,7 +2,7 @@
 // No key → request.caller = { learnerId: null } (may only look words up). Unknown key → 401 at once.
 
 import { CALLER_KIND } from '../rules/callerRules.js';
-import { findLearnerIdByExtensionKey } from '../services/key/findLearnerIdByExtensionKey.js';
+import { findLearnerIdByExtensionKey } from '../services/apiKey/findLearnerIdByApiKey.js';
 import { httpError } from '../utils/httpError.js';
 
 /**

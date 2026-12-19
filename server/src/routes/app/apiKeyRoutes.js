@@ -1,6 +1,6 @@
 // /app/v1/keys — see openapi.app.yaml.
 
-import { handleGetOrCreateMyExtensionKey, handleResetMyExtensionKey } from '../../controllers/keyController.js';
+import { handleGetOrCreateMyExtensionKey, handleResetMyExtensionKey } from '../../controllers/apiKeyController.js';
 import { authenticateSignedInLearner } from '../../middleware/authenticateSignedInLearner.js';
 
 /**

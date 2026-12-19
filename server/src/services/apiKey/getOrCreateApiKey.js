@@ -1,6 +1,6 @@
 // The learner's key, made on the first request.
 
-import { generateExtensionKey } from '../../rules/keyRules.js';
+import { generateExtensionKey } from '../../rules/apiKeyRules.js';
 
 /**
  * The learner's personal key, made on the first request.

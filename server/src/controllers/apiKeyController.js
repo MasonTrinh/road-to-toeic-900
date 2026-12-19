@@ -1,7 +1,7 @@
 // /app/v1/keys: the signed-in learner's personal key for the extension.
 
-import { getOrCreateExtensionKey } from '../services/key/getOrCreateExtensionKey.js';
-import { replaceExtensionKey } from '../services/key/replaceExtensionKey.js';
+import { getOrCreateExtensionKey } from '../services/apiKey/getOrCreateApiKey.js';
+import { replaceExtensionKey } from '../services/apiKey/replaceApiKey.js';
 
 /**
  * POST /app/v1/keys: the signed-in learner's personal key for the extension, made on first use.

@@ -1,6 +1,6 @@
 // Who a key belongs to, or null for a malformed or unknown key.
 
-import { isWellFormedExtensionKey } from '../../rules/keyRules.js';
+import { isWellFormedExtensionKey } from '../../rules/apiKeyRules.js';
 
 /**
  * Who a personal key belongs to. A malformed key is refused before any Firestore read.

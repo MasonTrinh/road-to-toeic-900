@@ -4,7 +4,7 @@ import { getAdminFirestore } from './integrations/firebaseAdmin.js';
 import { verifyFirebaseIdToken } from './integrations/idToken.js';
 import { askGeminiToExplainWord } from './integrations/gemini.js';
 import { findPronunciationAudioUrls } from './integrations/pronunciation.js';
-import { keyRepository } from './repositories/keyRepository.js';
+import { keyRepository } from './repositories/apiKeyRepository.js';
 import { wordRepository } from './repositories/wordRepository.js';
 import { config } from './config.js';
 import { createRedisSharedCache } from './integrations/redis.js';

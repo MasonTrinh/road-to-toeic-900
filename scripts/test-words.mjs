@@ -102,7 +102,7 @@ for (const origin of manifest.host_permissions) {
 assert.ok(!manifest.permissions.includes('identity'), 'extension không còn đăng nhập Google, bỏ quyền identity');
 
 // Personal keys: random, shaped like the pattern the server accepts, never the same twice.
-import { isWellFormedExtensionKey, generateExtensionKey } from '../server/src/rules/keyRules.js';
+import { isWellFormedExtensionKey, generateExtensionKey } from '../server/src/rules/apiKeyRules.js';
 const keyA = generateExtensionKey();
 assert.ok(isWellFormedExtensionKey(keyA), 'khoá mới đúng dạng');
 assert.notEqual(keyA, generateExtensionKey());

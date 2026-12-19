@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { authHeader, fakeDependencies, NOW, USER } from './fakes.js';
-import { isWellFormedExtensionKey } from '../src/rules/keyRules.js';
+import { isWellFormedExtensionKey } from '../src/rules/apiKeyRules.js';
 
 test('POST /app/v1/keys makes a key once, then returns the same key', async () => {
   const app = await testApp();

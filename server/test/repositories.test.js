@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { customerRepository } from '../src/repositories/customerRepository.js';
-import { keyRepository } from '../src/repositories/keyRepository.js';
+import { keyRepository } from '../src/repositories/apiKeyRepository.js';
 import { progressRepository } from '../src/repositories/progressRepository.js';
 import { wordRepository } from '../src/repositories/wordRepository.js';
 import { FIRESTORE_BATCH_WRITE_LIMIT } from '../src/rules/progressRules.js';

@@ -6,7 +6,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Button } from '@/shared/ui/atoms/Button';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { CopyAddress } from './CopyAddress';
-import { ExtensionKey } from './ExtensionKey';
+import { ExtensionKey } from './ApiKey';
 import { DownloadUnzipArt, KeyArt, LoadExtensionArt, UseArt } from './GuideArt';
 
 export const EXTENSION_ZIP = '/extension/road-to-toeic-extension.zip';
