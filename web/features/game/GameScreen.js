@@ -52,38 +52,131 @@ export function VocabularyGames({ day, ready, progress, setVocab, setStar, subti
     setMode(nextMode);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
-  function home() { setMode(null); window.scrollTo({ top: 0, behavior: 'instant' }); }
-  const exit = onExit ? <button type="button" className="arcade-secondary" onClick={onExit}>← {t('Back to the word list')}</button> : null;
+  function home() {
+    setMode(null);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  const exit = onExit ? (
+    <button type="button" className="arcade-secondary" onClick={onExit}>
+      ← {t('Back to the word list')}
+    </button>
+  ) : null;
 
   if (!ready) return <GameSkeleton />;
-  if (mode?.id === 'blocks') return <div className="arcade"><BlockPuzzle words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
-  if (mode?.id === 'blast') return <div className="arcade"><WordBlast words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
-  if (mode?.id === 'match') return <div className="arcade"><MatchGame words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} /></div>;
-  if (mode) return <div className="arcade"><PracticeSession mode={mode} words={sessionWords} accent={accent} onHome={home} onMiss={(word, spelling) => {
-    setVocab(word.id, 'unknown');
-    if (spelling) setStar(word.id, true);
-  }} /></div>;
+  if (mode?.id === 'blocks')
+    return (
+      <div className="arcade">
+        <BlockPuzzle
+          words={sessionWords}
+          accent={accent}
+          onHome={home}
+          onMiss={(word) => setVocab(word.id, 'unknown')}
+        />
+      </div>
+    );
+  if (mode?.id === 'blast')
+    return (
+      <div className="arcade">
+        <WordBlast words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} />
+      </div>
+    );
+  if (mode?.id === 'match')
+    return (
+      <div className="arcade">
+        <MatchGame words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} />
+      </div>
+    );
+  if (mode)
+    return (
+      <div className="arcade">
+        <PracticeSession
+          mode={mode}
+          words={sessionWords}
+          accent={accent}
+          onHome={home}
+          onMiss={(word, spelling) => {
+            setVocab(word.id, 'unknown');
+            if (spelling) setStar(word.id, true);
+          }}
+        />
+      </div>
+    );
 
   return (
     <div className="arcade arcade-home">
       {exit}
-      <PageHeader eyebrow={day.title} title={t('Vocabulary game')} subtitle={subtitle || t('Listen, spell, and match the words in this lesson.')} />
+      <PageHeader
+        eyebrow={day.title}
+        title={t('Vocabulary game')}
+        subtitle={subtitle || t('Listen, spell, and match the words in this lesson.')}
+      />
       <div className="arcade-settings">
         <div className="arcade-filters" role="group" aria-label={t('Choose your words')}>
-          {[['all', 'All words'], ['starred', 'Starred'], ['review', 'To review']].map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{t(label)}</button>)}
+          {[
+            ['all', 'All words'],
+            ['starred', 'Starred'],
+            ['review', 'To review'],
+          ].map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>
+              {t(label)}
+            </button>
+          ))}
         </div>
-        <label className="arcade-accent"><Icon name="headphones" size={18} /><span>{t('Audio')}</span><Select value={accent} onChange={(event) => setAccent(event.target.value)} aria-label={t('Audio accent')}><option value="us">{t('American audio')}</option><option value="uk">{t('British audio')}</option></Select></label>
+        <label className="arcade-accent">
+          <Icon name="headphones" size={18} />
+          <span>{t('Audio')}</span>
+          <Select value={accent} onChange={(event) => setAccent(event.target.value)} aria-label={t('Audio accent')}>
+            <option value="us">{t('American audio')}</option>
+            <option value="uk">{t('British audio')}</option>
+          </Select>
+        </label>
       </div>
 
-      {available('spell') === 0 && <div className="arcade-empty" role="status"><h3>{t('No words available yet')}</h3><p>{t(filter === 'all' ? 'These words need audio before the games are ready.' : 'Try all words, or add words to this list from your flashcards.')}</p></div>}
+      {available('spell') === 0 && (
+        <div className="arcade-empty" role="status">
+          <h3>{t('No words available yet')}</h3>
+          <p>
+            {t(
+              filter === 'all'
+                ? 'These words need audio before the games are ready.'
+                : 'Try all words, or add words to this list from your flashcards.',
+            )}
+          </p>
+        </div>
+      )}
       <div className="arcade-grid">
         {MODES.map((game) => {
           const count = available(game.id);
           const disabled = count < (['meaning', 'match', 'blocks', 'blast'].includes(game.id) ? 2 : 1);
-          return <button type="button" className={`arcade-game-card arcade-tone-${game.tone}`} data-mode={game.id} key={game.id} onClick={() => start(game)} onPointerEnter={() => !disabled && warmGame(game.id)} onFocus={() => !disabled && warmGame(game.id)} onPointerDown={() => !disabled && warmGame(game.id)} disabled={disabled}>
-            <div className="arcade-card-art"><span className="arcade-game-tag">{t(game.tag)}</span><GameArt kind={game.id} /><span className="arcade-card-arrow" aria-hidden="true">↗</span></div>
-            <div className="arcade-card-copy"><h3>{t(game.title)}</h3><p>{t(game.description)}</p><span className="arcade-card-meta">{count ? t('{0} words', [count]) : t('No matching words')} <span aria-hidden="true">·</span> {t(game.id === 'sprint' ? '60 seconds' : 'Your pace')}</span></div>
-          </button>;
+          return (
+            <button
+              type="button"
+              className={`arcade-game-card arcade-tone-${game.tone}`}
+              data-mode={game.id}
+              key={game.id}
+              onClick={() => start(game)}
+              onPointerEnter={() => !disabled && warmGame(game.id)}
+              onFocus={() => !disabled && warmGame(game.id)}
+              onPointerDown={() => !disabled && warmGame(game.id)}
+              disabled={disabled}
+            >
+              <div className="arcade-card-art">
+                <span className="arcade-game-tag">{t(game.tag)}</span>
+                <GameArt kind={game.id} />
+                <span className="arcade-card-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </div>
+              <div className="arcade-card-copy">
+                <h3>{t(game.title)}</h3>
+                <p>{t(game.description)}</p>
+                <span className="arcade-card-meta">
+                  {count ? t('{0} words', [count]) : t('No matching words')} <span aria-hidden="true">·</span>{' '}
+                  {t(game.id === 'sprint' ? '60 seconds' : 'Your pace')}
+                </span>
+              </div>
+            </button>
+          );
         })}
       </div>
     </div>

@@ -27,7 +27,13 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
     <Drawer open={open} onClose={onClose} label={t('Lesson navigation')}>
       <div className="drawer-head">
         <Link href="/" className="drawer-brand" onClick={onNavigate}>
-          <span className="brand-symbol brand-mascot"><img src="/brand/chicken-mark.webp" width="38" height="38" alt="" /></span><span>TOEIC <b>900</b><small>Road to TOEIC 900</small></span>
+          <span className="brand-symbol brand-mascot">
+            <img src="/brand/chicken-mark.webp" width="38" height="38" alt="" />
+          </span>
+          <span>
+            TOEIC <b>900</b>
+            <small>Road to TOEIC 900</small>
+          </span>
         </Link>
         <button
           type="button"
@@ -42,9 +48,33 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
 
       <nav className="drawer-body">
         <div className="nav-primary">
-          <Link href="/" onClick={onNavigate} className={`nav-link ${currentPath === '/' ? 'is-current' : ''}`} aria-current={currentPath === '/' ? 'page' : undefined}><Icon name="home" />{t('Lessons')}</Link>
-          <Link href="/exam" onClick={onNavigate} className={`nav-link ${currentPath.startsWith('/exam') ? 'is-current' : ''}`} aria-current={currentPath.startsWith('/exam') ? 'page' : undefined}><Icon name="exam" />{t('Exam room')}</Link>
-          <Link href="/vocabulary" onClick={onNavigate} className={`nav-link ${currentPath.startsWith('/vocabulary') ? 'is-current' : ''}`} aria-current={currentPath.startsWith('/vocabulary') ? 'page' : undefined}><Icon name="book" />{t('Vocabulary')}</Link>
+          <Link
+            href="/"
+            onClick={onNavigate}
+            className={`nav-link ${currentPath === '/' ? 'is-current' : ''}`}
+            aria-current={currentPath === '/' ? 'page' : undefined}
+          >
+            <Icon name="home" />
+            {t('Lessons')}
+          </Link>
+          <Link
+            href="/exam"
+            onClick={onNavigate}
+            className={`nav-link ${currentPath.startsWith('/exam') ? 'is-current' : ''}`}
+            aria-current={currentPath.startsWith('/exam') ? 'page' : undefined}
+          >
+            <Icon name="exam" />
+            {t('Exam room')}
+          </Link>
+          <Link
+            href="/vocabulary"
+            onClick={onNavigate}
+            className={`nav-link ${currentPath.startsWith('/vocabulary') ? 'is-current' : ''}`}
+            aria-current={currentPath.startsWith('/vocabulary') ? 'page' : undefined}
+          >
+            <Icon name="book" />
+            {t('Vocabulary')}
+          </Link>
         </div>
         <p className="nav-section-label">{t('Lesson navigation')}</p>
         {loading ? (

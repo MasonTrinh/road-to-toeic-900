@@ -47,18 +47,33 @@ export function AppShell({ children, initialPalette }) {
       {event === 'women-day' && <WomenDayScene />}
       {event === 'ha-giang' && <HaGiangScene />}
 
-      <NavDrawer
-        open={open}
-        onClose={() => setOpen(false)}
-        onNavigate={closeIfNarrow}
-        currentPath={pathname}
-      />
+      <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
 
       <div className="shell-main">
         <div className="workspace-bar">
-          <button type="button" className="workspace-menu" onClick={() => setOpen(!open)} aria-label={t(open ? 'Collapse navigation menu' : 'Open navigation menu')} aria-expanded={open}><Icon name="menu" /></button>
-          <Link href="/" className="workspace-brand">TOEIC <b>900</b></Link>
-          <span className="workspace-context">{t(inLesson ? 'Lesson navigation' : pathname.startsWith('/exam') ? 'Exam room' : pathname.startsWith('/vocabulary') ? 'Vocabulary' : 'Choose a lesson to get started')}</span>
+          <button
+            type="button"
+            className="workspace-menu"
+            onClick={() => setOpen(!open)}
+            aria-label={t(open ? 'Collapse navigation menu' : 'Open navigation menu')}
+            aria-expanded={open}
+          >
+            <Icon name="menu" />
+          </button>
+          <Link href="/" className="workspace-brand">
+            TOEIC <b>900</b>
+          </Link>
+          <span className="workspace-context">
+            {t(
+              inLesson
+                ? 'Lesson navigation'
+                : pathname.startsWith('/exam')
+                ? 'Exam room'
+                : pathname.startsWith('/vocabulary')
+                ? 'Vocabulary'
+                : 'Choose a lesson to get started',
+            )}
+          </span>
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />
         </div>
