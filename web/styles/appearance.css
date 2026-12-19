@@ -1,8 +1,8 @@
 /* User-selected accents share the same contrast, spacing and component shapes.
-   The brand-derived surface, border, ring and dark-mode border tokens apply only when no
-   event runs (:not([data-event])): this file loads after the event files, and without the
-   guard these rules would replace the values each event sets for itself. */
-:root[data-palette]:not([data-event]) {
+   The brand tokens below apply during an event too: events set no brand colour, so the
+   palette chosen here stays the primary colour. Only the dark-mode --border and
+   --border-strong skip events (:not([data-event])), because each event sets its own. */
+:root[data-palette] {
   --brand-surface:color-mix(in srgb,var(--brand) 9%,transparent);
   --brand-border:color-mix(in srgb,var(--brand) 35%,transparent);
   --ring:0 0 0 3px color-mix(in srgb,var(--brand) 28%,transparent);
@@ -30,9 +30,11 @@
   --slate-50:#fdfbf6; --slate-100:#f7f0e4; --slate-200:#ebe1ce; --slate-300:#d3c3a4;
   --slate-900:#352c1c; --slate-950:#221d14; --slate-850:#423825;
 }
-:root[data-palette]:not([data-event])[data-theme='dark'] { --brand-hover:color-mix(in srgb,var(--brand) 80%,white); --border:color-mix(in srgb,var(--brand) 22%,var(--surface)); --border-strong:color-mix(in srgb,var(--brand) 36%,var(--surface)); }
+:root[data-palette][data-theme='dark'] { --brand-hover:color-mix(in srgb,var(--brand) 80%,white); }
+:root[data-palette]:not([data-event])[data-theme='dark'] { --border:color-mix(in srgb,var(--brand) 22%,var(--surface)); --border-strong:color-mix(in srgb,var(--brand) 36%,var(--surface)); }
 @media(prefers-color-scheme:dark) {
- :root[data-palette]:not([data-event]):not([data-theme='light']) { --brand-hover:color-mix(in srgb,var(--brand) 80%,white); --border:color-mix(in srgb,var(--brand) 22%,var(--surface)); --border-strong:color-mix(in srgb,var(--brand) 36%,var(--surface)); }
+ :root[data-palette]:not([data-theme='light']) { --brand-hover:color-mix(in srgb,var(--brand) 80%,white); }
+ :root[data-palette]:not([data-event]):not([data-theme='light']) { --border:color-mix(in srgb,var(--brand) 22%,var(--surface)); --border-strong:color-mix(in srgb,var(--brand) 36%,var(--surface)); }
 }
 .nav-primary .nav-link.is-current { background:var(--brand-surface); border-color:var(--brand-border); color:var(--brand); }
 .arcade-tone-rose { --game-ink:#a44266; --game-tint:#f8e8ee; }

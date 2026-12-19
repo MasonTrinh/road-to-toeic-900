@@ -10,6 +10,10 @@
    `:root[data-event]` has specificity (0,2,0), a TIE with `:root[data-theme='dark']`.
    With a single [data-event] block, import order would decide, and the event
    would drag dark mode back to light. The duplicated dark values are intentional.
+
+   The primary colours (--brand*, --accent*, --ring, --text-on-brand) are NOT set
+   here: they come from the palette chosen in Appearance. An event changes only the
+   background, the surfaces and the scene.
    ========================================================================== */
 
 /* -------------------------------------------------------------- 1. DAY */
@@ -31,25 +35,11 @@
      on --bg in the top half of the screen, where the scene shows through;
      the margin keeps them readable. */
   --text-subtle: #7d5c46;
-  --text-on-brand: #ffffff;
-
-  /* Lacquer crimson + jade green, NOT lantern red + moon yellow.
-     Red and yellow collide with --danger and --warning (ΔE only 14-21): the primary
-     button would look like a warning button. Lantern red and moon yellow are still
-     here, but in the artwork, where they carry no right/wrong meaning. */
-  --brand: #9c1750;
-  --brand-hover: #b81d61;
-  --brand-surface: rgba(156, 23, 80, 0.1);
-  --brand-border: rgba(156, 23, 80, 0.32);
-
-  --accent: #0d6d6f;
-  --accent-surface: rgba(13, 109, 111, 0.12);
 
   --shadow-sm: 0 1px 2px rgba(74, 40, 20, 0.07);
   --shadow-md: 0 2px 6px rgba(74, 40, 20, 0.08), 0 8px 20px rgba(74, 40, 20, 0.06);
   --shadow-lg: 0 4px 12px rgba(74, 40, 20, 0.1), 0 18px 44px rgba(74, 40, 20, 0.09);
 
-  --ring: 0 0 0 3px rgba(156, 23, 80, 0.75);
   --photo-bg: #ffffff;
   color-scheme: light;
 
@@ -76,21 +66,11 @@
     --text: #f6ecdd;
     --text-muted: #bda98f;
     --text-subtle: #96836f;
-    --text-on-brand: #2a0a1a;
-
-    --brand: #f97fc4;
-    --brand-hover: #ffa0d4;
-    --brand-surface: rgba(249, 127, 196, 0.14);
-    --brand-border: rgba(249, 127, 196, 0.34);
-
-    --accent: #4fd0cf;
-    --accent-surface: rgba(79, 208, 207, 0.16);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
 
-    --ring: 0 0 0 3px rgba(249, 127, 196, 0.68);
     --photo-bg: #f7f2e9;
     color-scheme: dark;
     --ev-cloud-op: 0.2;
@@ -114,17 +94,9 @@
   --text: #f6ecdd;
   --text-muted: #bda98f;
   --text-subtle: #96836f;
-  --text-on-brand: #2a0a1a;
-  --brand: #f97fc4;
-  --brand-hover: #ffa0d4;
-  --brand-surface: rgba(249, 127, 196, 0.14);
-  --brand-border: rgba(249, 127, 196, 0.34);
-  --accent: #4fd0cf;
-  --accent-surface: rgba(79, 208, 207, 0.16);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
-  --ring: 0 0 0 3px rgba(249, 127, 196, 0.68);
   --photo-bg: #f7f2e9;
   color-scheme: dark;
   --ev-cloud-op: 0.2;
