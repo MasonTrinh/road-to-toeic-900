@@ -16,7 +16,7 @@ Two axes. They are not the same axis, and mixing them is the failure this skill 
 
 Routes, layouts and API handlers live in `web/app/`. Screens and domain state live in
 `web/features/`. Reusable UI, event context, helper functions and TOEIC constants live
-in `web/shared/`. Firebase sign-in belongs in `web/features/auth/` and API calls in `web/remote/`. The private
+in `web/shared/`. Firebase sign-in belongs in `web/features/auth/` and API calls in `web/adapters/`. The private
 `content/` tree supplies the publishing scripts.
 
 Source of truth for the layout: the **Project structure** section of `README.md`, plus
@@ -47,7 +47,7 @@ npm run build
 ```
 
 `test:architecture` already fails on: `shared/` importing a feature (except `language`), `firebase/*` outside
-`features/auth`, `web/remote` importing features, direct `localStorage`, lines over 220 characters, files over 400 lines,
+`features/auth`, `web/adapters` importing features, direct `localStorage`, lines over 220 characters, files over 400 lines,
 and paths in comments that no longer exist. `server/test/architecture.test.js` fails on layer violations and on a
 repository reading the clock or naming a use case. Do not repeat these by hand; spend the review on Step 2.
 
@@ -63,7 +63,7 @@ layouts to compose providers and API handlers to call server services.
 Mechanical checks cannot answer this. For every **added or moved** component in the diff, ask in order:
 
 1. **Does it read learner state?** Keep `useAuth`, `useProgress` and `useDay` in features.
-   Direct Firebase access belongs in `features/auth` (sign-in) and nowhere else in the browser; data goes through `web/remote`.
+   Direct Firebase access belongs in `features/auth` (sign-in) and nowhere else in the browser; data goes through `web/adapters`.
 2. **Does it know the shape of our data?** Touching `word` / `meaningVi` / `questions` / `tokens` /
    `transcript` / `slug` counts as domain knowledge → **feature**.
    *Precedent: `AccountMenu` and `CopyUnknown` look like organisms and are not — they live in
