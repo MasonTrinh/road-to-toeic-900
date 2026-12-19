@@ -9,9 +9,10 @@ import { Input } from '@/shared/ui/atoms/Input';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
+import { getExtensionKey } from '@/services/keyService';
 
 export function ExtensionKey() {
-  const { user, anonymous, signIn } = useAuth();
+  const { anonymous, signIn } = useAuth();
   const { t } = useLanguage();
   const [key, setKey] = useState('');
   const [status, setStatus] = useState('idle'); // idle | loading | error
@@ -30,13 +31,7 @@ export function ExtensionKey() {
     setStatus('loading');
     setCopied(false);
     try {
-      const res = await fetch('/api/extension-key', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
-        body: JSON.stringify({ reset }),
-      });
-      if (!res.ok) throw new Error(`key ${res.status}`);
-      setKey((await res.json()).key);
+      setKey(await getExtensionKey({ reset }));
       setStatus('idle');
     } catch (e) {
       console.warn('[extension] lấy khoá lỗi:', e.message);

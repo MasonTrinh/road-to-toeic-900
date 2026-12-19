@@ -15,3 +15,4 @@ Keep it to one screen.
 | [0004](0004-server-imports-shared-by-relative-path.md) | Server imports `packages/shared` by relative path | Accepted |
 | [0005](0005-web-has-no-firestore-access.md) | The web app reads and writes data only through the API | Accepted |
 | [0006](0006-redis-content-cache.md) | Cache lesson, exam and vocabulary reads in Upstash Redis | Accepted |
+| [0007](0007-dev-zone-stays-in-the-web-app.md) | The `/dev` zone (login, theme) stays in the web app | Accepted |

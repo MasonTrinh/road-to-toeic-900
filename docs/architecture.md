@@ -7,10 +7,10 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 
 | Piece | Folder | Runs on | Talks to |
 | --- | --- | --- | --- |
-| Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only) |
+| Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only). Its own server side holds only the `/dev` zone (login, theme) |
 | API server (Fastify) | `server/` | Vercel project `server`, Root Directory `server` (one Node function) | Firestore (Admin SDK), Gemini, Google's token keys |
 | Shared rules | `packages/shared/` | inside web, server and scripts | nothing (pure functions) |
-| Browser extension | `extension/` | learner's Chrome | today: web routes `web/app/api/words/*`; target: API `/public/v1` |
+| Browser extension | `extension/` | learner's Chrome | API `/public/v1` (personal key in `X-Extension-Key`) |
 | Content tooling | `scripts/`, `content/` (private) | owner's machine | Firestore (publish), Hugging Face (media) |
 
 ## One request, end to end
@@ -28,7 +28,7 @@ Example: a signed-in learner opens the home page.
 
 1. **Only the API touches Firestore at runtime.** The web keeps `firebase/auth` for Google sign-in;
    `npm run test:architecture` fails on any `firebase/firestore` import in `web/`.
-   Exceptions still open: the Next routes for the extension and the `/dev` theme writes (see the API guide).
+   One exception: the `/dev` zone (`web/app/api/dev/*`, `web/services/themeService.js`) reads and writes `meta/theme` itself ([decision 0007](decisions/0007-dev-zone-stays-in-the-web-app.md)).
 2. **Server layers point down only:** routes → controllers → services → repositories / rules / integrations.
    `server/test/architecture.test.js` enforces it, and only repositories and `firebaseAdmin.js` import `firebase-admin`.
 3. **Contracts are the API's source of truth.** `server/openapi.public.yaml` (stable, versioned) and

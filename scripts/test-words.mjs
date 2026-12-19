@@ -36,13 +36,6 @@ assert.equal(stateFromDocs({ words: [{ id: gone.id, ...gone.data }] }).word['my-
 assert.equal(scoreOfProgress(s), 0, 'từ tự lưu không tính điểm');
 console.log('✓ từ tự lưu: chọn chữ, id, câu ngữ cảnh, đồng bộ, không tính điểm');
 
-// Saving through the API: the REST field encoding the extension route writes.
-import { toFields } from '../web/services/savedWordService.js';
-assert.deepEqual(
-  toFields({ word: 'reluctant', deleted: false, ipa: { uk: '/a/' }, voice: {} }),
-  { word: { stringValue: 'reluctant' }, deleted: { booleanValue: false }, ipa: { mapValue: { fields: { uk: { stringValue: '/a/' } } } }, voice: { mapValue: { fields: {} } } },
-);
-
 // cleanEntry: what a client may send back instead of making the server ask Gemini again.
 import { cleanEntry } from '../packages/shared/words.js';
 const good = { word: 'reluctant', pos: 'adj', ipa: { uk: '/a/', us: '/b/' }, meaningVi: 'miễn cưỡng', example: { en: 'x', vi: 'y' }, voice: { us: 'https://a/b.mp3', uk: 'javascript:1' } };
@@ -56,6 +49,15 @@ import { readFileSync } from 'node:fs';
 const extensionPattern = readFileSync('extension/content.js', 'utf8').match(/const WORD_PATTERN = (\/.+\/);/)[1];
 const appPattern = readFileSync('packages/shared/words.js', 'utf8').match(/return (\/\^.+\$\/)\.test\(text\)/)[1];
 assert.equal(extensionPattern, appPattern, 'extension/content.js WORD_PATTERN lệch lookupText');
+
+// The extension builds the word id itself (`PUT /public/v1/words/{id}` must match wordId(text)): same chain of replaces.
+const idChain = (source) => source.match(/\.toLowerCase\(\)\.replace\(\/\[\^a-z0-9\]\+\/g, '-'\)\.replace\(\/\^-\|-\$\/g, ''\)/)?.[0];
+assert.ok(idChain(readFileSync('extension/background.js', 'utf8')), 'extension/background.js thiếu wordId');
+assert.equal(idChain(readFileSync('extension/background.js', 'utf8')), idChain(readFileSync('packages/shared/words.js', 'utf8')), 'extension/background.js wordId lệch packages/shared/words.js');
+
+// The extension talks to the public API only; the old Next routes are gone.
+const background = readFileSync('extension/background.js', 'utf8');
+assert.ok(background.includes('/public/v1') && !/\/api\/(words|extension-key)/.test(background), 'extension phải gọi /public/v1, không gọi /api/words');
 
 // The extension's stylesheet copies design tokens from the app: every value must still equal tokens.css.
 const declarations = (file) => [...readFileSync(file, 'utf8').matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]);
@@ -75,22 +77,21 @@ for (const origin of manifest.host_permissions) {
 assert.ok(!manifest.permissions.includes('identity'), 'extension không còn đăng nhập Google, bỏ quyền identity');
 
 // Personal keys: random, shaped like the pattern the server accepts, never the same twice.
-import { isExtensionKey, newExtensionKey } from '../web/services/extensionKeyService.js';
-const keyA = newExtensionKey();
-assert.ok(isExtensionKey(keyA), 'khoá mới đúng dạng');
-assert.notEqual(keyA, newExtensionKey());
-assert.ok(!isExtensionKey('rt_short') && !isExtensionKey(null) && !isExtensionKey(`x${keyA}`), 'khoá sai dạng bị từ chối');
+import { isKey, newKey } from '../server/src/rules/key.rules.js';
+const keyA = newKey();
+assert.ok(isKey(keyA), 'khoá mới đúng dạng');
+assert.notEqual(keyA, newKey());
+assert.ok(!isKey('rt_short') && !isKey(null) && !isKey(`x${keyA}`), 'khoá sai dạng bị từ chối');
 
 // Lookup limit for callers without a sign-in: LOOKUPS_PER_MINUTE per address or key owner, a new minute resets, app users are not limited.
-import { LOOKUPS_PER_MINUTE, allowLookup } from '../web/services/wordCallerService.js';
-const fromAddress = (address) => ({ headers: { get: (name) => (name === 'x-forwarded-for' ? address : null) } });
-const anonymousCaller = { uid: null };
+import { LOOKUPS_PER_MINUTE, allowLookup } from '../server/src/middleware/rateLimit.js';
+const anonymousCaller = { uid: null, kind: 'anonymous' };
 const start = 1_000_000;
-for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) assert.ok(allowLookup(fromAddress('1.1.1.1'), anonymousCaller, start + i), `lượt ${i + 1} phải được phép`);
-assert.ok(!allowLookup(fromAddress('1.1.1.1'), anonymousCaller, start + 1000), 'quá giới hạn trong 1 phút thì chặn');
-assert.ok(allowLookup(fromAddress('2.2.2.2'), anonymousCaller, start + 1000), 'địa chỉ khác không bị ảnh hưởng');
-assert.ok(allowLookup(fromAddress('1.1.1.1'), anonymousCaller, start + 61000), 'sang phút mới được tra lại');
-assert.ok(allowLookup(fromAddress('1.1.1.1'), { uid: 'u', idToken: 'token' }, start + 1000), 'người dùng app (có token) không bị giới hạn');
+for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) assert.ok(allowLookup(anonymousCaller, '1.1.1.1', start + i), `lượt ${i + 1} phải được phép`);
+assert.ok(!allowLookup(anonymousCaller, '1.1.1.1', start + 1000), 'quá giới hạn trong 1 phút thì chặn');
+assert.ok(allowLookup(anonymousCaller, '2.2.2.2', start + 1000), 'địa chỉ khác không bị ảnh hưởng');
+assert.ok(allowLookup(anonymousCaller, '1.1.1.1', start + 61000), 'sang phút mới được tra lại');
+assert.ok(allowLookup({ uid: 'u', kind: 'user' }, '1.1.1.1', start + 1000), 'người dùng app (đã đăng nhập) không bị giới hạn');
 
 // The in-app download: a zip of extension/ with a generated config.js and nothing secret or developer-only.
 import { buildExtensionZip } from './build-extension-zip.mjs';
@@ -102,4 +103,6 @@ for (const file of ['manifest.json', 'background.js', 'content.js', 'popup.html'
 assert.ok(!names.some((name) => /README|config\.example/.test(name)), 'zip không chứa README/config.example');
 const zipText = zip.toString('utf8');
 assert.ok(zipText.includes("APP_URL: 'https://road-to-toiec-900.meanhoang.io.vn'"), 'config.js trong zip trỏ về site thật');
+assert.ok(zipText.includes("API_URL: 'https://api.road-to-toiec-900.meanhoang.io.vn'"), 'config.js trong zip trỏ về API thật');
+assert.ok(JSON.parse(readFileSync('extension/manifest.json', 'utf8')).host_permissions.includes('https://api.road-to-toiec-900.meanhoang.io.vn/*'), 'manifest phải cho phép gọi host của API');
 assert.ok(!/OAUTH_CLIENT_ID|FIREBASE_API_KEY|AIza/.test(zipText), 'zip không chứa khoá Google/Firebase');

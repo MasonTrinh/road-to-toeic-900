@@ -87,8 +87,9 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 1. The web app reads and writes all data through `/app/v1` ([apiClient.js](../web/services/apiClient.js)).
    It keeps the `firebase` library for Google sign-in only; `npm run test:architecture` fails on any
    `firebase/firestore` import in `web/`. The web needs `NEXT_PUBLIC_API_URL`.
-2. Not yet: the extension still calls the Next routes `web/app/api/words/*` and `web/app/api/extension-key`,
-   and `firestore.rules` still allow browser reads and writes. Next: point the extension at `/public/v1`,
-   then close browser access in `firestore.rules`, then remove the old Next routes.
+2. The extension calls `/public/v1/words/*` (set `API_URL` in its `config.js`), and the app's lookup and key
+   screens call `/app/v1/words/lookup` and `/app/v1/keys`. The old Next routes `web/app/api/words/*` and
+   `web/app/api/extension-key` are removed, so an extension installed before this change must be updated.
+3. Not yet: `firestore.rules` still allow browser reads and writes. Next: close browser access there.
 
 `npm run dev` starts both (web on 3000, API on 8080); `npm run dev:web` and `npm run dev:api` start one.

@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { findLessonWord } from '@/services/vocabularyService';
+import { lookupWord } from '@/services/wordService';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
@@ -91,7 +92,7 @@ export function SelectionLookup() {
 
 function WordCard({ query, onDone }) {
   const t = useTranslation();
-  const { user, anonymous, signIn } = useAuth();
+  const { anonymous, signIn } = useAuth();
   const { progress, setStar, saveWord } = useProgress();
   const [state, setState] = useState({ entry: null, error: null });
   const [saved, setSaved] = useState(null);
@@ -104,22 +105,15 @@ function WordCard({ query, onDone }) {
     setState({ entry: null, error: null });
     (async () => {
       try {
-        const res = await fetch('/api/words/lookup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
-          body: JSON.stringify({ text: query.text, sentence: query.sentence }),
-        });
-        if (!res.ok) throw new Error(res.status === 429 ? 'The lookup limit is reached. Try again later.' : 'Could not look up this word.');
-        const entry = await res.json();
+        const entry = await lookupWord(query.text, query.sentence);
         if (alive) setState({ entry, error: null });
       } catch (e) {
         console.warn('[words] tra từ lỗi:', e.message);
-        const known = ['The lookup limit is reached. Try again later.', 'Could not look up this word.'];
-        if (alive) setState({ entry: null, error: known.includes(e.message) ? e.message : known[1] });
+        if (alive) setState({ entry: null, error: e.status === 429 ? 'The lookup limit is reached. Try again later.' : 'Could not look up this word.' });
       }
     })();
     return () => { alive = false; };
-  }, [anonymous, user, query, attempt]);
+  }, [anonymous, query, attempt]);
 
   if (anonymous) {
     return (

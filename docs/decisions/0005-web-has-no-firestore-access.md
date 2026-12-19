@@ -1,6 +1,6 @@
 # 0005 The web app reads and writes data only through the API
 
-**Status:** Accepted, December 2026. Browser access in `firestore.rules` is not closed yet.
+**Status:** Accepted, December 2026. Browser access in `firestore.rules` is not closed yet. The extension and the app's lookup and key screens use the API; the old Next word routes are removed.
 
 **Context.** Two paths to the same data (browser SDK and API) meant two sets of rules to keep in step,
 and the Firestore client library made the web bundle larger.
@@ -12,5 +12,6 @@ and the Firestore client library made the web bundle larger.
 and return shapes as before. `firebase` stays only for `firebase/auth` (Google sign-in).
 
 **Consequences.** `npm run test:architecture` fails on any `firebase/firestore` import in `web/`.
-The web needs `NEXT_PUBLIC_API_URL` at build time. Remaining steps: point the extension at `/public/v1`,
-close browser access in `firestore.rules`, remove the old Next routes.
+The web needs `NEXT_PUBLIC_API_URL` at build time. The extension calls `/public/v1` and the web's word lookup and
+extension key call `/app/v1`; the old Next routes and their four services in `web/services/` are gone.
+Remaining step: close browser access in `firestore.rules`.

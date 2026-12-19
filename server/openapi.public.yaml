@@ -1,12 +1,12 @@
 # Public API: the Chrome extension and any other client that holds a personal key.
 # Stable contract: add fields, never change the meaning of a field; a breaking change ships as /public/v2.
-# Draft for review. Maps the current routes /api/words/{lookup,save,unsave}.
+# Used by the browser extension (extension/background.js). The old Next routes /api/words/* are removed.
 openapi: 3.0.3
 info:
   title: Road to TOEIC 900 public API
   version: 1.0.0-draft
 servers:
-  - url: https://api.road-to-toiec-900.meanhoang.io.vn   # not decided yet
+  - url: https://api.road-to-toiec-900.meanhoang.io.vn
 security:
   - extensionKey: []
 paths:

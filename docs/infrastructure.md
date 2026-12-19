@@ -40,8 +40,8 @@ authorized domains. Change them together.
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_SENDER_ID`, `_APP_ID` | web (browser) | `.env.local`, web project | public, built into the bundle |
 | `NEXT_PUBLIC_API_URL` | web (browser) | `.env.local` (`http://localhost:8080`), web project (`https://api.road-to-toiec-900.meanhoang.io.vn`) | public; Vercel type **Config**, not Secret |
-| `GEMINI_API_KEY` | API server; web routes for the extension | `.env.local`, both projects | secret |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | API server (Firestore Admin); the last two also the web routes for the extension (`web/services/extensionKeyService.js`) | `.env.local`, server project; web project while those routes exist (not checked) | secret (private key keeps line breaks as `\n`) |
+| `GEMINI_API_KEY` | API server | `.env.local`, server project | secret |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | API server (Firestore Admin) | `.env.local`, server project. The web project no longer needs the last two or `GEMINI_API_KEY`: remove them there if they are set | secret (private key keeps line breaks as `\n`) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | API server (content cache); `push-content` and `push-exam` (clear the cache after publishing) | `.env.local`, server project | secret. Both empty = no shared cache, the API reads Firestore as before. See [Redis content cache](redis-content-cache.md) |
 | `APP_ORIGINS` | API server, CORS for `/app/v1` | server project (optional, has a default) | public |
 | `FIREBASE_ADMIN_KEY` | web `/dev` theme writes (`web/services/themeService.js`) | web project | secret (JSON or base64) |
