@@ -7,7 +7,7 @@ import { isSavedWord, newSavedWord, wordId } from '../../rules/word.rules.js';
 import { lookupWord } from './lookupWord.js';
 
 export async function saveWord(deps, uid, { id, text, sentence, entry: givenEntry }, log) {
-  const { wordRepository } = deps;
+  const { wordRepository, now } = deps;
   const isSaved = async (candidateId) => isSavedWord(await wordRepository.get(uid, candidateId));
   // Step 1
   if (!givenEntry && (await isSaved(id))) return { saved: false, already: true, id };
@@ -18,7 +18,7 @@ export async function saveWord(deps, uid, { id, text, sentence, entry: givenEntr
   if (finalId !== id && (await isSaved(finalId))) return { saved: false, already: true, id: finalId };
 
   // Step 3
-  const word = newSavedWord(entry, sentence, new Date().toISOString());
+  const word = newSavedWord(entry, sentence, now());
   await wordRepository.set(uid, finalId, word);
   return { saved: true, id: finalId, word };
 }

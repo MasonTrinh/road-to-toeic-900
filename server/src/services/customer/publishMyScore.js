@@ -12,10 +12,10 @@ const readScoreInputs = async (progressRepository, uid) => {
   return { knownIds, correctAnswers };
 };
 
-export async function publishMyScore({ progressRepository, customerRepository }, caller) {
+export async function publishMyScore({ progressRepository, customerRepository, now }, caller) {
   const score = scoreOf(await readScoreInputs(progressRepository, caller.uid));
   await customerRepository.save(caller.uid, {
-    set: { name: boardNameOf(caller), photo: caller.picture || null, score, updatedAt: new Date().toISOString() },
+    set: { name: boardNameOf(caller), photo: caller.picture || null, score, updatedAt: now() },
   });
   return { score };
 }

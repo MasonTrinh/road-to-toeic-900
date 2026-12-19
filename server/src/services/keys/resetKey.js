@@ -2,8 +2,8 @@
 
 import { newKey } from '../../rules/key.rules.js';
 
-export async function resetKey({ keyRepository }, uid) {
+export async function resetKey({ keyRepository, now }, uid) {
   const key = newKey();
-  await keyRepository.saveKey(uid, key, new Date().toISOString());
+  await keyRepository.saveKey(uid, key, now());
   return key;
 }

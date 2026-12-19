@@ -3,8 +3,8 @@
 import { tombstone } from '../../rules/word.rules.js';
 import { httpError } from '../../utils/httpError.js';
 
-export async function removeWord({ wordRepository }, uid, id) {
+export async function removeWord({ wordRepository, now }, uid, id) {
   if (!(await wordRepository.get(uid, id))) throw httpError(404, 'This word is not saved.');
-  await wordRepository.update(uid, id, tombstone(new Date().toISOString()));
+  await wordRepository.update(uid, id, tombstone(now()));
   return { removed: true, id };
 }
