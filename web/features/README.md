@@ -36,7 +36,7 @@ what a file does from its folder:
 
 - `components/` UI that belongs to this feature (a row, a card, a skeleton);
 - `state/` hooks, providers and loaders (anything with React state or a network call);
-- `rules/` pure functions with no React, so Node scripts can import them (`npm run test:*`);
+- `rules/` pure functions with no React, so the Node checks in `scripts/` can import them;
 - the feature's main screen stays at the feature root.
 
 Inside a file the main function comes first and its helpers below it.

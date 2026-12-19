@@ -80,10 +80,13 @@ const noWait = { sleep: async () => {} };
 // 8. A data command that changes Firestore directly clears EVERY content key (found with SCAN, in several rounds), and nothing else
 {
   const store = new Set(['content:day/day-1', 'content:days', 'content:vocabulary/page/50/', 'content:vocabulary/ids/a,b', 'content:exams', 'other:keep']);
+  let snapshot = [];
   const client = {
     async scan(cursor, { match }) {
       const prefix = match.slice(0, -1);
-      const matching = [...store].filter((key) => key.startsWith(prefix));
+      // Like Redis SCAN: the keys present when the scan began are all returned, even if some are deleted meanwhile.
+      if (cursor === '0') snapshot = [...store].filter((key) => key.startsWith(prefix));
+      const matching = snapshot;
       const from = Number(cursor);
       const page = matching.slice(from, from + 2);
       return [from + 2 >= matching.length ? 0 : from + 2, page];
@@ -102,10 +105,13 @@ const noWait = { sleep: async () => {} };
 // 9. Publishing lessons with `vocabulary: true` also clears every vocabulary page key, and only those
 {
   const store = new Set(['content:day/day-1', 'content:days', 'content:vocabulary/page/50/', 'content:vocabulary/page/50/d1-v50', 'content:vocabulary/ids/a,b', 'content:vocabulary/text/run|runs', 'content:exams']);
+  let snapshot = [];
   const client = {
     async scan(cursor, { match }) {
       const prefix = match.slice(0, -1);
-      const matching = [...store].filter((key) => key.startsWith(prefix));
+      // Like Redis SCAN: the keys present when the scan began are all returned, even if some are deleted meanwhile.
+      if (cursor === '0') snapshot = [...store].filter((key) => key.startsWith(prefix));
+      const matching = snapshot;
       const from = Number(cursor);
       return [from + 2 >= matching.length ? 0 : from + 2, matching.slice(from, from + 2)];
     },

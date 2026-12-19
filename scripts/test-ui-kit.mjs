@@ -15,6 +15,7 @@ const DECOR = ['LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnSc
 const HEX_ALLOWED = [
   'web/features/appearance/palettes.js', // this is where the palettes are declared
   'web/features/game/blast/WordBlast.js', // the game's SVG art
+  'web/features/event/events.js', // the mobile address-bar colour of each event must be a literal (it cannot read a CSS variable)
 ];
 const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/components/CopyUnknown.js']; // predates the kit
 

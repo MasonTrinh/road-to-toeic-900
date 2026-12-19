@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { themeRepository } from '../src/repositories/theme.repository.js';
+import { DEFAULT_EVENT } from '../src/rules/theme.rules.js';
 import { testApp } from './helpers.js';
 
 // A one-document Firestore stand-in that counts reads, and a shared cache that records the lifetime it was given.
@@ -28,7 +29,7 @@ test('nobody has chosen yet: the default event, read from Firestore and not cach
   const db = fakeDb();
   const cache = fakeCache();
   const res = await (await app(themeRepository(db.of, { cache }))).inject({ method: 'GET', url: '/app/v1/theme' });
-  assert.deepEqual(res.json(), { event: 'ha-giang' });
+  assert.deepEqual(res.json(), { event: DEFAULT_EVENT });
   assert.equal(cache.store.size, 0, 'a missing document is not cached, so a first choice shows at once');
 });
 
@@ -50,7 +51,7 @@ test('"None" chosen on purpose is kept, not replaced by the default', async () =
 
 test('an event the code no longer knows reads as the default', async () => {
   const res = await (await app(themeRepository(fakeDb({ event: 'removed-event' }).of))).inject({ method: 'GET', url: '/app/v1/theme' });
-  assert.deepEqual(res.json(), { event: 'ha-giang' });
+  assert.deepEqual(res.json(), { event: DEFAULT_EVENT });
 });
 
 test('GET /app/v1/theme carries an ETag, so a repeat read is a 304', async () => {
@@ -87,7 +88,7 @@ test('"None" can be chosen (event: null)', async () => {
 });
 
 test('an unknown event or extra field is refused with 400 and nothing is written', async () => {
-  const { res, db, server } = await change('christmas');
+  const { res, db, server } = await change('diwali');
   assert.equal(res.statusCode, 400);
   const extra = await server.inject({ method: 'PUT', url: '/app/v1/theme', payload: { event: 'ha-giang', extra: 1 } });
   assert.equal(extra.statusCode, 400);
