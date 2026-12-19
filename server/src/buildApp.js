@@ -10,7 +10,7 @@ import { appWordRoutes } from './routes/app/words.routes.js';
 import { appContentRoutes } from './routes/app/content.routes.js';
 import { appMeRoutes } from './routes/app/me.routes.js';
 import { appProgressRoutes } from './routes/app/progress.routes.js';
-import { appLeaderboardRoutes } from './routes/app/leaderboard.routes.js';
+import { appCustomerRoutes } from './routes/app/customer.routes.js';
 import { appThemeRoutes } from './routes/app/theme.routes.js';
 import { publicWordRoutes } from './routes/public/words.routes.js';
 import { cors } from './middleware/cors.js';
@@ -51,7 +51,7 @@ export async function setupApp(app, { deps = realDeps(), onRoute = null } = {}) 
   await app.register(appContentRoutes, { prefix: '/app/v1' });
   await app.register(appMeRoutes, { prefix: '/app/v1' });
   await app.register(appProgressRoutes, { prefix: '/app/v1' });
-  await app.register(appLeaderboardRoutes, { prefix: '/app/v1' });
+  await app.register(appCustomerRoutes, { prefix: '/app/v1' });
   await app.register(appThemeRoutes, { prefix: '/app/v1' });
   return app;
 }

@@ -6,7 +6,7 @@
 //   · preferences: lastPhase (current Phase), locale, palette, dayPercent
 //
 // The browser does not write its score: the server counts it from the learner's progress
-// (POST /leaderboard/me), so it cannot be faked. The API knows who is calling from the sign-in
+// (POST /customers/me/score), so it cannot be faked. The API knows who is calling from the sign-in
 // token, so no function here takes a uid. Every function throws ApiError (errors.js).
 
 import { api } from '../client';
@@ -24,10 +24,10 @@ export async function saveCustomer(patch) {
 
 /** Asks the server to count the learner's score and put it on the board. Name and photo come from the token. */
 export async function publishScore() {
-  await api('/leaderboard/me', { method: 'POST', signedIn: true });
+  await api('/customers/me/score', { method: 'POST', signedIn: true });
 }
 
 /** The leaderboard rows, highest score first. */
 export async function fetchTopScores() {
-  return (await api('/leaderboard')).rows;
+  return (await api('/customers/top')).rows;
 }

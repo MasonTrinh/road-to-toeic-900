@@ -133,9 +133,9 @@ paths:
                       id: {type: string}
                       data: {type: object}
       responses: {"200": {description: "written: number"}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
-  /app/v1/leaderboard:
-    get: {summary: The board, highest score first (20 rows), operationId: leaderboard, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
-  /app/v1/leaderboard/me:
+  /app/v1/customers/top:
+    get: {summary: The ranking, highest score first (20 rows), operationId: topCustomers, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
+  /app/v1/customers/me/score:
     post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
   /app/v1/theme:
     get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
