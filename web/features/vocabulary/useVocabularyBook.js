@@ -15,10 +15,14 @@ import { useProgress } from '@/features/progress/ProgressProvider';
 import { ALL, MINE, STARRED, lessonWordCount, ownWords, pageOf, starredList } from './rules/savedWords';
 
 /**
- * `{ ready, error, reload, words, total, progress, setStar, setVocab, saveWord }`.
- * Starred and All: `words` is page `page` of `pageSize` words, or every word when `wholeList`; `total` is the
- * tab's word count. My words: `words` is every saved word and `total` its count.
- * `error` is an ApiError (show it with InlineError and `reload`).
+ * The words of one vocabulary tab, read one screen page at a time (or whole for search and games).
+ * @param {'starred' | 'all' | 'mine'} source - the tab (STARRED, ALL, MINE)
+ * @param {{ page: number, pageSize: number, wholeList: boolean }} view - the page shown (from 0), words per page, and
+ *   whether the screen needs every word of the tab instead (searching or playing)
+ * @returns {{ ready: boolean, error: Error | null, reload: () => void, words: object[], total: number, progress: object,
+ *   setStar: Function, setVocab: Function, saveWord: Function }} Starred and All: `words` is that page (or every
+ *   word with `wholeList`) and `total` the tab's word count. My words: every saved word and its count.
+ *   `error` is an ApiError (show it with InlineError and `reload`)
  */
 export function useVocabularyBook(source, { page, pageSize, wholeList }) {
   const { progress, ready, synced, cloud, setStar, setVocab, saveWord } = useProgress();
@@ -72,7 +76,11 @@ export function useVocabularyBook(source, { page, pageSize, wholeList }) {
   );
 }
 
-/** Starred entries → words, in the same order: saved words as they are, lesson words read by id. */
+/**
+ * Starred entries → words, in the same order: saved words as they are, lesson words read by id.
+ * @param {({ word: object } | { id: string })[]} entries - a page of starredList, or all of it
+ * @returns {Promise<object[]>} the words; a lesson word that no longer exists is left out. Throws ApiError
+ */
 async function readStarredWords(entries) {
   const lessonWords = await getVocabularyByIds(entries.filter((entry) => entry.id).map((entry) => entry.id));
   const lessonWordById = new Map(lessonWords.map((word) => [word.id, word]));

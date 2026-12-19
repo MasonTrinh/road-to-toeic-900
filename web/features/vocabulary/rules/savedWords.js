@@ -15,6 +15,8 @@ export function ownWords(progress) {
 /**
  * The ★ Starred list in the order it is shown: starred saved words first (`{ word }`, whole, from progress),
  * then starred lesson words (`{ id }`, read from the API page by page).
+ * @param {{ star: Record<string, boolean>, word?: object }} progress - the learner's progress store
+ * @returns {({ word: object } | { id: string })[]} one entry per starred word
  */
 export function starredList(progress) {
   const own = ownWords(progress).filter((word) => progress.star[word.id] === true);
@@ -23,12 +25,23 @@ export function starredList(progress) {
   return [...own.map((word) => ({ word })), ...lessonIds.map((id) => ({ id }))];
 }
 
-/** The items of page `page` (from 0) when `pageSize` items fit on a page. */
+/**
+ * The items of one screen page.
+ * @param {T[]} items - the whole list
+ * @param {number} page - the page, from 0
+ * @param {number} pageSize - items per page
+ * @returns {T[]} at most `pageSize` items; [] past the end
+ * @template T
+ */
 export function pageOf(items, page, pageSize) {
   return items.slice(page * pageSize, (page + 1) * pageSize);
 }
 
-/** How many lesson words there are, from the lesson list's counts (no word is read). */
+/**
+ * How many lesson words there are, from the lesson list's counts (no word is read).
+ * @param {{ counts?: { vocabulary?: number } }[]} days - the lesson list (useDayIndex)
+ * @returns {number} the sum of every lesson's vocabulary count
+ */
 export function lessonWordCount(days) {
   return days.reduce((sum, day) => sum + (day.counts?.vocabulary || 0), 0);
 }
