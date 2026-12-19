@@ -9,12 +9,15 @@ import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { Drawer } from '@/shared/ui/organisms/Drawer';
 import { DayNavGroup } from './DayNavGroup';
 import { daySlugOf } from './currentRoute';
+import { useActiveEvent } from '@/shared/lib/EventProvider';
+import { mascotOf } from '@/shared/lib/event';
 
 /** Drawer content: main links, then each lesson expanding into its activities. */
 export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
   const t = useTranslation();
   const { days, loading } = useDayIndex();
   const activeSlug = daySlugOf(currentPath);
+  const mascot = mascotOf(useActiveEvent());
 
   // The current lesson opens by itself. A lesson the user opened stays open:
   // do not close it just because the path changed.
@@ -27,7 +30,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
     <Drawer open={open} onClose={onClose} label={t('Lesson navigation')}>
       <div className="drawer-head">
         <Link href="/" className="drawer-brand" onClick={onNavigate}>
-          <span className="brand-symbol brand-mascot"><img src="/brand/chicken-mark.webp" width="38" height="38" alt="" /></span><span>TOEIC <b>900</b><small>Road to TOEIC 900</small></span>
+          <span className="brand-symbol brand-mascot"><img src={mascot.mark} width="38" height="38" alt="" /></span><span>TOEIC <b>900</b><small>Road to TOEIC 900</small></span>
         </Link>
         <button
           type="button"

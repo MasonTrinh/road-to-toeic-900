@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { MidAutumnScene } from '@/shared/ui/organisms/MidAutumnScene';
 import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
+import { ChristmasScene } from '@/shared/ui/organisms/ChristmasScene';
+import { TetScene } from '@/shared/ui/organisms/TetScene';
 import { useActiveEvent } from '@/shared/lib/EventProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -46,6 +48,8 @@ export function AppShell({ children, initialPalette }) {
       {event === 'mid-autumn' && <MidAutumnScene />}
       {event === 'women-day' && <WomenDayScene />}
       {event === 'ha-giang' && <HaGiangScene />}
+      {event === 'christmas' && <ChristmasScene />}
+      {event === 'tet' && <TetScene />}
 
       <NavDrawer
         open={open}
