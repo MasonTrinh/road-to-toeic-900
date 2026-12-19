@@ -170,19 +170,19 @@ export function VocabularyBookScreen() {
                 </tr>
               </thead>
               <tbody>
-                {rowsOnPage.map((w) => {
-                  const known = isKnown(progress.vocab, w.id);
-                  const starred = Boolean(progress.star[w.id]);
+                {rowsOnPage.map((word) => {
+                  const known = isKnown(progress.vocab, word.id);
+                  const starred = Boolean(progress.star[word.id]);
                   return (
                     <VocabRow
-                      key={w.id}
-                      word={w}
+                      key={word.id}
+                      word={word}
                       showNo={false}
                       known={known}
                       starred={starred}
-                      onToggleKnown={() => setVocab(w.id, known ? 'unknown' : 'known')}
-                      onToggleStar={() => setStar(w.id, !starred)}
-                      onRemove={w.own ? () => remove(w) : undefined}
+                      onToggleKnown={() => setVocab(word.id, known ? 'unknown' : 'known')}
+                      onToggleStar={() => setStar(word.id, !starred)}
+                      onRemove={word.own ? () => remove(word) : undefined}
                     />
                   );
                 })}
