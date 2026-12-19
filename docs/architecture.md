@@ -28,7 +28,7 @@ Example: a signed-in learner opens the home page.
 
 1. **Only the API touches Firestore at runtime.** The web keeps `firebase/auth` for Google sign-in;
    `npm run test:architecture` fails on any `firebase/firestore` import in `web/`.
-   One exception: the `/dev` zone (`web/app/api/dev/*`, `web/server/theme.js`) reads and writes `meta/theme` itself ([decision 0007](decisions/0007-dev-zone-stays-in-the-web-app.md)).
+   One exception: the `/dev` zone (`web/app/api/dev/*`, `web/server/theme.js`, `web/server/dev/`) reads and writes `meta/theme` itself ([decision 0007](decisions/0007-dev-zone-stays-in-the-web-app.md)).
 2. **Server layers point down only:** routes → controllers → services → repositories / rules / integrations.
    `server/test/architecture.test.js` enforces it, and only repositories and `firebaseAdmin.js` import `firebase-admin`.
 3. **Contracts are the API's source of truth.** `server/openapi.public.yaml` (stable, versioned) and

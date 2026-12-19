@@ -15,10 +15,10 @@ for reusable UI and TOEIC classifications.
 | `questions/` | Shared question practice screen, cards and question grouping |
 | `exercises/` | Grammar, reading and sentence rewriting |
 | `exam/` | Exam selection, timed runs, grading and review |
-| `customer/`, `leaderboard/` | Preferences, score calculation and rankings |
+| `customer/`, `leaderboard/` | The learner's saved preferences and per-day percent (device copy, cloud merge, batched save); score calculation and rankings |
 | `words/` | Select text to look up a word and save it to the learner's own list |
 | `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
-| `navigation/`, `dev/` | Navigation and site event controls |
+| `navigation/` | Navigation and site event controls |
 | `theory/` | Theory blocks, one renderer per block type |
 | `kit/` | The local-only `/kit` UI catalogue |
 
@@ -27,3 +27,20 @@ imports the Firebase SDK, for Google sign-in. The architecture test checks both,
 from `features/auth/firebase.js` elsewhere.
 `ProgressProvider` synchronizes after authentication changes. Its merge and sync
 rules live in `progress/merge.js` and `progress/engine.js`. See the [data model](../../docs/data-model.md).
+
+## How a feature is laid out
+
+A feature with a handful of files stays flat. From about eight files it is split by role, so a reader can tell
+what a file does from its folder:
+
+- `components/` UI that belongs to this feature (a row, a card, a skeleton);
+- `state/` hooks, providers and loaders (anything with React state or a network call);
+- `rules/` pure functions with no React, so Node scripts can import them (`npm run test:*`);
+- the feature's main screen stays at the feature root.
+
+Inside a file the main function comes first and its helpers below it.
+
+Reading and writing the browser's storage always goes through
+[`shared/lib/browserStorage.js`](../shared/lib/browserStorage.js), and every key is listed once in
+[`shared/lib/storageKeys.js`](../shared/lib/storageKeys.js). Server-only code for the Dev zone lives in
+`web/server/dev/`, not in a feature.
