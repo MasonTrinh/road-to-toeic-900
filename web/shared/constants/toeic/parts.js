@@ -46,7 +46,6 @@ export const TOEIC_PARTS = Object.freeze({
     fields: { required: ['audio', 'image', 'answer'], optional: ['transcript'], transcriptShape: 'A-D' },
     photoKinds: ['one-person', 'several-people', 'no-people-scene'],
     questionTypes: ['action', 'state', 'position', 'scene-object'],
-    tips: 'Nghe cả bốn phương án; loại câu sai chi tiết (đồ vật, hành động, vị trí) so với ảnh.',
   },
   2: {
     part: 2,
@@ -75,7 +74,6 @@ export const TOEIC_PARTS = Object.freeze({
       'negative-question',
       'indirect-question',
     ],
-    tips: 'Bắt từ để hỏi ở đầu câu; coi chừng đáp án gần âm hoặc lặp từ trong câu hỏi.',
   },
   3: {
     part: 3,
@@ -109,7 +107,6 @@ export const TOEIC_PARTS = Object.freeze({
       'implied-meaning', // "What does the man mean when he says …?"
       'graphic', // match what is said with the graphic
     ],
-    tips: 'Đọc trước câu hỏi và phương án; câu 1 thường là chủ đề, câu 3 thường là hành động tiếp theo.',
   },
   4: {
     part: 4,
@@ -145,7 +142,6 @@ export const TOEIC_PARTS = Object.freeze({
       'tour-guide',
     ],
     questionTypes: ['topic-purpose', 'speaker-identity-place', 'detail', 'next-action-request', 'implied-meaning', 'graphic'],
-    tips: 'Nhận dạng thể loại bài nói ngay câu đầu; "who is the speaker / listener" thường nằm ở câu 1.',
   },
   5: {
     part: 5,
@@ -175,7 +171,6 @@ export const TOEIC_PARTS = Object.freeze({
       'vocabulary-collocation',
       'comparison-quantifier',
     ],
-    tips: 'Nhìn cấu trúc quanh chỗ trống trước; từ vựng chỉ cần khi bốn đáp án cùng loại từ.',
   },
   6: {
     part: 6,
@@ -201,7 +196,6 @@ export const TOEIC_PARTS = Object.freeze({
       'connector-transition',
       'sentence-insertion', // insert a WHOLE SENTENCE into a blank, one per text
     ],
-    tips: 'Với câu chèn nguyên câu, đọc câu trước và sau chỗ trống để bắt mạch logic; đừng chỉ nhìn ngữ pháp.',
   },
   7: {
     part: 7,
@@ -240,7 +234,6 @@ export const TOEIC_PARTS = Object.freeze({
       'sentence-insertion', // "Where does the following sentence belong?"
       'cross-reference', // double / triple passages only: connect information across texts
     ],
-    tips: 'Đọc câu hỏi trước, rà tìm từ khoá trong bài; bài đôi/ba thường cần đối chiếu giữa hai văn bản.',
   },
 });
 
