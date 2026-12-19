@@ -4,7 +4,7 @@
 //   npm run move -- moves.json --apply    do it (uses `git mv`)
 // moves.json maps old path -> new path, from the repo root:
 //   { "web/features/<feature>/old-name.js": "web/features/<feature>/rules/new-name.js" }
-// It rewrites, in web/ and scripts/ (.js .mjs .cjs): `import … from '@/…'` and relative imports, including those
+// It rewrites, in web/, server/ and scripts/ (.js .mjs .cjs): `import … from '@/…'` and relative imports, including those
 // inside the moved files themselves; and in the Markdown docs: the path as written, and links relative to the doc.
 // It does NOT touch paths written inside comments or strings of code: run `npm run test:architecture` after, which
 // lists any path in a comment that no longer exists. Commit the move on its own, before other edits.
@@ -51,7 +51,7 @@ function resolve(spec, from) {
   return null;
 }
 
-const codeFiles = [...walk(abs('web')), ...walk(abs('scripts'))].filter((f) => /\.(js|mjs|cjs)$/.test(f));
+const codeFiles = [...walk(abs('web')), ...walk(abs('server')), ...walk(abs('scripts'))].filter((f) => /\.(js|mjs|cjs)$/.test(f));
 const edits = [];
 for (const file of codeFiles) {
   const text = readFileSync(file, 'utf8');
