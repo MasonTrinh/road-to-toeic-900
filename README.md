@@ -83,7 +83,7 @@ npm run test:progress-engine
 ## Design system
 
 Start with `web/styles/tokens.css` and `web/app/globals.css`. Learner palettes live in
-`web/features/appearance/`. Site-wide events use `web/shared/lib/event.js` and `web/server/theme.js`.
+`web/features/appearance/`. Site-wide events use `web/features/event/events.js` and `web/api/resources/theme.js`.
 
 ## Deploying
 
