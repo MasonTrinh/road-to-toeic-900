@@ -73,3 +73,9 @@ Backup and `.cache/firebase-admin.json` exist only on the work machine: run the 
 - `stash@{0}` on `main`: unfinished 6-line edit to `scripts/validate-content.mjs` (`git stash pop` may conflict, this branch also edits that file).
 - Untracked `public/` is not part of this work.
 - Abandoned server patch ("server assembles all words") is on the work machine only: `.claude/ship/fixes-from-owner-app-test/abandoned-server-vocabulary-endpoint.patch`. Do not use it.
+
+## Theme through the API (decision 0009)
+- Code: `GET/PUT /app/v1/theme` on the server (Redis cache, write replaces it), `web/server/theme.js` calls it, `packages/shared/theme.js` holds the ids. Not run, not tested.
+- Owner to do BEFORE deploying: set the SAME `ADMIN_API_KEY` (any long random string) in the web project and the server project; make sure the web project has `NEXT_PUBLIC_API_URL`. Without it the Dev zone cannot change the theme (reading still works).
+- Owner to do AFTER it works: close `meta/*` reads in `firestore.rules`, remove `FIREBASE_ADMIN_KEY` from the web project and `firebase-admin` from `web/package.json` (needs `npm install` to refresh the lockfile).
+- Run `npm test` in `server/` (new `test/theme.test.js`) and `npm run test:dev-zone` (the event list now derives from the shared ids; needs the workspace linked).

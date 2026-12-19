@@ -137,6 +137,18 @@ paths:
     get: {summary: The board, highest score first (20 rows), operationId: leaderboard, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
   /app/v1/leaderboard/me:
     post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
+  /app/v1/theme:
+    get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
+    put:
+      summary: Change the event for everyone (owner only; the Dev zone calls it)
+      operationId: changeTheme
+      security: [{adminKey: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [event], additionalProperties: false, properties: {event: {type: string, nullable: true, enum: [null, women-day, ha-giang, mid-autumn], description: "null = no event"}}}
+      responses: {"200": {description: "event: the value now active"}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}
   /healthz:
     get:
       summary: Is the server alive (uptime checks)
@@ -149,6 +161,10 @@ components:
     firebaseToken:
       type: http
       scheme: bearer
+    adminKey:
+      type: apiKey
+      in: header
+      name: X-Admin-Key
   responses:
     Error:
       description: "Every error has one field, error, holding the message"

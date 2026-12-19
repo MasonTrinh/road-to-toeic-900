@@ -1,6 +1,6 @@
 # 0007 The `/dev` zone (login, theme) stays in the web app
 
-**Status:** Accepted, December 2026.
+**Status:** Accepted, December 2026. The theme part is superseded by [0009](0009-theme-served-by-the-api.md): the theme now goes through the API. The Dev zone's login and page still live in the web app.
 
 **Context.** The word lookup, saved-word and extension-key routes moved from the web app to the API server, so
 the web app no longer holds Gemini or Firestore Admin code for learners. Two web routes remain:

@@ -24,14 +24,15 @@ export function redisCache({ url, token, client = null, maxValueBytes = MAX_VALU
       }
     },
 
-    async set(key, value) {
+    /** `ttlSeconds` defaults to the content lifetime; the theme asks for a shorter one. */
+    async set(key, value, ttlSeconds = CONTENT_CACHE_TTL_SECONDS) {
       try {
         const size = Buffer.byteLength(JSON.stringify(value));
         if (size > maxValueBytes) {
           console.warn(`[redis] ${key} nặng ${size} byte, quá giới hạn ${maxValueBytes} — không cache`);
           return;
         }
-        await withTimeout(redis.set(redisKeyOf(key), value, { ex: CONTENT_CACHE_TTL_SECONDS }), timeoutMs);
+        await withTimeout(redis.set(redisKeyOf(key), value, { ex: ttlSeconds }), timeoutMs);
       } catch (e) {
         console.warn(`[redis] không ghi được ${key}:`, e.message);
       }

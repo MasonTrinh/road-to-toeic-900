@@ -6,18 +6,12 @@
 // whether they want to see lanterns. The server reads the value and renders the whole
 // page with it, and the client gets the same value from EventProvider, so there is no
 // hydration mismatch and no colour flash on load.
-export const DEFAULT_EVENT = 'ha-giang';
+import { EVENT_IDS } from '@road-to-toeic/shared/theme.js';
+export { DEFAULT_EVENT, isEventId } from '@road-to-toeic/shared/theme.js';
 
 // The Dev zone's choices. `null` is "no event".
-export const EVENTS = [
-  { id: null, label: 'None' },
-  { id: 'women-day', label: 'Vietnamese Women’s Day' },
-  { id: 'ha-giang', label: 'Hà Giang' },
-  { id: 'mid-autumn', label: 'Mid-Autumn Festival' },
-];
-
-/** A valid event value: an id in EVENTS, or null. */
-export const isEventId = (value) => EVENTS.some((event) => event.id === value);
+const LABELS = { none: 'None', 'women-day': 'Vietnamese Women’s Day', 'ha-giang': 'Hà Giang', 'mid-autumn': 'Mid-Autumn Festival' };
+export const EVENTS = EVENT_IDS.map((id) => ({ id, label: LABELS[id ?? 'none'] }));
 
 /** Name used in paths: the event id, or 'none' when there is no event. */
 export const eventKey = (id) => String(id ?? 'none');
