@@ -1,7 +1,7 @@
 'use client';
 
-// Lesson content for the UI: takes raw data from services/contentService and assembles
-// it into lessons. The Firebase SDK calls live in services/.
+// Lesson content for the UI: takes raw data from web/api/content.js and assembles
+// it into lessons. The calls to the API live in web/api/.
 //
 // Content is read from Firestore ONLY. Deliberately no bundled copy in the app or in git:
 // a bundle would expose everything (answers, transcripts, tests) to anyone who downloads
@@ -9,7 +9,7 @@
 //
 // Images and audio are NOT here: they are on the CDN (Hugging Face), the JSON only holds URLs.
 
-import { fetchDayFiles, listDayMeta } from '@/services/contentService';
+import { fetchDayFiles, listDayMeta } from '@/api/content';
 import { assemble } from './schema';
 import { englishMetadata } from '@/shared/lib/englishLabels';
 

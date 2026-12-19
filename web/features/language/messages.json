@@ -5898,5 +5898,175 @@
     "vi": "Bài về nhà trên lớp, ghi chú và bản dịch",
     "zh": "课堂作业，注释和译文",
     "ko": "수업 숙제, 해설 및 번역"
+  },
+  "Go to my lessons": {
+    "vi": "Về danh sách bài học",
+    "zh": "回到我的课程",
+    "ko": "내 수업으로 가기"
+  },
+  "Go back": {
+    "vi": "Quay lại",
+    "zh": "返回",
+    "ko": "뒤로 가기"
+  },
+  "Try again": {
+    "vi": "Thử lại",
+    "zh": "重试",
+    "ko": "다시 시도"
+  },
+  "Copy details": {
+    "vi": "Sao chép chi tiết",
+    "zh": "复制详情",
+    "ko": "자세히 복사"
+  },
+  "Details for support": {
+    "vi": "Chi tiết để gửi hỗ trợ",
+    "zh": "提交给支持的详情",
+    "ko": "지원팀에 보낼 상세 정보"
+  },
+  "Continue as guest": {
+    "vi": "Tiếp tục với tư cách khách",
+    "zh": "以访客身份继续",
+    "ko": "게스트로 계속"
+  },
+  "Could not load the lesson.": {
+    "vi": "Không tải được bài học.",
+    "zh": "无法加载课程。",
+    "ko": "수업을 불러오지 못했습니다."
+  },
+  "Could not load the leaderboard.": {
+    "vi": "Không tải được bảng xếp hạng.",
+    "zh": "无法加载排行榜。",
+    "ko": "순위표를 불러오지 못했습니다."
+  },
+  "Error 404": {
+    "vi": "Lỗi 404",
+    "zh": "错误 404",
+    "ko": "오류 404"
+  },
+  "No connection": {
+    "vi": "Không có kết nối",
+    "zh": "没有网络连接",
+    "ko": "연결 없음"
+  },
+  "Server problem": {
+    "vi": "Sự cố máy chủ",
+    "zh": "服务器问题",
+    "ko": "서버 문제"
+  },
+  "Signed out": {
+    "vi": "Đã đăng xuất",
+    "zh": "已退出登录",
+    "ko": "로그아웃됨"
+  },
+  "Slow down": {
+    "vi": "Chậm lại một chút",
+    "zh": "请慢一点",
+    "ko": "잠시 쉬어가세요"
+  },
+  "Unexpected error": {
+    "vi": "Lỗi không mong muốn",
+    "zh": "意外错误",
+    "ko": "예기치 않은 오류"
+  },
+  "This road does not lead anywhere": {
+    "vi": "Con đường này không dẫn đến đâu",
+    "zh": "这条路不通向任何地方",
+    "ko": "이 길은 어디로도 이어지지 않습니다"
+  },
+  "We cannot reach the server": {
+    "vi": "Chúng tôi không kết nối được máy chủ",
+    "zh": "我们无法连接到服务器",
+    "ko": "서버에 연결할 수 없습니다"
+  },
+  "Something went wrong on our side": {
+    "vi": "Có sự cố ở phía chúng tôi",
+    "zh": "我们这边出了问题",
+    "ko": "저희 쪽에서 문제가 생겼습니다"
+  },
+  "Please sign in again": {
+    "vi": "Vui lòng đăng nhập lại",
+    "zh": "请重新登录",
+    "ko": "다시 로그인해 주세요"
+  },
+  "Too many requests": {
+    "vi": "Quá nhiều yêu cầu",
+    "zh": "请求过多",
+    "ko": "요청이 너무 많습니다"
+  },
+  "This screen stopped working": {
+    "vi": "Màn hình này đã ngừng hoạt động",
+    "zh": "此页面停止工作了",
+    "ko": "이 화면이 작동을 멈췄습니다"
+  },
+  "The page you opened does not exist, or the lesson was moved. Check the address, or go back to your lessons.": {
+    "vi": "Trang bạn mở không tồn tại hoặc bài học đã được chuyển đi. Hãy kiểm tra địa chỉ hoặc quay lại danh sách bài học.",
+    "zh": "你打开的页面不存在，或课程已被移动。请检查网址，或回到课程列表。",
+    "ko": "열려고 한 페이지가 없거나 수업이 이동되었습니다. 주소를 확인하거나 수업 목록으로 돌아가세요."
+  },
+  "Your progress is safe on this device. Check your internet connection, then try again.": {
+    "vi": "Tiến độ của bạn vẫn an toàn trên thiết bị này. Hãy kiểm tra kết nối mạng rồi thử lại.",
+    "zh": "你的进度仍安全保存在此设备上。请检查网络连接后重试。",
+    "ko": "진행 상황은 이 기기에 안전하게 저장되어 있습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요."
+  },
+  "It is not you. Wait a moment and try again. Your progress is saved on this device.": {
+    "vi": "Không phải lỗi của bạn. Hãy đợi một chút rồi thử lại. Tiến độ vẫn được lưu trên thiết bị này.",
+    "zh": "不是你的问题。请稍等片刻再试。你的进度已保存在此设备上。",
+    "ko": "사용자 잘못이 아닙니다. 잠시 후 다시 시도하세요. 진행 상황은 이 기기에 저장되어 있습니다."
+  },
+  "Your sign-in expired. Sign in with Google to keep your progress in sync. You can also continue as a guest on this device.": {
+    "vi": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập Google để tiếp tục đồng bộ tiến độ, hoặc tiếp tục với tư cách khách trên thiết bị này.",
+    "zh": "登录已过期。请用 Google 登录以继续同步进度，也可以在此设备上以访客身份继续。",
+    "ko": "로그인이 만료되었습니다. 진행 상황을 계속 동기화하려면 Google로 로그인하거나, 이 기기에서 게스트로 계속하세요."
+  },
+  "You made many requests in a short time. Wait a minute, then try again.": {
+    "vi": "Bạn đã gửi quá nhiều yêu cầu trong thời gian ngắn. Hãy đợi một phút rồi thử lại.",
+    "zh": "你在短时间内发出了太多请求。请等一分钟后重试。",
+    "ko": "짧은 시간에 요청이 너무 많았습니다. 1분 기다린 뒤 다시 시도하세요."
+  },
+  "Try again. If it happens again, send us the details below.": {
+    "vi": "Hãy thử lại. Nếu vẫn lỗi, hãy gửi cho chúng tôi chi tiết bên dưới.",
+    "zh": "请重试。如果再次出现，请把下面的详情发给我们。",
+    "ko": "다시 시도하세요. 또 발생하면 아래 상세 정보를 보내 주세요."
+  },
+  "This item was not found.": {
+    "vi": "Không tìm thấy mục này.",
+    "zh": "未找到此项目。",
+    "ko": "이 항목을 찾을 수 없습니다."
+  },
+  "Cannot reach the server. Check your connection.": {
+    "vi": "Không kết nối được máy chủ. Hãy kiểm tra mạng.",
+    "zh": "无法连接到服务器。请检查网络。",
+    "ko": "서버에 연결할 수 없습니다. 연결을 확인하세요."
+  },
+  "Something went wrong on our side. Try again.": {
+    "vi": "Có sự cố ở phía chúng tôi. Hãy thử lại.",
+    "zh": "我们这边出了问题。请重试。",
+    "ko": "저희 쪽에서 문제가 생겼습니다. 다시 시도하세요."
+  },
+  "Please sign in again.": {
+    "vi": "Vui lòng đăng nhập lại.",
+    "zh": "请重新登录。",
+    "ko": "다시 로그인해 주세요."
+  },
+  "Too many requests. Try again in a minute.": {
+    "vi": "Quá nhiều yêu cầu. Hãy thử lại sau một phút.",
+    "zh": "请求过多。请一分钟后再试。",
+    "ko": "요청이 너무 많습니다. 1분 뒤 다시 시도하세요."
+  },
+  "Something went wrong.": {
+    "vi": "Đã có lỗi xảy ra.",
+    "zh": "出错了。",
+    "ko": "문제가 발생했습니다."
+  },
+  "Could not load more words.": {
+    "vi": "Không tải thêm được từ.",
+    "zh": "无法加载更多单词。",
+    "ko": "단어를 더 불러오지 못했습니다."
+  },
+  "Could not load the tests.": {
+    "vi": "Không tải được các đề thi.",
+    "zh": "无法加载试卷。",
+    "ko": "시험을 불러오지 못했습니다."
   }
 }

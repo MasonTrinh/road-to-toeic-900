@@ -2,12 +2,14 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
+import { errorDetails, errorKind } from '@/api/errors';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
 import { EventGreeting } from '@/shared/ui/atoms/EventGreeting';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
+import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { LessonNumberArt } from './LessonNumberArt';
 import { StudyArt } from '@/shared/ui/molecules/StudyArt';
 import { RoadArt } from '@/shared/ui/molecules/RoadArt';
@@ -33,7 +35,7 @@ export function HomeScreen() {
   const t = useTranslation();
   // Light list of ALL lessons (name and counts only): it feeds the Phase tabs, the header numbers
   // and the lesson cards. No lesson content is loaded here; a lesson loads when it is opened.
-  const { days: index, loading: indexLoading } = useDayIndex();
+  const { days: index, loading: indexLoading, error: indexError, reload: reloadIndex } = useDayIndex();
   const { lastPhase, ready: customerReady, setLastPhase } = useCustomer();
   const [selectedPhase, setSelectedPhase] = useState(null);
   const phases = lessonPhases(index);
@@ -67,6 +69,8 @@ export function HomeScreen() {
           <NavCardSkeleton />
           <NavCardSkeleton />
         </LoadingBlock>
+      ) : indexError ? (
+        <ErrorScreen compact kind={errorKind(indexError)} onRetry={reloadIndex} details={errorDetails(indexError, 'GET /app/v1/days')} />
       ) : (
         <div className="stack">
           <div className="home-phase-bar">

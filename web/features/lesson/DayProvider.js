@@ -6,7 +6,8 @@
 // It also tells the home page how far the learner is in this lesson (CustomerProvider `dayPercent`),
 // so the home page can draw its bars without loading any lesson.
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo } from 'react';
+import { useResource } from '@/api/useResource';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { summarize } from '@/features/progress/summarize';
@@ -29,26 +30,15 @@ function useReportDayPercent(day) {
 }
 
 export function DayProvider({ slug, children }) {
-  const [state, setState] = useState({ day: null, loading: true, error: null });
-  useReportDayPercent(state.day);
+  const { data, error, loading, reload } = useResource(() => fetchDay(slug), [slug]);
+  const day = data || null; // null while loading, if the lesson does not exist, or if the read failed (see `error`)
+  useReportDayPercent(day);
 
-  useEffect(() => {
-    let alive = true;
-    setState({ day: null, loading: true, error: null });
-
-    fetchDay(slug)
-      .then((day) => alive && setState({ day, loading: false, error: null }))
-      .catch((e) => alive && setState({ day: null, loading: false, error: e.message }));
-
-    return () => {
-      alive = false;
-    };
-  }, [slug]);
-
-  return <DayContext.Provider value={state}>{children}</DayContext.Provider>;
+  const value = useMemo(() => ({ day, loading, error, reload }), [day, loading, error, reload]);
+  return <DayContext.Provider value={value}>{children}</DayContext.Provider>;
 }
 
-/** Returns `{ day, loading, error }`; `day` is null while loading or if not found. */
+/** Returns `{ day, loading, error, reload }`; `day` is null while loading or if not found; `error` is an ApiError. */
 export function useDay() {
   const ctx = useContext(DayContext);
   if (!ctx) throw new Error('useDay phải nằm trong <DayProvider>');

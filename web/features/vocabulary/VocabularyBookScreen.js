@@ -5,10 +5,12 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { errorKind } from '@/api/errors';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { VocabularyGames } from '@/features/game/GameScreen';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
@@ -28,7 +30,7 @@ export function VocabularyBookScreen() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
-  const { ready, error, words, hasMore, loadingMore, loadMore, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
+  const { ready, error, words, hasMore, loadingMore, loadMore, loadMoreError, reload, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
   const [removed, setRemoved] = useState(null);
   useEffect(() => setPage(0), [query, source]);
   useEffect(() => setRemoved(null), [source]);
@@ -105,7 +107,7 @@ export function VocabularyBookScreen() {
         </div>
       )}
       {!ready && <VocabTableSkeleton rows={pageSize} />}
-      {ready && error && <p className="section-lead" role="alert">{t('Could not load the words.')}</p>}
+      {ready && error && <InlineError what="Could not load the words." kind={errorKind(error)} onRetry={reload} />}
 
       {ready && !error && source === MINE && !words.length && (
         <div className="empty-state">
@@ -158,6 +160,7 @@ export function VocabularyBookScreen() {
           {source === ALL && hasMore && (
             <Button onClick={loadMore} disabled={loadingMore}>{t('Load more words')}</Button>
           )}
+          {source === ALL && loadMoreError && <InlineError what="Could not load more words." kind={errorKind(loadMoreError)} />}
         </>
       )}
     </>

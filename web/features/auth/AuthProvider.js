@@ -6,8 +6,8 @@
 // Progress sync on sign-in lives in features/progress/ProgressProvider and reacts to the user here.
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { isConfigured } from '@/services/firebase';
-import { signInWithGoogle, signOutUser, watchUser } from '@/services/authService';
+import { isConfigured } from '@/features/auth/firebase';
+import { signInWithGoogle, signOutUser, watchUser } from '@/features/auth/authService';
 import { clearLocal } from '@/features/progress/localStore';
 import { isCancelled, messageFor } from './authErrors';
 

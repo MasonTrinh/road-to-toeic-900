@@ -5,7 +5,7 @@
 //   npm run push-content day-2     push one lesson
 //   npm run push-content -- --dry  build local files and preview, no Firestore writes
 //
-// In Firestore (see services/paths.js):
+// In Firestore (paths are listed in docs/data-model.md):
 //
 //   vocabulary/{id} theory/{id} listening/{id} exercises/{id} grammar/{id}
 //                                   ONE DOC PER ITEM, to browse, search and query across lessons. Not read by the app.

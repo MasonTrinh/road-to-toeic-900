@@ -29,7 +29,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { validLanguage } from '@/features/language/translate';
 import { applyPalette, currentPalette, paletteOf, PALETTES } from '@/features/appearance/palettes';
-import { getCustomer, saveCustomer } from '@/services/customerService';
+import { getCustomer, saveCustomer } from '@/api/customer';
 
 const CACHE_KEY = 'toeic900:customer';
 const CustomerContext = createContext(null);
@@ -117,7 +117,7 @@ export function CustomerProvider({ children }) {
     lastUid.current = uid;
 
     let alive = true;
-    getCustomer(uid)
+    getCustomer()
       .then((doc) => {
         if (!alive) return;
         const seed = {};
@@ -155,7 +155,7 @@ export function CustomerProvider({ children }) {
 
         // New learner (or an old doc without preferences): push the local values up ONCE.
         if (Object.keys(seed).length) {
-          saveCustomer(uid, seed)
+          saveCustomer(seed)
             .then(() => Object.assign(cloudPercentRef.current, seed.dayPercent))
             .catch(() => {});
         }
@@ -169,7 +169,7 @@ export function CustomerProvider({ children }) {
 
   const savePreference = useCallback((patch) => {
     if (!cloud || !uid || anonymous) return; // not signed in: local only
-    saveCustomer(uid, patch).catch((e) => console.warn('[customer] không ghi được tuỳ chọn:', e.message));
+    saveCustomer(patch).catch((e) => console.warn('[customer] không ghi được tuỳ chọn:', e.message));
   }, [cloud, uid, anonymous]);
 
   const setLastPhase = useCallback((phase) => {
@@ -187,7 +187,7 @@ export function CustomerProvider({ children }) {
     const batch = pendingPercent.current;
     pendingPercent.current = {};
     if (!cloud || !uid || anonymous || !Object.keys(batch).length) return;
-    saveCustomer(uid, { dayPercent: batch })
+    saveCustomer({ dayPercent: batch })
       .then(() => Object.assign(cloudPercentRef.current, batch))
       .catch((e) => console.warn('[customer] không ghi được % bài học:', e.message)); // not in cloudPercentRef, so the next change tries again
   }, [cloud, uid, anonymous]);

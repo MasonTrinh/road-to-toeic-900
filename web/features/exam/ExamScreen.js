@@ -11,8 +11,10 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 // /day/[slug].
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { errorKind } from '@/api/errors';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Callout } from '@/shared/ui/atoms/Callout';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Modal } from '@/shared/ui/organisms/Modal';
@@ -37,7 +39,7 @@ export function ExamScreen() {
   const t = useTranslation();
   const { progress, ready, saveAttempt } = useProgress();
   const { name: learner } = useAuth();
-  const { forms } = useExamContent();
+  const { forms, error: formsError, reload: reloadForms } = useExamContent();
 
   const [paper, setPaper] = useState(null); // paper being taken
   const [attempt, setAttempt] = useState(null); // attempt just submitted
@@ -110,6 +112,7 @@ export function ExamScreen() {
             : t('A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.')
         }
       />
+      {formsError && <InlineError what="Could not load the tests." kind={errorKind(formsError)} onRetry={reloadForms} />}
       <ExamPicker papers={papers} history={history} onStart={start} />
       <Callout style={{ marginTop: 'var(--space-5)' }}>
         {t('Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.')}

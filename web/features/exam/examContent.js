@@ -9,7 +9,7 @@
 // Each document in `exam/` is ONE complete test, sorted by test number (`no`). There is
 // no separate test index: a test carries its own questions.
 
-import { fetchExamDocs } from '@/services/contentService';
+import { fetchExamDocs } from '@/api/content';
 import { isCompleteForm } from './rules';
 
 const SCHEMA_VERSION = 2;
@@ -24,12 +24,7 @@ const usable = (forms) =>
     .filter((f) => f?.schemaVersion === SCHEMA_VERSION && isCompleteForm(f))
     .sort((a, b) => a.no - b.no);
 
-/** All available tests, in test-number order. */
+/** All available tests, in test-number order. Throws ApiError when the read fails (the caller shows it). */
 export async function fetchExamForms() {
-  try {
-    return usable(await fetchExamDocs());
-  } catch (e) {
-    console.warn('[exam] không đọc được đề từ Firestore:', e.message);
-    return [];
-  }
+  return usable(await fetchExamDocs());
 }

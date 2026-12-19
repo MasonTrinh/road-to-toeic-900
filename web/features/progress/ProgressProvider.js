@@ -13,7 +13,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { pullProgress, pushProgress } from '@/services/progressService';
+import { pullProgress, pushProgress } from '@/api/progress';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from './engine';
 import { clearLocal, readMeta, readOwner, readProgress, writeMeta, writeOwner, writeProgress } from './localStore';
 import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
@@ -49,7 +49,7 @@ export function ProgressProvider({ children }) {
     writeMeta(meta);
   }, []);
 
-  const push = useCallback((state, keys) => pushProgress(uid, state, keys), [uid]);
+  const push = pushProgress; // the API knows the learner from the sign-in token
 
   const flushNow = useCallback(async () => {
     clearTimeout(timerRef.current);
@@ -88,7 +88,7 @@ export function ProgressProvider({ children }) {
         uid,
         state: stateRef.current,
         meta: metaRef.current,
-        pull: (cursor) => pullProgress(uid, cursor),
+        pull: pullProgress,
         push,
       });
       if (!alive) return;

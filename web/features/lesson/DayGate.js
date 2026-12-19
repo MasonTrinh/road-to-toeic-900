@@ -1,30 +1,19 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 // Gate for each lesson screen: render only after the content has loaded.
 // In one place so 9 screens do not repeat the loading / not found check.
 
-import { Notice } from '@/shared/ui/atoms/Notice';
+import { errorDetails, errorKind } from '@/api/errors';
+import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { LessonSkeleton } from './LessonSkeleton';
 import { useDay } from './DayProvider';
 
 export function DayGate({ slug, children }) {
-  const t = useTranslation();
-  const { day, loading, error } = useDay();
+  const { day, loading, error, reload } = useDay();
 
-  if (loading) {
-    return <LessonSkeleton />;
-  }
-
-  if (error || !day) {
-    return (
-      <div className="page-head">
-        <Notice>
-          {error ? t('Unable to load content: {0}', [error]) : t('Lesson not found: "{0}".', [slug])}
-        </Notice>
-      </div>
-    );
-  }
+  if (loading) return <LessonSkeleton />;
+  if (error) return <ErrorScreen compact kind={errorKind(error)} onRetry={reload} details={errorDetails(error, `lesson ${slug}`)} />;
+  if (!day) return <ErrorScreen compact kind="404" />;
 
   return children(day);
 }

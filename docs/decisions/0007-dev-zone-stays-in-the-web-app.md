@@ -5,7 +5,7 @@
 **Context.** The word lookup, saved-word and extension-key routes moved from the web app to the API server, so
 the web app no longer holds Gemini or Firestore Admin code for learners. Two web routes remain:
 `web/app/api/dev/login` and `web/app/api/dev/theme`. The theme is read on every page by the web's server side
-(`web/services/themeService.js`, Firestore REST, cached 300 seconds) and written from the Dev zone with the Admin SDK.
+(`web/server/theme.js`, Firestore REST, cached 300 seconds) and written from the Dev zone with the Admin SDK.
 
 **Options.** (1) Keep the Dev zone in the web app. (2) Add theme read and write endpoints and a Dev session to the API server.
 

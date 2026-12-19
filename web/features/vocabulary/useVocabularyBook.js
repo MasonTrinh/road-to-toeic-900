@@ -5,14 +5,18 @@
 //   - All: the `vocabulary` collection, one page after another (loadMore asks for the next page);
 //   - My words: read straight from progress, no request.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
+import { usePagedResource } from '@/api/usePagedResource';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { getVocabularyByIds, getVocabularyPage } from '@/services/vocabularyService';
+import { getVocabularyByIds, getVocabularyPage } from '@/api/vocabulary';
 import { ALL, MINE, STARRED, ownWords } from './savedWords';
 
+/**
+ * `{ ready, error, words, hasMore, loadMore, loadingMore, loadMoreError, reload, progress, setStar, setVocab, saveWord }`.
+ * `error` is an ApiError from the first read (show it with an ErrorScreen); `loadMoreError` is one from a later page.
+ */
 export function useVocabularyBook(source) {
   const { progress, ready, synced, cloud, setStar, setVocab, saveWord } = useProgress();
-  const [state, setState] = useState({ ready: false, error: null, words: [], next: null, loadingMore: false });
 
   // Signed in: wait for cloud progress (a new machine has none yet); guests use the local copy.
   const waiting = !ready || (cloud && !synced);
@@ -20,53 +24,39 @@ export function useVocabularyBook(source) {
   progressRef.current = progress;
 
   // The list is fixed when the source is picked and does NOT follow star clicks: unstarring a word keeps it on screen.
-  useEffect(() => {
-    if (waiting) return undefined;
-    let alive = true;
-    setState({ ready: false, error: null, words: [], next: null, loadingMore: false });
-
-    (async () => {
-      try {
-        let words = [];
-        let next = null;
-        if (source === STARRED) {
-          const p = progressRef.current;
-          const ids = Object.keys(p.star).filter((id) => p.star[id] === true);
-          const own = ownWords(p).filter((w) => p.star[w.id] === true);
-          const ownIds = new Set(own.map((w) => w.id));
-          words = [...own, ...(await getVocabularyByIds(ids.filter((id) => !ownIds.has(id))))];
-        } else if (source === ALL) {
-          ({ words, next } = await getVocabularyPage());
-        }
-        if (alive) setState({ ready: true, error: null, words, next, loadingMore: false });
-      } catch (e) {
-        if (alive) setState((s) => ({ ...s, ready: true, error: e.message || 'error' }));
-      }
-    })();
-
-    return () => { alive = false; };
-  }, [source, waiting]);
-
-  // All tab: the next page, appended to what is already shown.
-  const loadMore = useCallback(async () => {
-    if (!state.next || state.loadingMore) return;
-    setState((s) => ({ ...s, loadingMore: true }));
-    try {
-      const page = await getVocabularyPage(state.next);
-      setState((s) => ({ ...s, words: [...s.words, ...page.words], next: page.next, loadingMore: false }));
-    } catch (e) {
-      setState((s) => ({ ...s, loadingMore: false })); // the button stays, so the learner can retry
+  const page = usePagedResource(async (after) => {
+    if (source === STARRED) {
+      const p = progressRef.current;
+      const ids = Object.keys(p.star).filter((id) => p.star[id] === true);
+      const own = ownWords(p).filter((w) => p.star[w.id] === true);
+      const ownIds = new Set(own.map((w) => w.id));
+      return { items: [...own, ...(await getVocabularyByIds(ids.filter((id) => !ownIds.has(id))))], next: null };
     }
-  }, [state.next, state.loadingMore]);
+    if (source === ALL) {
+      const { words, next } = await getVocabularyPage(after);
+      return { items: words, next };
+    }
+    return { items: [], next: null }; // MINE: read straight from progress below, no request
+  }, [source], { enabled: !waiting });
 
   // Saved words are read straight from progress, so delete, undo and new saves show at once.
   const words = useMemo(
-    () => (source === MINE ? ownWords(progress) : state.words.filter((w) => !w.own || progress.word[w.id])),
-    [source, state.words, progress],
+    () => (source === MINE ? ownWords(progress) : page.items.filter((w) => !w.own || progress.word[w.id])),
+    [source, page.items, progress],
   );
 
   return useMemo(
-    () => ({ ...state, words, ready: state.ready && !waiting, hasMore: Boolean(state.next), loadMore, progress, setStar, setVocab, saveWord }),
-    [state, words, waiting, loadMore, progress, setStar, setVocab, saveWord],
+    () => ({
+      ready: !waiting && !page.loading,
+      error: page.error,
+      words,
+      hasMore: page.hasMore,
+      loadMore: page.loadMore,
+      loadingMore: page.loadingMore,
+      loadMoreError: page.moreError,
+      reload: page.reload,
+      progress, setStar, setVocab, saveWord,
+    }),
+    [waiting, page, words, progress, setStar, setVocab, saveWord],
   );
 }

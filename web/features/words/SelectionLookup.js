@@ -9,8 +9,11 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { findLessonWord } from '@/services/vocabularyService';
-import { lookupWord } from '@/services/wordService';
+import { findLessonWord } from '@/api/vocabulary';
+import { lookupWord } from '@/api/words';
+import { useResource } from '@/api/useResource';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
+import { errorKind } from '@/api/errors';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
@@ -94,26 +97,9 @@ function WordCard({ query, onDone }) {
   const t = useTranslation();
   const { anonymous, signIn } = useAuth();
   const { progress, setStar, saveWord } = useProgress();
-  const [state, setState] = useState({ entry: null, error: null });
   const [saved, setSaved] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (anonymous) return undefined;
-    let alive = true;
-    setState({ entry: null, error: null });
-    (async () => {
-      try {
-        const entry = await lookupWord(query.text, query.sentence);
-        if (alive) setState({ entry, error: null });
-      } catch (e) {
-        console.warn('[words] tra từ lỗi:', e.message);
-        if (alive) setState({ entry: null, error: e.status === 429 ? 'The lookup limit is reached. Try again later.' : 'Could not look up this word.' });
-      }
-    })();
-    return () => { alive = false; };
-  }, [anonymous, query, attempt]);
+  const { data: entry, error, reload } = useResource(() => lookupWord(query.text, query.sentence), [query.text, query.sentence], { enabled: !anonymous });
 
   if (anonymous) {
     return (
@@ -123,12 +109,10 @@ function WordCard({ query, onDone }) {
       </div>
     );
   }
-  const { entry, error } = state;
   if (error) {
     return (
       <div className="word-card">
-        <p role="alert">{t(error)}</p>
-        <Button onClick={() => setAttempt((n) => n + 1)}>{t('Retry')}</Button>
+        <InlineError what="Could not look up this word." kind={errorKind(error)} onRetry={reload} />
       </div>
     );
   }

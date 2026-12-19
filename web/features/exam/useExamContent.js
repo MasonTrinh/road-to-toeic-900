@@ -1,29 +1,12 @@
 'use client';
 
-// Loads the exam room's papers from Firestore.
+// Loads the exam room's papers through the API.
 
-import { useEffect, useState } from 'react';
+import { useResource } from '@/api/useResource';
 import { fetchExamForms } from './examContent';
 
+/** `{ forms, loading, error, reload }`: `forms` is empty while loading and when the read failed (see `error`). */
 export function useExamContent() {
-  const [forms, setForms] = useState([]);
-  const [source, setSource] = useState('loading');
-
-  useEffect(() => {
-    let alive = true;
-    fetchExamForms()
-      .then((f) => {
-        if (!alive) return;
-        setForms(f);
-        setSource('firestore');
-      })
-      .catch(() => {
-        // On a failed read the list stays empty.
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return { forms, source };
+  const { data, error, loading, reload } = useResource(fetchExamForms);
+  return { forms: data || [], loading, error, reload };
 }

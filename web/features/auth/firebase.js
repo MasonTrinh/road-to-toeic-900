@@ -1,13 +1,13 @@
 'use client';
 
 // Client-side Firebase setup: SIGN-IN ONLY. The browser never talks to Firestore; data goes
-// through the API (apiClient.js), which checks the ID token this sign-in produces.
+// through the API (web/api/client.js), which checks the ID token this sign-in produces.
 //
 // This config is PUBLIC and safe to expose.
 //
 // Without Firebase config the app still opens: progress is in localStorage, lessons are empty.
 //
-// Nothing outside services/ may import 'firebase/*', and nothing may import 'firebase/firestore'.
+// Nothing outside features/auth/ may import 'firebase/*', and nothing may import 'firebase/firestore'.
 
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';

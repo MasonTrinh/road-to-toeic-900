@@ -22,7 +22,8 @@ for reusable UI and TOEIC classifications.
 | `theory/` | Theory blocks, one renderer per block type |
 | `kit/` | The local-only `/kit` UI catalogue |
 
-Use `web/services/` for Firebase access. The architecture test checks client SDK imports
-and allows only `isConfigured` from `web/services/firebase.js` outside services.
+Data comes from the API through `web/api/` (see [its hooks](../api/useResource.js)); `features/auth/` is the only place that
+imports the Firebase SDK, for Google sign-in. The architecture test checks both, and allows only `isConfigured`
+from `features/auth/firebase.js` elsewhere.
 `ProgressProvider` synchronizes after authentication changes. Its merge and sync
 rules live in `progress/merge.js` and `progress/engine.js`. See the [data model](../../docs/data-model.md).

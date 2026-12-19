@@ -2,9 +2,11 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
+import { errorKind } from '@/api/errors';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLeaderboard } from './useLeaderboard';
@@ -66,7 +68,7 @@ export function LeaderboardButton() {
   const t = useTranslation();
   const { cloud, anonymous } = useAuth();
   const [open, setOpen] = useState(false);
-  const { rows, error, loading, me } = useLeaderboard({ enabled: open });
+  const { rows, error, loading, reload, me } = useLeaderboard({ enabled: open });
 
   if (!cloud) return null;
 
@@ -86,7 +88,7 @@ export function LeaderboardButton() {
         ) : error ? (
           // Do not fold errors into "nobody yet": showing an empty board when the read
           // failed sends people looking in the wrong place.
-          <Notice>⚠️ {t(error)}</Notice>
+          <InlineError what="Could not load the leaderboard." kind={errorKind(error)} onRetry={reload} />
         ) : rows.length === 0 ? (
           <Notice>{t('No learners on the leaderboard yet.')}</Notice>
         ) : (

@@ -16,7 +16,7 @@ Two axes. They are not the same axis, and mixing them is the failure this skill 
 
 Routes, layouts and API handlers live in `web/app/`. Screens and domain state live in
 `web/features/`. Reusable UI, event context, helper functions and TOEIC constants live
-in `web/shared/`. Firebase clients and data access belong in `web/services/`. The private
+in `web/shared/`. Firebase sign-in belongs in `web/features/auth/` and API calls in `web/api/`. The private
 `content/` tree supplies the publishing scripts.
 
 Source of truth for the layout: the **Project structure** section of `README.md`, plus

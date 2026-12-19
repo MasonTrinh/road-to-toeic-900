@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EMPTY } from '../packages/shared/progress/merge.js';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from '../web/features/progress/engine.js';
 import { docsFor, stateFromDocs } from '../packages/shared/progress/shape.js';
-import { pullPages } from '../web/features/progress/pullPages.js';
+import { pullPages } from '../web/api/pullPages.js';
 
 /** Fake cloud: each write gets an increasing `syncedAt`, like server time. */
 function fakeCloud() {
@@ -171,7 +171,7 @@ const T = (n) => `2026-12-0${n}T10:00:00.000Z`;
   console.log('✓ doc tiến độ không chứa buổi: chuyển item giữa các buổi không mất tiến độ');
 }
 
-// 10) Paged pull (web/features/progress/pullPages.js): all pages merged before the engine sees them.
+// 10) Paged pull (web/api/pullPages.js): all pages merged before the engine sees them.
 /** Fake paged server over a doc list; `old` ignores `limit` and sends no `more`, like a server from before paging. */
 function pagedServer(docs, { old = false, failOn = 0 } = {}) {
   const calls = [];

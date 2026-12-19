@@ -12,7 +12,7 @@
 
 Shared controls use `features/language/LanguageProvider` for translated labels.
 Keep learner state, account actions and lesson loading in [features](../features/README.md).
-Use `web/services/` for Firebase access.
+Data comes from `web/api/`; `shared/ui` never calls it (the architecture test checks).
 
 See the [UI kit](../../docs/ui-kit.md) for which component to use.
 Import UI components by file. The TOEIC constants also expose a shared entry point in `constants/toeic/index.js`.

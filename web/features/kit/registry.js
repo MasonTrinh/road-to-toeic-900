@@ -27,11 +27,13 @@ import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { Speak } from '@/shared/ui/molecules/Speak';
 import { StepList } from '@/shared/ui/molecules/StepList';
 import { Drawer } from '@/shared/ui/organisms/Drawer';
 import { Modal } from '@/shared/ui/organisms/Modal';
+import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { ScreenLayout } from '@/shared/ui/templates/ScreenLayout';
 import { SplitPane } from '@/shared/ui/templates/SplitPane';
 
@@ -52,6 +54,20 @@ function SelectDemo() {
     <Select value={value} onChange={(e) => setValue(e.target.value)} aria-label="Delay">
       <option value="2">2 seconds</option><option value="3">3 seconds</option><option value="5">5 seconds</option>
     </Select>
+  );
+}
+
+const ERROR_KINDS = ['404', 'offline', 'server', 'signedout', 'slow', 'crash'];
+
+function ErrorScreenDemo() {
+  const [kind, setKind] = useState('404');
+  return (
+    <div style={{ width: '100%' }}>
+      <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Kind">
+        {ERROR_KINDS.map((id) => <option key={id} value={id}>{id}</option>)}
+      </Select>
+      <ErrorScreen compact kind={kind} onRetry={() => {}} onSignIn={() => {}} details={kind === 'server' || kind === 'crash' ? 'status: 503\nwhere:  GET /app/v1/days\nid:     a41f-9c20' : undefined} />
+    </div>
   );
 }
 
@@ -249,6 +265,14 @@ export const ENTRIES = [
     example('Default', DrawerDemo, '<Drawer open={open} onClose={close} label="Menu">\n  …\n</Drawer>'),
   ], [['open', 'boolean', '', 'Shown or not.'], ['onClose', '() => void', '', 'Escape and backdrop.'], ['label', 'string', '', 'Accessible name.'], CHILDREN]),
 
+  entry('error-screen', 'ErrorScreen', 'Display', 'templates', 'A whole screen that failed: wrong address, load failed, signed out, crash. Next\'s not-found.js and error.js render it; screens use it with errorKind().', [
+    example('Every kind', ErrorScreenDemo,
+      "import { errorDetails, errorKind } from '@/api/errors';\n\nif (error) return <ErrorScreen kind={errorKind(error)} onRetry={reload} details={errorDetails(error, 'GET /app/v1/days')} />;"),
+  ], [['kind', "'404' | 'offline' | 'server' | 'signedout' | 'slow' | 'crash'", "'crash'", 'Which picture, words and buttons. Get it from errorKind(error).'], ['onRetry', 'function', '', 'Adds Try again. For `crash` the default is a page reload.'], ['onSignIn', 'function', '', 'Sign in with Google, for kind `signedout`.'], ['onBack', 'function', '', 'Go back. Default: the browser back.'], ['details', 'string', '', 'Text for support, with a Copy button.'], ['compact', 'boolean', 'false', 'Inside a screen instead of a whole page.'], ['homeHref', 'string', "'/'", 'Where Go to my lessons leads.']]),
+  entry('inline-error', 'InlineError', 'Display', 'molecules', 'One part of a screen failed (a list, a board, a card) while the rest still works. Say what failed, offer Try again.', [
+    example('With retry', () => <InlineError what="Could not load the leaderboard." kind="offline" onRetry={() => {}} />,
+      "<InlineError what=\"Could not load the leaderboard.\" kind={errorKind(error)} onRetry={reload} />"),
+  ], [['what', 'string', '', 'What could not be done. Translated.'], ['kind', "same as ErrorScreen", "'crash'", 'Picks the second line.'], ['onRetry', 'function', '', 'Adds a Try again button.'], CLASSNAME]),
   entry('empty-state', 'Empty state', 'Patterns', null, 'Nothing yet: say what to do next. Every async screen needs skeleton, empty and error with retry.', [
     example('.empty-state (styles/words.css)', () => <div className="empty-state"><h3>No saved words yet</h3><p>Select a word to look it up.</p></div>,
       '<div className="empty-state">\n  <h3>No saved words yet</h3>\n  <p>Select a word to look it up.</p>\n</div>'),
