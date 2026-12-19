@@ -32,7 +32,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'photographs',
     section: 'listening',
     label: 'Photographs',
-    labelVi: 'Mô tả tranh',
     questions: 6,
     numbers: [1, 6],
     groups: null, // each question has its own picture
@@ -52,7 +51,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'question-response',
     section: 'listening',
     label: 'Question–Response',
-    labelVi: 'Hỏi đáp',
     questions: 25,
     numbers: [7, 31],
     groups: null,
@@ -80,7 +78,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'conversations',
     section: 'listening',
     label: 'Conversations',
-    labelVi: 'Hội thoại ngắn',
     questions: 39,
     numbers: [32, 70],
     groups: { count: 13, size: 3 }, // 13 conversations × 3 questions
@@ -113,7 +110,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'talks',
     section: 'listening',
     label: 'Talks',
-    labelVi: 'Bài nói ngắn',
     questions: 30,
     numbers: [71, 100],
     groups: { count: 10, size: 3 }, // 10 talks × 3 questions
@@ -148,7 +144,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'incomplete-sentences',
     section: 'reading',
     label: 'Incomplete Sentences',
-    labelVi: 'Điền từ vào câu',
     questions: 30,
     numbers: [101, 130],
     groups: null, // each question stands alone
@@ -177,7 +172,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'text-completion',
     section: 'reading',
     label: 'Text Completion',
-    labelVi: 'Điền từ vào đoạn văn',
     questions: 16,
     numbers: [131, 146],
     groups: { count: 4, size: 4 }, // 4 texts × 4 blanks
@@ -202,7 +196,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'reading-comprehension',
     section: 'reading',
     label: 'Reading Comprehension',
-    labelVi: 'Đọc hiểu',
     questions: 54,
     numbers: [147, 200],
     groups: null, // question count varies per set, see `structure`
