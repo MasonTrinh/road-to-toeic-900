@@ -9,7 +9,7 @@ Step-by-step deploys and known failures are in the [deploy runbook](how-to/deplo
 | Service | What for | Plan | Where it is managed |
 | --- | --- | --- | --- |
 | Vercel, project for `web/` | Web app | Hobby (free) | Vercel team of the owner, Root Directory `web` |
-| Vercel, project `server` | API server | Hobby (free) | Same team, Root Directory `server` |
+| Vercel, project `server` | API server | Hobby (free) | Same team, Root Directory `server`. Node 26.x in project settings, while `server/package.json` allows `>=22` and local machines run 22: test on the version you deploy |
 | Firebase project `road-to-toiec-900` | Auth (anonymous + Google) and Firestore (`nam5`, US) | free, no billing account on the Google Cloud project | Firebase console |
 | Hugging Face dataset `mhoang0000/toeic900-assets` | Lesson and exam media (audio, images) served to browsers | free | Hugging Face, written by `npm run push-assets` with `HF_TOKEN` |
 | Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance | Free: 500K commands a month, 250 MB (checked 2026-12-19; Upstash may change it). Every plan's limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
@@ -41,7 +41,7 @@ authorized domains. Change them together.
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_SENDER_ID`, `_APP_ID` | web (browser) | `.env.local`, web project | public, built into the bundle |
 | `NEXT_PUBLIC_API_URL` | web (browser) | `.env.local` (`http://localhost:8080`), web project (`https://api.road-to-toiec-900.meanhoang.io.vn`) | public; Vercel type **Config**, not Secret |
 | `GEMINI_API_KEY` | API server | `.env.local`, server project | secret |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | API server (Firestore Admin) | `.env.local`, server project. The web project no longer needs the last two or `GEMINI_API_KEY`: remove them there if they are set | secret (private key keeps line breaks as `\n`) |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | API server (Firestore Admin) | `.env.local`, server project. The web project does not need any of them, nor `GEMINI_API_KEY` or `HF_TOKEN`; the server does not need the `NEXT_PUBLIC_*` variables or `HF_TOKEN`. On 2026-12-19 the web project still held `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `GEMINI_API_KEY` and `HF_TOKEN`, and the server project the `NEXT_PUBLIC_*` set and `HF_TOKEN`: remove the extra ones (a secret that nothing needs is a risk with no benefit) | secret (private key keeps line breaks as `\n`) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | API server (content cache); `push-content` and `push-exam` (clear the cache after publishing) | `.env.local`, server project | secret. Both empty = no shared cache, the API reads Firestore as before. See [Redis content cache](redis-content-cache.md) |
 | `APP_ORIGINS` | API server, CORS for `/app/v1` | server project (optional, has a default) | public |
 | `DEV_ZONE_PASSWORD` | web `/dev` zone (password to open the page) | web project | secret |
@@ -59,7 +59,7 @@ redeploy the web project without the build cache. Locally, `.cache/firebase-admi
 its pull request; not merging is how a change is held back. Vercel also skips a project whose Root Directory did not
 change in the commit ("Skipped - Not affected"): a merge that only touches `web/` builds the web, `docs/` builds nothing.
 To deploy without a code change (for example after changing a `NEXT_PUBLIC_*` variable), use **Redeploy** in the dashboard.
-Firestore rules (`firestore.rules`) and lesson content are published separately; see [publishing](publishing.md).
+Firestore rules (`firestore.rules`), lesson content, media and one-off data commands are published by hand, not by a deploy: see [what deploys what](how-to/deploy.md#what-deploys-what-every-mechanism-there-is) and [publishing](publishing.md).
 
 ## Limits that shape the code
 
