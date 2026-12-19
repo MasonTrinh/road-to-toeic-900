@@ -1,0 +1,351 @@
+/* =============================================================================
+   THEME — CHRISTMAS (December 25)
+   Turned on/off in the Dev zone (/dev), not here.
+
+   Blocks 1-3  override tier-2 tokens (+ a few --ev-* variables for the scene)
+   Block 4     background: moved to <html> so the z-index:-1 scene sits right
+   Block 5     scene: two snow layers, fairy-light garland, two fir trees (one
+               layer, behind the content)
+
+   The three token blocks are written in full like mid-autumn.css, for the same
+   reason: `:root[data-event]` ties in specificity with `:root[data-theme='dark']`.
+   Every variable in block 1 MUST also be in blocks 2 and 3, or the day value leaks
+   into the night.
+
+   Every selector starts with :root[data-event='christmas'] and the scene classes are
+   ev-xm-*, so nothing collides with the other event files.
+
+   --danger / --warning / --success are NOT overridden: the brand is pine green and
+   stays distinguishable from the success green; red lives only in the artwork.
+   ========================================================================== */
+
+/* -------------------------------------------------------------- 1. DAY */
+/* Frosty white-blue background, pine-green brand, gold accent. */
+:root[data-event='christmas'],
+:root[data-event='christmas'][data-theme='light'] {
+  --bg: #f4f8fb;
+  --bg-subtle: #e8f0f5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e8eff3;
+
+  --border: #d3e0e8;
+  --border-strong: #b2c6d2;
+
+  --text: #14261f;
+  --text-muted: #3f5a50;
+  --text-subtle: #566b63;
+  --text-on-brand: #ffffff;
+
+  --brand: #166a45;
+  --brand-hover: #0f5636;
+  --brand-surface: rgba(22, 106, 69, 0.1);
+  --brand-border: rgba(22, 106, 69, 0.32);
+
+  /* Dark gold: 12px text on the accent badge still passes AA. */
+  --accent: #7a5200;
+  --accent-surface: rgba(122, 82, 0, 0.12);
+
+  --shadow-sm: 0 1px 2px rgba(20, 50, 70, 0.07);
+  --shadow-md: 0 2px 6px rgba(20, 50, 70, 0.08), 0 8px 20px rgba(20, 50, 70, 0.06);
+  --shadow-lg: 0 4px 12px rgba(20, 50, 70, 0.1), 0 18px 44px rgba(20, 50, 70, 0.09);
+
+  --ring: 0 0 0 3px rgba(22, 106, 69, 0.75);
+  --photo-bg: #ffffff;
+  color-scheme: light;
+
+  /* --- scene-only variables --- */
+  --ev-snow: #9dbdd3;
+  --ev-snow-op: 0.6;
+  --ev-tree-a: #2b6c4c;
+  --ev-tree-b: #3f8a63;
+  --ev-tree-c: #1c5038;
+  --ev-cap: #ffffff;
+  --ev-wire: #4e6a5d;
+  --ev-scrim: rgba(20, 38, 31, 0.5);
+}
+
+/* ------------------------------------------------- 2. NIGHT, from the OS */
+@media (prefers-color-scheme: dark) {
+  :root[data-event='christmas']:not([data-theme='light']) {
+    --bg: #0a1713;
+    --bg-subtle: #0f1f1a;
+    --surface: #12251f;
+    --surface-raised: #183029;
+    --surface-sunken: #07100d;
+
+    --border: #274238;
+    --border-strong: #3a5a4c;
+
+    --text: #eef6f0;
+    --text-muted: #b3c7bb;
+    --text-subtle: #93aa9e;
+    --text-on-brand: #062416;
+
+    --brand: #6fd3a0;
+    --brand-hover: #9be6bd;
+    --brand-surface: rgba(111, 211, 160, 0.12);
+    --brand-border: rgba(111, 211, 160, 0.32);
+
+    --accent: #f2c94c;
+    --accent-surface: rgba(242, 201, 76, 0.14);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
+
+    --ring: 0 0 0 3px rgba(111, 211, 160, 0.7);
+    --photo-bg: #f4f6fa;
+    color-scheme: dark;
+
+    --ev-snow: #d6e8f4;
+    --ev-snow-op: 0.5;
+    --ev-tree-a: #16533b;
+    --ev-tree-b: #21704f;
+    --ev-tree-c: #0c3424;
+    --ev-cap: #cfe3ee;
+    --ev-wire: #6f8d7f;
+    --ev-scrim: rgba(4, 10, 8, 0.62);
+  }
+}
+
+/* ------------------------------------------------------ 3. NIGHT, forced */
+/* Repeats block 2, like tokens.css and mid-autumn.css. */
+:root[data-event='christmas'][data-theme='dark'] {
+  --bg: #0a1713;
+  --bg-subtle: #0f1f1a;
+  --surface: #12251f;
+  --surface-raised: #183029;
+  --surface-sunken: #07100d;
+  --border: #274238;
+  --border-strong: #3a5a4c;
+  --text: #eef6f0;
+  --text-muted: #b3c7bb;
+  --text-subtle: #93aa9e;
+  --text-on-brand: #062416;
+  --brand: #6fd3a0;
+  --brand-hover: #9be6bd;
+  --brand-surface: rgba(111, 211, 160, 0.12);
+  --brand-border: rgba(111, 211, 160, 0.32);
+  --accent: #f2c94c;
+  --accent-surface: rgba(242, 201, 76, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
+  --ring: 0 0 0 3px rgba(111, 211, 160, 0.7);
+  --photo-bg: #f4f6fa;
+  color-scheme: dark;
+  --ev-snow: #d6e8f4;
+  --ev-snow-op: 0.5;
+  --ev-tree-a: #16533b;
+  --ev-tree-b: #21704f;
+  --ev-tree-c: #0c3424;
+  --ev-cap: #cfe3ee;
+  --ev-wire: #6f8d7f;
+  --ev-scrim: rgba(4, 10, 8, 0.62);
+}
+
+/* ----------------------------------------------------------------- 4. BACKGROUND */
+:root[data-event='christmas'] {
+  background: var(--bg);
+}
+:root[data-event='christmas'] body {
+  background: transparent;
+}
+
+/* The drawer shows the scene through it: blur the backdrop so navigation text does
+   not sit directly on snow or branches. */
+:root[data-event='christmas'] .drawer {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+}
+:root[data-event='christmas'] .drawer-scrim,
+:root[data-event='christmas'] .modal-scrim {
+  background: var(--ev-scrim);
+}
+
+/* ================================================= 5. SCENE === */
+/* NEGATIVE z-index: a positive z-index on .shell-main would trap .modal-scrim inside it. */
+:root[data-event='christmas'] .event-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  animation: ev-xm-fade-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+:root[data-event='christmas'] .event-overlay > div,
+:root[data-event='christmas'] .event-overlay > svg {
+  position: absolute;
+}
+
+/* A faint pine tint at the top, so the frost does not look like an empty page. */
+:root[data-event='christmas'] .ev-xm-sky {
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 9%, transparent), transparent 38%);
+}
+
+/* --- snow: two dot layers falling at different speeds --------------------- */
+/* The layer starts one tile ABOVE the screen and slides down exactly one tile, so
+   the loop has no visible jump. */
+:root[data-event='christmas'] .ev-xm-snow {
+  left: 0;
+  right: 0;
+  top: -240px;
+  bottom: 0;
+  opacity: var(--ev-snow-op);
+}
+:root[data-event='christmas'] .ev-xm-snow.is-a {
+  background-size: 240px 240px;
+  background-image:
+    radial-gradient(circle at 30px 40px, var(--ev-snow) 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 120px 90px, var(--ev-snow) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 190px 20px, var(--ev-snow) 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 80px 170px, var(--ev-snow) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 210px 200px, var(--ev-snow) 0 2px, transparent 2.6px);
+  animation: ev-xm-fall-a 22s linear infinite;
+}
+:root[data-event='christmas'] .ev-xm-snow.is-b {
+  background-size: 160px 160px;
+  opacity: calc(var(--ev-snow-op) * 0.7);
+  background-image:
+    radial-gradient(circle at 20px 30px, var(--ev-snow) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 100px 70px, var(--ev-snow) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 60px 130px, var(--ev-snow) 0 1.6px, transparent 2.2px);
+  animation: ev-xm-fall-b 13s linear infinite;
+}
+
+/* --- fairy-light garland, just under the header ---------------------------- */
+/* Lives in the -1 layer (not over the page), so it can never cover a control. */
+:root[data-event='christmas'] .ev-xm-garland {
+  left: 0;
+  right: 0;
+  top: 64px; /* height of .workspace-bar (workspace.css); 60px under 700px, below */
+  height: 18px;
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  :root[data-event='christmas'] .ev-xm-garland { top: 60px; }
+}
+:root[data-event='christmas'] .ev-xm-garland svg {
+  display: block;
+  max-width: none;
+  width: 4000px;
+  transform: scale(0.7);
+  transform-origin: 0 0;
+}
+:root[data-event='christmas'] .ev-xm-wire {
+  stroke: var(--ev-wire);
+  stroke-width: 1.2;
+  fill: none;
+  opacity: 0.8;
+}
+:root[data-event='christmas'] .ev-xm-bulb {
+  animation: ev-xm-twinkle 3.2s ease-in-out infinite;
+}
+:root[data-event='christmas'] .ev-xm-bulb line {
+  stroke: var(--ev-wire);
+}
+:root[data-event='christmas'] .ev-xm-bulb ellipse {
+  stroke: rgba(0, 0, 0, 0.25);
+  stroke-width: 0.6;
+}
+
+/* Veil: fades snow and garland into --bg towards the bottom, where the text is.
+   The trees are drawn AFTER it, so they keep their colour. */
+:root[data-event='christmas'] .ev-veil {
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 55%,
+    color-mix(in srgb, var(--bg) 55%, transparent) 100%
+  );
+}
+
+/* --- fir trees in the bottom corners --------------------------------------- */
+:root[data-event='christmas'] .ev-xm-tree {
+  bottom: -4px;
+  width: auto;
+  filter: drop-shadow(0 2px 3px rgba(20, 50, 40, 0.16));
+}
+:root[data-event='christmas'] .ev-xm-tree.is-left {
+  left: 4px;
+  height: 190px;
+}
+:root[data-event='christmas'] .ev-xm-tree.is-right {
+  right: 2px;
+  height: 140px;
+  opacity: 0.8;
+}
+:root[data-event='christmas'] .ev-xm-under {
+  fill: var(--ev-tree-c);
+  opacity: 0.55;
+}
+:root[data-event='christmas'] .ev-xm-snowcap {
+  fill: var(--ev-cap);
+  opacity: 0.95;
+}
+:root[data-event='christmas'] .ev-xm-trunk {
+  fill: #5b3f2c;
+}
+:root[data-event='christmas'] .ev-xm-star {
+  fill: #e8b931;
+  stroke: #b98a12;
+  stroke-width: 0.5;
+}
+:root[data-event='christmas'] .ev-xm-bauble-r {
+  fill: #c8414f;
+}
+:root[data-event='christmas'] .ev-xm-bauble-g {
+  fill: #e0b23a;
+}
+
+@keyframes ev-xm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ev-xm-fall-a {
+  to {
+    transform: translateY(240px);
+  }
+}
+@keyframes ev-xm-fall-b {
+  to {
+    transform: translateY(160px);
+  }
+}
+@keyframes ev-xm-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Reduced motion: base.css only shortens animations to 0.01ms; turn them off so snow
+   and bulbs stay still instead of jumping to the last frame. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-event='christmas'] .event-overlay,
+  :root[data-event='christmas'] .event-overlay > div,
+  :root[data-event='christmas'] .ev-xm-bulb {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------- 6. SMALL SCREENS */
+@media (max-width: 640px) {
+  /* Smaller trees hug the corners, clear of the title and buttons. */
+  :root[data-event='christmas'] .ev-xm-tree.is-left {
+    height: 120px;
+  }
+  :root[data-event='christmas'] .ev-xm-tree.is-right {
+    height: 96px;
+  }
+}

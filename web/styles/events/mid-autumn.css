@@ -170,7 +170,7 @@
    would make it a stacking context and trap its non-portal layers below the drawer (40).
    z-index:-1 on the overlay needs no such context: modals, sticky headers and 3D flip
    cards stay intact. */
-.event-overlay {
+:root[data-event='mid-autumn'] .event-overlay {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -180,12 +180,12 @@
 }
 
 /* Every piece is absolutely positioned and animates only transform/opacity. */
-.event-overlay > div {
+:root[data-event='mid-autumn'] .event-overlay > div {
   position: absolute;
 }
 
 /* --- moon: top right, clear of text --------------------------------------- */
-.ev-moon {
+:root[data-event='mid-autumn'] .ev-moon {
   top: 3vh;
   right: 4vw;
   width: 280px;
@@ -194,27 +194,27 @@
 }
 
 /* --- clouds: drifting near the edges -------------------------------------- */
-.ev-cloud {
+:root[data-event='mid-autumn'] .ev-cloud {
   width: var(--w);
   height: var(--w);
   opacity: var(--ev-cloud-op);
   animation: ev-drift var(--dur) ease-in-out var(--delay) infinite alternate;
 }
-.ev-cloud-1 {
+:root[data-event='mid-autumn'] .ev-cloud-1 {
   --w: 300px;
   --dur: 78s;
   --delay: -20s;
   left: -3vw;
   top: 12vh;
 }
-.ev-cloud-2 {
+:root[data-event='mid-autumn'] .ev-cloud-2 {
   --w: 220px;
   --dur: 96s;
   --delay: -44s;
   right: 1vw;
   top: 33vh;
 }
-.ev-cloud-3 {
+:root[data-event='mid-autumn'] .ev-cloud-3 {
   --w: 170px;
   --dur: 64s;
   --delay: -9s;
@@ -226,7 +226,7 @@
 /* Position / size / timing come in as inline CSS custom properties from
    MidAutumnScene, so the 22 lanterns share this one rule instead of 22 nearly
    identical CSS blocks. */
-.ev-lamp {
+:root[data-event='mid-autumn'] .ev-lamp {
   left: var(--x);
   bottom: -20lvh;
   width: var(--w);
@@ -237,12 +237,12 @@
 
 /* Lanterns that do not run Lottie sway with CSS instead, folded into the rising
    keyframes because an element has only one `transform` property. */
-.ev-lamp.is-held {
+:root[data-event='mid-autumn'] .ev-lamp.is-held {
   animation-name: ev-rise-sway;
 }
 
 /* --- bunnies sitting in the scene, at both edges ------------------------ */
-.ev-bunny {
+:root[data-event='mid-autumn'] .ev-bunny {
   left: 3vw;
   top: 30vh;
   width: 118px;
@@ -250,7 +250,7 @@
   opacity: 0.9;
   animation: ev-hop 4.6s ease-in-out infinite alternate;
 }
-.ev-bunny-wave {
+:root[data-event='mid-autumn'] .ev-bunny-wave {
   right: 2vw;
   top: 46vh;
   width: 96px;
@@ -266,7 +266,7 @@
    would make it unreadable.
    `pointer-events: none` so it swallows no clicks: without it the whole screen
    becomes a dead zone. */
-.ev-front {
+:root[data-event='mid-autumn'] .ev-front {
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -276,7 +276,7 @@
 
 /* Scooter rabbit: crosses the bottom of the screen, left to right. The file already
    has the kicking motion, so this only pushes it sideways, no extra bounce. */
-.ev-scooter {
+:root[data-event='mid-autumn'] .ev-scooter {
   position: absolute;
   left: 0;
   bottom: 3vh;
@@ -288,7 +288,7 @@
 /* The lower half fades into flat --bg, where the lesson list, vocabulary table and
    dictation box are. Use a transparent rgba of the SAME color as --bg, not
    `transparent`, which can interpolate through black and leave a grey band. */
-.ev-veil {
+:root[data-event='mid-autumn'] .ev-veil {
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -372,69 +372,69 @@
    Reduced motion means less movement, not removing content: stop them here (the
    !important beats the .ev-* animation rules) and place them by hand. */
 @media (prefers-reduced-motion: reduce) {
-  .event-overlay > div,
-  .ev-front > div {
+  :root[data-event='mid-autumn'] .event-overlay > div,
+  :root[data-event='mid-autumn'] .ev-front > div {
     animation: none !important;
   }
   /* Park the scooter rabbit about a third of the way across, not at 120vw, which is
      off screen. */
-  .ev-scooter {
+  :root[data-event='mid-autumn'] .ev-scooter {
     transform: translate3d(32vw, 0, 0);
   }
   /* Spread the lanterns over five heights instead of one horizontal row. */
-  .ev-lamp:nth-child(5n + 1) {
+  :root[data-event='mid-autumn'] .ev-lamp:nth-child(5n + 1) {
     transform: translate3d(0, -30lvh, 0) rotate(-3deg);
   }
-  .ev-lamp:nth-child(5n + 2) {
+  :root[data-event='mid-autumn'] .ev-lamp:nth-child(5n + 2) {
     transform: translate3d(0, -52lvh, 0) rotate(2deg);
   }
-  .ev-lamp:nth-child(5n + 3) {
+  :root[data-event='mid-autumn'] .ev-lamp:nth-child(5n + 3) {
     transform: translate3d(0, -74lvh, 0) rotate(-2deg);
   }
-  .ev-lamp:nth-child(5n + 4) {
+  :root[data-event='mid-autumn'] .ev-lamp:nth-child(5n + 4) {
     transform: translate3d(0, -41lvh, 0) rotate(4deg);
   }
-  .ev-lamp:nth-child(5n) {
+  :root[data-event='mid-autumn'] .ev-lamp:nth-child(5n) {
     transform: translate3d(0, -63lvh, 0) rotate(-4deg);
   }
 }
 
 /* --------------------------------------------------- 6. SMALL / PORTRAIT ===== */
 @media (max-width: 900px) {
-  .ev-moon {
+  :root[data-event='mid-autumn'] .ev-moon {
     width: 210px;
     height: 210px;
   }
-  .ev-cloud-1 {
+  :root[data-event='mid-autumn'] .ev-cloud-1 {
     --w: 210px;
   }
-  .ev-cloud-2 {
+  :root[data-event='mid-autumn'] .ev-cloud-2 {
     --w: 160px;
   }
-  .ev-cloud-3 {
+  :root[data-event='mid-autumn'] .ev-cloud-3 {
     --w: 120px;
   }
 }
 
 @media (max-width: 640px) {
-  .ev-moon {
+  :root[data-event='mid-autumn'] .ev-moon {
     width: 150px;
     height: 150px;
     right: 0;
   }
   /* Drop the third cloud to reduce clutter. */
-  .ev-cloud-3 {
+  :root[data-event='mid-autumn'] .ev-cloud-3 {
     display: none;
   }
   /* Narrow screens: fewer lanterns to reduce clutter, and shrink the rest. */
-  .ev-lamp:nth-child(odd) {
+  :root[data-event='mid-autumn'] .ev-lamp:nth-child(odd) {
     display: none;
   }
-  .ev-lamp {
+  :root[data-event='mid-autumn'] .ev-lamp {
     width: calc(var(--w) * 0.62);
     height: calc(var(--w) * 0.62);
   }
-  .ev-veil {
+  :root[data-event='mid-autumn'] .ev-veil {
     background: linear-gradient(
       to bottom,
       var(--ev-veil-0) 0%,

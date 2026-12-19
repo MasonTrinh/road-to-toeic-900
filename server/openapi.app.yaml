@@ -138,7 +138,7 @@ paths:
   /app/v1/customers/me/score:
     post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
   /app/v1/theme:
-    get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
+    get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, christmas, tet, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
     put:
       summary: Change the event for everyone (the Dev zone calls it; NOT protected yet, see decision 0009)
       operationId: changeTheme
@@ -147,7 +147,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [event], additionalProperties: false, properties: {event: {type: string, nullable: true, enum: [null, women-day, ha-giang, mid-autumn], description: "null = no event"}}}
+            schema: {type: object, required: [event], additionalProperties: false, properties: {event: {type: string, nullable: true, enum: [null, christmas, tet, women-day, ha-giang, mid-autumn], description: "null = no event"}}}
       responses: {"200": {description: "event: the value now active"}, "400": {$ref: "#/components/responses/Error"}}
   /healthz:
     get:

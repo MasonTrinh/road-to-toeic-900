@@ -30,6 +30,6 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |
-| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene` | `web/shared/ui` |
+| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |
 
 `npm run test:ui-kit` blocks: a new component missing from the kit or this file, a plain `<select>`, color codes in JS, hand-made buttons.

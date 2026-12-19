@@ -8,20 +8,25 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 // page just renders it, and events without a greeting get `null`. To add a greeting
 // later, edit only events.js (next to this file).
 //
-// It lives in this feature, not in shared/ui, because it reads the running event (state).
+// The event mascot is a plain <img> beside the text. It lives in this feature, not in shared/ui, because it
+// reads the running event (state).
 
-import { greetingOf } from '@/features/event/events';
+import { greetingOf, mascotOf } from '@/features/event/events';
 import { useActiveEvent } from '@/features/event/EventProvider';
 
 export function EventGreeting() {
   const t = useTranslation();
-  const greeting = greetingOf(useActiveEvent());
+  const event = useActiveEvent();
+  const greeting = greetingOf(event);
   if (!greeting) return null;
 
   return (
     <div className="event-greeting">
-      <b>{t(greeting.title)}</b>
-      <span>{t(greeting.body)}</span>
+      <img className="event-greeting-mascot" src={mascotOf(event).avatar} width="64" height="64" alt="" />
+      <div className="event-greeting-text">
+        <b>{t(greeting.title)}</b>
+        <span>{t(greeting.body)}</span>
+      </div>
     </div>
   );
 }

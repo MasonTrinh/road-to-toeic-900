@@ -103,14 +103,27 @@
    not a note attached to some paragraph. */
 .event-greeting {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-4);
   border: 1px solid var(--brand-border);
-  background: var(--brand-surface);
+  /* Opaque: the scene's snow/petals sit behind the page and must not show through the text. */
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
   border-radius: var(--radius-md);
   padding: var(--space-4);
   margin-bottom: var(--space-5);
-  text-align: center;
+}
+.event-greeting-mascot {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.event-greeting-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
 }
 .event-greeting b {
   color: var(--brand);
