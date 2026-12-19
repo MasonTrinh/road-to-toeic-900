@@ -97,7 +97,7 @@
   border-left-color: var(--warning);
   background: var(--warning-surface);
 }
-/* Event greeting banner. Reads tokens only, so the running event's palette handles
+/* Event greeting banner. Reads tokens only, so the Appearance palette handles
    the colors: no hex here, and a new event needs no new CSS.
    A full border, not a left one like .callout: it is a standalone greeting,
    not a note attached to some paragraph. */
