@@ -15,12 +15,13 @@
    Every selector starts with :root[data-event='christmas'] and the scene classes are
    ev-xm-*, so nothing collides with the other event files.
 
-   --danger / --warning / --success are NOT overridden: the brand is pine green and
-   stays distinguishable from the success green; red lives only in the artwork.
+   The primary colours (--brand*, --accent*, --ring, --text-on-brand) are NOT set
+   here: they come from the palette chosen in Appearance. An event changes only the
+   background, the surfaces and the scene.
    ========================================================================== */
 
 /* -------------------------------------------------------------- 1. DAY */
-/* Frosty white-blue background, pine-green brand, gold accent. */
+/* Frosty white-blue background. */
 :root[data-event='christmas'],
 :root[data-event='christmas'][data-theme='light'] {
   --bg: #f4f8fb;
@@ -35,26 +36,16 @@
   --text: #14261f;
   --text-muted: #3f5a50;
   --text-subtle: #566b63;
-  --text-on-brand: #ffffff;
-
-  --brand: #166a45;
-  --brand-hover: #0f5636;
-  --brand-surface: rgba(22, 106, 69, 0.1);
-  --brand-border: rgba(22, 106, 69, 0.32);
-
-  /* Dark gold: 12px text on the accent badge still passes AA. */
-  --accent: #7a5200;
-  --accent-surface: rgba(122, 82, 0, 0.12);
 
   --shadow-sm: 0 1px 2px rgba(20, 50, 70, 0.07);
   --shadow-md: 0 2px 6px rgba(20, 50, 70, 0.08), 0 8px 20px rgba(20, 50, 70, 0.06);
   --shadow-lg: 0 4px 12px rgba(20, 50, 70, 0.1), 0 18px 44px rgba(20, 50, 70, 0.09);
 
-  --ring: 0 0 0 3px rgba(22, 106, 69, 0.75);
   --photo-bg: #ffffff;
   color-scheme: light;
 
   /* --- scene-only variables --- */
+  --ev-pine: #166a45;
   --ev-snow: #9dbdd3;
   --ev-snow-op: 0.6;
   --ev-tree-a: #2b6c4c;
@@ -80,24 +71,15 @@
     --text: #eef6f0;
     --text-muted: #b3c7bb;
     --text-subtle: #93aa9e;
-    --text-on-brand: #062416;
-
-    --brand: #6fd3a0;
-    --brand-hover: #9be6bd;
-    --brand-surface: rgba(111, 211, 160, 0.12);
-    --brand-border: rgba(111, 211, 160, 0.32);
-
-    --accent: #f2c94c;
-    --accent-surface: rgba(242, 201, 76, 0.14);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
 
-    --ring: 0 0 0 3px rgba(111, 211, 160, 0.7);
     --photo-bg: #f4f6fa;
     color-scheme: dark;
 
+    --ev-pine: #6fd3a0;
     --ev-snow: #d6e8f4;
     --ev-snow-op: 0.5;
     --ev-tree-a: #16533b;
@@ -122,19 +104,12 @@
   --text: #eef6f0;
   --text-muted: #b3c7bb;
   --text-subtle: #93aa9e;
-  --text-on-brand: #062416;
-  --brand: #6fd3a0;
-  --brand-hover: #9be6bd;
-  --brand-surface: rgba(111, 211, 160, 0.12);
-  --brand-border: rgba(111, 211, 160, 0.32);
-  --accent: #f2c94c;
-  --accent-surface: rgba(242, 201, 76, 0.14);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
-  --ring: 0 0 0 3px rgba(111, 211, 160, 0.7);
   --photo-bg: #f4f6fa;
   color-scheme: dark;
+  --ev-pine: #6fd3a0;
   --ev-snow: #d6e8f4;
   --ev-snow-op: 0.5;
   --ev-tree-a: #16533b;
@@ -182,7 +157,7 @@
 /* A faint pine tint at the top, so the frost does not look like an empty page. */
 :root[data-event='christmas'] .ev-xm-sky {
   inset: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 9%, transparent), transparent 38%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ev-pine) 9%, transparent), transparent 38%);
 }
 
 /* --- snow: two dot layers falling at different speeds --------------------- */

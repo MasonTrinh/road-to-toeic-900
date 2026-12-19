@@ -14,11 +14,14 @@
 
    Every selector starts with :root[data-event='ha-giang'] because .event-overlay
    and .ev-veil share names with the other two event files.
+
+   The primary colours (--brand*, --accent*, --ring, --text-on-brand) are NOT set
+   here: they come from the palette chosen in Appearance. An event changes only the
+   background, the surfaces and the scene.
    ========================================================================== */
 
 /* -------------------------------------------------------------- 1. DAY */
-/* "Early mist on the karst" — very pale jade background, deep jade-stone brand,
-   buckwheat-flower pink accent. */
+/* "Early mist on the karst" — very pale jade background. */
 :root[data-event='ha-giang'],
 :root[data-event='ha-giang'][data-theme='light'] {
   --bg: #f3f7f4;
@@ -35,22 +38,11 @@
   /* Darker than the base scale: secondary labels sit on --bg, and the bottom of the
      screen is pale mountains, not a flat background. */
   --text-subtle: #4a615a;
-  --text-on-brand: #ffffff;
-
-  --brand: #0d6b64;
-  --brand-hover: #0a8077;
-  --brand-surface: rgba(13, 107, 100, 0.1);
-  --brand-border: rgba(13, 107, 100, 0.32);
-
-  /* Buckwheat pink, dark enough for 12px text on the accent badge to pass AA. */
-  --accent: #96305f;
-  --accent-surface: rgba(150, 48, 95, 0.12);
 
   --shadow-sm: 0 1px 2px rgba(19, 45, 38, 0.07);
   --shadow-md: 0 2px 6px rgba(19, 45, 38, 0.08), 0 8px 20px rgba(19, 45, 38, 0.06);
   --shadow-lg: 0 4px 12px rgba(19, 45, 38, 0.1), 0 18px 44px rgba(19, 45, 38, 0.09);
 
-  --ring: 0 0 0 3px rgba(13, 107, 100, 0.36);
   --photo-bg: #ffffff;
   color-scheme: light;
 
@@ -86,21 +78,11 @@
     --text: #e7f1ed;
     --text-muted: #a6bfb7;
     --text-subtle: #8aa39b;
-    --text-on-brand: #03201c;
-
-    --brand: #5ccfbf;
-    --brand-hover: #83ddd1;
-    --brand-surface: rgba(92, 207, 191, 0.14);
-    --brand-border: rgba(92, 207, 191, 0.34);
-
-    --accent: #ef8fbe;
-    --accent-surface: rgba(239, 143, 190, 0.15);
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
 
-    --ring: 0 0 0 3px rgba(92, 207, 191, 0.4);
     --photo-bg: #eef4f1;
     color-scheme: dark;
 
@@ -131,17 +113,9 @@
   --text: #e7f1ed;
   --text-muted: #a6bfb7;
   --text-subtle: #8aa39b;
-  --text-on-brand: #03201c;
-  --brand: #5ccfbf;
-  --brand-hover: #83ddd1;
-  --brand-surface: rgba(92, 207, 191, 0.14);
-  --brand-border: rgba(92, 207, 191, 0.34);
-  --accent: #ef8fbe;
-  --accent-surface: rgba(239, 143, 190, 0.15);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
-  --ring: 0 0 0 3px rgba(92, 207, 191, 0.4);
   --photo-bg: #eef4f1;
   color-scheme: dark;
   --ev-hg-far: #10201c;

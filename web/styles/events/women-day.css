@@ -17,6 +17,10 @@
    loads them all; without the prefix the later file overrides the earlier and breaks
    the other event once it is switched on. This event's own pieces use the .ev-wd-
    prefix and are safe anyway, but all are prefixed for consistency.
+
+   The primary colours (--brand*, --accent*, --ring, --text-on-brand) are NOT set
+   here: they come from the palette chosen in Appearance. An event changes only the
+   background, the surfaces and the scene.
    ========================================================================== */
 
 /* -------------------------------------------------------------------- 1. DAY */
@@ -38,26 +42,6 @@
      secondary labels sit directly on --bg in the upper half of the screen, where the
      petals fall. */
   --text-subtle: #7d5c55;
-  --text-on-brand: #ffffff;
-
-  --brand: #b91c3c;
-  --brand-hover: #d32a4d;
-  --brand-surface: rgba(185, 28, 60, 0.1);
-  --brand-border: rgba(185, 28, 60, 0.32);
-
-  /* One step darker than #7a6a3f. The strictest case is the 12px text of the
-     `badge-accent` badge on the Theory screen: its background is this colour at 14%,
-     so contrast is well below that on a white card: measured 4.33:1, under AA 4.5.
-     This step gives 5.04:1 and is still olive gold. */
-  --accent: #6e5f36;
-  --accent-surface: rgba(110, 95, 54, 0.14);
-
-  /* --danger MUST move. The default red is too close to this event's --brand
-     (#b91c3c): the primary and delete buttons would look alike. Red-orange keeps
-     them apart. No other event overrides status colours; this one has to because its
-     brand colour collides with the danger colour. */
-  --danger: #c2410c;
-  --danger-surface: rgba(194, 65, 12, 0.1);
 
   /* Amber and green darkened and warmed to suit the cream palette: 4.79:1 and
      5.56:1 on their badge tint (AA needs 4.5).
@@ -75,7 +59,6 @@
   --shadow-md: 0 2px 6px rgba(74, 32, 28, 0.08), 0 8px 20px rgba(74, 32, 28, 0.06);
   --shadow-lg: 0 4px 12px rgba(74, 32, 28, 0.1), 0 18px 44px rgba(74, 32, 28, 0.09);
 
-  --ring: 0 0 0 3px rgba(185, 28, 60, 0.38);
   --photo-bg: #ffffff;
   color-scheme: light;
 
@@ -103,21 +86,7 @@
     --text: #f7ebe8;
     --text-muted: #c4a8a4;
     --text-subtle: #9c8481;
-    --text-on-brand: #2d0710;
 
-    --brand: #ff8a9e;
-    --brand-hover: #ffa8b7;
-    --brand-surface: rgba(255, 138, 158, 0.14);
-    --brand-border: rgba(255, 138, 158, 0.34);
-
-    /* Much lighter olive: #7a6a3f on #1a1214 is only about 3.5:1, under AA 4.5. */
-    --accent: #cdbb7a;
-    --accent-surface: rgba(205, 187, 122, 0.16);
-
-    /* Even closer than by day: the default --danger #ff7a7a and --brand #ff8a9e are
-       nearly the same colour. Orange separates them clearly. */
-    --danger: #fb923c;
-    --danger-surface: rgba(251, 146, 60, 0.13);
     --warning: var(--amber-400);
     --warning-surface: rgba(255, 184, 67, 0.13);
     --success: var(--green-400);
@@ -127,7 +96,6 @@
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
 
-    --ring: 0 0 0 3px rgba(255, 138, 158, 0.4);
     --photo-bg: #f8f1ec;
     color-scheme: dark;
 
@@ -151,15 +119,6 @@
   --text: #f7ebe8;
   --text-muted: #c4a8a4;
   --text-subtle: #9c8481;
-  --text-on-brand: #2d0710;
-  --brand: #ff8a9e;
-  --brand-hover: #ffa8b7;
-  --brand-surface: rgba(255, 138, 158, 0.14);
-  --brand-border: rgba(255, 138, 158, 0.34);
-  --accent: #cdbb7a;
-  --accent-surface: rgba(205, 187, 122, 0.16);
-  --danger: #fb923c;
-  --danger-surface: rgba(251, 146, 60, 0.13);
   --warning: var(--amber-400);
   --warning-surface: rgba(255, 184, 67, 0.13);
   --success: var(--green-400);
@@ -167,7 +126,6 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
-  --ring: 0 0 0 3px rgba(255, 138, 158, 0.4);
   --photo-bg: #f8f1ec;
   color-scheme: dark;
   --ev-piece-op: 0.42;
