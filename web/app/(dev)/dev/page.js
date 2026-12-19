@@ -1,6 +1,6 @@
 import { DevLogin } from '@/features/dev/DevLogin';
 import { DevPanel } from '@/features/dev/DevPanel';
-import { devPassword, isDevAuthorized } from '@/features/dev/session';
+import { devPassword, isDevAuthorized } from '@/server/dev/session';
 import { getActiveEvent } from '@/server/theme';
 
 // Depends on the session cookie, so it is rendered on every request.

@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { useAutoNext, useAutoReplay } from '@/features/settings/listening';
+import { useAutoNext, useAutoReplay } from '@/features/settings/listeningSettings';
 import { Button } from '@/shared/ui/atoms/Button';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { StepList } from '@/shared/ui/molecules/StepList';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { ScreenLayout } from '@/shared/ui/templates/ScreenLayout';
-import { transcriptText } from '@/features/listening/transcript';
+import { transcriptText } from '@/features/questions/transcript';
 import { questionGroups, questionRange } from './groups';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';

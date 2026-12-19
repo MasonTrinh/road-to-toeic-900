@@ -10,13 +10,13 @@ import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
-import { LessonNumberArt } from './LessonNumberArt';
+import { LessonNumberArt } from './components/LessonNumberArt';
 import { StudyArt } from '@/shared/ui/molecules/StudyArt';
 import { RoadArt } from '@/shared/ui/molecules/RoadArt';
-import { DayRow } from './DayRow';
+import { DayRow } from './components/DayRow';
 import { useCustomer } from '@/features/customer/CustomerProvider';
-import { useDayIndex } from './useDayIndex';
-import { lessonPhases } from './phases';
+import { useDayIndex } from './state/useDayIndex';
+import { lessonPhases } from './rules/phases';
 
 /**
  * One number at the top of the page. While loading, show a placeholder, NOT 0:

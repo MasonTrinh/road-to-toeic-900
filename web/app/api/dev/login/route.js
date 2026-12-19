@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { DEV_COOKIE, SESSION_SECONDS, issueToken, passwordMatches } from '@/features/dev/token';
-import { devPassword } from '@/features/dev/session';
+import { DEV_COOKIE, SESSION_SECONDS, issueToken, passwordMatches } from '@/server/dev/token';
+import { devPassword } from '@/server/dev/session';
 
 export const runtime = 'nodejs';
 

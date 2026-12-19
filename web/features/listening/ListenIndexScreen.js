@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { countQuestions } from '@/features/lesson/stats';
+import { countQuestions } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Callout } from '@/shared/ui/atoms/Callout';
@@ -9,7 +9,7 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { countCorrect, isGradable } from './rules';
+import { countCorrect, isGradable } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 /** Tells the learner which sets have no answers: they are dictation only. */

@@ -103,7 +103,7 @@ should move to**. A finding that cannot name a destination is not a finding.
 BLOCKING   shared/ui/molecules/WordCard.js:8 — imports useProgress.
            Move to features/vocabulary/WordCard.js. web/shared/ui may not read domain state.
 
-WORTH FIXING  web/features/lesson/api.js:41 — also formats the day title for display.
+WORTH FIXING  web/features/lesson/state/loadLesson.js:41 — also formats the day title for display.
            Formatting belongs to the screen or to stats.js; api.js should only fetch.
 
 NIT        shared/ui/atoms/Chip.js:1 — 'use client' with no hook or browser API. Drop it.

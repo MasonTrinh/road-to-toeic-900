@@ -4,11 +4,11 @@
 
 import { useMemo } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { LessonSkeleton } from '@/features/lesson/LessonSkeleton';
+import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { CardsScreen } from './CardsScreen';
-import { ownWords } from './savedWords';
+import { ownWords } from './rules/savedWords';
 
 export function SavedCardsScreen() {
   const t = useTranslation();

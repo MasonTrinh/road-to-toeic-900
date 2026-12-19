@@ -2,7 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
-import { lessonActivities } from '@/features/lesson/activities';
+import { lessonActivities } from '@/features/lesson/rules/activities';
 
 /**
  * One lesson in the drawer: clicking its name expands its activities.

@@ -9,7 +9,7 @@ import { useMemo, useRef } from 'react';
 import { usePagedResource } from '@/api/hooks/usePagedResource';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { getVocabularyByIds, getVocabularyPage } from '@/api/resources/vocabulary';
-import { ALL, MINE, STARRED, ownWords } from './savedWords';
+import { ALL, MINE, STARRED, ownWords } from './rules/savedWords';
 
 /**
  * `{ ready, error, words, hasMore, loadMore, loadingMore, loadMoreError, reload, progress, setStar, setVocab, saveWord }`.

@@ -5,7 +5,7 @@ import {
   PART_NUMBERS, TOEIC_PARTS, TOEIC_SECTIONS, TOTAL_QUESTIONS,
   getPart, partOfQuestionNumber, partsOfSection,
 } from '../web/shared/constants/toeic/index.js';
-import { PARTS } from '../web/features/exam/rules.js';
+import { PARTS } from '../web/features/exam/rules/parts.js';
 
 // 1. Real test structure: 200 = 100 listening + 100 reading, counts and number ranges agree.
 assert.deepEqual(PART_NUMBERS, [1, 2, 3, 4, 5, 6, 7]);

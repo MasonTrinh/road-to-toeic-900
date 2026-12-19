@@ -2,7 +2,7 @@
 //   node scripts/test-vocabulary-numbers.mjs
 import assert from 'node:assert/strict';
 import { numberByPosition } from '../packages/shared/vocabularyNumbers.js';
-import { assemble } from '../web/features/lesson/schema.js';
+import { assemble } from '../web/features/lesson/rules/schema.js';
 
 const word = (id) => ({ id, word: id, meaningVi: id });
 const words = [word('a'), word('b'), word('c'), word('d')];

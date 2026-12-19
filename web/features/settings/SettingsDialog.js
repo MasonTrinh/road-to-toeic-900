@@ -12,7 +12,7 @@ import { useLanguage } from '@/features/language/LanguageProvider';
 import { LANGUAGES } from '@/features/language/translate';
 import { PALETTES, applyPalette, currentPalette } from '@/features/appearance/palettes';
 import { useCustomer } from '@/features/customer/CustomerProvider';
-import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from './listening';
+import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from './listeningSettings';
 
 const FLAGS = { en: '🇬🇧', vi: '🇻🇳', zh: '🇨🇳', ko: '🇰🇷' };
 const TABS = [

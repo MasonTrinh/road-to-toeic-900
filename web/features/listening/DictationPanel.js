@@ -4,7 +4,7 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { DictationField } from './DictationField';
 import { canGrade, spokenText } from './dictation';
-import { CHOICES } from './rules';
+import { CHOICES } from './listeningRules';
 
 /**
  * Dictation: listen and type EXACTLY WHAT YOU HEAR, into a single box.

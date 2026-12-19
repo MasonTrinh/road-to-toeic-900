@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { questionGroups, groupFigures, questionRange } from '../web/features/questions/groups.js';
-import { formQuestions, tapeOf } from '../web/features/exam/buildExam.js';
+import { formQuestions, tapeOf } from '../web/features/exam/rules/buildExam.js';
 import { passageDocuments } from '../web/features/exercises/documents.js';
 
 const questions = ['a', 'a', 'b', 'b', 'b', 'a', null, null].map((audio, i) =>

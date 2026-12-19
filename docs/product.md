@@ -67,7 +67,7 @@ What is decided (December 2026):
 | Term | Meaning |
 | --- | --- |
 | Day / lesson | One class session; `days/{slug}` in Firestore |
-| Phase | A step inside a day (theory, vocabulary, listening…), see `web/features/lesson/phases.js` |
+| Phase | A step inside a day (theory, vocabulary, listening…), see `web/features/lesson/rules/phases.js` |
 | Paper / form | One full test in the exam room; `exam/{form}` |
 | Part 1-7 | The seven TOEIC sections; 1-4 Listening, 5-7 Reading |
 | Personal key | `rt_…` key the extension sends instead of a Google sign-in |

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { FieldValue } from 'firebase-admin/firestore';
 import { run as addListeningChoices } from './commands/add-listening-choices/index.mjs';
 import { cleanFirestore } from './commands/remove-content-unused-fields/cleanup-firestore.mjs';
-import { hasPhoto, isGradable } from '../web/features/listening/rules.js';
+import { hasPhoto, isGradable } from '../web/features/listening/listeningRules.js';
 import { PROVENANCE_KEYS, defaultChoices } from './commands/remove-content-unused-fields/strip.mjs';
 
 const BACKUPS = 'content/.backup';

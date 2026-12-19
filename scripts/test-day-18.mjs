@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { assemble } from '../web/features/lesson/schema.js';
-import { isGradable } from '../web/features/listening/rules.js';
+import { assemble } from '../web/features/lesson/rules/schema.js';
+import { isGradable } from '../web/features/listening/listeningRules.js';
 import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 

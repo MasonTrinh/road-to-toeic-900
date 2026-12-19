@@ -6,11 +6,11 @@ import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { CopyUnknown } from './CopyUnknown';
-import { FILTERS, countStarred, filterVocabulary, isKnown, notKnownYet } from './filters';
+import { CopyUnknown } from './components/CopyUnknown';
+import { FILTERS, countStarred, filterVocabulary, isKnown, notKnownYet } from './rules/filters';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
-import { VocabRow } from './VocabRow';
+import { VocabRow } from './components/VocabRow';
 
 export function VocabTableScreen({ day }) {
   const t = useTranslation();

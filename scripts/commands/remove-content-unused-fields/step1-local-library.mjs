@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { isGradable } from '../../../web/features/listening/rules.js';
+import { isGradable } from '../../../web/features/listening/listeningRules.js';
 import { addCounts, byteLength, countUnexpectedChanges, extraKeysFor, levelKeysFor, reportSetsWithoutChoices, stripProvenance } from './strip.mjs';
 
 /** content/library/<collection>/*.json, content/days/*.json and content/exam/*.json, backup first. content/<slug>/ views are rebuilt by build-content. */

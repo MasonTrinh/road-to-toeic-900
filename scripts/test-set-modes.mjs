@@ -2,9 +2,9 @@
 //   node scripts/test-set-modes.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { hasPhoto, isGradable, usesDictation } from '../web/features/listening/rules.js';
+import { hasPhoto, isGradable, usesDictation } from '../web/features/listening/listeningRules.js';
 import { defaultChoices } from './commands/remove-content-unused-fields/strip.mjs';
-import { isRewriteSet } from '../web/features/exercises/rules.js';
+import { isRewriteSet } from '../web/features/exercises/exerciseRules.js';
 
 const question = (extra) => ({ id: 'q', answer: 'A', audio: 'a.mp3', ...extra });
 assert.equal(usesDictation({ part: 1, questions: [question({})] }, false), false, 'answered set: multiple choice');

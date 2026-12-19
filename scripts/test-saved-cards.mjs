@@ -1,7 +1,7 @@
 // Saved words as a flashcard deck: the word list rule and the ?source= tab reader.
 //   node scripts/test-saved-cards.mjs
 import assert from 'node:assert/strict';
-import { ALL, MINE, STARRED, contextSentence, ownWords, tabFromSource } from '../web/features/vocabulary/savedWords.js';
+import { ALL, MINE, STARRED, contextSentence, ownWords, tabFromSource } from '../web/features/vocabulary/rules/savedWords.js';
 
 const T1 = '2026-12-14T10:00:00.000Z';
 const T2 = '2026-12-14T11:00:00.000Z';

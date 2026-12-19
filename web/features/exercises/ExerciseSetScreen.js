@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Textarea } from '@/shared/ui/atoms/Textarea';
-import { isRewriteSet } from './rules';
+import { isRewriteSet } from './exerciseRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ExerciseSetScreen({ slug, setId, day }) {

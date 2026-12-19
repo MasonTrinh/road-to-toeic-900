@@ -1,4 +1,4 @@
-import { DAY_SLUG_PATTERN, LOCALES, PALETTES } from '../rules/customer.rules.js';
+import { DAY_SLUG_PATTERN, LOCALES, PALETTES, PERCENT_MAX, PERCENT_MIN, PHASE_MAX, PHASE_MIN } from '../rules/customer.rules.js';
 
 export const updateMeSchema = {
   body: {
@@ -6,7 +6,7 @@ export const updateMeSchema = {
     additionalProperties: false,
     minProperties: 1,
     properties: {
-      lastPhase: { type: 'integer', minimum: 1, maximum: 99 },
+      lastPhase: { type: 'integer', minimum: PHASE_MIN, maximum: PHASE_MAX },
       locale: { type: 'string', enum: LOCALES },
       palette: { type: 'string', enum: PALETTES },
       // Percent done per lesson, so the home page needs no lesson content. Only the days sent are changed.
@@ -15,7 +15,7 @@ export const updateMeSchema = {
         additionalProperties: false,
         minProperties: 1,
         maxProperties: 99,
-        patternProperties: { [DAY_SLUG_PATTERN]: { type: 'integer', minimum: 0, maximum: 100 } },
+        patternProperties: { [DAY_SLUG_PATTERN]: { type: 'integer', minimum: PERCENT_MIN, maximum: PERCENT_MAX } },
       },
     },
   },

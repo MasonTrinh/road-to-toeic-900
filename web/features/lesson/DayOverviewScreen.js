@@ -2,7 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { summarize } from '@/features/progress/summarize';
+import { summarize } from '@/features/lesson/rules/summarize';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { Section } from '@/shared/ui/atoms/Section';
@@ -10,7 +10,7 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { countExercises, countQuestions } from './stats';
+import { countExercises, countQuestions } from './rules/stats';
 
 const percentOf = (done, total) => (total ? (done / total) * 100 : 0);
 

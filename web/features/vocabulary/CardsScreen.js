@@ -8,10 +8,10 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { LessonSkeleton } from '@/features/lesson/LessonSkeleton';
-import { Flashcard } from './Flashcard';
-import { SwipeFlashcard } from './SwipeFlashcard';
-import { notKnownYet } from './filters';
+import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
+import { Flashcard } from './components/Flashcard';
+import { SwipeFlashcard } from './components/SwipeFlashcard';
+import { notKnownYet } from './rules/filters';
 
 // `slug` is the Day being studied; without it the deck is the learner's saved words (no Day page, no images).
 export function CardsScreen({ slug, day }) {

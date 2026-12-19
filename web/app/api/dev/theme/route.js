@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { isDevAuthorized } from '@/features/dev/session';
+import { isDevAuthorized } from '@/server/dev/session';
 import { isEventId } from '@/shared/lib/event';
 import { setActiveEvent } from '@/server/theme';
 

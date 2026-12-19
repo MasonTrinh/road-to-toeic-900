@@ -4,7 +4,7 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { useEffect, useState } from 'react';
-import { useDayIndex } from '@/features/lesson/useDayIndex';
+import { useDayIndex } from '@/features/lesson/state/useDayIndex';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { Drawer } from '@/shared/ui/organisms/Drawer';
 import { DayNavGroup } from './DayNavGroup';

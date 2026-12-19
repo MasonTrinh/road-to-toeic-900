@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { choiceText, spokenQuestion } from '@/features/listening/transcript';
+import { choiceText, spokenQuestion } from '@/features/questions/transcript';
 
 export function QuestionCards({ questions, letters, resultOf, onPick, practice = false, disabled }) {
   const t = useTranslation();

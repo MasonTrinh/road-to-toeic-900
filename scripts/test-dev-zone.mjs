@@ -1,7 +1,7 @@
 // Dev zone sign-in and the event list.
 //   npm run test:dev-zone
 import assert from 'node:assert/strict';
-import { DEV_COOKIE, SESSION_SECONDS, issueToken, passwordMatches, verifyToken } from '../web/features/dev/token.js';
+import { DEV_COOKIE, SESSION_SECONDS, issueToken, passwordMatches, verifyToken } from '../web/server/dev/token.js';
 import { DEFAULT_EVENT, EVENTS, eventFromKey, eventKey, isEventId, themeColorOf } from '../web/shared/lib/event.js';
 
 const SECRET = 'correct horse battery staple';

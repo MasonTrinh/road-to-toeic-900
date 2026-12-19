@@ -14,11 +14,11 @@ import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
-import { filterVocabulary, isKnown } from './filters';
-import { ALL, MINE, STARRED, tabFromSource } from './savedWords';
+import { filterVocabulary, isKnown } from './rules/filters';
+import { ALL, MINE, STARRED, tabFromSource } from './rules/savedWords';
 import { useVocabularyBook } from './useVocabularyBook';
-import { VocabRow } from './VocabRow';
-import { VocabTableSkeleton } from './VocabTableSkeleton';
+import { VocabRow } from './components/VocabRow';
+import { VocabTableSkeleton } from './components/VocabTableSkeleton';
 
 export function VocabularyBookScreen() {
   const t = useTranslation();

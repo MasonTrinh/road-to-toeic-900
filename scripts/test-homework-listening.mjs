@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { choicesOf, hasPhoto, isGradable, usesDictation, countCorrect } from '../web/features/listening/rules.js';
-import { isRewriteSet } from '../web/features/exercises/rules.js';
-import { assemble } from '../web/features/lesson/schema.js';
+import { choicesOf, hasPhoto, isGradable, usesDictation, countCorrect } from '../web/features/listening/listeningRules.js';
+import { isRewriteSet } from '../web/features/exercises/exerciseRules.js';
+import { assemble } from '../web/features/lesson/rules/schema.js';
 import { mediaChecker } from './lib/media.mjs';
 
 const hasMedia = await mediaChecker();

@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate } from '../web/features/language/translate.js';
-import { assemble } from '../web/features/lesson/schema.js';
+import { assemble } from '../web/features/lesson/rules/schema.js';
 import { englishLabel } from '../web/shared/lib/englishLabels.js';
 
 const messages = JSON.parse(readFileSync('web/features/language/messages.json', 'utf8'));

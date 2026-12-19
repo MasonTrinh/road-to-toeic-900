@@ -14,9 +14,9 @@ const DECOR = ['EventGreeting', 'LearningArt', 'StudyArt', 'RoadArt', 'LottiePie
 // Exceptions with a reason. Do not add here to dodge the test.
 const HEX_ALLOWED = [
   'web/features/appearance/palettes.js', // this is where the palettes are declared
-  'web/features/game/WordBlast.js', // the game's SVG art
+  'web/features/game/blast/WordBlast.js', // the game's SVG art
 ];
-const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/CopyUnknown.js']; // predates the kit
+const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/components/CopyUnknown.js']; // predates the kit
 
 const kit = read('web/features/kit/registry.js');
 const doc = read('docs/ui-kit.md');

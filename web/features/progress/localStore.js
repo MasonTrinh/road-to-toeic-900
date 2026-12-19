@@ -9,20 +9,13 @@
 // browser would swallow each other's progress.
 
 import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
+import { loadJson, loadText, removeKey, saveJson, saveText } from '@/shared/lib/browserStorage';
+import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
 import { EMPTY_META } from './engine';
 
-export const KEY = 'toeic900:progress';
-export const META_KEY = 'toeic900:sync';
-export const OWNER_KEY = 'toeic900:owner';
-const LEGACY_KEY = 'toeic900'; // old format: { "day-1": {...}, "day-2": {...} }, one store per lesson
-
-const read = (key) => {
-  try {
-    return JSON.parse(window.localStorage.getItem(key) || 'null');
-  } catch {
-    return null;
-  }
-};
+// Failing to store (disk full, private mode) is logged and the app keeps the progress in memory: the next
+// successful write, or the cloud copy of a signed-in learner, catches up.
+const { progress: KEY, progressSync: META_KEY, progressOwner: OWNER_KEY, progressLegacy: LEGACY_KEY } = STORAGE_KEYS;
 
 /** Merge the old per-lesson stores into one flat store. Each entry takes its lesson's stamp. */
 function fromLegacy(all) {
@@ -38,45 +31,38 @@ function fromLegacy(all) {
 }
 
 export function readProgress() {
-  if (typeof window === 'undefined') return { ...EMPTY, updatedAt: '' };
-  const current = read(KEY);
+  const current = loadJson(KEY);
   if (current) return { ...EMPTY, ...current };
-  const legacy = read(LEGACY_KEY);
+  const legacy = loadJson(LEGACY_KEY); // old format: { "day-1": {...}, "day-2": {...} }, one store per lesson
   if (legacy && typeof legacy === 'object') {
     const state = fromLegacy(legacy);
-    window.localStorage.setItem(KEY, JSON.stringify(state));
+    saveJson(KEY, state);
     return state;
   }
   return { ...EMPTY, updatedAt: '' };
 }
 
-export function writeProgress(state) {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(KEY, JSON.stringify(state));
-}
+export const writeProgress = (state) => saveJson(KEY, state);
 
-export function readMeta() {
-  if (typeof window === 'undefined') return { ...EMPTY_META };
-  return { ...EMPTY_META, ...(read(META_KEY) || {}) };
-}
+export const readMeta = () => ({ ...EMPTY_META, ...loadJson(META_KEY, {}) });
 
-export function writeMeta(meta) {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(META_KEY, JSON.stringify(meta));
-}
+export const writeMeta = (meta) => saveJson(META_KEY, meta);
 
-export function readOwner() {
-  if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(OWNER_KEY);
-}
+export const readOwner = () => loadText(OWNER_KEY);
 
 export function writeOwner(uid) {
-  if (typeof window === 'undefined') return;
-  if (uid) window.localStorage.setItem(OWNER_KEY, uid);
-  else window.localStorage.removeItem(OWNER_KEY);
+  if (uid) saveText(OWNER_KEY, uid);
+  else removeKey(OWNER_KEY);
 }
 
 export function clearLocal() {
-  if (typeof window === 'undefined') return;
-  for (const key of [KEY, META_KEY, OWNER_KEY, LEGACY_KEY]) window.localStorage.removeItem(key);
+  for (const key of [KEY, META_KEY, OWNER_KEY, LEGACY_KEY]) removeKey(key);
+}
+
+/** A local copy owned by ANOTHER account is deleted so it cannot leak to this one; then `uid` becomes the owner. Guests have no owner. */
+export function claimLocalStore(uid, anonymous) {
+  if (anonymous) return;
+  const owner = readOwner();
+  if (owner && owner !== uid) clearLocal();
+  writeOwner(uid);
 }

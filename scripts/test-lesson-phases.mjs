@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lessonPhases, phaseOf } from '../web/features/lesson/phases.js';
-import { hasPhoto, isGradable } from '../web/features/listening/rules.js';
+import { lessonPhases, phaseOf } from '../web/features/lesson/rules/phases.js';
+import { hasPhoto, isGradable } from '../web/features/listening/listeningRules.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
 

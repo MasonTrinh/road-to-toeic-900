@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getLocalMediaFilePath } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
-import { choicesOf, isGradable } from '../web/features/listening/rules.js';
+import { choicesOf, isGradable } from '../web/features/listening/listeningRules.js';
 
 const run = promisify(execFile);
 const ROOT = path.resolve(import.meta.dirname, '..');

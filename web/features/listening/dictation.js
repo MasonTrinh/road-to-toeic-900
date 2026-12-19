@@ -9,7 +9,7 @@
 
 // The .js extension is REQUIRED: scripts/test-dictation.mjs runs this file with
 // plain `node`, and Node ESM does not guess extensions like webpack does.
-import { CHOICES } from './rules.js';
+import { CHOICES } from './listeningRules.js';
 
 /** Trim punctuation at both ends and normalise apostrophes: "keyboard." equals "keyboard". */
 const clean = (w) =>

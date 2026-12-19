@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { mediaChecker } from './lib/media.mjs';
-import { isRewriteSet } from '../web/features/exercises/rules.js';
+import { isRewriteSet } from '../web/features/exercises/exerciseRules.js';
 import { DAY_PREFIX, setPathFromId } from '../packages/shared/setPath.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');

@@ -1,0 +1,39 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import { loadText, saveText } from '@/shared/lib/browserStorage';
+import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
+
+// Listening practice settings, stored locally.
+function storedSetting(key, choices, fallback) {
+  const listeners = new Set();
+  let current = null;
+
+  function read() {
+    if (current === null) {
+      const stored = loadText(key); // unreadable: use the default
+      current = choices.find((choice) => String(choice) === stored) ?? fallback;
+    }
+    return current;
+  }
+
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  function set(value) {
+    current = value;
+    saveText(key, String(value)); // if refused, the choice still holds for this visit
+    listeners.forEach((listener) => listener());
+  }
+
+  return [set, () => useSyncExternalStore(subscribe, read, () => fallback)];
+}
+
+// Seconds to wait after a correct answer before moving on; 0 is off.
+export const AUTO_NEXT_CHOICES = [0, 2, 3, 5];
+export const [setAutoNext, useAutoNext] = storedSetting(STORAGE_KEYS.autoNext, AUTO_NEXT_CHOICES, 0);
+
+// Replay the audio automatically when it finishes.
+export const [setAutoReplay, useAutoReplay] = storedSetting(STORAGE_KEYS.autoReplay, [true, false], true);

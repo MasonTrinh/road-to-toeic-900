@@ -1,14 +1,14 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { countExercises } from '@/features/lesson/stats';
+import { countExercises } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { isRewriteSet } from './rules';
+import { isRewriteSet } from './exerciseRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ExerciseIndexScreen({ slug, day }) {

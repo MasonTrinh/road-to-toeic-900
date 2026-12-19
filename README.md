@@ -58,7 +58,7 @@ to compile the app. Use `npm start -w web` to serve the production build locally
 Home and navigation share a cached query of `days/{slug}`, sorted by `no`.
 Home also loads full lessons for the active phase. `web/api/resources/content.js`
 reads `bundles/{slug}` first and falls back to the day document and its `collections`
-subcollection when the bundle is absent. `web/features/lesson/schema.js` checks each
+subcollection when the bundle is absent. `web/features/lesson/rules/schema.js` checks each
 collection's schema version and slug.
 
 **A slug identifies a lesson independently of its display number.** For example,

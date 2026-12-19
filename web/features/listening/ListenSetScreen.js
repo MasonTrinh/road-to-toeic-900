@@ -7,7 +7,7 @@ import { PracticeSet } from '@/features/questions/PracticeSet';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Switch } from '@/shared/ui/atoms/Switch';
 import { DictationPanel } from './DictationPanel';
-import { choicesOf, isGradable, usesDictation } from './rules';
+import { choicesOf, isGradable, usesDictation } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ListenSetScreen({ slug, setId, day }) {
