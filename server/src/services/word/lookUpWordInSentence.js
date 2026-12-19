@@ -8,5 +8,5 @@ export async function lookUpWordInSentence(dependencies, { text, sentence }, log
   const word = cleanTextToLookUpWord(text);
   if (!word) throw httpError(400, 'Nothing to look up.');
   const sentenceToExplain = sentenceToExplainIn(sentence, word);
-  return explainWordWithGeminiAndAudio(dependencies, word, sentenceToExplain, log);
+  return explainWordWithGeminiAndAudio(dependencies, { word, sentence: sentenceToExplain }, log);
 }

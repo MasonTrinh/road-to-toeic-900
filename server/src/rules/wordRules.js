@@ -10,6 +10,9 @@ export {
 } from '../../../packages/shared/words.js';
 
 export const WORD_ID_PATTERN = '^my-[a-z0-9-]{1,80}$';
+// Longest text and sentence a request may carry; the sentence is then cut to MAX_SENTENCE (sentenceToExplainIn).
+export const LOOKUP_TEXT_MAX_LENGTH = 200;
+export const SENT_SENTENCE_MAX_LENGTH = 2000;
 
 /** The sentence a word is explained in: the one sent, else the word itself, cut to MAX_SENTENCE. */
 export function sentenceToExplainIn(sentence, text) {
@@ -17,8 +20,8 @@ export function sentenceToExplainIn(sentence, text) {
 }
 
 /** A word is saved when its document exists and is not a `deleted` tombstone. */
-export function isWordDocumentSaved(doc) {
-  return Boolean(doc) && doc.deleted !== true;
+export function isWordDocumentSaved(savedWordDocument) {
+  return Boolean(savedWordDocument) && savedWordDocument.deleted !== true;
 }
 
 /** What a removal writes: a tombstone, the same one the app writes. */

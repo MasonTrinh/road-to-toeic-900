@@ -5,13 +5,16 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const DEFAULT_PORT = 8080;
+const DEFAULT_APP_ORIGINS = 'http://localhost:3000,https://road-to-toiec-900.meanhoang.io.vn';
+
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const localEnv = path.join(REPO_ROOT, '.env.local');
 if (existsSync(localEnv)) process.loadEnvFile(localEnv);
 
 export const config = {
-  port: Number(process.env.PORT || 8080),
+  port: Number(process.env.PORT || DEFAULT_PORT),
   projectId: process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '',
   clientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
   privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'), // env files hold the key's line breaks as \n
@@ -20,7 +23,7 @@ export const config = {
   upstashToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   // Origins allowed to call /app/v1 from a browser. Comma separated.
-  appOrigins: (process.env.APP_ORIGINS || 'http://localhost:3000,https://road-to-toiec-900.meanhoang.io.vn')
+  appOrigins: (process.env.APP_ORIGINS || DEFAULT_APP_ORIGINS)
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),

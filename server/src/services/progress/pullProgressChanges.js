@@ -16,10 +16,30 @@ import {
 
 export async function pullProgressChanges({ progressRepository }, learnerId, { since, limit, page }) {
   refuseInvalidPagingParams({ since, limit, page });
-  if (!limit) {
-    const { rows, cursor } = await readAllChangesSinceMarks(progressRepository, learnerId, syncMarksFromCursor(since));
-    return { state: stateFromDocs(rows), cursor };
-  }
+  return limit
+    ? pullOnePageOfChanges(progressRepository, learnerId, { since, limit, page })
+    : pullAllChangesSince(progressRepository, learnerId, since);
+}
+
+/** Old clients: every change in one answer, and the newest mark seen as one old-format cursor. */
+async function pullAllChangesSince(progressRepository, learnerId, since) {
+  const marks = syncMarksFromCursor(since);
+  const changesOfEachCollection = await Promise.all(
+    COLLECTIONS.map((name) => progressRepository.readDocumentsChangedSince(learnerId, name, { since: marks[name] })),
+  );
+  const rows = Object.fromEntries(
+    COLLECTIONS.map((name, index) => [name, changesOfEachCollection[index].map(({ id, data }) => ({ id, ...data }))]),
+  );
+  const newestMarkSent = Object.values(marks).reduce(laterSyncMark, null);
+  const newestMark = changesOfEachCollection
+    .flat()
+    .map((changedDocument) => changedDocument.syncedAt)
+    .reduce(laterSyncMark, newestMarkSent);
+  return { state: stateFromDocs(rows), cursor: newestMark };
+}
+
+/** New clients: one page, then either a `page` token to go on or, on the last page, the new-format cursor. */
+async function pullOnePageOfChanges(progressRepository, learnerId, { since, limit, page }) {
   const after = page ? pagePositionFromToken(page) : null;
   const { rows, marks, last, more } = await readOnePageOfChanges(progressRepository, learnerId, {
     marks: after ? after.marks : syncMarksFromCursor(since),
@@ -32,20 +52,6 @@ export async function pullProgressChanges({ progressRepository }, learnerId, { s
     : { state, more, cursor: cursorFromSyncMarks(marks) };
 }
 
-/** Every doc written after each collection's mark (all when null), and the newest mark seen as one old-format cursor. */
-async function readAllChangesSinceMarks(progressRepository, learnerId, marks) {
-  let newest = Object.values(marks).reduce(laterSyncMark, null);
-  const rows = {};
-  await Promise.all(
-    COLLECTIONS.map(async (name) => {
-      const docs = await progressRepository.readDocumentsChangedSince(learnerId, name, { since: marks[name] });
-      rows[name] = docs.map(({ id, data }) => ({ id, ...data }));
-      for (const doc of docs) newest = laterSyncMark(newest, doc.syncedAt);
-    }),
-  );
-  return { rows, cursor: newest };
-}
-
 /**
  * One page of at most `limit` docs, walking the collections in COLLECTIONS order; each is read in
  * (syncedAt, doc id) order so a page may stop inside a group of docs written at the same time.
@@ -56,23 +62,23 @@ async function readOnePageOfChanges(progressRepository, learnerId, { marks, afte
   const rows = Object.fromEntries(COLLECTIONS.map((name) => [name, []]));
   const newMarks = { ...marks };
   let last = null;
-  let remaining = limit;
+  let roomLeftOnPage = limit;
   for (const name of COLLECTIONS.slice(after ? COLLECTIONS.indexOf(after.collection) : 0)) {
-    const resumed = after && after.collection === name;
-    // One more than we can take: if it comes back, this collection has more and the page stops here.
-    const found = await progressRepository.readDocumentsChangedSince(learnerId, name, {
-      since: resumed ? null : marks[name],
-      after: resumed ? after : null,
-      limit: remaining + 1,
+    const isResumedCollection = after && after.collection === name;
+    // One more than the page has room for: if it comes back, this collection has more and the page stops here.
+    const changedDocuments = await progressRepository.readDocumentsChangedSince(learnerId, name, {
+      since: isResumedCollection ? null : marks[name],
+      after: isResumedCollection ? after : null,
+      limit: roomLeftOnPage + 1,
     });
-    const taken = found.slice(0, remaining);
-    for (const doc of taken) {
-      rows[name].push({ id: doc.id, ...doc.data });
-      last = { collection: name, syncedAt: doc.syncedAt, docId: doc.id };
-      newMarks[name] = doc.syncedAt;
+    const documentsOnThisPage = changedDocuments.slice(0, roomLeftOnPage);
+    for (const changedDocument of documentsOnThisPage) {
+      rows[name].push({ id: changedDocument.id, ...changedDocument.data });
+      last = { collection: name, syncedAt: changedDocument.syncedAt, docId: changedDocument.id };
+      newMarks[name] = changedDocument.syncedAt;
     }
-    remaining -= taken.length;
-    if (found.length > taken.length) return { rows, marks: newMarks, last, more: true };
+    roomLeftOnPage -= documentsOnThisPage.length;
+    if (changedDocuments.length > documentsOnThisPage.length) return { rows, marks: newMarks, last, more: true };
   }
   return { rows, marks: newMarks, last, more: false };
 }

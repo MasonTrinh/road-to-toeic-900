@@ -1,9 +1,10 @@
 // The content cache shared by every server instance (Upstash Redis, official client).
-// Returns null when the URL or token is missing, so the server then works exactly as without it.
+// Without a URL or token it is NO_SHARED_CACHE (holds nothing), so the server then works exactly as without Redis.
 // Every failure reads as "not cached": Redis down or out of quota must never break a request.
 
 import { Redis } from '@upstash/redis';
 import { CONTENT_CACHE_TTL_SECONDS, redisKeyOf } from '../../../packages/shared/contentCache.js';
+import { NO_SHARED_CACHE } from '../utils/noSharedCache.js';
 
 // PROVISIONAL: Upstash's real limit for one value is not checked yet; a bundle can be ~900 KB.
 const MAX_VALUE_BYTES = 1_000_000;
@@ -17,7 +18,7 @@ export function createRedisSharedCache({
   maxValueBytes = MAX_VALUE_BYTES,
   timeoutMs = TIMEOUT_MS,
 }) {
-  if (!client && (!url || !token)) return null;
+  if (!client && (!url || !token)) return NO_SHARED_CACHE;
   const redis = client || new Redis({ url, token, retry: { retries: 1 } });
 
   return {
@@ -46,10 +47,10 @@ export function createRedisSharedCache({
   };
 }
 
-function withTimeout(promise, ms) {
+function withTimeout(promise, timeoutMs) {
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`quá ${ms}ms`)), ms);
+    timer = setTimeout(() => reject(new Error(`quá ${timeoutMs}ms`)), timeoutMs);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }

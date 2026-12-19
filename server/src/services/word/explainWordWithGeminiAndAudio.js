@@ -5,8 +5,7 @@ import { wordEntryFromGeminiAnswer } from '../../rules/wordRules.js';
 
 export async function explainWordWithGeminiAndAudio(
   { askGeminiToExplainWord, findPronunciationAudioUrls },
-  word,
-  sentence,
+  { word, sentence },
   log,
 ) {
   const geminiAnswer = await askGeminiToExplainWord(word, sentence);

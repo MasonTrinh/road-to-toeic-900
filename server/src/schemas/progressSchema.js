@@ -1,3 +1,5 @@
+// Request shapes of the progress sync. Fastify rejects anything else with 400 before the controller runs.
+
 import {
   COLLECTIONS,
   CURSOR_PATTERN,

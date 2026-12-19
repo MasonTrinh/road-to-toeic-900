@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRedisSharedCache } from '../src/integrations/redis.js';
+import { NO_SHARED_CACHE } from '../src/utils/noSharedCache.js';
 
 /** Stand-in for the Upstash client: records calls, can fail or hang. */
 function fakeClient({ stored = null, fail = false, hang = false } = {}) {
@@ -22,9 +23,11 @@ function fakeClient({ stored = null, fail = false, hang = false } = {}) {
   };
 }
 
-test('ACC6: without Upstash settings there is no shared cache (the server behaves as before)', () => {
-  assert.equal(createRedisSharedCache({ url: '', token: '' }), null);
-  assert.equal(createRedisSharedCache({ url: 'https://x', token: '' }), null);
+test('ACC6: without Upstash settings there is no shared cache (the server behaves as before)', async () => {
+  assert.equal(createRedisSharedCache({ url: '', token: '' }), NO_SHARED_CACHE);
+  assert.equal(createRedisSharedCache({ url: 'https://x', token: '' }), NO_SHARED_CACHE);
+  await NO_SHARED_CACHE.set('days', [{ slug: 'day-1' }]);
+  assert.equal(await NO_SHARED_CACHE.get('days'), null);
 });
 
 test('get asks for content:<key>; a missing key is null', async () => {

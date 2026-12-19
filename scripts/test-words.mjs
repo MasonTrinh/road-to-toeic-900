@@ -112,16 +112,16 @@ assert.ok(
 );
 
 // Lookup limit for callers without a sign-in: LOOKUPS_PER_MINUTE per address or key owner, a new minute resets, app users are not limited.
-import { LOOKUPS_PER_MINUTE, isLookupAllowed } from '../server/src/middleware/limitWordLookupsPerMinute.js';
+import { LOOKUPS_PER_MINUTE, recordLookupIfAllowed } from '../server/src/middleware/limitWordLookupsPerMinute.js';
 const anonymousCaller = { learnerId: null, kind: 'anonymous' };
 const start = 1_000_000;
 for (let i = 0; i < LOOKUPS_PER_MINUTE; i++)
-  assert.ok(isLookupAllowed(anonymousCaller, '1.1.1.1', start + i), `lượt ${i + 1} phải được phép`);
-assert.ok(!isLookupAllowed(anonymousCaller, '1.1.1.1', start + 1000), 'quá giới hạn trong 1 phút thì chặn');
-assert.ok(isLookupAllowed(anonymousCaller, '2.2.2.2', start + 1000), 'địa chỉ khác không bị ảnh hưởng');
-assert.ok(isLookupAllowed(anonymousCaller, '1.1.1.1', start + 61000), 'sang phút mới được tra lại');
+  assert.ok(recordLookupIfAllowed(anonymousCaller, '1.1.1.1', start + i), `lượt ${i + 1} phải được phép`);
+assert.ok(!recordLookupIfAllowed(anonymousCaller, '1.1.1.1', start + 1000), 'quá giới hạn trong 1 phút thì chặn');
+assert.ok(recordLookupIfAllowed(anonymousCaller, '2.2.2.2', start + 1000), 'địa chỉ khác không bị ảnh hưởng');
+assert.ok(recordLookupIfAllowed(anonymousCaller, '1.1.1.1', start + 61000), 'sang phút mới được tra lại');
 assert.ok(
-  isLookupAllowed({ learnerId: 'u', kind: 'user' }, '1.1.1.1', start + 1000),
+  recordLookupIfAllowed({ learnerId: 'u', kind: 'user' }, '1.1.1.1', start + 1000),
   'người dùng app (đã đăng nhập) không bị giới hạn',
 );
 

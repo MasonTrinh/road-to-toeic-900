@@ -1,4 +1,7 @@
+// Request shape of the preferences change. Fastify rejects anything else with 400 before the controller runs.
+
 import {
+  DAY_PERCENT_DAYS_MAX,
   DAY_SLUG_PATTERN,
   LOCALES,
   PALETTES,
@@ -22,7 +25,7 @@ export const updateMyPreferencesSchema = {
         type: 'object',
         additionalProperties: false,
         minProperties: 1,
-        maxProperties: 99,
+        maxProperties: DAY_PERCENT_DAYS_MAX,
         patternProperties: { [DAY_SLUG_PATTERN]: { type: 'integer', minimum: PERCENT_MIN, maximum: PERCENT_MAX } },
       },
     },

@@ -8,8 +8,9 @@ import { saveWordForLearner } from '../services/word/saveWordForLearner.js';
 export async function handleLookUpWord(request) {
   const dependencies = request.server.dependencies;
   const { text, sentence } = request.body;
+  const requestLog = request.log;
 
-  return lookUpWordInSentence(dependencies, { text, sentence }, request.log);
+  return lookUpWordInSentence(dependencies, { text, sentence }, requestLog);
 }
 
 export async function handleCheckWordSaved(request) {
@@ -26,8 +27,9 @@ export async function handleSaveWord(request) {
   const learnerId = request.caller.learnerId;
   const wordId = request.params.id;
   const { text, sentence, entry } = request.body;
+  const requestLog = request.log;
 
-  return saveWordForLearner(dependencies, learnerId, { wordId, text, sentence, entry }, request.log);
+  return saveWordForLearner(dependencies, learnerId, { wordId, text, sentence, entry }, requestLog);
 }
 
 export async function handleRemoveSavedWord(request) {

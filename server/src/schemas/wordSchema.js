@@ -1,9 +1,9 @@
 // Request shapes of the word routes. Fastify rejects anything else with 400 before the controller runs.
 
-import { WORD_ID_PATTERN } from '../rules/wordRules.js';
+import { LOOKUP_TEXT_MAX_LENGTH, SENT_SENTENCE_MAX_LENGTH, WORD_ID_PATTERN } from '../rules/wordRules.js';
 
-const sentence = { type: 'string', maxLength: 2000 }; // cut to MAX_SENTENCE by the word services (sentenceToExplainIn)
-const text = { type: 'string', maxLength: 200 };
+const sentence = { type: 'string', maxLength: SENT_SENTENCE_MAX_LENGTH };
+const text = { type: 'string', maxLength: LOOKUP_TEXT_MAX_LENGTH };
 
 export const lookUpWordSchema = {
   body: { type: 'object', required: ['text'], properties: { text, sentence } },

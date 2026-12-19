@@ -1,6 +1,21 @@
-// Firestore pieces several repositories need: a document as a plain value, the progress path, the sync stamp.
+// Firestore pieces several repositories need: the stored names, a document as a plain value, the progress path,
+// the sync stamp.
 
 import { FieldValue } from 'firebase-admin/firestore';
+
+/** Collection names as stored in Firestore (docs/data-model.md). `exam` and `customer` are singular there. */
+export const FIRESTORE_COLLECTION = {
+  days: 'days',
+  legacyDayFiles: 'collections', // `days/{daySlug}/collections/*`, lessons from before bundles
+  bundles: 'bundles',
+  exams: 'exam',
+  vocabulary: 'vocabulary',
+  customers: 'customer',
+  extensionKeys: 'extensionKeys',
+  progress: 'progress',
+  savedWords: 'words', // a progress collection: `progress/{uid}/words`
+};
+export const THEME_DOCUMENT_PATH = 'meta/theme';
 
 /** The document's fields, or null when it does not exist. */
 export function documentDataOrNull(snapshot) {
@@ -14,7 +29,7 @@ export function documentWithId(snapshot, idField = 'id') {
 
 /** `progress/{uid}/{collectionName}`: one collection of a learner's progress (saved words are `words`). */
 export function learnerProgressCollection(firestoreDatabase, learnerId, collectionName) {
-  return firestoreDatabase().collection('progress').doc(learnerId).collection(collectionName);
+  return firestoreDatabase().collection(FIRESTORE_COLLECTION.progress).doc(learnerId).collection(collectionName);
 }
 
 /** `data` with Firestore's server time in `syncedAt`, as every progress write has it (other devices pull by it). */

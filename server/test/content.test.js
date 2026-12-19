@@ -58,12 +58,12 @@ test('the content repository keeps a read in memory for the cache time', async (
       },
     }),
   });
-  const repo = contentRepository(db, { maxAgeMs: 60_000, now: () => now });
-  await repo.listDayDocuments();
-  await repo.listDayDocuments();
+  const repository = contentRepository(db, { maxAgeMs: 60_000, now: () => now });
+  await repository.listDayDocuments();
+  await repository.listDayDocuments();
   assert.equal(reads, 1);
   now = 61_000;
-  await repo.listDayDocuments();
+  await repository.listDayDocuments();
   assert.equal(reads, 2);
 });
 
@@ -75,7 +75,7 @@ function countingDb(docs) {
     collection: () => ({
       get: async () => {
         counter.reads += 1;
-        return { docs: docs.map((d) => ({ data: () => d })) };
+        return { docs: docs.map((documentData) => ({ data: () => documentData })) };
       },
     }),
   });
@@ -85,8 +85,8 @@ function countingDb(docs) {
 test('ACC1: a value already in the shared cache is not read from Firestore', async () => {
   const { db, counter } = countingDb([{ slug: 'from-firestore' }]);
   const cache = fakeSharedCache(new Map([['days', [{ slug: 'from-redis' }]]]));
-  const repo = contentRepository(db, { cache });
-  assert.deepEqual(await repo.listDayDocuments(), [{ slug: 'from-redis' }]);
+  const repository = contentRepository(db, { cache });
+  assert.deepEqual(await repository.listDayDocuments(), [{ slug: 'from-redis' }]);
   assert.equal(counter.reads, 0);
 });
 
@@ -121,9 +121,9 @@ test('ACC3: Redis failing on read still answers from Firestore', async () => {
 
 test('ACC4: Redis failing on write still answers, and the next read in memory costs nothing', async () => {
   const { db, counter } = countingDb([{ slug: 'd' }]);
-  const repo = contentRepository(db, { cache: brokenRedis() });
-  await repo.listDayDocuments();
-  assert.deepEqual(await repo.listDayDocuments(), [{ slug: 'd' }]);
+  const repository = contentRepository(db, { cache: brokenRedis() });
+  await repository.listDayDocuments();
+  assert.deepEqual(await repository.listDayDocuments(), [{ slug: 'd' }]);
   assert.equal(counter.reads, 1);
 });
 

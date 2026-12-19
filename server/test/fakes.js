@@ -51,17 +51,17 @@ export function fakeKeyRepository(keys = new Map()) {
 export const authHeader = { authorization: `Bearer ${USER_TOKEN}` };
 
 function fakeWordRepository(docs = new Map()) {
-  const key = (learnerId, id) => `${learnerId}/${id}`;
+  const storeKey = (learnerId, wordId) => `${learnerId}/${wordId}`;
   return {
     docs,
-    async readSavedWordDocument(learnerId, id) {
-      return docs.has(key(learnerId, id)) ? { ...docs.get(key(learnerId, id)) } : null;
+    async readSavedWordDocument(learnerId, wordId) {
+      return docs.has(storeKey(learnerId, wordId)) ? { ...docs.get(storeKey(learnerId, wordId)) } : null;
     },
-    async writeSavedWordDocument(learnerId, id, data) {
-      docs.set(key(learnerId, id), { ...data });
+    async writeSavedWordDocument(learnerId, wordId, data) {
+      docs.set(storeKey(learnerId, wordId), { ...data });
     },
-    async updateSavedWordFields(learnerId, id, fields) {
-      docs.set(key(learnerId, id), { ...docs.get(key(learnerId, id)), ...fields });
+    async updateSavedWordFields(learnerId, wordId, fields) {
+      docs.set(storeKey(learnerId, wordId), { ...docs.get(storeKey(learnerId, wordId)), ...fields });
     },
   };
 }
@@ -169,9 +169,9 @@ export function fakeProgressRepository() {
         mark: markOf(syncedAt),
         data,
       }))
-      .filter((d) => d.owner === learnerId && d.name === name)
+      .filter((storedDocument) => storedDocument.owner === learnerId && storedDocument.name === name)
       .sort((a, b) => (order(a.mark) < order(b.mark) ? -1 : order(a.mark) > order(b.mark) ? 1 : a.id < b.id ? -1 : 1));
-  const newerThan = (mark) => (d) => !mark || order(d.mark) > order(mark);
+  const newerThan = (mark) => (storedDocument) => !mark || order(storedDocument.mark) > order(mark);
   return {
     docs,
     async readDocumentsChangedSince(learnerId, name, { since = null, after = null, limit = null } = {}) {
@@ -179,10 +179,16 @@ export function fakeProgressRepository() {
       if (since && !after) found = found.filter(newerThan(since));
       if (after)
         found = found.filter(
-          (d) => order(d.mark) > order(after.syncedAt) || (d.mark === after.syncedAt && d.id > after.docId),
+          (storedDocument) =>
+            order(storedDocument.mark) > order(after.syncedAt) ||
+            (storedDocument.mark === after.syncedAt && storedDocument.id > after.docId),
         );
       if (limit) found = found.slice(0, limit);
-      return found.map((d) => ({ id: d.id, data: d.data, syncedAt: d.mark }));
+      return found.map((storedDocument) => ({
+        id: storedDocument.id,
+        data: storedDocument.data,
+        syncedAt: storedDocument.mark,
+      }));
     },
     async mergeDocuments(learnerId, writes) {
       clock += 1;

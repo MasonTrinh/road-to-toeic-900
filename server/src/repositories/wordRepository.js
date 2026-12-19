@@ -2,11 +2,16 @@
 // also stamps `syncedAt` with Firestore's server time (other devices pull by it). Whether a word counts as
 // "saved", and what a removal looks like, is decided by the services (see rules/wordRules.js).
 
-import { documentDataOrNull, learnerProgressCollection, withServerSyncTimestamp } from './firestore.js';
+import {
+  FIRESTORE_COLLECTION,
+  documentDataOrNull,
+  learnerProgressCollection,
+  withServerSyncTimestamp,
+} from './firestore.js';
 
 export function wordRepository(firestoreDatabase) {
   const savedWordDocumentReference = (learnerId, wordId) =>
-    learnerProgressCollection(firestoreDatabase, learnerId, 'words').doc(wordId);
+    learnerProgressCollection(firestoreDatabase, learnerId, FIRESTORE_COLLECTION.savedWords).doc(wordId);
 
   return {
     /** The stored document, or null when there is none. */
@@ -14,7 +19,7 @@ export function wordRepository(firestoreDatabase) {
       return documentDataOrNull(await savedWordDocumentReference(learnerId, wordId).get());
     },
 
-    /** Writes the whole document. */
+    /** Replaces the whole document. */
     async writeSavedWordDocument(learnerId, wordId, data) {
       await savedWordDocumentReference(learnerId, wordId).set(withServerSyncTimestamp(data));
     },

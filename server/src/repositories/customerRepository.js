@@ -3,16 +3,16 @@
 // mean what, and what "delete" means for a field, is decided by the services and rules.
 
 import { FieldValue } from 'firebase-admin/firestore';
-import { documentWithId } from './firestore.js';
+import { FIRESTORE_COLLECTION, documentWithId } from './firestore.js';
 
 export function customerRepository(firestoreDatabase) {
-  const customerCollection = () => firestoreDatabase().collection('customer');
+  const customerCollection = () => firestoreDatabase().collection(FIRESTORE_COLLECTION.customers);
 
   return {
     /** `{ uid, ...fields }` (`uid` = the document id), or null when the customer has no document yet. */
     async readCustomerDocument(learnerId) {
-      const found = await customerCollection().doc(learnerId).get();
-      return found.exists ? documentWithId(found, 'uid') : null;
+      const customerSnapshot = await customerCollection().doc(learnerId).get();
+      return customerSnapshot.exists ? documentWithId(customerSnapshot, 'uid') : null;
     },
 
     /**
@@ -20,8 +20,8 @@ export function customerRepository(firestoreDatabase) {
      * Which field, which direction and how many are the caller's decision.
      */
     async listCustomerDocumentsSortedBy({ orderBy, direction = 'desc', limit }) {
-      const found = await customerCollection().orderBy(orderBy, direction).limit(limit).get();
-      return found.docs.map((snapshot) => documentWithId(snapshot, 'uid'));
+      const sortedCustomers = await customerCollection().orderBy(orderBy, direction).limit(limit).get();
+      return sortedCustomers.docs.map((snapshot) => documentWithId(snapshot, 'uid'));
     },
 
     /**

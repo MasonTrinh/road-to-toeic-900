@@ -18,8 +18,12 @@ import { createRealDependencies } from './dependencies.js';
 
 // Options of the Fastify instance. src/server.js creates the instance itself (Vercel requires the entry
 // file to import fastify), tests create it through buildApp(); both use these.
+const ONE_MEGABYTE = 1024 * 1024;
+// Answers smaller than this are sent uncompressed (1024 is @fastify/compress's own default).
+const COMPRESS_ANSWERS_ABOVE_BYTES = 1024;
+
 export const FASTIFY_OPTIONS = {
-  bodyLimit: 1024 * 1024,
+  bodyLimit: ONE_MEGABYTE,
   trustProxy: true,
   // Refuse unknown fields with 400 instead of silently dropping them (Fastify's default).
   ajv: { customOptions: { removeAdditional: false } },
@@ -42,7 +46,7 @@ export async function registerMiddlewareAndRoutes(
 
   // Step 1: middleware shared by every route.
   app.addHook('onRequest', allowWebAppOrigins);
-  await app.register(compress, { threshold: 1024 });
+  await app.register(compress, { threshold: COMPRESS_ANSWERS_ABOVE_BYTES });
   app.setErrorHandler(errorHandler);
   app.setNotFoundHandler(notFoundHandler);
 
