@@ -60,7 +60,7 @@ test('repositories do not read the clock', () => {
   const offenders = files(path.join(SRC, 'repositories'))
     .filter((file) => /new Date\(|Date\.now\(/.test(readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '')))
     .map((file) => path.relative(SRC, file));
-  // content.repository.js asks `now` of its caller for its in-memory cache; it is passed in, never read here.
+  // contentRepository.js asks `now` of its caller for its in-memory cache; it is passed in, never read here.
   assert.deepEqual(offenders, []);
 });
 
@@ -71,6 +71,14 @@ test('repository functions are storage operations, not use cases', () => {
     .filter(({ line }) => /^\s{4}(async\s+)?\w+\s*\(/.test(line) && USE_CASE.test(line.trim().replace(/^async\s+/, '')))
     .map(({ file, line, i }) => `${path.relative(SRC, file)}:${i + 1} ${line.trim()}`);
   assert.deepEqual(offenders, [], 'name repository functions after the storage operation (get, list, save, readChanges), and put the rule in a service');
+});
+
+test('file names are camelCase (tests end in .test.js)', () => {
+  const TEST = path.join(SRC, '../test');
+  const offenders = [...files(SRC), ...files(TEST)]
+    .map((file) => path.basename(file))
+    .filter((name) => !/^[a-z][A-Za-z0-9]*(\.test)?\.js$/.test(name));
+  assert.deepEqual(offenders, [], 'name files like contentController.js or saveWord.js (docs/code-rules.md)');
 });
 
 function files(dir) {

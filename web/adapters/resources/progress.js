@@ -13,7 +13,7 @@ import { api } from '../client';
 
 const MAX_WRITES = 400; // per request, the server's limit
 const MAX_BYTES = 4_000_000; // under the 4.5 MB request cap of the API host
-const PULL_PAGE_LIMIT = 200; // docs per pulled page, the server's largest (server/src/rules/progress.rules.js)
+const PULL_PAGE_LIMIT = 200; // docs per pulled page, the server's largest (server/src/rules/progressRules.js)
 
 /**
  * Pulls progress written after `cursor` (server time of the write), page by page. A null cursor pulls all.

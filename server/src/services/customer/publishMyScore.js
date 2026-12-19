@@ -3,7 +3,7 @@
 
 import { boardNameOf, scoreOf } from '../../rules/leaderboardRules.js';
 
-// "Known" words and "correct" answers are what the score counts (see rules/leaderboard.rules.js).
+// "Known" words and "correct" answers are what the score counts (see rules/leaderboardRules.js).
 const readScoreInputs = async (progressRepository, uid) => {
   const [knownIds, correctAnswers] = await Promise.all([
     progressRepository.idsWhere(uid, 'vocabulary', 'status', 'known'),

@@ -69,7 +69,7 @@
     <tr><td>Firebase Auth</td><td>phiên của SDK</td><td>Phiên ẩn danh hoặc Google, ID token</td><td>SDK tự quản (cấu hình lưu trữ mặc định, code không đổi)</td></tr>
     <tr><td>RAM JS</td><td><code>dayCache</code>, <code>indexRequest</code> (<code>lesson/api.js</code>), cache của <code>useDayList</code></td><td>Bài học đã tải, danh sách bài rút gọn</td><td>Không lưu qua lần tải lại trang</td></tr>
     <tr><td>Cache HTTP</td><td>ETag + <code>Cache-Control: public, max-age=60</code></td><td>Trả lời của <code>/days</code>, <code>/days/:slug/bundle</code>, <code>/exams*</code>, <code>/vocabulary*</code></td><td>Trình duyệt tự dùng lại 60 giây, sau đó hỏi lại (304 nếu không đổi)</td></tr>
-    <tr><td>RAM API server</td><td>Map trong <code>content.repository.js</code></td><td>Kết quả đọc Firestore của nội dung, 60 giây</td><td>Mỗi instance tự giữ; khởi động lạnh thì mất</td></tr>
+    <tr><td>RAM API server</td><td>Map trong <code>contentRepository.js</code></td><td>Kết quả đọc Firestore của nội dung, 60 giây</td><td>Mỗi instance tự giữ; khởi động lạnh thì mất</td></tr>
     <tr><td>Next fetch cache</td><td>tag <code>theme</code>, 300 giây</td><td>Sự kiện đang bật (<code>meta/theme</code>)</td><td>Đổi ở Dev zone thì xoá ngay</td></tr>
     <tr><td>Firestore</td><td><code>progress/{uid}/…</code>, <code>customer/{uid}</code>, <code>extensionKeys/{uid}</code></td><td>Tiến độ, hồ sơ và tuỳ chọn, khoá extension</td><td>Qua API (xem mục 5)</td></tr>
   </table>
@@ -162,7 +162,7 @@
     <li>Gọi API: <code>web/services/{apiClient,contentService,vocabularyService,progressService,customerService}.js</code></li>
     <li>Cache và tải bài: <code>web/features/lesson/{api,DayProvider,useDayIndex,useDayList,HomeScreen}.js</code></li>
     <li>Tiến độ, hồ sơ: <code>web/features/progress/*</code>, <code>web/features/customer/CustomerProvider.js</code></li>
-    <li>Server: <code>server/src/routes/app/*</code>, <code>middleware/cacheHeaders.js</code>, <code>repositories/content.repository.js</code>, <code>rules/content.rules.js</code></li>
+    <li>Server: <code>server/src/routes/app/*</code>, <code>middleware/cacheHeaders.js</code>, <code>repositories/contentRepository.js</code>, <code>rules/contentRules.js</code></li>
     <li>Route Next: <code>web/app/api/{words,extension-key,dev}</code>, <code>web/services/{themeService,wordLookupService,savedWordService}.js</code></li>
   </ul>
 </main>

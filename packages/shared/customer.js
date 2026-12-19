@@ -1,5 +1,5 @@
 // What a learner's saved preferences may hold. The web app uses it for what it keeps on the device and sends,
-// the API server for what it accepts (server/src/rules/customer.rules.js), so the two cannot drift apart.
+// the API server for what it accepts (server/src/rules/customerRules.js), so the two cannot drift apart.
 // Pure and without imports: it runs under bare Node.
 
 export const PHASE_MIN = 1;

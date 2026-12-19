@@ -40,6 +40,10 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
   data (`/customers/top`), not after a screen.
 - A route that changes shared data needs a decision about who may call it. If it ships open, say so in the route file,
   the contract and an ADR, as `PUT /app/v1/theme` does ([0009](decisions/0009-theme-served-by-the-api.md)).
+- File names are camelCase, the area in the singular, the layer as a suffix where the folder groups areas:
+  `contentController.js`, `wordRepository.js`, `keyRules.js`, `routes/app/wordRoutes.js`; a service is named after its
+  action (`services/word/saveWord.js`); a test is `<name>.test.js`. Three styles (`content.controller.js`,
+  `getDayBundle.js`, `customer-score.test.js`) sat side by side before. **check** `server/test/architecture.test.js`.
 - Tests use in-memory fakes of the repositories. A fake must only store and return data; if it copies an algorithm, the
   test checks the fake, not the code.
 

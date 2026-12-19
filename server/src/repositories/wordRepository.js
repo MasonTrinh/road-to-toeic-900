@@ -1,6 +1,6 @@
 // Saved words in `progress/{uid}/words/{id}`. Written the way the app's own sync writes them: each write
 // also stamps `syncedAt` with Firestore's server time (other devices pull by it). Whether a word counts as
-// "saved", and what a removal looks like, is decided by the services (see rules/word.rules.js).
+// "saved", and what a removal looks like, is decided by the services (see rules/wordRules.js).
 
 import { dataOrNull, progressCollection, withSyncStamp } from './firestore.js';
 
