@@ -1,5 +1,5 @@
 // The real Firestore repositories over a path-keyed stand-in that records each read and write.
-// The stand-in does not filter or sort: a query returns every doc of its collection and the test checks the query asked.
+// The stand-in applies only `where(field, '==', value)`; it does not sort or page, so the test checks the query asked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
@@ -75,7 +75,7 @@ test('progress writes: merged, stamped, committed in batches of BATCH', async ()
 });
 
 test('progress counts: ids and counts of the docs whose field equals a value', async () => {
-  const store = firestore({ 'progress/u1/vocabulary/a': { status: 'known' }, 'progress/u1/vocabulary/b': { status: 'known' } });
+  const store = firestore({ 'progress/u1/vocabulary/a': { status: 'known' }, 'progress/u1/vocabulary/b': { status: 'known' }, 'progress/u1/vocabulary/c': { status: 'unknown' } });
   const repo = progressRepository(store.db);
   assert.deepEqual(await repo.idsWhere('u1', 'vocabulary', 'status', 'known'), ['a', 'b']);
   assert.deepEqual(store.queries.at(-1), ['progress/u1/vocabulary', [['where', 'status', '==', 'known'], ['select']]]);
@@ -89,14 +89,16 @@ function firestore(docs = {}) {
   const childrenOf = (path) => Object.keys(docs).filter((key) => key.slice(0, key.lastIndexOf('/')) === path);
   const query = (path, steps = []) => {
     const step = (name) => (...args) => query(path, [...steps, [name, ...args]]);
+    const matches = (key) => steps.every(([name, field, op, value]) => name !== 'where' || op !== '==' || docs[key][field] === value);
+    const found = () => childrenOf(path).filter(matches);
     return {
       where: step('where'), orderBy: step('orderBy'), startAfter: step('startAfter'), limit: step('limit'), select: step('select'),
       async get() {
         store.queries.push([path, steps]);
-        const found = childrenOf(path).map(snapshot);
-        return { docs: found, empty: found.length === 0 };
+        const snapshots = found().map(snapshot);
+        return { docs: snapshots, empty: snapshots.length === 0 };
       },
-      count: () => ({ get: async () => ({ data: () => ({ count: childrenOf(path).length }) }) }),
+      count: () => ({ get: async () => ({ data: () => ({ count: found().length }) }) }),
     };
   };
   const doc = (path) => ({

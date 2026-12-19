@@ -122,7 +122,8 @@ test('the sentence is cut to MAX_SENTENCE, and the word itself is used when none
 });
 
 test('the app group looks a word up and removes it; saved and removed words carry the server time', async () => {
-  const d = deps();
+  let time = NOW;
+  const d = { ...deps(), now: () => time };
   const app = await testApp(d);
   const lookup = await app.inject({ method: 'POST', url: '/app/v1/words/lookup', headers: authHeader, payload: { text: 'agenda' } });
   assert.equal(lookup.json().word, 'agenda');
@@ -132,8 +133,10 @@ test('the app group looks a word up and removes it; saved and removed words carr
   const saved = d.wordRepository.docs.get(`${USER.uid}/my-agenda`);
   assert.deepEqual([saved.createdAt, saved.updatedAt], [NOW, NOW]);
 
+  time = '2026-12-20T09:00:00.000Z';
   const removed = await app.inject({ method: 'DELETE', url: '/app/v1/words/my-agenda', headers: authHeader });
   assert.deepEqual(removed.json(), { removed: true, id: 'my-agenda' });
-  assert.deepEqual(d.wordRepository.docs.get(`${USER.uid}/my-agenda`).deleted, true);
+  const tombstone = d.wordRepository.docs.get(`${USER.uid}/my-agenda`);
+  assert.deepEqual([tombstone.deleted, tombstone.updatedAt], [true, time]);
   assert.equal((await app.inject({ method: 'DELETE', url: '/app/v1/words/my-never', headers: authHeader })).statusCode, 404);
 });

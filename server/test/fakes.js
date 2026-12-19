@@ -21,22 +21,24 @@ export function fakeDeps(overrides = {}) {
   };
 }
 
-export function fakeVerifyIdToken(token) {
+function fakeVerifyIdToken(token) {
   return Promise.resolve(token === USER_TOKEN ? USER : null);
 }
 
 export function fakeKeyRepository(keys = new Map()) {
+  const createdAt = new Map();
   return {
     keys,
+    createdAt,
     async keyOf(uid) { return keys.get(uid) || null; },
-    async saveKey(uid, key) { keys.set(uid, key); },
+    async saveKey(uid, key, created) { keys.set(uid, key); createdAt.set(uid, created); },
     async uidOfKey(key) { return [...keys].find(([, value]) => value === key)?.[0] || null; },
   };
 }
 
 export const authHeader = { authorization: `Bearer ${USER_TOKEN}` };
 
-export function fakeWordRepository(docs = new Map()) {
+function fakeWordRepository(docs = new Map()) {
   const key = (uid, id) => `${uid}/${id}`;
   return {
     docs,
@@ -47,7 +49,7 @@ export function fakeWordRepository(docs = new Map()) {
 }
 
 /** Gemini stand-in: gives the base form "reluctant" for "reluctantly", the text itself otherwise. Counts calls. */
-export function fakeGemini() {
+function fakeGemini() {
   const ask = async (text) => {
     ask.calls += 1;
     const word = text.toLowerCase() === 'reluctantly' ? 'reluctant' : text.toLowerCase();
@@ -57,7 +59,7 @@ export function fakeGemini() {
   return ask;
 }
 
-export const fakeFindVoice = async () => ({ us: 'https://example.com/us.mp3' });
+const fakeFindVoice = async () => ({ us: 'https://example.com/us.mp3' });
 
 const VOCABULARY = [{ id: 'd1-v01', word: 'agenda' }, { id: 'd1-v02', word: 'budget' }, { id: 'd1-v03', word: 'invoice' }];
 
@@ -76,7 +78,7 @@ export function fakeContentRepository() {
   };
 }
 
-export function fakeCustomerRepository(docs = new Map()) {
+function fakeCustomerRepository(docs = new Map()) {
   return {
     docs,
     async get(uid) { return docs.has(uid) ? { uid, ...docs.get(uid) } : null; },
@@ -134,7 +136,7 @@ export function fakeProgressRepository() {
 }
 
 /** `meta/theme` as one stored value: `{ event }` or null. */
-export function fakeThemeRepository(stored = null) {
+function fakeThemeRepository(stored = null) {
   return {
     async get() { return stored; },
     async set(event) { stored = { event }; },

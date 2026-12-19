@@ -7,8 +7,6 @@ import { BATCH } from '../rules/progress.rules.js';
 import { progressCollection, withSyncStamp } from './firestore.js';
 
 export function progressRepository(db) {
-  const collection = (uid, name) => progressCollection(db, uid, name);
-
   return {
     /**
      * The docs of one collection written after the mark `since` (all when null), as `{ id, data, syncedAt }`
@@ -18,7 +16,7 @@ export function progressRepository(db) {
      * `syncedAt` cannot be ordered, so it is not in a limited read.
      */
     async readChanges(uid, name, { since = null, after = null, limit = null } = {}) {
-      let query = collection(uid, name);
+      let query = progressCollection(db, uid, name);
       if (since && !after) query = query.where('syncedAt', '>', decode(since));
       if (limit) {
         query = query.orderBy('syncedAt').orderBy(FieldPath.documentId());
@@ -37,7 +35,7 @@ export function progressRepository(db) {
       for (let i = 0; i < writes.length; i += BATCH) {
         const batch = db().batch();
         for (const { collection: name, id, data } of writes.slice(i, i + BATCH)) {
-          batch.set(collection(uid, name).doc(id), withSyncStamp(data), { merge: true });
+          batch.set(progressCollection(db, uid, name).doc(id), withSyncStamp(data), { merge: true });
         }
         await batch.commit();
       }
@@ -45,13 +43,13 @@ export function progressRepository(db) {
 
     /** The ids of the docs in `name` whose `field` equals `value`. Reads the ids only, not the docs' content. */
     async idsWhere(uid, name, field, value) {
-      const found = await collection(uid, name).where(field, '==', value).select().get();
+      const found = await progressCollection(db, uid, name).where(field, '==', value).select().get();
       return found.docs.map((d) => d.id);
     },
 
     /** How many docs in `name` have `field` equal to `value`. Counted by Firestore, no docs are read. */
     async countWhere(uid, name, field, value) {
-      const found = await collection(uid, name).where(field, '==', value).count().get();
+      const found = await progressCollection(db, uid, name).where(field, '==', value).count().get();
       return found.data().count;
     },
   };

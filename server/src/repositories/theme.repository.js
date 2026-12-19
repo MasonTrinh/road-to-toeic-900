@@ -14,9 +14,9 @@ export function themeRepository(db, { cache = null } = {}) {
     async get() {
       const cached = await cache?.get(CACHE_KEY);
       if (cached) return cached;
-      const doc = dataOrNull(await db().doc('meta/theme').get());
-      if (!doc) return null;
-      const stored = { event: doc.event ?? null };
+      const saved = dataOrNull(await db().doc('meta/theme').get());
+      if (!saved) return null;
+      const stored = { event: saved.event ?? null };
       await cache?.set(CACHE_KEY, stored, THEME_CACHE_TTL_SECONDS);
       return stored;
     },

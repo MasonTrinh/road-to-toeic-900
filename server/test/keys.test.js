@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { authHeader, fakeDeps, USER } from './fakes.js';
+import { authHeader, fakeDeps, NOW, USER } from './fakes.js';
 import { isKey } from '../src/rules/key.rules.js';
 
 test('POST /app/v1/keys makes a key once, then returns the same key', async () => {
@@ -20,6 +20,7 @@ test('POST /app/v1/keys/reset replaces the key', async () => {
   const after = (await app.inject({ method: 'POST', url: '/app/v1/keys/reset', headers: authHeader })).json().key;
   assert.notEqual(after, before);
   assert.equal(d.keyRepository.keys.get(USER.uid), after);
+  assert.equal(d.keyRepository.createdAt.get(USER.uid), NOW, 'the key is dated by the server clock');
 });
 
 test('keys need a valid sign-in token', async () => {
