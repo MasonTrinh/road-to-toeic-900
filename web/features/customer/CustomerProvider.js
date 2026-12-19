@@ -29,7 +29,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { validLanguage } from '@/features/language/translate';
 import { applyPalette, currentPalette, paletteOf, PALETTES } from '@/features/appearance/palettes';
-import { getCustomer, saveCustomer } from '@/api/customer';
+import { getCustomer, saveCustomer } from '@/api/resources/customer';
 
 const CACHE_KEY = 'toeic900:customer';
 const CustomerContext = createContext(null);

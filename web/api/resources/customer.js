@@ -9,7 +9,7 @@
 // (POST /leaderboard/me), so it cannot be faked. The API knows who is calling from the sign-in
 // token, so no function here takes a uid. Every function throws ApiError (errors.js).
 
-import { api } from './client';
+import { api } from '../client';
 
 /** The signed-in learner's doc, or null if there is none yet. */
 export async function getCustomer() {

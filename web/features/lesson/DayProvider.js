@@ -7,7 +7,7 @@
 // so the home page can draw its bars without loading any lesson.
 
 import { createContext, useContext, useEffect, useMemo } from 'react';
-import { useResource } from '@/api/useResource';
+import { useResource } from '@/api/hooks/useResource';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { summarize } from '@/features/progress/summarize';

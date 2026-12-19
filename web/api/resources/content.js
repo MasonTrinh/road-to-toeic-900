@@ -7,7 +7,7 @@
 // transcripts and tests to anyone who downloads the JS. Every function throws ApiError when
 // the read fails (errors.js); "there is no such lesson" is the one answer that is not an error.
 
-import { api } from './client';
+import { api } from '../client';
 
 /**
  * The raw documents of one lesson: `{ day, <collection>: data, … }`, or null if this lesson

@@ -2,7 +2,7 @@
 
 // Loads the exam room's papers through the API.
 
-import { useResource } from '@/api/useResource';
+import { useResource } from '@/api/hooks/useResource';
 import { fetchExamForms } from './examContent';
 
 /** `{ forms, loading, error, reload }`: `forms` is empty while loading and when the read failed (see `error`). */

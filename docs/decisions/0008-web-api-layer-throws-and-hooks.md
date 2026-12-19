@@ -11,8 +11,8 @@ file of Firestore paths the browser no longer used.
 **Options.** (1) Only rename and tidy. (2) Add a data-fetching library (TanStack Query, SWR). (3) Rename, make every
 failure the same, and write two small hooks.
 
-**Decision.** (3). `web/api/` has one file per kind of data (`content`, `customer`, `progress`, `vocabulary`,
-`words`, `keys`) over one `client.js`. A function either returns data or throws `ApiError` (with `status`; 0 means no
+**Decision.** (3). `web/api/` has `client.js` (the one door), `errors.js`, `resources/` (one file per kind of data: `content`, `customer`,
+`progress`, `vocabulary`, `words`, `keys`), `hooks/` and `helpers/` (small pure functions); see its README. A function either returns data or throws `ApiError` (with `status`; 0 means no
 answer); "there is no such lesson" is the only answer that is not an error. `errorKind(error)` turns an error into
 one of six kinds and `ErrorScreen` / `InlineError` (in `shared/ui`) show it. `useResource` (one request) and
 `usePagedResource` (a list with "Load more") hold the loading, error and retry state. Next's `not-found.js` and

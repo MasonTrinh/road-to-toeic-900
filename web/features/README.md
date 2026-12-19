@@ -22,7 +22,7 @@ for reusable UI and TOEIC classifications.
 | `theory/` | Theory blocks, one renderer per block type |
 | `kit/` | The local-only `/kit` UI catalogue |
 
-Data comes from the API through `web/api/` (see [its hooks](../api/useResource.js)); `features/auth/` is the only place that
+Data comes from the API through `web/api/` (see [its README](../api/README.md)); `features/auth/` is the only place that
 imports the Firebase SDK, for Google sign-in. The architecture test checks both, and allows only `isConfigured`
 from `features/auth/firebase.js` elsewhere.
 `ProgressProvider` synchronizes after authentication changes. Its merge and sync

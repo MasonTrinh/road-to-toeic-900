@@ -13,7 +13,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { pullProgress, pushProgress } from '@/api/progress';
+import { pullProgress, pushProgress } from '@/api/resources/progress';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from './engine';
 import { clearLocal, readMeta, readOwner, readProgress, writeMeta, writeOwner, writeProgress } from './localStore';
 import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';

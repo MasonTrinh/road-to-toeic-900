@@ -4,21 +4,21 @@
 // The vocabulary page reads them in three ways: one page after another (All), by id (Starred),
 // and by text (word lookup). Nothing here assembles a whole list on the server. Every function throws ApiError.
 
-import { api } from './client';
+import { api } from '../client';
+import { chunk } from '../helpers/chunk';
+import { withQuery } from '../helpers/withQuery';
 
 const IDS_PER_REQUEST = 50; // the server's limit for /vocabulary/by-ids
 
 /** One page of words in id order: `{ words, next }`. Pass the previous `next` as `after`; `next` is null at the end. */
 export async function getVocabularyPage(after) {
-  return api(after ? `/vocabulary?after=${encodeURIComponent(after)}` : '/vocabulary');
+  return api(withQuery('/vocabulary', { after }));
 }
 
 /** The words with these ids (those that exist), read in chunks. */
 export async function getVocabularyByIds(ids) {
   if (!ids.length) return [];
-  const chunks = [];
-  for (let i = 0; i < ids.length; i += IDS_PER_REQUEST) chunks.push(ids.slice(i, i + IDS_PER_REQUEST));
-  const answers = await Promise.all(chunks.map((chunk) => api(`/vocabulary/by-ids?${chunk.map((id) => `ids=${encodeURIComponent(id)}`).join('&')}`)));
+  const answers = await Promise.all(chunk(ids, IDS_PER_REQUEST).map((some) => api(withQuery('/vocabulary/by-ids', { ids: some }))));
   return answers.flatMap((answer) => answer.words);
 }
 

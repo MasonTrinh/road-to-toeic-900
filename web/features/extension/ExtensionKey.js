@@ -9,7 +9,7 @@ import { Input } from '@/shared/ui/atoms/Input';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
-import { getExtensionKey } from '@/api/keys';
+import { getExtensionKey } from '@/api/resources/keys';
 
 export function ExtensionKey() {
   const { anonymous, signIn } = useAuth();

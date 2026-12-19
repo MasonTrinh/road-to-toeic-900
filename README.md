@@ -33,7 +33,7 @@ private `content/` directory from a backup. Git contains the app and tooling.
 ```text
 web/               the Next.js app (own package.json; Vercel Root Directory = web)
   app/             routes, layouts, providers, error pages and the /dev handlers
-  api/             every call to the API server (one file per kind of data), ApiError and the data hooks
+  api/             every call to the API server: client.js, resources/ (one file per kind of data), hooks/, helpers/ (see its README)
   features/        screens, domain logic and state providers (features/auth holds Google sign-in)
   server/          code that runs only on the Next server (the site theme)
   shared/          UI components, hooks, helpers, events and TOEIC constants
@@ -56,7 +56,7 @@ to compile the app. Use `npm start -w web` to serve the production build locally
 ## Data model
 
 Home and navigation share a cached query of `days/{slug}`, sorted by `no`.
-Home also loads full lessons for the active phase. `web/api/content.js`
+Home also loads full lessons for the active phase. `web/api/resources/content.js`
 reads `bundles/{slug}` first and falls back to the day document and its `collections`
 subcollection when the bundle is absent. `web/features/lesson/schema.js` checks each
 collection's schema version and slug.

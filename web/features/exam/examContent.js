@@ -9,7 +9,7 @@
 // Each document in `exam/` is ONE complete test, sorted by test number (`no`). There is
 // no separate test index: a test carries its own questions.
 
-import { fetchExamDocs } from '@/api/content';
+import { fetchExamDocs } from '@/api/resources/content';
 import { isCompleteForm } from './rules';
 
 const SCHEMA_VERSION = 2;
