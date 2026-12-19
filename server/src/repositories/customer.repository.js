@@ -1,5 +1,5 @@
 // `customer/{uid}`: the public ranking profile (name, photo, score, updatedAt) and preferences
-// (lastPhase, locale, palette) in one doc, so every write merges.
+// (lastPhase, locale, palette, dayPercent) in one doc, so every write merges (`dayPercent` merges key by key).
 
 import { FieldValue } from 'firebase-admin/firestore';
 

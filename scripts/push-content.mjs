@@ -31,10 +31,11 @@ const LIMIT = 900_000; // Firestore limits a doc to 1 MB
 
 const kb = (data) => `${(Buffer.byteLength(JSON.stringify(data)) / 1024).toFixed(0)} KB`;
 
-// Counts for one lesson, stored in `days/<slug>`: the home page needs total words and
-// listening questions of EVERY lesson without loading each lesson's content.
+// Counts for one lesson, stored in `days/<slug>`: the home page needs the totals of EVERY lesson
+// (words, questions, grammar structures) without loading each lesson's content.
 const countQuestions = (c) => (c?.items || []).reduce((n, set) => n + (set.questions || []).length, 0);
 const countsOf = (files) => ({
+  grammar: (files.grammar?.items || []).length,
   vocabulary: (files.vocabulary?.items || []).length,
   listening: countQuestions(files.listening),
   exercises: countQuestions(files.exercises),

@@ -14,7 +14,6 @@ import { RoadArt } from '@/shared/ui/molecules/RoadArt';
 import { DayRow } from './DayRow';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 import { useDayIndex } from './useDayIndex';
-import { useDayList } from './useDayList';
 import { lessonPhases } from './phases';
 
 /**
@@ -32,8 +31,8 @@ function Stat({ value, label, loading }) {
 
 export function HomeScreen() {
   const t = useTranslation();
-  // Light list of ALL lessons (name and counts only) for the Phase tabs and the header
-  // numbers; full content is loaded only for the open Phase.
+  // Light list of ALL lessons (name and counts only): it feeds the Phase tabs, the header numbers
+  // and the lesson cards. No lesson content is loaded here; a lesson loads when it is opened.
   const { days: index, loading: indexLoading } = useDayIndex();
   const { lastPhase, ready: customerReady, setLastPhase } = useCustomer();
   const [selectedPhase, setSelectedPhase] = useState(null);
@@ -42,9 +41,7 @@ export function HomeScreen() {
   // The Phase just clicked, then the saved one (localStorage, or the customer doc when
   // signed in). If neither matches, open Phase 1: do not guess the latest Phase.
   const active = phases.find((group) => group.phase === (selectedPhase ?? lastPhase)) || phases[0];
-  const { days, loading: listLoading } = useDayList(customerReady && active ? active.days.map((d) => d.slug) : null);
   const loading = indexLoading || !customerReady;
-  const phaseLoading = Boolean(active) && listLoading;
   const totalVocab = index.reduce((n, d) => n + (d.counts.vocabulary || 0), 0);
   const totalAudio = index.reduce((n, d) => n + (d.counts.listening || 0), 0);
 
@@ -94,14 +91,8 @@ export function HomeScreen() {
           <LeaderboardButton />
           </div>
 
-          {phaseLoading ? (
-            <LoadingBlock label={t('Loading lessons')}>
-              <NavCardSkeleton />
-              <NavCardSkeleton />
-            </LoadingBlock>
-          ) : (
           <div className="lesson-grid">
-          {days.map((d) => <DayRow key={d.slug} day={d} />)}
+          {(active?.days || []).map((d) => <DayRow key={d.slug} day={d} />)}
 
           {/* The "next lesson" card only appears once the lesson count is known: while
               loading it would be numbered 01 and then jump, looking like a bug. */}
@@ -116,7 +107,6 @@ export function HomeScreen() {
             />
           )}
           </div>
-          )}
         </div>
       )}
 

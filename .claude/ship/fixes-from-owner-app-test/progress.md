@@ -13,6 +13,13 @@ Rule: code only, no tests (owner tests). Do NOT read Firestore before **2026-12-
   - New command `scripts/commands/delete-meta-vocabulary-docs` (see below).
   - New report `docs/data-model-report.html` (current data model, collections and fields, legacy list, review points).
 
+- Home page progress bars from `customer.dayPercent` (code only, NOT run, NOT tested; moved here from branch `feature/day-percent`, commit `d39edc3`):
+  - The home page used to load the full bundle of every lesson in the open Phase (about 2.5 MB for Phase 3) just to draw the bars. It now builds its cards from `/days`; a lesson's bundle loads only when it is opened. `useDayList.js` is deleted.
+  - Server: `PATCH /me` accepts `dayPercent` (`{ "day-21": 8 }`, key `^day-\d{1,3}$`, 0-100), `GET /me` returns it, a map merges key by key.
+  - Web: `CustomerProvider` keeps `dayPercent` (localStorage for guests, cloud for Google users, batched save after 4 s, flush when the tab hides); `DayProvider` recomputes the open lesson's percent from the merged progress, only after the first sync; `DayRow`/`HomeScreen` read it.
+  - `push-content.mjs`: `counts.grammar` added so Day 1-2 keep "6 structures" on the card (see the command below).
+  - Known limits (accepted): a day keeps its old percent until it is opened again (marking words on `/vocabulary` does not move the bars); two devices editing one day offline = last write wins until it is reopened; the card label "reading questions" now follows `exerciseLabel` (check the Day 24 card after deploy).
+
 ## Commands (all `DRY_RUN = true`, none run on Firestore)
 | Command | When | Expected |
 | --- | --- | --- |
@@ -22,6 +29,10 @@ Rule: code only, no tests (owner tests). Do NOT read Firestore before **2026-12-
 | `scripts/commands/delete-meta-vocabulary-docs` (NEW) | only after the new web is deployed | deletes `meta/days`, `meta/vocabulary-{n}`, `meta/vocabulary-phase`; backs up to `content/.backup/`; never touches `meta/theme` |
 
 Backup and `.cache/firebase-admin.json` exist only on the work machine: run the commands there or copy them first.
+
+## Commands to run AFTER 2026-12-19 15:00 for the dayPercent work (none run yet)
+- `push-content` for Day 1 and Day 2 only, so `days/{slug}.counts.grammar` exists (until then those two cards lack "N structures"). Needs `content/` + `.cache/firebase-admin.json`; read `docs/publishing.md` first. Check that the owner's content library is synced first (see "Waiting for the owner").
+- Optional backfill so existing learners do not see 0% until they open each lesson: a script reading each learner's `progress/{uid}/vocabulary` and `answers`, mapping ids to lessons with the content library and PATCHing `customer/{uid}.dayPercent`. NOT written; it reads every progress doc of every learner once, so only run it with read quota to spare. Ask the owner whether opening each lesson once is enough.
 
 ## Not done yet
 1. Check the screens at 390 and 1280 with backup data (incl. the new 3-tab Vocabulary page; ui-review skill).

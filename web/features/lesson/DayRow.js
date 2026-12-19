@@ -1,19 +1,18 @@
 'use client';
 
-import { useProgress } from '@/features/progress/ProgressProvider';
-import { summarize } from '@/features/progress/summarize';
+import { useCustomer } from '@/features/customer/CustomerProvider';
 import { LessonNumberArt } from './LessonNumberArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
-import { countExercises, countQuestions } from './stats';
 
 /**
- * One lesson on the home page.
+ * One lesson on the home page, built from the light lesson list (`/days`): no lesson content is loaded.
  *
- * Progress comes from the shared store, counted only over this lesson's items.
+ * The bar is the percent the lesson itself saved the last time it was open (CustomerProvider `dayPercent`);
+ * a lesson never opened shows 0.
  */
 export function DayRow({ day }) {
-  const { progress: state, ready } = useProgress();
-  const s = summarize(state, day);
+  const { dayPercent } = useCustomer();
+  const { grammar = 0, vocabulary = 0, exercises = 0, listening = 0 } = day.counts;
 
   return (
     <NavCard
@@ -25,14 +24,14 @@ export function DayRow({ day }) {
       title={`${day.title} — ${day.subtitle}`}
       // List only what the lesson has: "0 words" would be noise.
       meta={[
-        day.grammar.length > 0 && `${day.grammar.length} structures`,
-        day.vocabulary.length > 0 && `${day.vocabulary.length} words`,
-        countExercises(day) > 0 && `${countExercises(day)} ${day.exercises.some((set) => set.part === 7) ? 'reading questions' : 'grammar questions'}`,
-        countQuestions(day) > 0 && `${countQuestions(day)} listening questions`,
+        grammar > 0 && `${grammar} structures`,
+        vocabulary > 0 && `${vocabulary} words`,
+        exercises > 0 && `${exercises} ${day.exerciseLabel ? 'reading questions' : 'grammar questions'}`,
+        listening > 0 && `${listening} listening questions`,
       ]
         .filter(Boolean)
         .join(' · ')}
-      percent={ready ? s.percent : 0}
+      percent={dayPercent[day.slug] || 0}
     />
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
-// Light lesson list (names and counts) for the drawer and the home page. Kept apart
-// from useDayList, which loads full lesson content.
+// Light lesson list (names and counts) for the drawer and the home page. It holds no lesson
+// content: a lesson's content loads in DayProvider when it is opened.
 
 import { useEffect, useState } from 'react';
 import { fetchDayIndex } from './api';

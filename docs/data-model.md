@@ -15,10 +15,12 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 | `days/{slug}` | Light metadata + counts, used by the home page | App |
 | `days/{slug}/collections/{name}` | Per-part data in the older format | App, when the bundle is missing |
 | `meta/theme` | The event currently active site-wide | Server reads over REST, Dev zone writes with the Admin SDK |
-| `customer/{uid}` | Name, photo, score, Phase, language and palette | Anyone can read it, preferences included. The owner updates it |
+| `customer/{uid}` | Name, photo, score, Phase, language, palette and `dayPercent` (percent done per lesson, `{"day-21": 8}`) | Anyone can read it, preferences included. The owner updates it |
 | `exam/{form}` | One document per 200-question exam paper | App |
 
 A vocabulary word stores no `no` and no `group`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day. The All tab of the Vocabulary page has no number: it lists `vocabulary/{id}` in id order.
+
+`dayPercent` is display-only: the open lesson recomputes its own percent from the merged progress and saves it (`PATCH /me`, batched), so the home page draws its bars without loading any lesson. A lesson nobody has opened since this field existed shows 0, and a day keeps its old number until it is opened again.
 
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 

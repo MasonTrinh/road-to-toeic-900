@@ -66,7 +66,11 @@ export function fakeCustomerRepository(docs = new Map()) {
     async get(uid) { return docs.get(uid) || null; },
     async merge(uid, patch) {
       const next = { ...(docs.get(uid) || {}) };
-      for (const [key, value] of Object.entries(patch)) if (value === null) delete next[key]; else next[key] = value;
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === null) delete next[key];
+        else if (key === 'dayPercent') next[key] = { ...next[key], ...value }; // a map merges key by key, like Firestore
+        else next[key] = value;
+      }
       docs.set(uid, next);
     },
     async topScores(max) {
