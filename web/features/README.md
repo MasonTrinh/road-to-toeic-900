@@ -19,6 +19,7 @@ for reusable UI and TOEIC classifications.
 | `words/` | Select text to look up a word and save it to the learner's own list |
 | `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
 | `navigation/` | Navigation and site event controls |
+| `event/` | The site-wide event (theme): its list, colours and greeting, and the provider that hands the running event to the page |
 | `theory/` | Theory blocks, one renderer per block type |
 | `kit/` | The local-only `/kit` UI catalogue |
 
@@ -41,6 +42,6 @@ what a file does from its folder:
 Inside a file the main function comes first and its helpers below it.
 
 Reading and writing the browser's storage always goes through
-[`shared/lib/browserStorage.js`](../shared/lib/browserStorage.js), and every key is listed once in
-[`shared/lib/storageKeys.js`](../shared/lib/storageKeys.js). `dev/` holds the Dev zone: its two screens and
+[`shared/lib/storage/browserStorage.js`](../shared/lib/storage/browserStorage.js), and every key is listed once in
+[`shared/lib/storage/storageKeys.js`](../shared/lib/storage/storageKeys.js). `dev/` holds the Dev zone: its two screens and
 the server-only password session (`session.js`, `token.js`, used by the `/dev` page and `app/api/dev/*` routes).

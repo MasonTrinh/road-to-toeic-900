@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { loadText, saveText } from '@/shared/lib/browserStorage';
+import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
 import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate, validLanguage } from './translate';
 
 const LanguageContext = createContext(null);

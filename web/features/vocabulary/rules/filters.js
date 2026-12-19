@@ -1,6 +1,6 @@
 // Filtering and search for the vocabulary table. Pure functions, so rules change without touching screens.
 
-import { includesNorm, norm } from '@/shared/lib/text';
+import { includesNorm, norm } from '@/shared/lib/text/matchText';
 
 // 'star' is deliberately outside the to-learn / known axis: starred words are often
 // ones ALREADY marked "known" (meaning remembered, spelling still shaky).

@@ -1,5 +1,5 @@
 import messages from './messages.json' with { type: 'json' };
-import { STORAGE_KEYS } from '../../shared/lib/storageKeys.js';
+import { STORAGE_KEYS } from '../../shared/lib/storage/storageKeys.js';
 
 export const LANGUAGE_KEY = STORAGE_KEYS.language;
 export const LANGUAGE_COOKIE = 'toeic900-language';

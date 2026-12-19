@@ -30,7 +30,7 @@ API: https://api.road-to-toiec-900.meanhoang.io.vn/
 | Change the exam | [Paper assembly](../web/features/exam/rules/buildExam.js), [rules](../web/features/exam/rules/parts.js) | `npm run test:exam` needs the private papers. Try one Part, submit and review |
 | Change the content cache (Redis) | [Redis content cache](redis-content-cache.md), [decision 0006](decisions/0006-redis-content-cache.md), [repository](../server/src/repositories/content.repository.js) | `npm run test:server`, `npm run test:content-cache` |
 | Change the API server | [API guide](api-server.md), [public contract](../server/openapi.public.yaml), [app contract](../server/openapi.app.yaml), [app setup](../server/src/buildApp.js) | `npm run test:server` (routes, contracts, layer rules). Start it with `npm run dev:api` |
-| Change site-wide events | [Theme service](../web/api/resources/theme.js), [event list](../web/shared/lib/event.js), [API route](../server/src/routes/app/theme.routes.js) | `npm run test:dev-zone`, `npm test` in `server/` |
+| Change site-wide events | [Theme service](../web/api/resources/theme.js), [event list](../web/features/event/events.js), [API route](../server/src/routes/app/theme.routes.js) | `npm run test:dev-zone`, `npm test` in `server/` |
 
 ## Choosing a test suite
 

@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { errorCopyOf } from '@/shared/lib/errorCopy';
+import { errorCopyOf } from '@/shared/lib/text/errorCopy';
 import { Button } from '@/shared/ui/atoms/Button';
 
 const ROAD = <><path d="M110 184C60 160 52 130 108 112S170 78 118 52" stroke="currentColor" strokeWidth="30" strokeLinecap="round" opacity=".14" /><path d="M110 184C60 160 52 130 108 112S170 78 118 52" stroke="var(--surface)" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 10" /></>;

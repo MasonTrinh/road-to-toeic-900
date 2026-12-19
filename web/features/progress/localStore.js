@@ -9,8 +9,8 @@
 // browser would swallow each other's progress.
 
 import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
-import { loadJson, loadText, removeKey, saveJson, saveText } from '@/shared/lib/browserStorage';
-import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
+import { loadJson, loadText, removeKey, saveJson, saveText } from '@/shared/lib/storage/browserStorage';
+import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 import { EMPTY_META } from './engine';
 
 // Failing to store (disk full, private mode) is logged and the app keeps the progress in memory: the next

@@ -29,7 +29,7 @@ const slug = (s) =>
     .replace(/^-|-$/g, '');
 
 /**
- * One recipe table per event, keyed by the event id (shared/lib/event.js), which is
+ * One recipe table per event, keyed by the event id (web/features/event/events.js), which is
  * also the CSS file name, so the name tells you where to look.
  *
  * Each entry: source file (matched by name, no extension needed), output name, layers

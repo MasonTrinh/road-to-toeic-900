@@ -2,7 +2,7 @@
 // local builds in tests and Firestore data share it.
 
 import { numberByPosition } from '@road-to-toeic/shared/vocabularyNumbers.js';
-import { englishMetadata } from '../../../shared/lib/englishLabels.js';
+import { englishMetadata } from '../../../shared/lib/text/englishLabels.js';
 
 export const SCHEMA_VERSION = 1;
 

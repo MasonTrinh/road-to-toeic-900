@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { numberByPosition } from '../packages/shared/vocabularyNumbers.js';
 import { assemble } from '../web/features/lesson/rules/schema.js';
-import { englishLabel, englishMetadata } from '../web/shared/lib/englishLabels.js';
+import { englishLabel, englishMetadata } from '../web/shared/lib/text/englishLabels.js';
 import { buildPaper, paperSummary } from '../web/features/exam/rules/buildExam.js';
 
 const vietnamese = /[àáảãạăâđèéẻẽẹêìíỉĩịòóỏõọôơùúủũụưỳýỷỹỵ]/i;

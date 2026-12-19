@@ -4,7 +4,7 @@
 // content failed, use ErrorScreen. `kind` comes from errorKind() (web/api/errors.js).
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { errorCopyOf } from '@/shared/lib/errorCopy';
+import { errorCopyOf } from '@/shared/lib/text/errorCopy';
 import { Button } from '@/shared/ui/atoms/Button';
 
 /**

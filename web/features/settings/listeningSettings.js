@@ -1,8 +1,8 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { loadText, saveText } from '@/shared/lib/browserStorage';
-import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
+import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
+import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 
 // Listening practice settings, stored locally.
 function storedSetting(key, choices, fallback) {

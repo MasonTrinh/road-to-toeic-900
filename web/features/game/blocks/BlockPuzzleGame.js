@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { loadText, saveText } from '@/shared/lib/browserStorage';
-import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
+import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
+import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 import { BOARD_SIZE as N, emptyBoard, makeTray, hasMove, canPlace, placeBlock } from '../rules/blockRules';
 import { makeRound } from '../rules/practice';
 import { BlockQuiz } from './BlockQuiz';

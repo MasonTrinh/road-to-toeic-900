@@ -6,15 +6,12 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 //
 // It decides for itself whether to show, so callers do not check the event: the home
 // page just renders it, and events without a greeting get `null`. To add a greeting
-// later, edit only shared/lib/event.js.
+// later, edit only events.js (next to this file).
 //
-// Plain HTML with no other components, so it is an atom next to Callout and Notice,
-// not a molecule.
-//
-// Knows nothing about TOEIC, reads no progress, fetches nothing, so it is in `shared/`.
+// It lives in this feature, not in shared/ui, because it reads the running event (state).
 
-import { greetingOf } from '@/shared/lib/event';
-import { useActiveEvent } from '@/shared/lib/EventProvider';
+import { greetingOf } from '@/features/event/events';
+import { useActiveEvent } from '@/features/event/EventProvider';
 
 export function EventGreeting() {
   const t = useTranslation();

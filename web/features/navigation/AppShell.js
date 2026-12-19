@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { MidAutumnScene } from '@/shared/ui/organisms/MidAutumnScene';
 import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
-import { useActiveEvent } from '@/shared/lib/EventProvider';
+import { useActiveEvent } from '@/features/event/EventProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';

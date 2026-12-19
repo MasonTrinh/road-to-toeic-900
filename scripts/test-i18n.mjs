@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate } from '../web/features/language/translate.js';
 import { assemble } from '../web/features/lesson/rules/schema.js';
-import { englishLabel } from '../web/shared/lib/englishLabels.js';
+import { englishLabel } from '../web/shared/lib/text/englishLabels.js';
 
 const messages = JSON.parse(readFileSync('web/features/language/messages.json', 'utf8'));
 const placeholders = (text) => [...text.matchAll(/\{(\d+)\}/g)].map((match) => match[1]).sort();

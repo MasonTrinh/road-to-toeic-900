@@ -11,7 +11,7 @@
 
 import { fetchDayFiles, listDayMeta } from '@/api/resources/content';
 import { assemble } from '../rules/schema';
-import { englishMetadata } from '@/shared/lib/englishLabels';
+import { englishMetadata } from '@/shared/lib/text/englishLabels';
 
 const COLLECTIONS = [
   'grammar',

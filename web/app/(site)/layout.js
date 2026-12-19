@@ -1,6 +1,6 @@
 import '@/app/globals.css';
 import { SiteDocument } from '@/features/navigation/SiteDocument';
-import { themeColorOf } from '@/shared/lib/event';
+import { themeColorOf } from '@/features/event/events';
 import { getActiveEvent } from '@/api/resources/theme';
 
 export const metadata = {

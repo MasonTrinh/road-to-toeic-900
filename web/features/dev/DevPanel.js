@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Notice } from '@/shared/ui/atoms/Notice';
-import { EVENTS, eventKey } from '@/shared/lib/event';
+import { EVENTS, eventKey } from '@/features/event/events';
 
 // Simulated screen size of the preview frame; the frame is scaled down to fit.
 const VIEW_WIDTH = 1280;

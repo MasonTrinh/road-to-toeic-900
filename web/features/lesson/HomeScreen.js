@@ -4,7 +4,7 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
 import { errorDetails, errorKind } from '@/api/errors';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
-import { EventGreeting } from '@/shared/ui/atoms/EventGreeting';
+import { EventGreeting } from '@/features/event/EventGreeting';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';

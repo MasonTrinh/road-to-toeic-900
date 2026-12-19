@@ -4,8 +4,8 @@
 // kept elsewhere (features/language, features/appearance) because the server needs them as cookies.
 
 import { cleanDayPercent, validPhase } from '@road-to-toeic/shared/customer.js';
-import { loadJson, removeKey, saveJson } from '@/shared/lib/browserStorage';
-import { STORAGE_KEYS } from '@/shared/lib/storageKeys';
+import { loadJson, removeKey, saveJson } from '@/shared/lib/storage/browserStorage';
+import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 
 /** `{ phase, dayPercent }`: `phase` is null when none is stored; stored values that are not valid are dropped. */
 export function readLocalCustomer() {

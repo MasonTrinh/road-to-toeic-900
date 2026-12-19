@@ -7,7 +7,9 @@
 | `ui/organisms/` | Overlays and event scenes | Modal, Drawer, MidAutumnScene |
 | `ui/templates/` | Screen layouts without domain content | ScreenLayout, SplitPane |
 | `ui/hooks/` | UI behavior | usePageSize |
-| `lib/` | Text, media, shuffling, label conversion and event context | englishLabels, EventProvider |
+| `lib/storage/` | Safe localStorage access and the list of every key the app writes | loadJson, STORAGE_KEYS |
+| `lib/text/` | Words and text: matching what the learner types, English labels, error copy | matchesAny, englishLabel, errorCopy |
+| `lib/` (root) | Small helpers that need no group | media, shuffle |
 | `constants/toeic/` | Part definitions and section structure of the real test | getPart, TOEIC_PARTS |
 
 Shared controls use `features/language/LanguageProvider` for translated labels.

@@ -10,7 +10,7 @@ import { AuthProvider } from '@/features/auth/AuthProvider';
 import { CustomerProvider } from '@/features/customer/CustomerProvider';
 import { ProgressProvider } from '@/features/progress/ProgressProvider';
 import { AppShell } from '@/features/navigation/AppShell';
-import { EventProvider } from '@/shared/lib/EventProvider';
+import { EventProvider } from '@/features/event/EventProvider';
 
 export async function SiteDocument({ event, children }) {
   const preferences = await cookies();

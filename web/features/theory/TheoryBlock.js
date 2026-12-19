@@ -6,7 +6,7 @@ import { Callout } from '@/shared/ui/atoms/Callout';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Section } from '@/shared/ui/atoms/Section';
-import { englishLabel } from '@/shared/lib/englishLabels';
+import { englishLabel } from '@/shared/lib/text/englishLabels';
 
 /**
  * Theory blocks differ in shape: lists, tables of opposite pairs, two-picture
