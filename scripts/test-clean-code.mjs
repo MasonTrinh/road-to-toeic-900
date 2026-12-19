@@ -44,7 +44,7 @@ main();
  */
 function main() {
   const base = baseOfBranch();
-  const findings = changedCodeFiles(base).flatMap((file) => findingsInFile(file, addedLineNumbers(base, file)));
+  const findings = [...addedLinesByFile(base)].flatMap(([file, added]) => findingsInFile(file, added));
   for (const finding of findings) console.log(`  [${finding.check}] ${finding.file}:${finding.line}  ${finding.message}`);
   if (findings.length) {
     console.log(`✗ clean code: ${findings.length} finding(s) on added lines (docs/code-rules.md). Fix them, or mark a real`);
@@ -70,33 +70,30 @@ function baseOfBranch() {
 }
 
 /**
- * The code files the branch changes or adds, tracked or not.
+ * The added line numbers of every code file the branch changes, tracked or not. A moved file only counts the lines
+ * that changed in the move (git rename detection), so a move-only commit has no finding.
  * @param {string} base - the commit the diff starts from
- * @returns {string[]} repo-relative paths that still exist
+ * @returns {Map<string, Set<number>>} repo-relative path → added line numbers (from 1) in the working-tree file
  */
-function changedCodeFiles(base) {
-  const changed = git('diff', '--name-only', '--diff-filter=AMR', base).split('\n');
-  const untracked = git('ls-files', '--others', '--exclude-standard').split('\n');
-  return [...new Set([...changed, ...untracked])]
-    .filter((file) => CODE_FILE.test(file) && !SKIPPED_FILE.test(file) && existsSync(file));
-}
-
-/**
- * The line numbers (from 1) a file has that the base does not: every line of a new file.
- * @param {string} base - the commit the diff starts from
- * @param {string} file - repo-relative path
- * @returns {Set<number>} added line numbers in the working-tree file
- */
-function addedLineNumbers(base, file) {
-  const isTracked = git('ls-files', '--', file).trim() !== '';
-  const isNewSinceBase = isTracked && git('diff', '--name-only', '--diff-filter=A', base, '--', file).trim() !== '';
-  if (!isTracked || isNewSinceBase) return new Set(readLines(file).map((_, index) => index + 1));
-  const added = new Set();
+function addedLinesByFile(base) {
+  const added = new Map();
+  let file = null;
   let newLine = 0;
-  for (const diffLine of git('diff', '-U0', base, '--', file).split('\n')) {
+  for (const diffLine of git('diff', '-M', '-U0', base).split('\n')) {
+    const target = diffLine.match(/^\+\+\+ (?:b\/(.+)|\/dev\/null)$/);
     const hunk = diffLine.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
-    if (hunk) newLine = Number(hunk[1]);
-    else if (diffLine.startsWith('+') && !diffLine.startsWith('+++')) added.add(newLine++);
+    if (target) file = target[1] ?? null;
+    else if (hunk) newLine = Number(hunk[1]);
+    else if (file && diffLine.startsWith('+')) {
+      if (!added.has(file)) added.set(file, new Set());
+      added.get(file).add(newLine++);
+    }
+  }
+  for (const untracked of git('ls-files', '--others', '--exclude-standard').split('\n').filter(Boolean)) {
+    added.set(untracked, new Set(readLines(untracked).map((_, index) => index + 1)));
+  }
+  for (const path of added.keys()) {
+    if (!CODE_FILE.test(path) || SKIPPED_FILE.test(path) || !existsSync(path)) added.delete(path);
   }
   return added;
 }
