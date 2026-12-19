@@ -7,13 +7,19 @@ export { cleanEntry, lookupText, wordId } from '../../../packages/shared/words.j
 export const WORD_ID_PATTERN = '^my-[a-z0-9-]{1,80}$';
 
 /** The sentence a word is explained in: the one sent, else the word itself, cut to MAX_SENTENCE. */
-export const sentenceOf = (sentence, text) => String(sentence || text).slice(0, MAX_SENTENCE);
+export function sentenceOf(sentence, text) {
+  return String(sentence || text).slice(0, MAX_SENTENCE);
+}
 
 /** A word is saved when its document exists and is not a `deleted` tombstone. */
-export const isSavedWord = (doc) => Boolean(doc) && doc.deleted !== true;
+export function isSavedWord(doc) {
+  return Boolean(doc) && doc.deleted !== true;
+}
 
 /** What a removal writes: a tombstone, the same one the app writes. */
-export const tombstone = (now) => ({ deleted: true, updatedAt: now });
+export function tombstone(now) {
+  return { deleted: true, updatedAt: now };
+}
 
 /** Gemini's flat answer + pronunciation files → the entry shape the app stores and shows. */
 export function entryFromGemini(answer, voice) {

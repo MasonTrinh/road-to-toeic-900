@@ -3,5 +3,10 @@
 import { getMe } from '../services/me/getMe.js';
 import { updateMe } from '../services/me/updateMe.js';
 
-export const readMe = async (request) => getMe(request.server.deps, request.caller.uid);
-export const patchMe = async (request) => updateMe(request.server.deps, request.caller.uid, request.body);
+export async function readMe(request) {
+  return getMe(request.server.deps, request.caller.uid);
+}
+
+export async function patchMe(request) {
+  return updateMe(request.server.deps, request.caller.uid, request.body);
+}

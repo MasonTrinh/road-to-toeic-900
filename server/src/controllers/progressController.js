@@ -3,7 +3,11 @@
 import { pullChanges } from '../services/progress/pullChanges.js';
 import { pushChanges } from '../services/progress/pushChanges.js';
 
-export const changes = async (request) => pullChanges(request.server.deps, request.caller.uid, request.query);
-export const batch = async (request) => ({
-  written: await pushChanges(request.server.deps, request.caller.uid, request.body.writes),
-});
+export async function changes(request) {
+  return pullChanges(request.server.deps, request.caller.uid, request.query);
+}
+
+export async function batch(request) {
+  const written = await pushChanges(request.server.deps, request.caller.uid, request.body.writes);
+  return { written };
+}

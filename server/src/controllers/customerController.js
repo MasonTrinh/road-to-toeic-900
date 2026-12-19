@@ -3,5 +3,12 @@
 import { getTopCustomers } from '../services/customer/getTopCustomers.js';
 import { publishMyScore } from '../services/customer/publishMyScore.js';
 
-export const topCustomers = async (request) => ({ rows: await getTopCustomers(request.server.deps) });
-export const publishMine = async (request) => ({ score: await publishMyScore(request.server.deps, request.caller) });
+export async function topCustomers(request) {
+  const rows = await getTopCustomers(request.server.deps);
+  return { rows };
+}
+
+export async function publishMine(request) {
+  const score = await publishMyScore(request.server.deps, request.caller);
+  return { score };
+}
