@@ -11,6 +11,8 @@ before changing persistent IDs, progress or cloud paths.
 
 - Before any UI work, read [the UI kit](docs/ui-kit.md): reuse its components and
   patterns, and add new shared components to `/kit` and that file.
+- Read [services and limits](docs/services-and-limits.md) before adding a route, a cache, a media type or a hosted dependency
+  (Vercel allows 12 functions per deployment on Hobby, Firestore 50,000 reads a day on Spark).
 - Read [code rules](docs/code-rules.md) before adding a file or a function: where things go (web folders, the server's
   layers, API groups) and which check enforces each rule. Format with `npm run format -- <files>`.
 - Run `npm test` and `npm run build` for code changes, before saying a change is done. Use the failing command printed by

@@ -12,7 +12,7 @@ Step-by-step deploys and known failures are in the [deploy runbook](how-to/deplo
 | Vercel, project `server` | API server | Hobby (free) | Same team, Root Directory `server` |
 | Firebase project `road-to-toiec-900` | Auth (anonymous + Google) and Firestore (`nam5`, US) | free, no billing account on the Google Cloud project | Firebase console |
 | Hugging Face dataset `mhoang0000/toeic900-assets` | Lesson and exam media (audio, images) served to browsers | free | Hugging Face, written by `npm run push-assets` with `HF_TOKEN` |
-| Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance | Free: 500K commands a month, 256 MB (checked 2026-12-18; Upstash may change it) | Upstash console, REST URL and token |
+| Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance | Free: 500K commands a month, 250 MB (checked 2026-12-19; Upstash may change it). Every plan's limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
 | Google Gemini (`gemini-3.5-flash-lite`) | Word lookup in the API | free tier quota | Google AI Studio key `GEMINI_API_KEY` |
 | Mắt Bão | Registrar **and DNS** of `meanhoang.io.vn` | paid by the owner | Mắt Bão DNS panel |
 | GitHub `MasonTrinh/road-to-toiec-900` | Source; Vercel deploys from `main` | | GitHub |

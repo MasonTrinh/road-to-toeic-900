@@ -49,8 +49,7 @@ results is $0.03 per 100,000 reads and $0.09 per 100,000 writes, unverified here
 
 **Why it matters here.** The 50,000 reads a day is the tightest number in the project. The Redis cache
 ([redis-content-cache.md](redis-content-cache.md)) exists so lessons, exams and vocabulary are read from Firestore
-once, not once per visitor. A user's progress sync reads and writes `customers/{uid}` and its change documents on every
-sync. Spark cutting Firestore off would take the whole app down, so watch the daily reads in the Firebase console after
+once, not once per visitor. A user's progress sync reads and writes Firestore on every sync. Spark cutting Firestore off would take the whole app down, so watch the daily reads in the Firebase console after
 a push or any change to sync.
 
 ## Upstash Redis (content cache, free database)
@@ -112,12 +111,12 @@ The app fits all the free plans today. In order of what runs out first as users 
 
 1. **Firestore reads (50,000 a day) and the Spark shut-off.** A single bad query or a missing cache can use a day's
    quota in minutes. Mitigations in place: Redis, paged sync. Next step when growing: turn on Blaze with a budget alert
-   (pay is cents per 100,000 reads), not Pro anywhere else.
+   (Blaze bills per 100,000 reads; see the figure above), not Pro anywhere else.
 2. **Upstash free commands (500,000 a month).** Moving to pay as you go costs $0.20 per 100,000: cheap, and no hard limit.
 3. **Vercel Hobby.** Fine for a hobby site. Pro ($20 a month per seat) removes the 12-function, 1-build-at-a-time and
    100-deploys-a-day limits and is needed if the site becomes commercial.
 4. **Hugging Face as a CDN** has no written guarantee. It is the weakest part of the free stack; a bucket on Cloudflare R2 or
-   Vercel Blob is the replacement (a few cents per GB).
+   Vercel Blob is the replacement (check their current prices first).
 5. **Gemini free tier** can change rules or quotas without notice and uses prompts for training. Keep the lookup behind its
    cache and its rate limit, and be ready to switch the model or pay.
 

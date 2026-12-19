@@ -13,6 +13,7 @@ API: https://api.road-to-toiec-900.meanhoang.io.vn/
 | What is the app for, who uses it, where is it going? | [Product](product.md) |
 | What are the pieces and who may call whom? | [Architecture](architecture.md) |
 | Where does it run, which domains, which env variables? | [Infrastructure](infrastructure.md) |
+| What does each hosted service allow for free, what do paid plans add, what runs out first? | [Services and limits](services-and-limits.md) |
 | How do I deploy and check a deploy, why did a deploy fail? | [Deploy runbook](how-to/deploy.md) |
 | Why was it built this way? | [Decision records](decisions/README.md) |
 | Where does this file or function go, and which check enforces it? | [Code rules](code-rules.md) |
