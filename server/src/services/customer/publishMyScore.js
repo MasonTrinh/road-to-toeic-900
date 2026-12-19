@@ -17,5 +17,5 @@ export async function publishMyScore({ progressRepository, customerRepository, n
   await customerRepository.save(caller.uid, {
     set: { name: boardNameOf(caller), photo: caller.picture || null, score, updatedAt: now() },
   });
-  return { score };
+  return score;
 }

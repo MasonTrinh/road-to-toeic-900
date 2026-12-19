@@ -6,5 +6,4 @@ import { httpError } from '../../utils/httpError.js';
 export async function setTheme({ themeRepository, now }, event) {
   if (!isEventId(event)) throw httpError(400, 'Unknown event.');
   await themeRepository.set(event, now());
-  return { event };
 }

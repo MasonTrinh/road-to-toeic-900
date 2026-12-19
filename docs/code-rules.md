@@ -28,8 +28,8 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
 
 | Layer | Decides | Never |
 | --- | --- | --- |
-| `routes`, `controllers` | the URL, reading the request, calling one service | business rules |
-| `services` | the business: which query (top by score), what a tombstone is, how a sync pages, which fields leave the server, what time it is | touching Firestore or Redis directly |
+| `routes`, `controllers` | the URL, reading the request, calling one service, building the answer (wrapper field, status) | business rules, checks that refuse a request (a service throws `httpError`) |
+| `services` | the business: which query (top by score), what a tombstone is, how a sync pages, which fields leave the server, what time it is (`deps.now`); they return data or throw `httpError` | touching Firestore or Redis directly, building the HTTP answer |
 | `repositories` | nothing: they run the read or write they are given, and turn Firestore types into plain values | choosing a field to sort by, what "saved" or "deleted" means, how a page ends, `new Date()` (**check**) |
 | `rules` | the pure part of those decisions (patterns, shapes, `splitNulls`, `laterMark`) | I/O |
 

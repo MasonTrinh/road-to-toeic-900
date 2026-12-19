@@ -3,5 +3,10 @@
 import { getTheme } from '../services/theme/getTheme.js';
 import { setTheme } from '../services/theme/setTheme.js';
 
-export const theme = async (request) => getTheme(request.server.deps);
-export const changeTheme = async (request) => setTheme(request.server.deps, request.body.event);
+export const theme = async (request) => ({ event: await getTheme(request.server.deps) });
+
+export async function changeTheme(request) {
+  const { event } = request.body;
+  await setTheme(request.server.deps, event);
+  return { event };
+}

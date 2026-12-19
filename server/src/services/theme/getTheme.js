@@ -5,5 +5,5 @@ import { DEFAULT_EVENT, isEventId } from '../../rules/theme.rules.js';
 
 export async function getTheme({ themeRepository }) {
   const stored = await themeRepository.get();
-  return { event: stored && isEventId(stored.event) ? stored.event : DEFAULT_EVENT };
+  return stored && isEventId(stored.event) ? stored.event : DEFAULT_EVENT;
 }

@@ -2,7 +2,7 @@
 
 import { WORD_ID_PATTERN } from '../rules/word.rules.js';
 
-const sentence = { type: 'string', maxLength: 2000 }; // cut to MAX_SENTENCE by the controller
+const sentence = { type: 'string', maxLength: 2000 }; // cut to MAX_SENTENCE by the word services (sentenceOf)
 const text = { type: 'string', maxLength: 200 };
 
 export const lookupSchema = {

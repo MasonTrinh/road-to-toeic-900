@@ -1,8 +1,13 @@
 // Word rules only the server needs. Rules the web app also uses live in packages/shared/words.js.
 
-export { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '../../../packages/shared/words.js';
+import { MAX_SENTENCE } from '../../../packages/shared/words.js';
+
+export { cleanEntry, lookupText, wordId } from '../../../packages/shared/words.js';
 
 export const WORD_ID_PATTERN = '^my-[a-z0-9-]{1,80}$';
+
+/** The sentence a word is explained in: the one sent, else the word itself, cut to MAX_SENTENCE. */
+export const sentenceOf = (sentence, text) => String(sentence || text).slice(0, MAX_SENTENCE);
 
 /** A word is saved when its document exists and is not a `deleted` tombstone. */
 export const isSavedWord = (doc) => Boolean(doc) && doc.deleted !== true;

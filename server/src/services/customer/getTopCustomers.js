@@ -5,5 +5,5 @@ import { BOARD_SIZE } from '../../rules/leaderboard.rules.js';
 
 export async function getTopCustomers({ customerRepository }) {
   const customers = await customerRepository.list({ orderBy: 'score', direction: 'desc', limit: BOARD_SIZE });
-  return { rows: customers.map(({ uid, name, photo, score }) => ({ uid, name, photo, score })) };
+  return customers.map(({ uid, name, photo, score }) => ({ uid, name, photo, score }));
 }

@@ -7,5 +7,5 @@ export async function pushChanges({ progressRepository }, uid, writes) {
     return { collection, id, data: rest };
   });
   await progressRepository.write(uid, clean);
-  return { written: clean.length };
+  return clean.length;
 }

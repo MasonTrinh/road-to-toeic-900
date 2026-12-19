@@ -3,5 +3,5 @@
 import { isSavedWord } from '../../rules/word.rules.js';
 
 export async function checkWord({ wordRepository }, uid, id) {
-  return { already: isSavedWord(await wordRepository.get(uid, id)), id };
+  return isSavedWord(await wordRepository.get(uid, id));
 }
