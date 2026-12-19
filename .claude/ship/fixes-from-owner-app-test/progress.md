@@ -22,7 +22,7 @@ Rule: code only, no tests (owner tests). Do NOT read Firestore before **2026-12-
 
 ## Redis content cache (PR #13, now in this branch)
 The server keeps lessons, exams and vocabulary pages in Upstash Redis for 7 days. `push-content` and `push-exam` clear it. The three data commands below (`add-listening-choices`, `remove-vocabulary-unused-fields`, `remove-content-unused-fields`) now also delete every `content:*` key after a REAL run and print `cache Redis: đã xóa N khóa`. This needs `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in `.env.local` on the machine that runs them; without them it prints `chưa cấu hình ... bỏ qua` and you must delete the `content:*` keys in the Upstash Data Browser by hand, or learners keep the old bundles for up to 7 days (for `add-listening-choices` that means the new web can still crash on the 58 sets). Code only: not run, not tested.
-Open question for the owner: vocabulary pages (`vocabulary/page|ids|text`) are also kept in Redis, and `push-content` does not clear them (it clears `days`, `day/<slug>`, and the now-dead `phases` / `index/<phase>`). Either clear `content:vocabulary/*` on publish, or keep vocabulary out of Redis.
+Vocabulary pages (`vocabulary/page|ids|text`) are also kept in Redis: `push-content` now deletes every `content:vocabulary/*` key as well as `days` and `day/<slug>` (the dead `phases` / `index/<phase>` keys are no longer cleared). Code only, not run.
 
 ## Commands (all `DRY_RUN = true`, none run on Firestore)
 | Command | When | Expected |

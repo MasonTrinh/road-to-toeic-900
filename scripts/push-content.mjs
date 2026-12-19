@@ -114,7 +114,7 @@ async function main() {
 
     if (writer) await writer.close();
   } finally {
-    if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { slugs }));
+    if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { slugs, vocabulary: true }));
   }
   if (failed) process.exitCode = 1;
   console.log(dry ? '\n(--dry: chưa ghi gì cả)' : failed ? '\n✖ đẩy xong nhưng có lỗi ở trên' : '\n✓ đã đẩy lên Firestore');

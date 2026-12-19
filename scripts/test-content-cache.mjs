@@ -12,13 +12,13 @@ const fakeClient = ({ fail = false } = {}) => {
 };
 const noWait = { sleep: async () => {} };
 
-// 1. Publishing a lesson clears the lesson list, the Phase table, that lesson and its Phase index
+// 1. Publishing a lesson clears the lesson list and that lesson
 {
   const client = fakeClient();
-  const result = await clearContentCache(client, { slugs: ['day-1'], phases: [1] }, noWait);
-  assert.deepEqual([...new Set(client.deleted)].sort(), ['content:day/day-1', 'content:days', 'content:index/1', 'content:phases']);
-  assert.deepEqual(result, { status: 'cleared', count: 4 });
-  console.log('✓ push bài: xóa days, phases, day/<slug>, index/<phase>');
+  const result = await clearContentCache(client, { slugs: ['day-1'] }, noWait);
+  assert.deepEqual([...new Set(client.deleted)].sort(), ['content:day/day-1', 'content:days']);
+  assert.deepEqual(result, { status: 'cleared', count: 2 });
+  console.log('✓ push bài: xóa days và day/<slug>');
 }
 
 // 2. Publishing an exam clears the exam list and that exam
@@ -97,4 +97,22 @@ const noWait = { sleep: async () => {} };
   const failing = await clearAllContentCache({ async scan() { throw new Error('quota'); } }, noWait);
   assert.equal(failing.status, 'failed');
   console.log('✓ lệnh sửa dữ liệu: xóa mọi khóa content:*, giữ khóa khác; không có Redis thì bỏ qua');
+}
+
+// 9. Publishing lessons with `vocabulary: true` also clears every vocabulary page key, and only those
+{
+  const store = new Set(['content:day/day-1', 'content:days', 'content:vocabulary/page/50/', 'content:vocabulary/page/50/d1-v50', 'content:vocabulary/ids/a,b', 'content:vocabulary/text/run|runs', 'content:exams']);
+  const client = {
+    async scan(cursor, { match }) {
+      const prefix = match.slice(0, -1);
+      const matching = [...store].filter((key) => key.startsWith(prefix));
+      const from = Number(cursor);
+      return [from + 2 >= matching.length ? 0 : from + 2, matching.slice(from, from + 2)];
+    },
+    async del(...keys) { for (const key of keys) store.delete(key); },
+  };
+  const result = await clearContentCache(client, { slugs: ['day-1'], vocabulary: true }, noWait);
+  assert.deepEqual([...store], ['content:exams']);
+  assert.deepEqual(result, { status: 'cleared', count: 6 });
+  console.log('✓ push bài: xóa cả các khóa vocabulary/*, giữ exams');
 }
