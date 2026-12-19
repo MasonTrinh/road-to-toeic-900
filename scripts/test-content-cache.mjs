@@ -3,7 +3,7 @@
 //   npm run test:content-cache
 
 import assert from 'node:assert/strict';
-import { clearContentCache, contentCacheClientFromEnv, reportCacheClear } from './lib/contentCache.mjs';
+import { clearAllContentCache, clearContentCache, contentCacheClientFromEnv, reportCacheClear } from './lib/contentCache.mjs';
 
 const fakeClient = ({ fail = false } = {}) => {
   const deleted = [];
@@ -75,4 +75,26 @@ const noWait = { sleep: async () => {} };
   assert.deepEqual(client.rounds, [2, 2]);
   assert.deepEqual(waits, [[5000, 1]]); // paused 5 s after exactly one delete
   console.log('✓ xóa hai lần, nghỉ 5 giây ở giữa');
+}
+
+// 8. A data command that changes Firestore directly clears EVERY content key (found with SCAN, in several rounds), and nothing else
+{
+  const store = new Set(['content:day/day-1', 'content:days', 'content:vocabulary/page/50/', 'content:vocabulary/ids/a,b', 'content:exams', 'other:keep']);
+  const client = {
+    async scan(cursor, { match }) {
+      const prefix = match.slice(0, -1);
+      const matching = [...store].filter((key) => key.startsWith(prefix));
+      const from = Number(cursor);
+      const page = matching.slice(from, from + 2);
+      return [from + 2 >= matching.length ? 0 : from + 2, page];
+    },
+    async del(...keys) { for (const key of keys) store.delete(key); },
+  };
+  const result = await clearAllContentCache(client, noWait);
+  assert.deepEqual(result, { status: 'cleared', count: 5 });
+  assert.deepEqual([...store], ['other:keep']);
+  assert.deepEqual(await clearAllContentCache(null), { status: 'skipped', count: 0 });
+  const failing = await clearAllContentCache({ async scan() { throw new Error('quota'); } }, noWait);
+  assert.equal(failing.status, 'failed');
+  console.log('✓ lệnh sửa dữ liệu: xóa mọi khóa content:*, giữ khóa khác; không có Redis thì bỏ qua');
 }

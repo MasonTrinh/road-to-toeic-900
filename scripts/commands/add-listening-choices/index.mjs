@@ -3,6 +3,7 @@
 //  - listening/{id}, the listening items inside bundles/{slug}, days/{slug}/collections/listening.
 // Run it BEFORE deploying the new web (it reads `set.choices` only; the old web reads `set.choices || A-D`, so the field is safe for it).
 //   node scripts/commands/add-listening-choices/index.mjs
+// After a real run it also clears the shared content cache (Redis), so the server reads the new bundles at once.
 // Run order: 1. this command, 2. deploy the app code, 3. the cleanup commands (remove-content-unused-fields, ...).
 // Safe to rerun: a set that already has `choices` is skipped. A doc changed since it was read is not written (counted as a failure).
 // Reads: listening/* + bundles/* + one days/{slug}/collections/listening per bundle. Writes (real run): one per doc that changes.
@@ -17,6 +18,7 @@ import { planListeningDocs } from './step1-listening-docs.mjs';
 import { planBundles } from './step2-bundles.mjs';
 import { planDayCopies } from './step3-day-copies.mjs';
 import { writeUpdates } from './step4-write.mjs';
+import { clearCacheAfterDirectWrite } from '../../lib/contentCache.mjs';
 
 const DRY_RUN = true;
 const BATCH_SIZE = 200;
@@ -55,6 +57,7 @@ function connect() {
 
 async function main() {
   const summary = await run({ db: connect(), dryRun: DRY_RUN, batchSize: BATCH_SIZE });
+  if (!DRY_RUN) await clearCacheAfterDirectWrite(); // the server keeps lessons in Redis for 7 days: without this it would keep serving the sets without `choices`
   console.log(`\nSummary (${DRY_RUN ? 'DRY RUN, nothing written' : 'REAL RUN'}):`);
   console.log(JSON.stringify(summary, null, 2));
   const problems = Object.values(summary).reduce((n, s) => n + (s.failures || 0) + (s.unexpectedChanges || 0), 0);

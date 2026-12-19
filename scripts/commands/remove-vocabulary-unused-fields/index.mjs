@@ -16,6 +16,7 @@ import { removeFromLocalLibrary } from './step1-local-library.mjs';
 import { removeFromVocabularyDocs } from './step2-firestore-vocabulary.mjs';
 import { removeFromBundles } from './step3-firestore-bundles.mjs';
 import { removeFromDaysCollections } from './step4-days-collections.mjs';
+import { clearCacheAfterDirectWrite } from '../../lib/contentCache.mjs';
 
 const DRY_RUN = true;
 const RUN_LOCAL_LIBRARY = true;
@@ -51,6 +52,9 @@ async function run() {
   if (RUN_DAYS_COLLECTIONS) {
     summary.firestoreDaysCollections = await removeFromDaysCollections({ db, dryRun: DRY_RUN });
   }
+
+  // The server keeps lessons and vocabulary pages in Redis for 7 days: clear it so it loads the cleaned docs.
+  if (!DRY_RUN && db) await clearCacheAfterDirectWrite();
 
   console.log(`\nSummary (${DRY_RUN ? 'DRY RUN, nothing written' : 'REAL RUN'}):`);
   console.log(JSON.stringify(summary, null, 2));

@@ -23,6 +23,7 @@ import { readFileSync } from 'node:fs';
 import { removeFromLocalLibrary } from './step1-local-library.mjs';
 import { cleanFirestore } from './cleanup-firestore.mjs';
 import { keptSetKeys } from './strip.mjs';
+import { clearCacheAfterDirectWrite } from '../../lib/contentCache.mjs';
 
 const DRY_RUN = true;
 const RUN_LOCAL_LIBRARY = true;
@@ -45,6 +46,7 @@ async function run() {
   // Every doc is read once and written at most once (see cleanup-firestore.mjs).
   if (RUN_FIRESTORE) {
     Object.assign(summary, await cleanFirestore({ db: connect(), dryRun: DRY_RUN, batchSize: BATCH_SIZE }));
+    if (!DRY_RUN) await clearCacheAfterDirectWrite(); // the server keeps lessons in Redis for 7 days: clear it so it loads the cleaned docs
   }
 
   summary.setKeysKeptBecauseDifferentFromWhatTheAppDerives = keptSetKeys;

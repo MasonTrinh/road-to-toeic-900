@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { Redis } from '@upstash/redis';
-import { redisKeysToClear } from '../../packages/shared/contentCache.js';
+import { redisKeyOf, redisKeysToClear } from '../../packages/shared/contentCache.js';
 
 const ENV_FILE = path.resolve(import.meta.dirname, '../../.env.local');
 
@@ -35,6 +35,42 @@ export async function clearContentCache(client, published, { sleep = pause } = {
   } catch (e) {
     return { status: 'failed', count: 0, error: e.message };
   }
+}
+
+/**
+ * Deletes EVERY content key (lessons, exams, vocabulary), twice with a pause between, like clearContentCache.
+ * For the data commands in scripts/commands/, which change Firestore directly and do not know which keys that touches.
+ * → the same results as clearContentCache; `count` is the number of keys the first pass deleted.
+ */
+export async function clearAllContentCache(client, { sleep = pause } = {}) {
+  if (!client) return { status: 'skipped', count: 0 };
+  try {
+    const count = await deleteAllContentKeys(client);
+    await sleep(SECOND_DELETE_AFTER_MS);
+    await deleteAllContentKeys(client);
+    return { status: 'cleared', count };
+  } catch (e) {
+    return { status: 'failed', count: 0, error: e.message };
+  }
+}
+
+/** For a data command, right after a REAL run: clear the cache and print the outcome (a failure sets a failing exit code). */
+export async function clearCacheAfterDirectWrite() {
+  reportCacheClear(await clearAllContentCache(contentCacheClientFromEnv()));
+}
+
+async function deleteAllContentKeys(client) {
+  let cursor = '0';
+  let count = 0;
+  do {
+    const [next, keys] = await client.scan(cursor, { match: `${redisKeyOf('')}*`, count: 200 });
+    if (keys.length) {
+      await client.del(...keys);
+      count += keys.length;
+    }
+    cursor = String(next);
+  } while (cursor !== '0');
+  return count;
 }
 
 /** Prints the outcome for the person publishing; a failed clear sets a failing exit code. */
