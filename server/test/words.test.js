@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { authHeader, fakeDeps, fakeKeyRepository, USER } from './fakes.js';
+import { MAX_SENTENCE } from '../../packages/shared/words.js';
+import { authHeader, fakeDeps, fakeKeyRepository, NOW, USER } from './fakes.js';
 
 const KEY = 'rt_' + 'a'.repeat(43);
 const keyHeader = { 'x-extension-key': KEY };
@@ -89,4 +90,50 @@ test('the app group serves the same words to a signed-in user, and refuses a key
   const check = await app.inject({ method: 'GET', url: '/app/v1/words/my-agenda', headers: authHeader });
   assert.deepEqual(check.json(), { already: true, id: 'my-agenda' });
   assert.equal((await app.inject({ method: 'GET', url: '/app/v1/words/my-agenda', headers: keyHeader })).statusCode, 401);
+});
+
+// --- gaps found by the refactor survey (2026-12-19) ---
+
+test('a malformed key is refused like an unknown one', async () => {
+  const app = await testApp(deps());
+  const res = await app.inject({ method: 'POST', url: '/public/v1/words/lookup', headers: { 'x-extension-key': 'not-a-key' }, payload: { text: 'agenda' } });
+  assert.equal(res.statusCode, 401);
+  assert.deepEqual(res.json(), { error: 'Invalid key.' });
+});
+
+test('save refuses, in this order: nothing to look up, an id that does not match, an entry that is not a word', async () => {
+  const d = deps();
+  const app = await testApp(d);
+  const errorOf = async (id, body) => (await put(app, id, body)).json().error;
+  assert.equal(await errorOf('my-agenda', { text: '123' }), 'Nothing to look up.');
+  assert.equal(await errorOf('my-other', { text: 'agenda', entry: {} }), 'The id does not match the text.');
+  assert.equal(await errorOf('my-agenda', { text: 'agenda', entry: {} }), 'The entry is not a usable word.');
+  assert.equal(d.wordRepository.docs.size, 0);
+  assert.equal(d.askGemini.calls, 0);
+});
+
+test('the sentence is cut to MAX_SENTENCE, and the word itself is used when none is sent', async () => {
+  const d = deps();
+  const app = await testApp(d);
+  await put(app, 'my-agenda', { text: 'agenda', sentence: 'x'.repeat(2000) });
+  await put(app, 'my-budget', { text: 'budget' });
+  assert.equal(d.wordRepository.docs.get(`${USER.uid}/my-agenda`).context.length, MAX_SENTENCE);
+  assert.equal(d.wordRepository.docs.get(`${USER.uid}/my-budget`).context, 'budget');
+});
+
+test('the app group looks a word up and removes it; saved and removed words carry the server time', async () => {
+  const d = deps();
+  const app = await testApp(d);
+  const lookup = await app.inject({ method: 'POST', url: '/app/v1/words/lookup', headers: authHeader, payload: { text: 'agenda' } });
+  assert.equal(lookup.json().word, 'agenda');
+  assert.equal((await app.inject({ method: 'POST', url: '/app/v1/words/lookup', headers: authHeader, payload: { text: '123' } })).statusCode, 400);
+
+  await app.inject({ method: 'PUT', url: '/app/v1/words/my-agenda', headers: authHeader, payload: { text: 'agenda' } });
+  const saved = d.wordRepository.docs.get(`${USER.uid}/my-agenda`);
+  assert.deepEqual([saved.createdAt, saved.updatedAt], [NOW, NOW]);
+
+  const removed = await app.inject({ method: 'DELETE', url: '/app/v1/words/my-agenda', headers: authHeader });
+  assert.deepEqual(removed.json(), { removed: true, id: 'my-agenda' });
+  assert.deepEqual(d.wordRepository.docs.get(`${USER.uid}/my-agenda`).deleted, true);
+  assert.equal((await app.inject({ method: 'DELETE', url: '/app/v1/words/my-never', headers: authHeader })).statusCode, 404);
 });

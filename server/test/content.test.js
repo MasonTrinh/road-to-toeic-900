@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { fakeSharedCache } from './fakes.js';
+import { fakeContentRepository, fakeSharedCache } from './fakes.js';
 import { contentRepository } from '../src/repositories/content.repository.js';
 import { redisCache } from '../src/integrations/redis.js';
 
@@ -107,4 +107,29 @@ test('ACC5: a missing lesson (404) or an empty answer is never stored in the sha
   const { db } = countingDb([]);
   assert.deepEqual(await contentRepository(db, { cache }).listDays(), []);
   assert.equal(cache.store.size, 0);
+});
+
+// --- gaps found by the refactor survey (2026-12-19) ---
+
+test('a lesson from before bundles is served from its old documents', async () => {
+  const res = await (await app()).inject('/app/v1/days/day-old/bundle');
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json(), { day: { slug: 'day-old' }, vocabulary: { items: [1] } });
+});
+
+test('vocabulary pages: `next` is the last id of a full page, null after the last page', async () => {
+  const a = await app();
+  const ids = async (query) => (await a.inject(`/app/v1/vocabulary${query}`)).json();
+  assert.deepEqual((await ids('')).next, null, 'the default page holds all three words');
+  const first = await ids('?limit=2');
+  assert.deepEqual([first.words.map((w) => w.id), first.next], [['d1-v01', 'd1-v02'], 'd1-v02']);
+  const second = await ids('?limit=2&after=d1-v02');
+  assert.deepEqual([second.words.map((w) => w.id), second.next], [['d1-v03'], null]);
+});
+
+test('an unexpected failure is a 500 with a generic message; the detail stays in the log', async () => {
+  const contentRepository = { ...fakeContentRepository(), async listDays() { throw new Error('Firestore quota exceeded'); } };
+  const res = await (await testApp({ contentRepository })).inject('/app/v1/days');
+  assert.equal(res.statusCode, 500);
+  assert.deepEqual(res.json(), { error: 'Server error.' });
 });

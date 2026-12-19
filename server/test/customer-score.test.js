@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { authHeader, fakeDeps, USER } from './fakes.js';
+import { authHeader, fakeDeps, NOW, USER } from './fakes.js';
 
 test('the score is counted on the server from progress: known lesson words + correct answers, saved words excluded', async () => {
   const d = fakeDeps();
@@ -18,6 +18,7 @@ test('the score is counted on the server from progress: known lesson words + cor
   const doc = d.customerRepository.docs.get(USER.uid);
   assert.equal(doc.name, 'Lan Anh');
   assert.equal(doc.photo, 'https://example.com/me.png');
+  assert.equal(doc.updatedAt, NOW);
 });
 
 test('GET /app/v1/customers/top is open and sorted', async () => {

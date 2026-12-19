@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { themeRepository } from '../src/repositories/theme.repository.js';
 import { DEFAULT_EVENT } from '../src/rules/theme.rules.js';
 import { testApp } from './helpers.js';
-import { fakeSharedCache } from './fakes.js';
+import { fakeSharedCache, NOW } from './fakes.js';
 
 // A one-document Firestore stand-in that counts reads.
 function fakeDb(stored = null) {
@@ -69,7 +69,7 @@ test('changing the theme writes Firestore and replaces the cached value, so the 
   const { res, db, cache, server } = await change();
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.json(), { event: 'women-day' });
-  assert.equal(db.writes[0].event, 'women-day');
+  assert.deepEqual(db.writes[0], { event: 'women-day', updatedAt: NOW });
   assert.deepEqual(cache.store.get('theme'), { event: 'women-day' });
   assert.deepEqual((await server.inject({ method: 'GET', url: '/app/v1/theme' })).json(), { event: 'women-day' });
 });
