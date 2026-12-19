@@ -13,8 +13,8 @@ import { appProgressRoutes } from './routes/app/progressRoutes.js';
 import { appCustomerRoutes } from './routes/app/customerRoutes.js';
 import { appThemeRoutes } from './routes/app/themeRoutes.js';
 import { publicWordRoutes } from './routes/public/wordRoutes.js';
-import { cors } from './middleware/cors.js';
-import { realDeps } from './deps.js';
+import { cors } from './middleware/allowWebAppOrigins.js';
+import { realDeps } from './dependencies.js';
 
 // Options of the Fastify instance. src/server.js creates the instance itself (Vercel requires the entry
 // file to import fastify), tests create it through buildApp(); both use these.

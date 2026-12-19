@@ -9,7 +9,7 @@ import {
   vocabularyFind,
   vocabularyPage,
 } from '../../controllers/contentController.js';
-import { cacheHeaders } from '../../middleware/cacheHeaders.js';
+import { cacheHeaders } from '../../middleware/addContentCacheHeaders.js';
 import {
   formSchema,
   slugSchema,

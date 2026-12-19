@@ -1,9 +1,9 @@
 // Word routes of both groups (/public/v1 and /app/v1): read the request, call one service, answer.
 
-import { checkWord } from '../services/word/checkWord.js';
-import { lookupWord } from '../services/word/lookupWord.js';
-import { removeWord } from '../services/word/removeWord.js';
-import { saveWord } from '../services/word/saveWord.js';
+import { checkWord } from '../services/word/isWordSavedByLearner.js';
+import { lookupWord } from '../services/word/lookUpWordInSentence.js';
+import { removeWord } from '../services/word/removeSavedWordForLearner.js';
+import { saveWord } from '../services/word/saveWordForLearner.js';
 
 export async function lookup(request) {
   const { text, sentence } = request.body;

@@ -1,9 +1,9 @@
 // /app/v1 content: lessons, tests and vocabulary words. Same for everyone, so no sign-in.
 
-import { getDayBundle } from '../services/content/getDayBundle.js';
-import { getDays } from '../services/content/getDays.js';
-import { getExam, getExams } from '../services/content/getExams.js';
-import { findVocabularyWord, getVocabularyByIds, getVocabularyPage } from '../services/content/getVocabulary.js';
+import { getDayBundle } from '../services/content/getDayBundleBySlug.js';
+import { getDays } from '../services/content/listAllDays.js';
+import { getExam, getExams } from '../services/content/listAllExams.js';
+import { findVocabularyWord, getVocabularyByIds, getVocabularyPage } from '../services/content/getVocabularyPage.js';
 
 export async function listDays(request) {
   const days = await getDays(request.server.deps);

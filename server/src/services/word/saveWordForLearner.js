@@ -6,7 +6,7 @@
 
 import { cleanEntry, isSavedWord, lookupText, newSavedWord, sentenceOf, wordId } from '../../rules/wordRules.js';
 import { httpError } from '../../utils/httpError.js';
-import { explainWord } from './lookupWord.js';
+import { explainWord } from './lookUpWordInSentence.js';
 
 export async function saveWord(deps, uid, { id, text: sentText, sentence: sentSentence, entry: sentEntry }, log) {
   const { wordRepository, now } = deps;

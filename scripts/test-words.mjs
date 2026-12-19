@@ -84,7 +84,7 @@ assert.notEqual(keyA, newKey());
 assert.ok(!isKey('rt_short') && !isKey(null) && !isKey(`x${keyA}`), 'khoá sai dạng bị từ chối');
 
 // Lookup limit for callers without a sign-in: LOOKUPS_PER_MINUTE per address or key owner, a new minute resets, app users are not limited.
-import { LOOKUPS_PER_MINUTE, allowLookup } from '../server/src/middleware/rateLimit.js';
+import { LOOKUPS_PER_MINUTE, allowLookup } from '../server/src/middleware/limitWordLookupsPerMinute.js';
 const anonymousCaller = { uid: null, kind: 'anonymous' };
 const start = 1_000_000;
 for (let i = 0; i < LOOKUPS_PER_MINUTE; i++) assert.ok(allowLookup(anonymousCaller, '1.1.1.1', start + i), `lượt ${i + 1} phải được phép`);

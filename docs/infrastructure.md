@@ -67,5 +67,5 @@ Firestore rules (`firestore.rules`), lesson content, media and one-off data comm
 | Limit | Source | Effect in code |
 | --- | --- | --- |
 | Request and response body 4.5 MB | Vercel Functions | `REQUEST_LIMIT_BYTES` 4,500,000 for progress batch; the web splits batches; `GET /app/v1/exams` must stay under it |
-| Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/rateLimit.js` (not measured yet) |
+| Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/limitWordLookupsPerMinute.js` (not measured yet) |
 | No paid Google Cloud | owner's decision | no Cloud Run, no Cloud Functions; [decision 0002](decisions/0002-host-api-on-vercel.md) |
