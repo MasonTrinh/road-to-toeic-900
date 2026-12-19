@@ -20,6 +20,18 @@ export const PAGE_LIMIT_MAX = 200;
 const MARK = new RegExp(MARK_PATTERN);
 const DOC_ID = new RegExp(ITEM_ID_PATTERN);
 
+const orderOf = (mark) => {
+  const [seconds, nanos] = mark.split('.');
+  return BigInt(seconds) * 1_000_000_000n + BigInt(nanos);
+};
+
+/** The later of two sync marks ("seconds.nanos"); either may be null. */
+export function laterMark(a, b) {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return orderOf(b) > orderOf(a) ? b : a;
+}
+
 /** The mark of each collection ({ vocabulary: "s.n" | null, … }) from a cursor, old or new. */
 export function readCursor(cursor) {
   if (!cursor) return markEach(null);
@@ -37,7 +49,15 @@ export function writeCursor(marks) {
 /** The spot in the walk a page token points at: { collection, syncedAt, docId, marks }. */
 export function readPage(page) {
   const { collection, syncedAt, docId, marks } = readToken(page, 'page') || {};
-  if (!COLLECTIONS.includes(collection) || typeof syncedAt !== 'string' || !MARK.test(syncedAt) || typeof docId !== 'string' || !DOC_ID.test(docId) || !isMarks(marks)) throw httpError(400, 'Bad page.');
+  if (
+    !COLLECTIONS.includes(collection) ||
+    typeof syncedAt !== 'string' ||
+    !MARK.test(syncedAt) ||
+    typeof docId !== 'string' ||
+    !DOC_ID.test(docId) ||
+    !isMarks(marks)
+  )
+    throw httpError(400, 'Bad page.');
   return { collection, syncedAt, docId, marks: markEach(null, marks) };
 }
 
@@ -52,7 +72,12 @@ export function checkPagingParams({ since, limit, page }) {
 }
 
 const markEach = (value, marks = {}) => Object.fromEntries(COLLECTIONS.map((name) => [name, marks[name] || value]));
-const isMarks = (marks) => Boolean(marks) && typeof marks === 'object' && Object.entries(marks).every(([name, mark]) => COLLECTIONS.includes(name) && (mark === null || (typeof mark === 'string' && MARK.test(mark))));
+const isMarks = (marks) =>
+  Boolean(marks) &&
+  typeof marks === 'object' &&
+  Object.entries(marks).every(
+    ([name, mark]) => COLLECTIONS.includes(name) && (mark === null || (typeof mark === 'string' && MARK.test(mark))),
+  );
 const writeToken = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 function readToken(text, what) {

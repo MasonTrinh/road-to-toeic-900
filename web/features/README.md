@@ -10,19 +10,38 @@ for reusable UI and TOEIC classifications.
 | `lesson/` | A lesson: where it is loaded from, how it is assembled, the home and overview screens |
 | `progress/` | Progress: localStorage, Firestore, and the rules for merging two copies |
 | `vocabulary/` | Flashcards, the lookup table, and the filters behind both |
-| `game/` | Vocabulary practice, matching, puzzles and quiz modes |
+| `game/` | Vocabulary practice, matching, puzzles and blast modes |
 | `listening/` | Listening sets: multiple-choice and dictation |
 | `questions/` | Shared question practice screen, cards and question grouping |
 | `exercises/` | Grammar, reading and sentence rewriting |
 | `exam/` | Exam selection, timed runs, grading and review |
-| `customer/`, `leaderboard/` | Preferences, score calculation and rankings |
+| `customer/`, `leaderboard/` | The learner's saved preferences and per-day percent (device copy, cloud merge, batched save); score calculation and rankings |
 | `words/` | Select text to look up a word and save it to the learner's own list |
 | `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
-| `navigation/`, `dev/` | Navigation and site event controls |
+| `navigation/` | Navigation and site event controls |
+| `event/` | The site-wide event (theme): its list, colours and greeting, and the provider that hands the running event to the page |
 | `theory/` | Theory blocks, one renderer per block type |
 | `kit/` | The local-only `/kit` UI catalogue |
 
-Use `web/services/` for Firebase access. The architecture test checks client SDK imports
-and allows only `isConfigured` from `web/services/firebase.js` outside services.
+Data comes from the API through `web/api/` (see [its README](../api/README.md)); `features/auth/` is the only place that
+imports the Firebase SDK, for Google sign-in. The architecture test checks both, and allows only `isConfigured`
+from `features/auth/firebase.js` elsewhere.
 `ProgressProvider` synchronizes after authentication changes. Its merge and sync
 rules live in `progress/merge.js` and `progress/engine.js`. See the [data model](../../docs/data-model.md).
+
+## How a feature is laid out
+
+A feature with a handful of files stays flat. From about eight files it is split by role, so a reader can tell
+what a file does from its folder:
+
+- `components/` UI that belongs to this feature (a row, a card, a skeleton);
+- `state/` hooks, providers and loaders (anything with React state or a network call);
+- `rules/` pure functions with no React, so the Node checks in `scripts/` can import them;
+- the feature's main screen stays at the feature root.
+
+Inside a file the main function comes first and its helpers below it.
+
+Reading and writing the browser's storage always goes through
+[`shared/lib/storage/browserStorage.js`](../shared/lib/storage/browserStorage.js), and every key is listed once in
+[`shared/lib/storage/storageKeys.js`](../shared/lib/storage/storageKeys.js). `dev/` holds the Dev zone: its two screens and
+the server-only password session (`session.js`, `token.js`, used by the `/dev` page and `app/api/dev/*` routes).

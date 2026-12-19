@@ -5,7 +5,7 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { SplitPane } from '@/shared/ui/templates/SplitPane';
-import { Figure, Passage } from '@/features/exercises/Passage';
+import { Figure, Passage } from '@/features/questions/Passage';
 import { groupFigures } from './groups';
 
 function Material({ questions }) {

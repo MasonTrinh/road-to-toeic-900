@@ -32,9 +32,10 @@ private `content/` directory from a backup. Git contains the app and tooling.
 
 ```text
 web/               the Next.js app (own package.json; Vercel Root Directory = web)
-  app/             routes, layouts, providers and /api handlers (dev, words)
-  features/        screens, domain logic and state providers
-  services/        API calls (apiClient.js), Google sign-in and progress serialization
+  app/             routes, layouts, providers, error pages and the /dev handlers
+  api/             every call to the API server: client.js, resources/ (one file per kind of data), hooks/, helpers/ (see its README)
+  features/        screens, domain logic and state providers (features/auth holds Google sign-in)
+  server/          code that runs only on the Next server (the site theme)
   shared/          UI components, hooks, helpers, events and TOEIC constants
   styles/          tokens, base styles, feature styles and event themes
   public/          static files; public/assets is local media staging (gitignored)
@@ -55,9 +56,9 @@ to compile the app. Use `npm start -w web` to serve the production build locally
 ## Data model
 
 Home and navigation share a cached query of `days/{slug}`, sorted by `no`.
-Home also loads full lessons for the active phase. `web/services/contentService.js`
+Home also loads full lessons for the active phase. `web/api/resources/content.js`
 reads `bundles/{slug}` first and falls back to the day document and its `collections`
-subcollection when the bundle is absent. `web/features/lesson/schema.js` checks each
+subcollection when the bundle is absent. `web/features/lesson/rules/schema.js` checks each
 collection's schema version and slug.
 
 **A slug identifies a lesson independently of its display number.** For example,
@@ -82,7 +83,7 @@ npm run test:progress-engine
 ## Design system
 
 Start with `web/styles/tokens.css` and `web/app/globals.css`. Learner palettes live in
-`web/features/appearance/`. Site-wide events use `web/shared/lib/event.js` and `web/services/themeService.js`.
+`web/features/appearance/`. Site-wide events use `web/features/event/events.js` and `web/api/resources/theme.js`.
 
 ## Deploying
 

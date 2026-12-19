@@ -16,7 +16,7 @@ Two axes. They are not the same axis, and mixing them is the failure this skill 
 
 Routes, layouts and API handlers live in `web/app/`. Screens and domain state live in
 `web/features/`. Reusable UI, event context, helper functions and TOEIC constants live
-in `web/shared/`. Firebase clients and data access belong in `web/services/`. The private
+in `web/shared/`. Firebase sign-in belongs in `web/features/auth/` and API calls in `web/api/`. The private
 `content/` tree supplies the publishing scripts.
 
 Source of truth for the layout: the **Project structure** section of `README.md`, plus
@@ -29,7 +29,7 @@ Review only what the diff touches. Default target is the working tree against `m
 
 ```bash
 git diff --stat main...HEAD
-git diff main...HEAD -- app shared features services
+git diff main...HEAD -- web server packages scripts docs
 ```
 
 Given a commit range, branch or PR number, use that instead. Pre-existing violations in files the
@@ -42,13 +42,14 @@ diff does not touch are **not** findings — mention them at most as one closing
 Run the repository checks and inspect the changed imports.
 
 ```bash
-npm run test:architecture
-npm run test:ui-kit
-npm run test:merge
-npm run test:progress-shape
-npm run test:progress-engine
+npm test            # 22 checks, includes test:architecture, test:ui-kit and the server tests
 npm run build
 ```
+
+`test:architecture` already fails on: `shared/` importing a feature (except `language`), `firebase/*` outside
+`features/auth`, `web/api` importing features, direct `localStorage`, lines over 220 characters, files over 400 lines,
+and paths in comments that no longer exist. `server/test/architecture.test.js` fails on layer violations and on a
+repository reading the clock or naming a use case. Do not repeat these by hand; spend the review on Step 2.
 
 The architecture check covers Firebase client imports. Review shared UI dependencies
 separately. Translation hooks are used throughout shared UI, and EventProvider uses
@@ -62,9 +63,9 @@ layouts to compose providers and API handlers to call server services.
 Mechanical checks cannot answer this. For every **added or moved** component in the diff, ask in order:
 
 1. **Does it read learner state?** Keep `useAuth`, `useProgress` and `useDay` in features.
-   Move direct Firebase access into services.
+   Direct Firebase access belongs in `features/auth` (sign-in) and nowhere else in the browser; data goes through `web/api`.
 2. **Does it know the shape of our data?** Touching `word` / `meaningVi` / `questions` / `tokens` /
-   `hasKey` / `slug` counts as domain knowledge → **feature**.
+   `transcript` / `slug` counts as domain knowledge → **feature**.
    *Precedent: `AccountMenu` and `CopyUnknown` look like organisms and are not — they live in
    `web/features/auth` and `web/features/vocabulary` for exactly this reason.*
 3. **Otherwise it is presentation.** Pick the atomic level by what it composes, not by how big it is:
@@ -76,13 +77,23 @@ Mechanical checks cannot answer this. For every **added or moved** component in 
    | organism | atoms + molecules | does it stand alone as a region of a page? |
    | template | layout slots | does it only arrange content passed in? |
 
-4. **Is the file doing two jobs?** That is what the refactor undid — `days.js` was schema plus
+4. **Does it live in `shared/` but know the product?** This applies to `shared/lib` and `shared/constants` too, not only
+   `shared/ui`: an event list, lesson labels or a key for one feature are feature knowledge, even if they import nothing.
+5. **Is it in the right folder of its feature?** From about eight files a feature splits into `components/` (its UI),
+   `state/` (hooks, providers, loaders) and `rules/` (pure, no React). A `rules/` file that has `'use client'` or imports React is
+   in the wrong folder.
+6. **Server: is each function in the layer that decides it?** A repository only reads and writes what it is given. A
+   function named after the product (`topScores`, `isSaved`), one that returns a page cursor, takes a sort decision, or
+   handles `null` as "delete" is a rule that belongs in a service or `rules/`. `/public/v1` is for the extension only.
+7. **Is the file doing two jobs?** That is what the refactor undid — `days.js` was schema plus
    bundled data plus counters. A new file mixing data access with a hook, or a hook with a
    presentation component, should be split along the same line.
 
-Then check the smaller conventions:
+Then check the smaller conventions (the full list, with reasons, is [docs/code-rules.md](../../../docs/code-rules.md)):
 
 - Prefer direct component imports. The shared TOEIC constants expose an index module.
+- **Strings that exist in one language only** (a `labelVi`, a `tips`) and fields nothing reads: not added, delete them.
+- **A repository fake** (`server/test/fakes.js`) only stores and returns data; if it copies an algorithm the test checks the fake.
 - **`'use client'` only where earned** — a file using hooks, browser APIs or `next/navigation`.
   Pure atoms stay directive-free so a server component can still render them.
 - **A header comment saying WHY**, in English. A file that only
@@ -103,7 +114,7 @@ should move to**. A finding that cannot name a destination is not a finding.
 BLOCKING   shared/ui/molecules/WordCard.js:8 — imports useProgress.
            Move to features/vocabulary/WordCard.js. web/shared/ui may not read domain state.
 
-WORTH FIXING  web/features/lesson/api.js:41 — also formats the day title for display.
+WORTH FIXING  web/features/lesson/state/loadLesson.js:41 — also formats the day title for display.
            Formatting belongs to the screen or to stats.js; api.js should only fetch.
 
 NIT        shared/ui/atoms/Chip.js:1 — 'use client' with no hook or browser API. Drop it.
@@ -114,6 +125,6 @@ with speculative advice.
 
 ## What is out of scope
 
-Content rules (`source`, `schemaVersion`, id stability, answer keys) belong to **`toeic-import`**,
+Content rules (`schemaVersion`, id stability, answer keys) belong to **`toeic-import`**,
 not here. General bug hunting belongs to `/code-review`. This skill answers exactly one question:
 **is the diff still honest about the two axes?**

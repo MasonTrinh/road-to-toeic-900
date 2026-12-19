@@ -54,17 +54,31 @@ paths:
       security: []
       parameters: [{name: form, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}]
       responses: {"200": {description: The paper}, "304": {description: Not modified}, "404": {$ref: "#/components/responses/Error"}}
-  /app/v1/vocabulary/phases:
-    get: {summary: Word id to Phase table, operationId: vocabularyPhases, security: [], responses: {"200": {description: "phases: object"}}}
-  /app/v1/vocabulary/index/{phase}:
+  /app/v1/vocabulary:
     get:
-      summary: The words of one Phase
-      operationId: vocabularyIndex
+      summary: One page of the words, in id order
+      operationId: vocabularyPage
       security: []
-      parameters: [{name: phase, in: path, required: true, schema: {type: integer, minimum: 1, maximum: 99}}]
+      parameters:
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100}}
+        - {name: after, in: query, required: false, description: "The `next` of the previous page", schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}
+      responses: {"200": {description: "words: array, next: id or null at the end"}}
+  /app/v1/vocabulary/by-ids:
+    get:
+      summary: The words with these ids (repeat `ids`, at most 50)
+      operationId: vocabularyByIds
+      security: []
+      parameters: [{name: ids, in: query, required: true, style: form, explode: true, schema: {type: array, minItems: 1, maxItems: 50, items: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}}]
       responses: {"200": {description: "words: array"}}
+  /app/v1/vocabulary/find:
+    get:
+      summary: The lesson word spelled like this text
+      operationId: vocabularyFind
+      security: []
+      parameters: [{name: text, in: query, required: true, schema: {type: string, minLength: 1, maxLength: 60}}]
+      responses: {"200": {description: "word: object or null"}}
   /app/v1/me:
-    get: {summary: My profile and preferences, operationId: readMe, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, locale, palette (those that exist)"}, "401": {$ref: "#/components/responses/Error"}}}
+    get: {summary: My profile and preferences, operationId: readMe, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, locale, palette, dayPercent (those that exist)"}, "401": {$ref: "#/components/responses/Error"}}}
     patch:
       summary: Change my preferences
       operationId: patchMe
@@ -80,6 +94,7 @@ paths:
                 lastPhase: {type: integer, minimum: 1, maximum: 99}
                 locale: {type: string, enum: [en, vi, zh, ko]}
                 palette: {type: string, enum: [green, blue, violet, rose, amber]}
+                dayPercent: {type: object, additionalProperties: false, minProperties: 1, maxProperties: 99, patternProperties: {"^day-[0-9]{1,3}$": {type: integer, minimum: 0, maximum: 100}}, description: "Percent done per lesson; only the days sent are changed"}
       responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
   /app/v1/progress/changes:
     get:
@@ -118,10 +133,22 @@ paths:
                       id: {type: string}
                       data: {type: object}
       responses: {"200": {description: "written: number"}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
-  /app/v1/leaderboard:
-    get: {summary: The board, highest score first (20 rows), operationId: leaderboard, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
-  /app/v1/leaderboard/me:
+  /app/v1/customers/top:
+    get: {summary: The ranking, highest score first (20 rows), operationId: topCustomers, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
+  /app/v1/customers/me/score:
     post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
+  /app/v1/theme:
+    get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, christmas, tet, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
+    put:
+      summary: Change the event for everyone (the Dev zone calls it; NOT protected yet, see decision 0009)
+      operationId: changeTheme
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [event], additionalProperties: false, properties: {event: {type: string, nullable: true, enum: [null, christmas, tet, women-day, ha-giang, mid-autumn], description: "null = no event"}}}
+      responses: {"200": {description: "event: the value now active"}, "400": {$ref: "#/components/responses/Error"}}
   /healthz:
     get:
       summary: Is the server alive (uptime checks)

@@ -38,13 +38,17 @@ Project settings → Service accounts → Generate new private key, saved as
    to `mhoang0000/toeic900-assets`. Run `npm run push-assets` to upload, check the
    remote inventory, rewrite references and remove uploaded local copies.
 4. Run `npm run validate` to rebuild views and check IDs, media, answer keys and
-   unreviewed fields. Run `npm run test:content-library` to check references, duplicate
+   sets answered for only some of their questions. Run `npm run test:content-library` to check references, duplicate
    display numbers and orphaned items. For a full regression pass use `npm run check:content`.
 5. Preview with `npm run push-content -- day-31 --dry` and publish with
    `npm run push-content -- day-31`. The preview writes local views. Omit the slug
    to publish all indexed lessons after changing shared items or moving words across phases.
    The command then clears the lesson's keys in the Redis content cache; if it prints
    `KHÔNG xóa được cache Redis`, run it again ([decision 0006](decisions/0006-redis-content-cache.md)).
+
+   **Before any push, compare the library with Firestore.** A push from an older local copy
+   replaces what is published with the older content (words, recordings, sets). Run it only
+   when the local library is at least as new as production.
 
 **Exams** use `npm run import-exam`, `npm run voice-exam -- <form>` and
 `npm run push-assets`. To import an authorized review export instead, run
@@ -72,7 +76,7 @@ the recorded file when provided and falls back to browser speech synthesis
 when a word has no audio source.
 
 The Python generator writes references to the generated `content/<slug>/vocabulary.json`.
-Copy `voice` and `source.voice` by word ID into the vocabulary library **before**
+Copy `voice` by word ID into the vocabulary library **before**
 uploading assets or rebuilding. On Windows set `VOICE_PYTHON` to the virtual
 environment's Python executable.
 

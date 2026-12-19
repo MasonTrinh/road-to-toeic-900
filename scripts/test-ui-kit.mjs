@@ -10,15 +10,16 @@ const filesIn = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true
   .flatMap((e) => (e.isDirectory() ? filesIn(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
 
 // Decorative art: listed in the doc, no need to show on /kit.
-const DECOR = ['EventGreeting', 'LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene', 'ChristmasScene', 'TetScene'];
+const DECOR = ['LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene', 'ChristmasScene', 'TetScene'];
 // Exceptions with a reason. Do not add here to dodge the test.
 const HEX_ALLOWED = [
   'web/features/appearance/palettes.js', // this is where the palettes are declared
-  'web/features/game/WordBlast.js', // the game's SVG art
+  'web/features/game/blast/WordBlast.js', // the game's SVG art
+  'web/features/event/events.js', // the mobile address-bar colour of each event must be a literal (it cannot read a CSS variable)
 ];
-const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/CopyUnknown.js']; // predates the kit
+const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/components/CopyUnknown.js']; // predates the kit
 
-const kit = read('web/features/kit/registry.js');
+const kit = ['web/features/kit/registry.js', ...filesIn('web/features/kit/entries')].map(read).join('\n');
 const doc = read('docs/ui-kit.md');
 const problems = [];
 

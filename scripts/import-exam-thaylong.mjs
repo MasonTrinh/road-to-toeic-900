@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir, writeFile, mkdir, access, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { PARTS } from '../web/features/exam/rules.js';
+import { PARTS } from '../web/features/exam/rules/parts.js';
+import { isSamePaper } from './lib/exam-paper-identity.mjs';
 
 const [input, formId, number] = process.argv.slice(2);
 assert.ok(input && /^[a-z0-9-]+$/.test(formId || '') &&
@@ -21,8 +22,11 @@ const examDir = path.dirname(output);
 await mkdir(examDir, { recursive: true });
 const existing = await Promise.all((await readdir(examDir)).filter((f) => f.endsWith('.json'))
   .map(async (file) => JSON.parse(await readFile(path.join(examDir, file), 'utf8'))));
-const previous = existing.find((f) => f.sourceExamId === exam.id);
-assert.ok(!previous || previous.form === formId, `Source already imported as ${previous?.form}; reuse that form id`);
+// A paper is identified by its form id (the file name). A rerun may only overwrite a file of the same year and test number,
+// and with the same questions (checked below, once the export is parsed).
+const year = Number(exam.name.match(/\b20\d{2}\b/)?.[0]) || null;
+const previous = existing.find((f) => f.form === formId);
+assert.ok(!previous || previous.year === year, `${formId} already holds a ${previous?.year} paper, this export is ${year}`);
 const paperNo = number === undefined ? previous?.no ?? Math.max(0, ...existing.map((f) => f.no)) + 1 : Number(number);
 assert.ok(!previous || previous.no === paperNo, 'Preserve the existing test number on reimport');
 assert.ok(!existing.some((f) => f.form !== formId && f.no === paperNo), `Test ${paperNo} already exists`);
@@ -72,9 +76,9 @@ for (const spec of PARTS) {
       set.passage = { text: plain(card.question.text) || null, images: images(card.question).map(media) };
       assert.ok(set.passage.text || set.passage.images.length, `Missing passage ${card.index}`);
     }
-    if (card.hasChild && card.answer?.hint) set.explanation = plain(card.answer.hint);
-    if ((part === 3 || part === 4) && set.explanation) {
-      set.script = set.explanation.split('\n').filter((s) => s !== 'TRANSCRIPT:')
+    const setHint = card.hasChild && card.answer?.hint ? plain(card.answer.hint) : null;
+    if ((part === 3 || part === 4) && setHint) {
+      set.script = setHint.split('\n').filter((s) => s !== 'TRANSCRIPT:')
         .map((text) => ({ voice: 'source', text, pause: 0 }));
     }
     set.questions = (card.hasChild ? card.childCards : [card]).map((c) => {
@@ -82,7 +86,7 @@ for (const spec of PARTS) {
       assert.equal(correct.length, 1, `Question ${c.index}: missing or ambiguous answer`);
       const letter = (choice) => plain(choice.content).match(/^\(([A-D])\)/)?.[1];
       assert.ok(letter(correct[0]), `Invalid answer at ${c.index}`);
-      const q = { id: `${formId}-q${c.index}`, sourceId: c.id, no: c.index, part, answer: letter(correct[0]) };
+      const q = { id: `${formId}-q${c.index}`, no: c.index, part, answer: letter(correct[0]) };
       if (part <= 2) {
         q.audio = media(c.question.soundUrl);
         if (part === 1) q.image = media(c.question.imageUrl);
@@ -93,8 +97,8 @@ for (const spec of PARTS) {
         q.options = Object.fromEntries(c.choices.map((choice) => [letter(choice), plain(choice.content).replace(/^\([A-D]\)\s*/, '')]));
         assert.deepEqual(Object.keys(q.options), ['A', 'B', 'C', 'D']);
       }
-      if (c.answer?.hint) q.explanation = plain(c.answer.hint);
-      if (part <= 2 && q.explanation) q.script = q.explanation.split('\n')
+      const hint = c.answer?.hint ? plain(c.answer.hint) : null;
+      if (part <= 2 && hint) q.script = hint.split('\n')
         .map((text) => ({ voice: 'source', text: text.replace(/^\(([A-D])\)\s*/, '$1. '), pause: 0 }));
       return q;
     });
@@ -103,12 +107,12 @@ for (const spec of PARTS) {
 }
 const questions = sets.flatMap((s) => s.questions);
 assert.deepEqual(questions.map((q) => q.no), Array.from({ length: 200 }, (_, i) => i + 1));
-
-// Check an existing output before downloading. Reruns may update the same source only.
-try {
-  const previous = JSON.parse(await readFile(output, 'utf8'));
-  assert.equal(previous.sourceExamId, exam.id, 'Output already belongs to another source exam');
-} catch (error) { if (error.code !== 'ENOENT') throw error; }
+// Same year is not same paper: a form file is only rewritten by an export with the same questions and answers,
+// and an export that already lives under another form id is refused.
+assert.ok(!previous || isSamePaper(previous, { sets }),
+  `${formId} holds a different paper (questions or answers differ from this export). Delete the file first if you mean to replace it`);
+const duplicate = existing.find((f) => f.form !== formId && isSamePaper(f, { sets }));
+assert.ok(!duplicate, `This export is already imported as ${duplicate?.form}`);
 
 const pending = [...files];
 async function download() {
@@ -136,11 +140,7 @@ for (const entity of [...sets, ...questions]) {
   assert.ok(entity.audioSeconds > 0, 'Invalid audio duration');
 }
 const form = { collection: 'exam', form: formId, no: paperNo, title: `Test ${paperNo}`,
-  year: Number(exam.name.match(/\b20\d{2}\b/)?.[0]) || null,
-  source: `Lớp TOEIC Thầy Long — ${exam.name}`, sourceExamId: exam.id,
-  sourceUrl: `https://study.thaylongtoeic.com/full-test/${exam.id}`,
-  note: 'Imported from the source review page. Original audio and images stored locally.',
-  schemaVersion: 2, sets };
+  year, schemaVersion: 2, sets };
 await mkdir(path.dirname(output), { recursive: true });
 await writeFile(output, `${JSON.stringify(form, null, 2)}\n`);
 console.log(`${path.relative(root, output)}: ${questions.length} questions, ${files.size} media files, ${Buffer.byteLength(JSON.stringify(form))} JSON bytes`);

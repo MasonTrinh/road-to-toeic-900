@@ -29,7 +29,9 @@ export function KitEntry({ slug }) {
         <section key={title}>
           <h2>{title}</h2>
           <div className="kit-example">
-            <div className="kit-preview"><Demo /></div>
+            <div className="kit-preview">
+              <Demo />
+            </div>
             <Code label="Code" code={code} />
           </div>
         </section>
@@ -40,10 +42,26 @@ export function KitEntry({ slug }) {
           <h2>Props</h2>
           <div className="kit-table">
             <table>
-              <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Prop</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>What it does</th>
+                </tr>
+              </thead>
               <tbody>
                 {entry.props.map(([name, type, fallback, about]) => (
-                  <tr key={name}><td><code>{name}</code></td><td><code>{type}</code></td><td>{fallback ? <code>{fallback}</code> : '—'}</td><td>{about}</td></tr>
+                  <tr key={name}>
+                    <td>
+                      <code>{name}</code>
+                    </td>
+                    <td>
+                      <code>{type}</code>
+                    </td>
+                    <td>{fallback ? <code>{fallback}</code> : '—'}</td>
+                    <td>{about}</td>
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -67,8 +85,12 @@ function Code({ label, code }) {
   }
   return (
     <div className="kit-code">
-      <pre aria-label={label}><code>{code}</code></pre>
-      <Button size="sm" onClick={copy}>{copied ? 'Copied' : 'Copy'}</Button>
+      <pre aria-label={label}>
+        <code>{code}</code>
+      </pre>
+      <Button size="sm" onClick={copy}>
+        {copied ? 'Copied' : 'Copy'}
+      </Button>
     </div>
   );
 }

@@ -22,14 +22,9 @@ export function fakeWordRepository(docs = new Map()) {
   const key = (uid, id) => `${uid}/${id}`;
   return {
     docs,
-    async isSaved(uid, id) { const doc = docs.get(key(uid, id)); return Boolean(doc && doc.deleted !== true); },
-    async save(uid, id, word) { docs.set(key(uid, id), { ...word }); },
-    async markDeleted(uid, id, now) {
-      const doc = docs.get(key(uid, id));
-      if (!doc) return false;
-      docs.set(key(uid, id), { ...doc, deleted: true, updatedAt: now });
-      return true;
-    },
+    async get(uid, id) { return docs.has(key(uid, id)) ? { ...docs.get(key(uid, id)) } : null; },
+    async set(uid, id, data) { docs.set(key(uid, id), { ...data }); },
+    async update(uid, id, fields) { docs.set(key(uid, id), { ...docs.get(key(uid, id)), ...fields }); },
   };
 }
 
@@ -51,25 +46,33 @@ export function fakeContentRepository() {
   return {
     calls,
     async listDays() { calls.days += 1; return [{ slug: 'day-1', title: 'Day 1' }]; },
-    async dayFiles(slug) { return slug === 'day-1' ? { day: { slug }, vocabulary: { items: [1, 2] } } : null; },
+    async bundle(slug) { return slug === 'day-1' ? { day: { slug }, vocabulary: { items: [1, 2] }, builtAt: 'x', sourceHash: 'y' } : null; },
+    async legacyDay() { return null; },
     async listExams() { return [{ form: 'ets-1' }]; },
     async exam(form) { return form === 'ets-1' ? { form, questions: Array.from({ length: 200 }, (_, i) => ({ no: i + 1, text: 'x'.repeat(200) })) } : null; },
-    async vocabularyPhases() { return { 'd1-v01': 1 }; },
-    async vocabularyIndex(phase) { return phase === 1 ? [{ id: 'd1-v01', word: 'agenda' }] : []; },
+    async vocabularyAfter() { return [{ id: 'd1-v01', word: 'agenda' }]; },
+    async vocabularyByIds(ids) { return ids.includes('d1-v01') ? [{ id: 'd1-v01', word: 'agenda' }] : []; },
+    async vocabularyByText(spellings) { return spellings.includes('agenda') ? { id: 'd1-v01', word: 'agenda' } : null; },
   };
 }
 
 export function fakeCustomerRepository(docs = new Map()) {
   return {
     docs,
-    async get(uid) { return docs.get(uid) || null; },
-    async merge(uid, patch) {
+    async get(uid) { return docs.has(uid) ? { uid, ...docs.get(uid) } : null; },
+    async save(uid, { set = {}, remove = [] }) {
       const next = { ...(docs.get(uid) || {}) };
-      for (const [key, value] of Object.entries(patch)) if (value === null) delete next[key]; else next[key] = value;
+      for (const [key, value] of Object.entries(set)) next[key] = key === 'dayPercent' ? { ...next[key], ...value } : value; // a map merges key by key, like Firestore
+      for (const key of remove) delete next[key];
       docs.set(uid, next);
     },
-    async topScores(max) {
-      return [...docs].filter(([, d]) => 'score' in d).sort((a, b) => b[1].score - a[1].score).slice(0, max).map(([uid, d]) => ({ uid, name: d.name, photo: d.photo, score: d.score }));
+    async list({ orderBy, direction = 'desc', limit }) {
+      const sign = direction === 'desc' ? -1 : 1;
+      return [...docs]
+        .filter(([, d]) => orderBy in d)
+        .sort((a, b) => sign * (a[1][orderBy] < b[1][orderBy] ? -1 : a[1][orderBy] > b[1][orderBy] ? 1 : 0))
+        .slice(0, limit)
+        .map(([uid, d]) => ({ uid, ...d }));
     },
   };
 }
@@ -88,33 +91,12 @@ export function fakeProgressRepository() {
   const newerThan = (mark) => (d) => !mark || order(d.mark) > order(mark);
   return {
     docs,
-    async changesSince(uid, marks) {
-      const rows = {};
-      let newest = null;
-      for (const name of COLLECTIONS) {
-        rows[name] = docsOf(uid, name).filter(newerThan(marks[name])).map((d) => ({ id: d.id, ...d.data }));
-        for (const mark of [marks[name], ...docsOf(uid, name).filter(newerThan(marks[name])).map((d) => d.mark)]) if (mark && (!newest || order(mark) > order(newest))) newest = mark;
-      }
-      return { rows, cursor: newest };
-    },
-    async changesPage(uid, { marks, after, limit }) {
-      const rows = Object.fromEntries(COLLECTIONS.map((name) => [name, []]));
-      const newMarks = { ...marks };
-      let last = null;
-      let remaining = limit;
-      for (const name of COLLECTIONS.slice(after ? COLLECTIONS.indexOf(after.collection) : 0)) {
-        const resumed = after && after.collection === name;
-        const found = docsOf(uid, name).filter((d) => (resumed ? order(d.mark) > order(after.syncedAt) || (d.mark === after.syncedAt && d.id > after.docId) : newerThan(marks[name])(d)));
-        const taken = found.slice(0, remaining);
-        for (const d of taken) {
-          rows[name].push({ id: d.id, ...d.data });
-          last = { collection: name, syncedAt: d.mark, docId: d.id };
-          newMarks[name] = d.mark;
-        }
-        remaining -= taken.length;
-        if (found.length > taken.length) return { rows, marks: newMarks, last, more: true };
-      }
-      return { rows, marks: newMarks, last, more: false };
+    async readChanges(uid, name, { since = null, after = null, limit = null } = {}) {
+      let found = docsOf(uid, name);
+      if (since && !after) found = found.filter(newerThan(since));
+      if (after) found = found.filter((d) => order(d.mark) > order(after.syncedAt) || (d.mark === after.syncedAt && d.id > after.docId));
+      if (limit) found = found.slice(0, limit);
+      return found.map((d) => ({ id: d.id, data: d.data, syncedAt: d.mark }));
     },
     async write(uid, writes) {
       clock += 1;
@@ -123,12 +105,11 @@ export function fakeProgressRepository() {
         docs.set(key, { ...(docs.get(key) || {}), ...data, syncedAt: clock });
       }
     },
-    async scoreInputs(uid) {
-      const mine = [...docs].filter(([key]) => key.startsWith(`${uid}/`));
-      return {
-        knownIds: mine.filter(([key, d]) => key.split('/')[1] === 'vocabulary' && d.status === 'known').map(([key]) => key.split('/')[2]),
-        correctAnswers: mine.filter(([key, d]) => key.split('/')[1] === 'answers' && d.correct === true).length,
-      };
+    async idsWhere(uid, name, field, value) {
+      return [...docs].filter(([key, d]) => key.startsWith(`${uid}/${name}/`) && d[field] === value).map(([key]) => key.split('/')[2]);
+    },
+    async countWhere(uid, name, field, value) {
+      return [...docs].filter(([key, d]) => key.startsWith(`${uid}/${name}/`) && d[field] === value).length;
     },
   };
 }

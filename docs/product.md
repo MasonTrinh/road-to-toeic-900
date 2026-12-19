@@ -26,7 +26,7 @@ of every screen matters more than scale.
 | Area | Screens | Owner folder |
 | --- | --- | --- |
 | Lessons | Home list of days, a day in phases: theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
-| Vocabulary | Flashcards, lookup table, games (matching, puzzles, quiz, blast) | `web/features/vocabulary/`, `game/` |
+| Vocabulary | Flashcards, lookup table, games (listen and type, matching, blocks, blast, sprint) | `web/features/vocabulary/`, `game/` |
 | Listening | Multiple-choice sets with audio, dictation | `web/features/listening/` |
 | Exam room | Full 200-question tests (Parts 1-7) or single Parts, timed, graded, reviewable | `web/features/exam/` |
 | Words | Select text in the app or on any website (browser extension) to look a word up with Gemini and save it | `web/features/words/`, `extension/` |
@@ -67,7 +67,7 @@ What is decided (December 2026):
 | Term | Meaning |
 | --- | --- |
 | Day / lesson | One class session; `days/{slug}` in Firestore |
-| Phase | A step inside a day (theory, vocabulary, listening…), see `web/features/lesson/phases.js` |
+| Phase | A step inside a day (theory, vocabulary, listening…), see `web/features/lesson/rules/phases.js` |
 | Paper / form | One full test in the exam room; `exam/{form}` |
 | Part 1-7 | The seven TOEIC sections; 1-4 Listening, 5-7 Reading |
 | Personal key | `rt_…` key the extension sends instead of a Google sign-in |

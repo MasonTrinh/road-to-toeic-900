@@ -1,7 +1,7 @@
 import { DevLogin } from '@/features/dev/DevLogin';
 import { DevPanel } from '@/features/dev/DevPanel';
 import { devPassword, isDevAuthorized } from '@/features/dev/session';
-import { getActiveEvent } from '@/services/themeService';
+import { getActiveEvent } from '@/api/resources/theme';
 
 // Depends on the session cookie, so it is rendered on every request.
 export const dynamic = 'force-dynamic';

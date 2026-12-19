@@ -8,10 +8,10 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { LessonSkeleton } from '@/features/lesson/LessonSkeleton';
-import { Flashcard } from './Flashcard';
-import { SwipeFlashcard } from './SwipeFlashcard';
-import { notKnownYet } from './filters';
+import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
+import { Flashcard } from './components/Flashcard';
+import { SwipeFlashcard } from './components/SwipeFlashcard';
+import { notKnownYet } from './rules/filters';
 
 // `slug` is the Day being studied; without it the deck is the learner's saved words (no Day page, no images).
 export function CardsScreen({ slug, day }) {
@@ -22,10 +22,7 @@ export function CardsScreen({ slug, day }) {
   const [cursor, setCursor] = useState(0);
 
   // This session's deck: words not marked "known" are still to learn.
-  const deck = useMemo(
-    () => notKnownYet(day.vocabulary, state.vocab),
-    [day.vocabulary, state.vocab],
-  );
+  const deck = useMemo(() => notKnownYet(day.vocabulary, state.vocab), [day.vocabulary, state.vocab]);
 
   const total = day.vocabulary.length;
   const known = total - deck.length;
@@ -72,20 +69,27 @@ export function CardsScreen({ slug, day }) {
       <PageHeader
         eyebrow={day.title}
         title={t('Flashcards')}
-        subtitle={slug ? t('Recall the meaning from the word and IPA on the front. Flip to see the meaning and image.') : t('Recall the meaning from the word and IPA on the front. Flip to see the meaning.')}
+        subtitle={
+          slug
+            ? t('Recall the meaning from the word and IPA on the front. Flip to see the meaning and image.')
+            : t('Recall the meaning from the word and IPA on the front. Flip to see the meaning.')
+        }
       >
         <div style={{ marginTop: 'var(--space-5)' }}>
           <Progress percent={(known / total) * 100} label={t('{0} / {1} Known', [known, total])} />
         </div>
         <p className="caption flashcard-keyboard-hint" style={{ marginTop: 'var(--space-3)' }}>
-          <kbd>Space</kbd> {t('flip ·')} <kbd>←</kbd> {t('To learn ·')} <kbd>→</kbd> {t('Known ·')} <kbd>S</kbd> {t('star')}
+          <kbd>Space</kbd> {t('flip ·')} <kbd>←</kbd> {t('To learn ·')} <kbd>→</kbd> {t('Known ·')} <kbd>S</kbd>{' '}
+          {t('star')}
         </p>
       </PageHeader>
 
       {deck.length === 0 ? (
         <Card className="stack" style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
           <div style={{ fontSize: 'var(--text-4xl)' }}>🎉</div>
-          <h3>{t('You have reviewed all')} {total} {t('words')}</h3>
+          <h3>
+            {t('You have reviewed all')} {total} {t('words')}
+          </h3>
           <p className="section-lead" style={{ margin: '0 auto' }}>
             {t('Known cards are hidden, so you can bring them back for review later.')}
           </p>
@@ -123,7 +127,10 @@ export function CardsScreen({ slug, day }) {
             </Button>
             <span className="caption">
               {slug ? (
-                <>{t('Known cards are hidden. Star words you want to review, then find them in the')} <Link href={`/day/${slug}/vocab`}>{t('vocabulary list')}</Link>.</>
+                <>
+                  {t('Known cards are hidden. Star words you want to review, then find them in the')}{' '}
+                  <Link href={`/day/${slug}/vocab`}>{t('vocabulary list')}</Link>.
+                </>
               ) : (
                 t('Known cards are hidden. Star words you want to review.')
               )}

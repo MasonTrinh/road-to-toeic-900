@@ -7,19 +7,20 @@ import { PracticeSet } from '@/features/questions/PracticeSet';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Switch } from '@/shared/ui/atoms/Switch';
 import { DictationPanel } from './DictationPanel';
-import { choicesOf, usesDictation } from './rules';
+import { choicesOf, isGradable, usesDictation } from './listeningRules';
+import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ListenSetScreen({ slug, setId, day }) {
   const t = useTranslation();
-  const at = day.listening.findIndex(s => s.code === setId);
+  const at = day.listening.findIndex(s => setPathFromId(s.id) === setId);
   const set = day.listening[at];
   const { progress, ready, setDictation } = useProgress();
-  const [writing, setWriting] = useState(set?.mode === 'dictation');
+  const [writing, setWriting] = useState(false);
 
   if (!set) return <Notice>{t('Listening set not found: “')}{setId}&rdquo;.</Notice>;
 
   const letters = choicesOf(set);
-  const modeSwitch = set.hasKey && ![3, 4].includes(set.part) && (
+  const modeSwitch = isGradable(set) && ![3, 4].includes(set.part) && (
     <Switch checked={writing} onChange={() => setWriting(w => !w)}>
       {t('Dictation mode — transcribe the audio instead of choosing')} {letters[0]}–{letters.at(-1)}
     </Switch>

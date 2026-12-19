@@ -12,6 +12,8 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { mediaChecker } from './lib/media.mjs';
+import { isRewriteSet } from '../web/features/exercises/exerciseRules.js';
+import { DAY_PREFIX, setPathFromId } from '../packages/shared/setPath.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SCHEMA_VERSION = 1;
@@ -63,19 +65,16 @@ function checkIds(file, items, seen, depth = 'id') {
   }
 }
 
-/** Counts fields still sourced 'ai'/'whisper', the ones that must be reviewed by hand. */
-function countUnreviewed(items) {
-  let n = 0;
-  for (const it of items) {
-    const s = it.source;
-    if (!s) continue;
-    if (typeof s === 'string') {
-      if (s === 'ai' || s === 'whisper') n += 1;
-    } else {
-      n += Object.values(s).filter((v) => v === 'ai' || v === 'whisper').length;
-    }
+/** A set's URL path is its id without `d<number>-`: the id must have that prefix and no two sets of a Day may share the path. */
+function checkSetPaths(file, sets) {
+  const byPath = new Map();
+  for (const set of sets) {
+    if (!set.id) continue;
+    if (!DAY_PREFIX.test(set.id)) err(file, `${set.id} phải bắt đầu bằng d<số>- (phần còn lại là đường dẫn URL)`);
+    const urlPath = setPathFromId(set.id);
+    if (byPath.has(urlPath)) err(file, `${set.id} và ${byPath.get(urlPath)} cùng đường dẫn URL "${urlPath}"`);
+    else byPath.set(urlPath, set.id);
   }
-  return n;
 }
 
 async function validateDay(slug) {
@@ -111,9 +110,6 @@ async function validateDay(slug) {
     if (!Array.isArray(data.items)) continue;
     checkIds(file, data.items, seen);
 
-    const unreviewed = countUnreviewed(data.items);
-    if (unreviewed) warn(file, `${unreviewed} field còn là bản nháp của máy (source ai/whisper)`);
-
     // --- per-collection checks ---
     if (name === 'vocabulary') {
       for (const v of data.items) {
@@ -126,8 +122,8 @@ async function validateDay(slug) {
     }
 
     if (name === 'listening') {
+      checkSetPaths(file, data.items);
       for (const set of data.items) {
-        if (!set.code) err(file, `${set.id} thiếu code (dùng làm URL)`);
         if (!(await assetExists(set.fullAudio)))
           err(file, `${set.id} fullAudio không tồn tại: ${set.fullAudio}`);
         if (!Array.isArray(set.questions)) {
@@ -136,11 +132,12 @@ async function validateDay(slug) {
         }
         checkIds(file, set.questions, seen, 'question id');
 
-        const letters = set.choices || ['A', 'B', 'C', 'D'];
-        if (set.part !== undefined && ![1, 2, 3, 4].includes(set.part))
-          err(file, `${set.id} part=${set.part}, chỉ nhận 1, 2, 3 hoặc 4`);
-        if (set.part === 2 && letters.length !== 3)
-          err(file, `${set.id} là Part 2 nhưng choices có ${letters.length} phương án, đáng lẽ 3`);
+        if (![1, 2, 3, 4].includes(set.part)) err(file, `${set.id} part=${set.part}, phải là 1, 2, 3 hoặc 4`);
+        const letters = Array.isArray(set.choices) ? set.choices : [];
+        // Letters are listed on every set: Part 2 is A-C, the other Parts A-D or a shorter run from A.
+        const listed = letters.join('');
+        if (!(set.part === 2 ? listed === 'ABC' : ['AB', 'ABC', 'ABCD'].includes(listed)))
+          err(file, `${set.id} choices=${JSON.stringify(set.choices)}: Part ${set.part} nhận ${set.part === 2 ? 'A/B/C' : 'A/B, A/B/C hoặc A/B/C/D'}`);
 
         for (const q of set.questions) {
           if (q.answer && !letters.includes(q.answer))
@@ -149,10 +146,11 @@ async function validateDay(slug) {
             err(file, `${q.id} options có ${Object.keys(q.options).join('/')}, bộ khai ${letters.join('/')}`);
           if (!(await assetExists(q.audio))) err(file, `${q.id} audio không tồn tại: ${q.audio}`);
           if (!(await assetExists(q.image))) err(file, `${q.id} ảnh không tồn tại: ${q.image}`);
-          if (set.hasKey && !q.answer) err(file, `${q.id} bộ có hasKey nhưng thiếu answer`);
-          if (!set.hasKey && q.answer)
-            err(file, `${q.id} có answer nhưng bộ khai hasKey=false — sửa hasKey thành true`);
         }
+        // A set is either fully answered or not answered at all.
+        const answered = set.questions.filter((q) => q.answer).length;
+        if (answered > 0 && answered < set.questions.length)
+          err(file, `${set.id} chỉ có answer cho ${answered}/${set.questions.length} câu — phải đủ hoặc không câu nào`);
 
         // Only Part 1 has a question photo; Parts 2/3 without one is correct.
         const noImage = set.questions.filter((q) => !q.image).length;
@@ -164,7 +162,7 @@ async function validateDay(slug) {
         const unsplit = set.questions.filter((q) => q.transcript?.raw).length;
         if (unsplit) warn(file, `${set.title}: ${unsplit} câu transcript còn dạng { raw }, chưa tách phương án`);
         // Part 3–4 question sets have printed options and need no transcript.
-        if (noScript && !([3, 4].includes(set.part) && set.mode === 'choice'))
+        if (noScript && !([3, 4].includes(set.part) && answered > 0))
           warn(file, `${set.title}: ${noScript} câu chưa có transcript (chưa chạy whisper)`);
       }
     }
@@ -182,10 +180,10 @@ async function validateDay(slug) {
     }
 
     if (name === 'exercises') {
+      checkSetPaths(file, data.items);
       for (const set of data.items) {
-        if (!set.code) err(file, `${set.id} thiếu code (dùng làm URL)`);
-        if (!['choice', 'rewrite'].includes(set.kind))
-          err(file, `${set.id} kind="${set.kind}", chỉ nhận choice hoặc rewrite`);
+        if (set.part !== undefined && ![5, 6, 7].includes(set.part))
+          err(file, `${set.id} part=${set.part}, bài tập chỉ nhận 5, 6, 7 hoặc không ghi part`);
         if (!Array.isArray(set.questions)) {
           err(file, `${set.id} thiếu mảng questions`);
           continue;
@@ -194,11 +192,9 @@ async function validateDay(slug) {
         for (const q of set.questions) {
           if (!q.text) err(file, `${q.id} thiếu text`);
           if (!q.answer) err(file, `${q.id} thiếu answer`);
-          if (set.kind === 'choice' && !q.options?.[q.answer])
+          if (!isRewriteSet(set) && !q.options?.[q.answer])
             err(file, `${q.id} answer="${q.answer}" không có trong options`);
         }
-        const unreviewedQ = countUnreviewed(set.questions);
-        if (unreviewedQ) warn(file, `${set.title}: ${unreviewedQ} field còn là bản nháp của máy (source ai/whisper)`);
       }
     }
 

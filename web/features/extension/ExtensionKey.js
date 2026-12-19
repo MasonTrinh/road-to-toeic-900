@@ -9,9 +9,10 @@ import { Input } from '@/shared/ui/atoms/Input';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
+import { getExtensionKey } from '@/api/resources/keys';
 
 export function ExtensionKey() {
-  const { user, anonymous, signIn } = useAuth();
+  const { anonymous, signIn } = useAuth();
   const { t } = useLanguage();
   const [key, setKey] = useState('');
   const [status, setStatus] = useState('idle'); // idle | loading | error
@@ -21,7 +22,9 @@ export function ExtensionKey() {
     return (
       <div className="extension-key">
         <p>{t('Sign in with Google to get your key.')}</p>
-        <Button variant="primary" onClick={signIn}>Sign in with Google</Button>
+        <Button variant="primary" onClick={signIn}>
+          Sign in with Google
+        </Button>
       </div>
     );
   }
@@ -30,13 +33,7 @@ export function ExtensionKey() {
     setStatus('loading');
     setCopied(false);
     try {
-      const res = await fetch('/api/extension-key', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user.getIdToken()}` },
-        body: JSON.stringify({ reset }),
-      });
-      if (!res.ok) throw new Error(`key ${res.status}`);
-      setKey((await res.json()).key);
+      setKey(await getExtensionKey({ reset }));
       setStatus('idle');
     } catch (e) {
       console.warn('[extension] lấy khoá lỗi:', e.message);
@@ -52,7 +49,9 @@ export function ExtensionKey() {
   if (!key) {
     return (
       <div className="extension-key">
-        <Button variant="primary" disabled={status === 'loading'} onClick={() => loadKey(false)}>{status === 'loading' ? 'Loading…' : 'Show my key'}</Button>
+        <Button variant="primary" disabled={status === 'loading'} onClick={() => loadKey(false)}>
+          {status === 'loading' ? 'Loading…' : 'Show my key'}
+        </Button>
         {status === 'error' && <Notice>Could not get the key. Try again.</Notice>}
       </div>
     );
@@ -65,10 +64,18 @@ export function ExtensionKey() {
         <Input readOnly value={key} onFocus={(event) => event.target.select()} />
       </label>
       <div className="extension-key-actions">
-        <Button variant="primary" onClick={copyKey}>{copied ? 'Copied' : 'Copy'}</Button>
-        <Button variant="quiet" disabled={status === 'loading'} onClick={() => loadKey(true)}>Reset key</Button>
+        <Button variant="primary" onClick={copyKey}>
+          {copied ? 'Copied' : 'Copy'}
+        </Button>
+        <Button variant="quiet" disabled={status === 'loading'} onClick={() => loadKey(true)}>
+          Reset key
+        </Button>
       </div>
-      <small>{t('Anyone with this key can save words to your account. Do not share it. Resetting stops the old key from working.')}</small>
+      <small>
+        {t(
+          'Anyone with this key can save words to your account. Do not share it. Resetting stops the old key from working.',
+        )}
+      </small>
       {status === 'error' && <Notice>Could not get the key. Try again.</Notice>}
     </div>
   );

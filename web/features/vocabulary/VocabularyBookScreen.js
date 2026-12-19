@@ -1,37 +1,50 @@
 'use client';
 
 // Cross-lesson vocabulary book: review starred words, words to revise, your own saved words or
-// a whole Phase, and play games on exactly those. Data comes from useVocabularyBook.
+// every word, and play games on exactly those. Data comes from useVocabularyBook.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { errorKind } from '@/api/errors';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { VocabularyGames } from '@/features/game/GameScreen';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
-import { filterVocabulary, isKnown } from './filters';
-import { MINE, REVIEW, STARRED, tabFromSource } from './savedWords';
+import { filterVocabulary, isKnown } from './rules/filters';
+import { ALL, MINE, STARRED, tabFromSource } from './rules/savedWords';
 import { useVocabularyBook } from './useVocabularyBook';
-import { VocabRow } from './VocabRow';
-import { VocabTableSkeleton } from './VocabTableSkeleton';
+import { VocabRow } from './components/VocabRow';
+import { VocabTableSkeleton } from './components/VocabTableSkeleton';
 
 export function VocabularyBookScreen() {
   const t = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const sourceParam = useSearchParams().get('source');
-  const [phaseIds, setPhaseIds] = useState([]);
-  const source = tabFromSource(sourceParam, phaseIds);
+  const source = tabFromSource(sourceParam);
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
-  const { ready, error, words, phases, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
+  const {
+    ready,
+    error,
+    words,
+    hasMore,
+    loadingMore,
+    loadMore,
+    loadMoreError,
+    reload,
+    progress,
+    setStar,
+    setVocab,
+    saveWord,
+  } = useVocabularyBook(source);
   const [removed, setRemoved] = useState(null);
-  useEffect(() => setPhaseIds(phases), [phases]);
   useEffect(() => setPage(0), [query, source]);
   useEffect(() => setRemoved(null), [source]);
 
@@ -50,7 +63,11 @@ export function VocabularyBookScreen() {
     [words, progress, query],
   );
   const currentPage = Math.min(page, Math.max(0, Math.ceil(rows.length / pageSize) - 1));
-  const sources = [[STARRED, t('★ Starred')], [REVIEW, t('To review')], [MINE, t('My words')], ...phases.map((p) => [p, t('Phase {0}', [p])])];
+  const sources = [
+    [STARRED, t('★ Starred')],
+    [ALL, t('All')],
+    [MINE, t('My words')],
+  ];
   const day = useMemo(() => ({ title: t('Vocabulary'), vocabulary: words }), [words, t]);
 
   if (playing && ready) {
@@ -94,7 +111,13 @@ export function VocabularyBookScreen() {
           style={{ flex: 1, minWidth: 200 }}
         />
         {sources.map(([id, label]) => (
-          <Button key={id} size="sm" variant={source === id ? 'primary' : 'quiet'} aria-pressed={source === id} onClick={() => setSource(id)}>
+          <Button
+            key={id}
+            size="sm"
+            variant={source === id ? 'primary' : 'quiet'}
+            aria-pressed={source === id}
+            onClick={() => setSource(id)}
+          >
             {label}
           </Button>
         ))}
@@ -103,16 +126,26 @@ export function VocabularyBookScreen() {
       {removed && (
         <div className="undo-bar" role="status">
           <span>{t('Removed “{0}”.', [removed.entry.word])}</span>
-          <Button size="sm" onClick={() => { saveWord(removed.id, removed.entry); setRemoved(null); }}>{t('Undo')}</Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              saveWord(removed.id, removed.entry);
+              setRemoved(null);
+            }}
+          >
+            {t('Undo')}
+          </Button>
         </div>
       )}
       {!ready && <VocabTableSkeleton rows={pageSize} />}
-      {ready && error && <p className="section-lead" role="alert">{t('Could not load the words.')}</p>}
+      {ready && error && <InlineError what="Could not load the words." kind={errorKind(error)} onRetry={reload} />}
 
       {ready && !error && source === MINE && !words.length && (
         <div className="empty-state">
           <h3>{t('No saved words yet')}</h3>
-          <p>{t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}</p>
+          <p>
+            {t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}
+          </p>
         </div>
       )}
 
@@ -122,8 +155,11 @@ export function VocabularyBookScreen() {
             <table>
               <thead>
                 <tr>
-                  <th className="col-star"><span aria-label={t('Star')} title={t('Star')}>★</span></th>
-                  <th>#</th>
+                  <th className="col-star">
+                    <span aria-label={t('Star')} title={t('Star')}>
+                      ★
+                    </span>
+                  </th>
                   <th>{t('Word')}</th>
                   <th>UK</th>
                   <th>US</th>
@@ -140,6 +176,7 @@ export function VocabularyBookScreen() {
                     <VocabRow
                       key={w.id}
                       word={w}
+                      showNo={false}
                       known={known}
                       starred={starred}
                       onToggleKnown={() => setVocab(w.id, known ? 'unknown' : 'known')}
@@ -153,10 +190,22 @@ export function VocabularyBookScreen() {
           </div>
           {rows.length === 0 && (
             <p className="section-lead" style={{ marginTop: 'var(--space-4)' }}>
-              {t(source === STARRED ? 'No starred words yet. Click ★ here or press S while studying flashcards.' : 'No matching words.')}
+              {t(
+                source === STARRED
+                  ? 'No starred words yet. Click ★ here or press S while studying flashcards.'
+                  : 'No matching words.',
+              )}
             </p>
           )}
           <Pagination page={currentPage} total={rows.length} pageSize={pageSize} onChange={setPage} />
+          {source === ALL && hasMore && (
+            <Button onClick={loadMore} disabled={loadingMore}>
+              {t('Load more words')}
+            </Button>
+          )}
+          {source === ALL && loadMoreError && (
+            <InlineError what="Could not load more words." kind={errorKind(loadMoreError)} />
+          )}
         </>
       )}
     </>

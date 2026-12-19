@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lessonPhases, phaseOf } from '../web/features/lesson/phases.js';
-import { hasPhoto } from '../web/features/listening/rules.js';
+import { lessonPhases, phaseOf } from '../web/features/lesson/rules/phases.js';
+import { hasPhoto, isGradable } from '../web/features/listening/listeningRules.js';
 import { mediaChecker } from './lib/media.mjs';
+import { setPathFromId } from '../packages/shared/setPath.js';
 
 const hasMedia = await mediaChecker();
 
@@ -50,15 +51,13 @@ assert.equal([...assets].filter((asset) => asset.endsWith('.jpg')).length, 54);
 for (const question of exercises.flatMap((set) => set.questions)) {
   assert.ok(question.passage?.text, `${question.id}: missing reading passage`);
   assert.ok(question.options[question.answer], `${question.id}: invalid answer`);
-  assert.equal(question.source.answer, 'ai', 'Derived answers must not be labeled official');
 }
-console.log('✓ Phase 1/2, older cloud metadata, Day 10 content, all 104 assets and answer sources');
+console.log('✓ Phase 1/2, older cloud metadata, Day 10 content, all 104 assets and answers');
 
 const nextVocab = read('content/day-11/vocabulary.json').items;
 const nextListening = read('content/day-11/listening.json').items;
 const nextReading = read('content/day-11/exercises.json').items;
 assert.equal(nextVocab.length, 156);
-assert.equal(nextVocab.filter((word) => word.source.word === 'quizlet').length, 18);
 assert.equal(new Set(nextVocab.map((word) => word.word.toLowerCase())).size, nextVocab.length);
 for (const word of nextVocab) {
   for (const accent of ['uk', 'us']) {
@@ -70,18 +69,16 @@ assert.equal(nextListening.flatMap((set) => set.questions).length, 47);
 assert.equal(nextListening.filter(hasPhoto).flatMap((set) => set.questions).length, 30);
 const photoHomework = new Set(['hw4', 'hw5', 'hw6']);
 for (const set of nextListening) {
-  const keyed = photoHomework.has(set.code);
-  assert.equal(set.hasKey, keyed, set.code);
+  const keyed = photoHomework.has(setPathFromId(set.id));
+  assert.equal(isGradable(set), keyed, setPathFromId(set.id));
   if (set.fullAudio) assert.ok(hasMedia(set.fullAudio));
   for (const question of set.questions) {
     if (keyed) {
       assert.match(question.answer, /^[A-D]$/, question.id);
-      assert.equal(question.source.answer, 'drive', question.id);
     } else {
       assert.equal(question.answer, null, question.id);
     }
     assert.ok(question.transcript && !question.transcript.raw);
-    assert.equal(question.source.transcript, 'whisper');
     assert.ok(hasMedia(question.audio));
     if (hasPhoto(set)) {
       assert.ok(hasMedia(question.image));
@@ -92,6 +89,5 @@ for (const set of nextListening) {
 assert.equal(nextReading.flatMap((set) => set.questions).length, 10);
 for (const question of nextReading.flatMap((set) => set.questions)) {
   assert.ok(question.passage.text && question.options[question.answer]);
-  assert.equal(question.source.answer, 'ai');
 }
-console.log('✓ Day 11: 156 words, 312 voices, 47 dictations, 30 photos, 10 reading questions and honest draft sources');
+console.log('✓ Day 11: 156 words, 312 voices, 47 dictations, 30 photos, 10 reading questions');

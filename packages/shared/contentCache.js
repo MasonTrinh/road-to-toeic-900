@@ -6,11 +6,14 @@ export const CONTENT_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60; // safety net if a pu
 
 export const redisKeyOf = (key) => `content:${key}`;
 
-/** Redis keys to delete after publishing lessons (`slugs`, `phases` of the vocabulary index) and/or exams (`forms`). */
-export function redisKeysToClear({ slugs = [], phases = [], forms = [] }) {
+/**
+ * Redis keys to delete after publishing lessons (`slugs`) and/or exams (`forms`). Vocabulary pages have many keys
+ * (`vocabulary/after/...`, `vocabulary/ids/...`, `vocabulary/text/...`), so they are deleted by prefix instead (see scripts/lib/contentCache.mjs).
+ */
+export const VOCABULARY_KEY_PREFIX = 'vocabulary/';
+export function redisKeysToClear({ slugs = [], forms = [] }) {
   const keys = [];
-  if (slugs.length) keys.push('days', 'phases', ...slugs.map((slug) => `day/${slug}`));
-  keys.push(...phases.map((phase) => `index/${phase}`));
+  if (slugs.length) keys.push('days', ...slugs.map((slug) => `day/${slug}`));
   if (forms.length) keys.push('exams', ...forms.map((form) => `exam/${form}`));
   return keys.map(redisKeyOf);
 }

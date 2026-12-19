@@ -38,7 +38,11 @@ export function TheoryScreen({ slug, day }) {
   const [chapter, setChapter] = useState(0);
   useEffect(() => setChapter(0), [slug]);
   const chapters = [
-    ...day.grammar.map((item, index) => ({ id: item.id, title: `${item.name} · ${item.nameVi}`, content: <GrammarCard item={item} index={index} /> })),
+    ...day.grammar.map((item, index) => ({
+      id: item.id,
+      title: `${item.name} · ${item.nameVi}`,
+      content: <GrammarCard item={item} index={index} />,
+    })),
     ...day.theory.map((block) => ({ id: block.id, title: t(block.title), content: <TheoryBlock block={block} /> })),
   ];
   return (
@@ -46,15 +50,49 @@ export function TheoryScreen({ slug, day }) {
       <PageHeader eyebrow={day.title} title={t('Theory')} subtitle={day.subtitle} />
       <div className="theory-workspace">
         <nav className="theory-chapters" aria-label={t('Theory')}>
-          {chapters.map((item, i) => <button type="button" key={item.id} aria-current={i === chapter ? 'step' : undefined} onClick={() => setChapter(i)}><span>{String(i + 1).padStart(2, '0')}</span>{item.title}</button>)}
+          {chapters.map((item, i) => (
+            <button
+              type="button"
+              key={item.id}
+              aria-current={i === chapter ? 'step' : undefined}
+              onClick={() => setChapter(i)}
+            >
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              {item.title}
+            </button>
+          ))}
         </nav>
-        <div className="theory-mobile-select"><Select value={chapter} onChange={(event) => setChapter(Number(event.target.value))} aria-label={t('Theory')}>{chapters.map((item, i) => <option key={item.id} value={i}>{i + 1}. {item.title}</option>)}</Select></div>
-        <div className="theory-reading" key={chapter} role="region" tabIndex={0} aria-label={t('Theory')}>{chapters[chapter]?.content}</div>
+        <div className="theory-mobile-select">
+          <Select value={chapter} onChange={(event) => setChapter(Number(event.target.value))} aria-label={t('Theory')}>
+            {chapters.map((item, i) => (
+              <option key={item.id} value={i}>
+                {i + 1}. {item.title}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="theory-reading" key={chapter} role="region" tabIndex={0} aria-label={t('Theory')}>
+          {chapters[chapter]?.content}
+        </div>
       </div>
       <div className="pagination">
-        <Button size="sm" disabled={chapter === 0} onClick={() => setChapter(chapter - 1)}>{t('Previous page')}</Button>
-        <span className="caption">{chapter + 1} / {chapters.length}</span>
-        {chapter + 1 < chapters.length ? <Button size="sm" onClick={() => setChapter(chapter + 1)}>{t('Next page')}</Button> : day.has('translation') ? <Button href={`/day/${slug}/grammar`}>{t('Start exercises →')}</Button> : <Button size="sm" disabled>{t('Next page')}</Button>}
+        <Button size="sm" disabled={chapter === 0} onClick={() => setChapter(chapter - 1)}>
+          {t('Previous page')}
+        </Button>
+        <span className="caption">
+          {chapter + 1} / {chapters.length}
+        </span>
+        {chapter + 1 < chapters.length ? (
+          <Button size="sm" onClick={() => setChapter(chapter + 1)}>
+            {t('Next page')}
+          </Button>
+        ) : day.has('translation') ? (
+          <Button href={`/day/${slug}/grammar`}>{t('Start exercises →')}</Button>
+        ) : (
+          <Button size="sm" disabled>
+            {t('Next page')}
+          </Button>
+        )}
       </div>
     </>
   );

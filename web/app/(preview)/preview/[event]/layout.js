@@ -1,7 +1,7 @@
 import '@/app/globals.css';
 import { notFound } from 'next/navigation';
 import { SiteDocument } from '@/features/navigation/SiteDocument';
-import { eventFromKey } from '@/shared/lib/event';
+import { eventFromKey } from '@/features/event/events';
 
 // Dev zone preview: the real app with the event forced by the path
 // (/preview/ha-giang, /preview/none…), to check each theme's background and layout

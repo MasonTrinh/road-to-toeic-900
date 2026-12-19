@@ -50,12 +50,6 @@
 .arcade-card-copy h3 { font-size: 16px; line-height: 1.3; letter-spacing: -.02em; }
 .arcade-card-copy p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 7px 0 13px; min-height: 36px; }
 .arcade-card-meta { display: flex; gap: 5px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
-.arcade-classic { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; margin-top: 18px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
-.arcade-classic .arcade-art { width: 58px; flex-shrink: 0; }
-.arcade-classic > div { flex: 1; }
-.arcade-classic .arcade-eyebrow { font-size: 11px; }
-.arcade-classic h3 { font-size: 16px; margin: 3px 0; }
-.arcade-classic p { font-size: 13px; color: var(--text-muted); }
 .arcade-footnote { text-align: center; margin-top: 24px; font-size: 13px; }
 .arcade-empty { padding: 20px; border: 1px dashed var(--border-strong); border-radius: 16px; margin-bottom: 16px; }
 .arcade-empty p { margin-top: 8px; font-size: 15px; color: var(--text-muted); }
@@ -212,7 +206,6 @@
   .arcade-card-copy h3 { font-size: 18px; }
   .arcade-card-copy p { min-height: 42px; font-size: 14px; }
   .arcade-card-meta { font-size: 12px; }
-  .arcade-classic { margin-top: 24px; padding: 14px 20px; }
 }
 
 .arcade-tone-sky { --game-ink: #3d6aab; --game-tint: #e8effb; }

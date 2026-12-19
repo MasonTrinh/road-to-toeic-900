@@ -23,23 +23,44 @@ export function KitShell({ initialPalette, children }) {
   return (
     <div className="kit-shell">
       <header className="kit-bar">
-        <Link href="/kit" className="kit-brand">TOEIC <b>900</b> UI kit</Link>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search components…" aria-label="Search components" />
+        <Link href="/kit" className="kit-brand">
+          TOEIC <b>900</b> UI kit
+        </Link>
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search components…"
+          aria-label="Search components"
+        />
         <Select value={palette} onChange={(e) => preview(e.target.value)} aria-label="Palette">
-          {PALETTES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          {PALETTES.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
         </Select>
-        <a href="/" className="kit-back">Open app ↗</a>
+        <a href="/" className="kit-back">
+          Open app ↗
+        </a>
       </header>
       <aside className="kit-side" aria-label="Components">
         {GROUPS.map((group) => {
           const items = found.filter((entry) => entry.group === group);
-          return items.length > 0 && (
-            <div key={group}>
-              <h2>{group}</h2>
-              {items.map((entry) => (
-                <Link key={entry.slug} href={`/kit/${entry.slug}`} aria-current={pathname === `/kit/${entry.slug}` ? 'page' : undefined}>{entry.name}</Link>
-              ))}
-            </div>
+          return (
+            items.length > 0 && (
+              <div key={group}>
+                <h2>{group}</h2>
+                {items.map((entry) => (
+                  <Link
+                    key={entry.slug}
+                    href={`/kit/${entry.slug}`}
+                    aria-current={pathname === `/kit/${entry.slug}` ? 'page' : undefined}
+                  >
+                    {entry.name}
+                  </Link>
+                ))}
+              </div>
+            )
           );
         })}
         {!found.length && <p className="caption">No component matches “{query}”.</p>}

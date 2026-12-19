@@ -7,10 +7,10 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 
 | Piece | Folder | Runs on | Talks to |
 | --- | --- | --- | --- |
-| Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only) |
+| Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only). Its own server side holds only the `/dev` zone (login and page; the theme itself is the API's `/app/v1/theme`) |
 | API server (Fastify) | `server/` | Vercel project `server`, Root Directory `server` (one Node function) | Firestore (Admin SDK), Gemini, Google's token keys |
 | Shared rules | `packages/shared/` | inside web, server and scripts | nothing (pure functions) |
-| Browser extension | `extension/` | learner's Chrome | today: web routes `web/app/api/words/*`; target: API `/public/v1` |
+| Browser extension | `extension/` | learner's Chrome | API `/public/v1` (personal key in `X-Extension-Key`) |
 | Content tooling | `scripts/`, `content/` (private) | owner's machine | Firestore (publish), Hugging Face (media) |
 
 ## One request, end to end
@@ -18,7 +18,7 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 Example: a signed-in learner opens the home page.
 
 1. The browser loads the page from the web project (`road-to-toiec-900.meanhoang.io.vn`).
-2. `web/services/contentService.js` calls `GET /app/v1/days` through `web/services/apiClient.js`,
+2. `web/api/resources/content.js` calls `GET /app/v1/days` through `web/api/client.js` (the screen reads it with `useResource`),
    which adds the Firebase ID token when the learner is signed in.
 3. Fastify route → controller → service → `server/src/repositories/` reads Firestore.
 4. The answer carries an `ETag`; the next visit gets `304` when nothing changed.
@@ -28,7 +28,7 @@ Example: a signed-in learner opens the home page.
 
 1. **Only the API touches Firestore at runtime.** The web keeps `firebase/auth` for Google sign-in;
    `npm run test:architecture` fails on any `firebase/firestore` import in `web/`.
-   Exceptions still open: the Next routes for the extension and the `/dev` theme writes (see the API guide).
+   No exceptions: the theme goes through `/app/v1/theme` too ([decision 0009](decisions/0009-theme-served-by-the-api.md)).
 2. **Server layers point down only:** routes → controllers → services → repositories / rules / integrations.
    `server/test/architecture.test.js` enforces it, and only repositories and `firebaseAdmin.js` import `firebase-admin`.
 3. **Contracts are the API's source of truth.** `server/openapi.public.yaml` (stable, versioned) and

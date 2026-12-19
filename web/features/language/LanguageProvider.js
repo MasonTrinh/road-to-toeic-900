@@ -1,12 +1,13 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
 import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate, validLanguage } from './translate';
 
 const LanguageContext = createContext(null);
 
 function persistLanguage(locale) {
-  try { window.localStorage.setItem(LANGUAGE_KEY, locale); } catch { /* Cookies still preserve the preference. */ }
+  saveText(LANGUAGE_KEY, locale); // if storage is refused, the cookie still keeps the preference
   document.cookie = `${LANGUAGE_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
@@ -29,10 +30,8 @@ export function LanguageProvider({ initialLocale = 'en', children }) {
     let saved = languageOf(initialLocale);
     const cookie = document.cookie.split('; ').find((entry) => entry.startsWith(`${LANGUAGE_COOKIE}=`))?.slice(LANGUAGE_COOKIE.length + 1);
     if (!validLanguage(cookie)) {
-      try {
-        const stored = window.localStorage.getItem(LANGUAGE_KEY);
-        if (validLanguage(stored)) saved = stored;
-      } catch { /* Storage may be disabled; retain the server locale. */ }
+      const stored = loadText(LANGUAGE_KEY); // null if storage is disabled: keep the server's locale
+      if (validLanguage(stored)) saved = stored;
     }
     setLocale(saved);
     persistLanguage(saved);

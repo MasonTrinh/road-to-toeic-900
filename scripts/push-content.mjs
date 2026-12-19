@@ -5,16 +5,13 @@
 //   npm run push-content day-2     push one lesson
 //   npm run push-content -- --dry  build local files and preview, no Firestore writes
 //
-// In Firestore (see services/paths.js):
+// In Firestore (paths are listed in docs/data-model.md):
 //
-//   vocabulary/{id} theory/{id} listening/{id} exercises/{id} grammar/{id} quiz/{id}
+//   vocabulary/{id} theory/{id} listening/{id} exercises/{id} grammar/{id}
 //                                   ONE DOC PER ITEM, to browse, search and query across lessons. Not read by the app.
 //   manifests/{slug}                the lesson's ordered list: { sections: { <collection>: { items: [id…] } } }
 //   days/{slug}                     lesson info + counts (the home page reads them all, so keep it light)
 //   bundles/{slug}                  the whole lesson PACKED and assembled: the app reads just this doc to open it
-//   meta/vocabulary-{phase}         vocabulary index of a whole Phase, for cross-lesson games
-//   meta/vocabulary-phase           map { phases: { wordId: phase } }, to know which Phase index to load
-//   meta/days                       { days: [slug…] }
 //   days/{slug}/collections/{name}  compatibility copy, read when the bundle is missing (skip with --no-legacy)
 //
 // Bundles and indexes are GENERATED from items + lists: do not hand-edit them, the next push overwrites.
@@ -27,7 +24,6 @@ import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { buildBundle, buildDayFiles, readDayIndex, readJson, readLibrary, readManifest, writeView } from './lib/content.mjs';
-import { buildVocabularyIndex } from './lib/vocabulary-index.mjs';
 import { clearContentCache, contentCacheClientFromEnv, reportCacheClear } from './lib/contentCache.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -36,10 +32,11 @@ const LIMIT = 900_000; // Firestore limits a doc to 1 MB
 
 const kb = (data) => `${(Buffer.byteLength(JSON.stringify(data)) / 1024).toFixed(0)} KB`;
 
-// Counts for one lesson, stored in `days/<slug>`: the home page needs total words and
-// listening questions of EVERY lesson without loading each lesson's content.
+// Counts for one lesson, stored in `days/<slug>`: the home page needs the totals of EVERY lesson
+// (words, questions, grammar structures) without loading each lesson's content.
 const countQuestions = (c) => (c?.items || []).reduce((n, set) => n + (set.questions || []).length, 0);
 const countsOf = (files) => ({
+  grammar: (files.grammar?.items || []).length,
   vocabulary: (files.vocabulary?.items || []).length,
   listening: countQuestions(files.listening),
   exercises: countQuestions(files.exercises),
@@ -71,7 +68,6 @@ async function main() {
   const set = (ref, data) => { if (writer) writer.set(store.doc(ref), data); };
 
   let failed = false;
-  let touched = []; // Phases whose index was pushed; the cache is cleared for them even if the push stops half way
   try {
     for (const slug of slugs) {
       if (!existsSync(path.join(ROOT, 'content', 'days', `${slug}.json`))) {
@@ -116,28 +112,9 @@ async function main() {
       }
     }
 
-    // Phase vocabulary index: rebuilt from EVERY lesson of the Phase, even when pushing one.
-    const everySlug = Array.from(new Set([...index, ...(only ? [only] : [])]));
-    const vocabIndex = await buildVocabularyIndex(ROOT, everySlug);
-    touched = only ? [...vocabIndex].filter(([, words]) => words.some((w) => w.day === only)) : [...vocabIndex];
-    for (const [phase, words] of touched) {
-      if (Buffer.byteLength(JSON.stringify(words)) > LIMIT) { console.error(`  ✖ meta/vocabulary-${phase} sát giới hạn 1 MB`); failed = true; continue; }
-      console.log(`meta/vocabulary-${phase}  ← ${words.length} từ  (${kb(words)})`);
-      set(`meta/vocabulary-${phase}`, { phase, words });
-    }
-
-    const phaseOfWord = {};
-    for (const [phase, words] of vocabIndex) for (const w of words) phaseOfWord[w.id] = phase;
-    console.log(`meta/vocabulary-phase  ← ${Object.keys(phaseOfWord).length} từ`);
-    set('meta/vocabulary-phase', { phases: phaseOfWord });
-
-    const list = only ? Array.from(new Set([...index, only])) : index;
-    console.log(`\nmeta/days  ← [${list.join(', ')}]`);
-    set('meta/days', { days: list });
-
     if (writer) await writer.close();
   } finally {
-    if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { slugs, phases: touched.map(([phase]) => phase) }));
+    if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { slugs, vocabulary: true }));
   }
   if (failed) process.exitCode = 1;
   console.log(dry ? '\n(--dry: chưa ghi gì cả)' : failed ? '\n✖ đẩy xong nhưng có lỗi ở trên' : '\n✓ đã đẩy lên Firestore');

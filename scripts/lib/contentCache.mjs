@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { Redis } from '@upstash/redis';
-import { redisKeysToClear } from '../../packages/shared/contentCache.js';
+import { redisKeyOf, redisKeysToClear, VOCABULARY_KEY_PREFIX } from '../../packages/shared/contentCache.js';
 
 const ENV_FILE = path.resolve(import.meta.dirname, '../../.env.local');
 
@@ -20,21 +20,63 @@ export function contentCacheClientFromEnv(env = loadedEnv()) {
 const SECOND_DELETE_AFTER_MS = 5000;
 
 /**
- * Deletes the cached keys of what was just published: `{ slugs, phases, forms }`, twice with a pause between.
+ * Deletes the cached keys of what was just published: `{ slugs, forms }`, twice with a pause between.
+ * With `vocabulary: true` it also deletes every vocabulary page key (found with SCAN), because lessons carry words.
  * → `{ status: 'cleared', count }`, `{ status: 'skipped' }` (no client) or `{ status: 'failed', error }`.
  */
 export async function clearContentCache(client, published, { sleep = pause } = {}) {
   if (!client) return { status: 'skipped', count: 0 };
   const keys = redisKeysToClear(published);
-  if (!keys.length) return { status: 'cleared', count: 0 };
+  if (!keys.length && !published.vocabulary) return { status: 'cleared', count: 0 };
+  const round = async () => {
+    if (keys.length) await client.del(...keys);
+    return keys.length + (published.vocabulary ? await deleteKeysWithPrefix(client, VOCABULARY_KEY_PREFIX) : 0);
+  };
   try {
-    await client.del(...keys);
+    const count = await round();
     await sleep(SECOND_DELETE_AFTER_MS);
-    await client.del(...keys);
-    return { status: 'cleared', count: keys.length };
+    await round();
+    return { status: 'cleared', count };
   } catch (e) {
     return { status: 'failed', count: 0, error: e.message };
   }
+}
+
+/**
+ * Deletes EVERY content key (lessons, exams, vocabulary), twice with a pause between, like clearContentCache.
+ * For the data commands in scripts/commands/, which change Firestore directly and do not know which keys that touches.
+ * → the same results as clearContentCache; `count` is the number of keys the first pass deleted.
+ */
+export async function clearAllContentCache(client, { sleep = pause } = {}) {
+  if (!client) return { status: 'skipped', count: 0 };
+  try {
+    const count = await deleteKeysWithPrefix(client, '');
+    await sleep(SECOND_DELETE_AFTER_MS);
+    await deleteKeysWithPrefix(client, '');
+    return { status: 'cleared', count };
+  } catch (e) {
+    return { status: 'failed', count: 0, error: e.message };
+  }
+}
+
+/** For a data command, right after a REAL run: clear the cache and print the outcome (a failure sets a failing exit code). */
+export async function clearCacheAfterDirectWrite() {
+  reportCacheClear(await clearAllContentCache(contentCacheClientFromEnv()));
+}
+
+/** Deletes every content key whose name (after `content:`) starts with `prefix`; '' = all of them. → how many. */
+async function deleteKeysWithPrefix(client, prefix) {
+  let cursor = '0';
+  let count = 0;
+  do {
+    const [next, keys] = await client.scan(cursor, { match: `${redisKeyOf(prefix)}*`, count: 200 });
+    if (keys.length) {
+      await client.del(...keys);
+      count += keys.length;
+    }
+    cursor = String(next);
+  } while (cursor !== '0');
+  return count;
 }
 
 /** Prints the outcome for the person publishing; a failed clear sets a failing exit code. */

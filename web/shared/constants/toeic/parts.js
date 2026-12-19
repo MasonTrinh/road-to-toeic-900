@@ -6,8 +6,7 @@
 //   · data shape    which fields a question of this Part needs (`fields`)
 //   · question types  the common kinds of question (`questionTypes`), for tagging later
 //
-// No React, no imports: runs directly in node. Self-practice exercises that belong to
-// no Part are in practiceTypes.js; do not put them here.
+// No React, no imports: runs directly in node.
 
 /**
  * How a Part is presented to the learner.
@@ -33,7 +32,6 @@ export const TOEIC_PARTS = Object.freeze({
     key: 'photographs',
     section: 'listening',
     label: 'Photographs',
-    labelVi: 'Mô tả tranh',
     questions: 6,
     numbers: [1, 6],
     groups: null, // each question has its own picture
@@ -47,14 +45,12 @@ export const TOEIC_PARTS = Object.freeze({
     fields: { required: ['audio', 'image', 'answer'], optional: ['transcript'], transcriptShape: 'A-D' },
     photoKinds: ['one-person', 'several-people', 'no-people-scene'],
     questionTypes: ['action', 'state', 'position', 'scene-object'],
-    tips: 'Nghe cả bốn phương án; loại câu sai chi tiết (đồ vật, hành động, vị trí) so với ảnh.',
   },
   2: {
     part: 2,
     key: 'question-response',
     section: 'listening',
     label: 'Question–Response',
-    labelVi: 'Hỏi đáp',
     questions: 25,
     numbers: [7, 31],
     groups: null,
@@ -76,14 +72,12 @@ export const TOEIC_PARTS = Object.freeze({
       'negative-question',
       'indirect-question',
     ],
-    tips: 'Bắt từ để hỏi ở đầu câu; coi chừng đáp án gần âm hoặc lặp từ trong câu hỏi.',
   },
   3: {
     part: 3,
     key: 'conversations',
     section: 'listening',
     label: 'Conversations',
-    labelVi: 'Hội thoại ngắn',
     questions: 39,
     numbers: [32, 70],
     groups: { count: 13, size: 3 }, // 13 conversations × 3 questions
@@ -110,14 +104,12 @@ export const TOEIC_PARTS = Object.freeze({
       'implied-meaning', // "What does the man mean when he says …?"
       'graphic', // match what is said with the graphic
     ],
-    tips: 'Đọc trước câu hỏi và phương án; câu 1 thường là chủ đề, câu 3 thường là hành động tiếp theo.',
   },
   4: {
     part: 4,
     key: 'talks',
     section: 'listening',
     label: 'Talks',
-    labelVi: 'Bài nói ngắn',
     questions: 30,
     numbers: [71, 100],
     groups: { count: 10, size: 3 }, // 10 talks × 3 questions
@@ -146,14 +138,12 @@ export const TOEIC_PARTS = Object.freeze({
       'tour-guide',
     ],
     questionTypes: ['topic-purpose', 'speaker-identity-place', 'detail', 'next-action-request', 'implied-meaning', 'graphic'],
-    tips: 'Nhận dạng thể loại bài nói ngay câu đầu; "who is the speaker / listener" thường nằm ở câu 1.',
   },
   5: {
     part: 5,
     key: 'incomplete-sentences',
     section: 'reading',
     label: 'Incomplete Sentences',
-    labelVi: 'Điền từ vào câu',
     questions: 30,
     numbers: [101, 130],
     groups: null, // each question stands alone
@@ -165,7 +155,7 @@ export const TOEIC_PARTS = Object.freeze({
       audioPer: null,
       blankMarker: '-------',
     },
-    fields: { required: ['text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
+    fields: { required: ['text', 'options', 'answer'], transcriptShape: null },
     questionTypes: [
       'part-of-speech', // part of speech / word form
       'verb-tense-voice',
@@ -176,14 +166,12 @@ export const TOEIC_PARTS = Object.freeze({
       'vocabulary-collocation',
       'comparison-quantifier',
     ],
-    tips: 'Nhìn cấu trúc quanh chỗ trống trước; từ vựng chỉ cần khi bốn đáp án cùng loại từ.',
   },
   6: {
     part: 6,
     key: 'text-completion',
     section: 'reading',
     label: 'Text Completion',
-    labelVi: 'Điền từ vào đoạn văn',
     questions: 16,
     numbers: [131, 146],
     groups: { count: 4, size: 4 }, // 4 texts × 4 blanks
@@ -195,21 +183,19 @@ export const TOEIC_PARTS = Object.freeze({
       audioPer: null,
       passageKinds: ['email', 'memo', 'notice', 'article', 'letter', 'advertisement', 'announcement'],
     },
-    fields: { required: ['passage', 'text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
+    fields: { required: ['passage', 'text', 'options', 'answer'], transcriptShape: null },
     questionTypes: [
       'word-form-grammar',
       'vocabulary',
       'connector-transition',
       'sentence-insertion', // insert a WHOLE SENTENCE into a blank, one per text
     ],
-    tips: 'Với câu chèn nguyên câu, đọc câu trước và sau chỗ trống để bắt mạch logic; đừng chỉ nhìn ngữ pháp.',
   },
   7: {
     part: 7,
     key: 'reading-comprehension',
     section: 'reading',
     label: 'Reading Comprehension',
-    labelVi: 'Đọc hiểu',
     questions: 54,
     numbers: [147, 200],
     groups: null, // question count varies per set, see `structure`
@@ -230,7 +216,7 @@ export const TOEIC_PARTS = Object.freeze({
       'email', 'letter', 'memo', 'notice', 'advertisement', 'article', 'form', 'web-page',
       'text-message-chain', 'online-chat', 'schedule', 'invoice-receipt', 'review', 'press-release',
     ],
-    fields: { required: ['passage', 'text', 'options', 'answer'], optional: ['explain', 'vi'], transcriptShape: null },
+    fields: { required: ['passage', 'text', 'options', 'answer'], transcriptShape: null },
     questionTypes: [
       'main-idea-purpose',
       'detail',
@@ -241,7 +227,6 @@ export const TOEIC_PARTS = Object.freeze({
       'sentence-insertion', // "Where does the following sentence belong?"
       'cross-reference', // double / triple passages only: connect information across texts
     ],
-    tips: 'Đọc câu hỏi trước, rà tìm từ khoá trong bài; bài đôi/ba thường cần đối chiếu giữa hai văn bản.',
   },
 });
 

@@ -153,10 +153,6 @@ function buildFile({ script, printed, photos, graphics, passages }) {
     form: FORM_ID,
     no: PAPER_NO,
     title: `Đề số ${PAPER_NO}`,
-    source: 'ETS — TOEIC Listening and Reading: A Complete Practice Test (© ETS 2017)',
-    note:
-      'Câu hỏi, tranh, đáp án và lời thoại lấy nguyên từ đề ETS. Audio phần Nghe do máy ' +
-      'đọc lại từ script của đề (giọng macOS), không phải băng gốc. Chỉ dùng để tự ôn.',
     schemaVersion: 2,
     sets,
   };

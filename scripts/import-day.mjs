@@ -249,7 +249,7 @@ async function main() {
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(
     out,
-    JSON.stringify({ slug: daySlug, source: link, documents, audio, looseImages }, null, 2),
+    JSON.stringify({ slug: daySlug, documents, audio, looseImages }, null, 2),
   );
   console.log(`✓ ${path.relative(ROOT, out)}`);
   console.log(`  ${documents.length} tài liệu, ${audio.length} audio, ${looseImages.length} ảnh rời`);

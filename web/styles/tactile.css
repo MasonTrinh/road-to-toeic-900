@@ -40,10 +40,10 @@ h1,h2,h3 { font-weight:700; letter-spacing:-.025em; }
 .nav-card.nav-illustrated:active { transform:translateY(3px); box-shadow:0 1px 0 var(--border); }
 .nav-card.nav-illustrated .title { font-weight:700; }
 .nav-card-art,.arcade-card-art { border-radius:14px; }
-.arcade-game-card,.arcade-game-card[data-mode='match'],.arcade-classic { border:2px solid var(--border); border-radius:20px; box-shadow:0 4px 0 var(--border); }
-.arcade-game-card:hover:not(:disabled),.arcade-classic:hover { transform:translateY(-2px); box-shadow:0 6px 0 var(--border); }
-.arcade-game-card:active:not(:disabled),.arcade-classic:active { transform:translateY(3px); box-shadow:0 1px 0 var(--border); }
-.arcade-card-copy h3,.arcade-classic h3 { font-weight:700; }
+.arcade-game-card,.arcade-game-card[data-mode='match'] { border:2px solid var(--border); border-radius:20px; box-shadow:0 4px 0 var(--border); }
+.arcade-game-card:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 6px 0 var(--border); }
+.arcade-game-card:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 var(--border); }
+.arcade-card-copy h3 { font-weight:700; }
 .arcade-match-tile { border-width:2px; border-radius:18px; box-shadow:0 4px 0 var(--border-strong); }
 .arcade-match-tile.is-selected { box-shadow:0 4px 0 var(--brand); }
 .arcade-match-tile.is-correct { box-shadow:0 4px 0 var(--success); }

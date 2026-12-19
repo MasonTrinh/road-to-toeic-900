@@ -1,7 +1,7 @@
 // Saved words as a flashcard deck: the word list rule and the ?source= tab reader.
 //   node scripts/test-saved-cards.mjs
 import assert from 'node:assert/strict';
-import { MINE, REVIEW, STARRED, contextSentence, ownWords, tabFromSource } from '../web/features/vocabulary/savedWords.js';
+import { ALL, MINE, STARRED, contextSentence, ownWords, tabFromSource } from '../web/features/vocabulary/rules/savedWords.js';
 
 const T1 = '2026-12-14T10:00:00.000Z';
 const T2 = '2026-12-14T11:00:00.000Z';
@@ -23,13 +23,12 @@ assert.deepEqual(many.map((w) => w.no), [1, 2, 3]);
 assert.deepEqual(ownWords({ word: { 'my-a': E(T1), 'my-b': null } }).map((w) => w.id), ['my-a']);
 
 // U5 source mine
-assert.equal(tabFromSource('mine', []), MINE);
-assert.equal(tabFromSource('review', []), REVIEW);
-assert.equal(tabFromSource('starred', []), STARRED);
-assert.equal(tabFromSource('2', [1, 2, 3]), 2);
+assert.equal(tabFromSource('mine'), MINE);
+assert.equal(tabFromSource('all'), ALL);
+assert.equal(tabFromSource('starred'), STARRED);
 
 // U6 unknown or absent source falls back to Starred
-for (const source of ['xyz', '', null, '99']) assert.equal(tabFromSource(source, [1, 2, 3]), STARRED, String(source));
+for (const source of ['xyz', '', null, 'review', '2']) assert.equal(tabFromSource(source), STARRED, String(source));
 
 // U7 context sentence
 const PARA = 'A meeting refers to a gathering with a specific agenda and not just mere gathering of people casually talking to each other.[2] Meetings may occur face-to-face or virtually, as mediated by communications technology, such as a telephone conference call, a skyped conference call or a videoconference.';

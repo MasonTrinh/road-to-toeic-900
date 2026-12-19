@@ -2,7 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { summarize } from '@/features/progress/summarize';
+import { summarize } from '@/features/lesson/rules/summarize';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { Section } from '@/shared/ui/atoms/Section';
@@ -10,7 +10,7 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { countExercises, countQuestions } from './stats';
+import { countExercises, countQuestions } from './rules/stats';
 
 const percentOf = (done, total) => (total ? (done / total) * 100 : 0);
 
@@ -18,7 +18,10 @@ export function DayOverviewScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready } = useProgress();
   const s = summarize(state, day);
-  const activityCount = Number(day.has('grammar') || day.has('theory')) + Number(day.has('vocabulary')) * 3 + ['exercises', 'listening'].filter((name) => day.has(name)).length;
+  const activityCount =
+    Number(day.has('grammar') || day.has('theory')) +
+    Number(day.has('vocabulary')) * 3 +
+    ['exercises', 'listening'].filter((name) => day.has(name)).length;
   const base = `/day/${slug}`;
 
   return (
@@ -55,7 +58,7 @@ export function DayOverviewScreen({ slug, day }) {
               <NavCard
                 href={`${base}/cards`}
                 art={<LearningArt kind="cards" />}
-              tone="sky"
+                tone="sky"
                 title={t('Flashcards')}
                 meta={t('Word and IPA on the front; flip to see the meaning')}
                 percent={ready ? percentOf(s.known, s.total) : 0}
@@ -65,9 +68,11 @@ export function DayOverviewScreen({ slug, day }) {
               <NavCard
                 href={`${base}/game`}
                 art={<LearningArt kind="game" />}
-              tone="lilac"
+                tone="lilac"
                 title={t('Vocabulary game')}
-                meta={t('English ↔ Vietnamese quiz · missed words return to your To learn flashcards')}
+                meta={t(
+                  'Listening, spelling, matching and arcade games · missed words return to your To learn flashcards',
+                )}
                 trailing={<Badge>{t('play')}</Badge>}
               />
             </>
@@ -79,9 +84,14 @@ export function DayOverviewScreen({ slug, day }) {
               art={<LearningArt kind={day.exercises.some((set) => set.part === 7) ? 'book' : 'quiz'} />}
               tone="peach"
               title={day.exercises.some((set) => set.part === 7) ? t('Reading practice') : t('Grammar quiz')}
-              meta={day.exercises.some((set) => set.part === 7)
-                ? t('{0} sets · {1} reading questions', [day.exercises.length, countExercises(day)])
-                : t('{0} sets · {1} questions · choose an answer to complete the sentence', [day.exercises.length, countExercises(day)])}
+              meta={
+                day.exercises.some((set) => set.part === 7)
+                  ? t('{0} sets · {1} reading questions', [day.exercises.length, countExercises(day)])
+                  : t('{0} sets · {1} questions · choose an answer to complete the sentence', [
+                      day.exercises.length,
+                      countExercises(day),
+                    ])
+              }
               percent={ready ? percentOf(s.drillDone, s.drillTotal) : 0}
               trailing={<CountBadge done={s.drillDone} total={s.drillTotal} />}
             />

@@ -3,6 +3,7 @@
 // `cache` (optional, see integrations/redis.js) is a second level shared by all server instances:
 // memory → shared cache → Firestore.
 
+import { FieldPath } from 'firebase-admin/firestore';
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
 
 export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now, cache: sharedCache = null } = {}) {
@@ -27,13 +28,14 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
   return {
     listDays: () => remember('days', async () => (await db().collection('days').get()).docs.map((d) => d.data())),
 
-    /** `{ day, <collection>: data, … }` from `bundles/{slug}`, else from the old `days/{slug}` + `collections/*`; null if missing. */
-    dayFiles: (slug) => remember(`day/${slug}`, async () => {
-      const bundle = await db().collection('bundles').doc(slug).get();
-      if (bundle.exists) {
-        const { builtAt, sourceHash, ...files } = bundle.data(); // build provenance, not a collection
-        return files;
-      }
+    /** The document `bundles/{slug}` as stored (including its build provenance); null if missing. */
+    bundle: (slug) => remember(`day/${slug}`, async () => {
+      const found = await db().collection('bundles').doc(slug).get();
+      return found.exists ? found.data() : null;
+    }),
+
+    /** A lesson from before bundles existed: `{ day, <collection>: data, … }` from `days/{slug}` + its `collections/*`; null if missing. */
+    legacyDay: (slug) => remember(`day/${slug}/legacy`, async () => {
       const day = await db().collection('days').doc(slug).get();
       if (!day.exists) return null;
       const files = { day: day.data() };
@@ -48,9 +50,24 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
       return found.exists ? found.data() : null;
     }),
 
-    vocabularyPhases: () => remember('phases', async () => (await db().collection('meta').doc('vocabulary-phase').get()).data()?.phases || {}),
+    /** Up to `limit` words of the `vocabulary` collection in id order, starting after the word `after`. */
+    vocabularyAfter: (limit, after) => remember(`vocabulary/after/${limit}/${after || ''}`, async () => {
+      let query = db().collection('vocabulary').orderBy(FieldPath.documentId()).limit(limit);
+      if (after) query = query.startAfter(after);
+      return (await query.get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+    }),
 
-    vocabularyIndex: (phase) => remember(`index/${phase}`, async () => (await db().collection('meta').doc(`vocabulary-${phase}`).get()).data()?.words || []),
+    /** The words with these ids (those that exist), in the order asked. */
+    vocabularyByIds: (ids) => remember(`vocabulary/ids/${ids.join(',')}`, async () => {
+      const docs = await db().getAll(...ids.map((id) => db().collection('vocabulary').doc(id)));
+      return docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
+    }),
+
+    /** The word whose text is one of `spellings` (lookup in lessons); null if no lesson has it. */
+    vocabularyByText: (spellings) => remember(`vocabulary/text/${spellings.join('|')}`, async () => {
+      const found = await db().collection('vocabulary').where('word', 'in', spellings).limit(1).get();
+      return found.empty ? null : { id: found.docs[0].id, ...found.docs[0].data() };
+    }),
   };
 }
 

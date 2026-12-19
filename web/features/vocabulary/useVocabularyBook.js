@@ -1,23 +1,22 @@
 'use client';
 
-// The CROSS-LESSON word book: starred words, words to review, saved words, or all words of a Phase.
-//
-// Does not load lesson content. Progress is already in the shared store (features/progress), so it only needs:
-//   - meta/vocabulary-phase: which word belongs to which Phase (one small doc) → which Phases to load;
-//   - meta/vocabulary-{phase}: the word index of a Phase, one read per Phase that has wanted words.
+// The CROSS-LESSON word book. Each tab loads only its own data, and the server assembles nothing:
+//   - Starred: the star ids come from the learner's progress; the API returns those words by id;
+//   - All: the `vocabulary` collection, one page after another (loadMore asks for the next page);
+//   - My words: read straight from progress, no request.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { fetchDayIndex } from '@/features/lesson/api';
-import { phaseOf } from '@/features/lesson/phases';
+import { useMemo, useRef } from 'react';
+import { usePagedResource } from '@/api/hooks/usePagedResource';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { getVocabularyIndex, getVocabularyPhases } from '@/services/vocabularyIndexService';
-import { MINE, REVIEW, STARRED, ownWords } from './savedWords';
+import { getVocabularyByIds, getVocabularyPage } from '@/api/resources/vocabulary';
+import { ALL, MINE, STARRED, ownWords } from './rules/savedWords';
 
-const byDayThenNo = (a, b) => (a.day === b.day ? a.no - b.no : String(a.day).localeCompare(String(b.day), undefined, { numeric: true }));
-
+/**
+ * `{ ready, error, words, hasMore, loadMore, loadingMore, loadMoreError, reload, progress, setStar, setVocab, saveWord }`.
+ * `error` is an ApiError from the first read (show it with an ErrorScreen); `loadMoreError` is one from a later page.
+ */
 export function useVocabularyBook(source) {
   const { progress, ready, synced, cloud, setStar, setVocab, saveWord } = useProgress();
-  const [state, setState] = useState({ ready: false, error: null, words: [], phases: [] });
 
   // Signed in: wait for cloud progress (a new machine has none yet); guests use the local copy.
   const waiting = !ready || (cloud && !synced);
@@ -25,53 +24,39 @@ export function useVocabularyBook(source) {
   progressRef.current = progress;
 
   // The list is fixed when the source is picked and does NOT follow star clicks: unstarring a word keeps it on screen.
-  useEffect(() => {
-    if (waiting) return undefined;
-    let alive = true;
-    setState((s) => ({ ...s, ready: false, error: null }));
-
-    (async () => {
-      try {
-        const days = await fetchDayIndex();
-        const phases = [...new Set(days.map(phaseOf))].sort((a, b) => a - b);
-        const p = progressRef.current;
-
-        const own = ownWords(p);
-
-        let wanted;
-        let keep;
-        let extra = [];
-        if (source === MINE) {
-          wanted = [];
-          keep = () => true;
-        } else if (source === STARRED || source === REVIEW) {
-          const ids = Object.keys(source === STARRED ? p.star : p.vocab).filter((id) => (source === STARRED ? p.star[id] === true : p.vocab[id] === 'unknown'));
-          const phaseOfWord = ids.length ? await getVocabularyPhases() : {};
-          wanted = [...new Set(ids.map((id) => phaseOfWord[id]).filter(Boolean))];
-          const set = new Set(ids);
-          keep = (w) => set.has(w.id);
-          extra = own.filter((w) => set.has(w.id));
-        } else {
-          wanted = [source];
-          keep = () => true;
-        }
-
-        const lists = await Promise.all(wanted.map((phase) => getVocabularyIndex(phase)));
-        if (!alive) return;
-        setState({ ready: true, error: null, words: [...extra, ...lists.flat().filter(keep).sort(byDayThenNo)], phases });
-      } catch (e) {
-        if (alive) setState((s) => ({ ...s, ready: true, error: e.message || 'error' }));
-      }
-    })();
-
-    return () => { alive = false; };
-  }, [source, waiting]);
+  const page = usePagedResource(async (after) => {
+    if (source === STARRED) {
+      const p = progressRef.current;
+      const ids = Object.keys(p.star).filter((id) => p.star[id] === true);
+      const own = ownWords(p).filter((w) => p.star[w.id] === true);
+      const ownIds = new Set(own.map((w) => w.id));
+      return { items: [...own, ...(await getVocabularyByIds(ids.filter((id) => !ownIds.has(id))))], next: null };
+    }
+    if (source === ALL) {
+      const { words, next } = await getVocabularyPage(after);
+      return { items: words, next };
+    }
+    return { items: [], next: null }; // MINE: read straight from progress below, no request
+  }, [source], { enabled: !waiting });
 
   // Saved words are read straight from progress, so delete, undo and new saves show at once.
   const words = useMemo(
-    () => (source === MINE ? ownWords(progress) : state.words.filter((w) => !w.own || progress.word[w.id])),
-    [source, state.words, progress],
+    () => (source === MINE ? ownWords(progress) : page.items.filter((w) => !w.own || progress.word[w.id])),
+    [source, page.items, progress],
   );
 
-  return useMemo(() => ({ ...state, words, ready: state.ready && !waiting, progress, setStar, setVocab, saveWord }), [state, words, waiting, progress, setStar, setVocab, saveWord]);
+  return useMemo(
+    () => ({
+      ready: !waiting && !page.loading,
+      error: page.error,
+      words,
+      hasMore: page.hasMore,
+      loadMore: page.loadMore,
+      loadingMore: page.loadingMore,
+      loadMoreError: page.moreError,
+      reload: page.reload,
+      progress, setStar, setVocab, saveWord,
+    }),
+    [waiting, page, words, progress, setStar, setVocab, saveWord],
+  );
 }

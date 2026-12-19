@@ -25,8 +25,7 @@ export function StepList({ items, currentIndex, isDone, isWrong, onPick, labelOf
     <div className="steps" ref={root}>
       {items.map((it, i) => {
         const wrong = isWrong?.(it);
-        const state =
-          i === currentIndex ? 'is-current' : wrong ? 'is-wrong' : isDone(it) ? 'is-done' : '';
+        const state = i === currentIndex ? 'is-current' : wrong ? 'is-wrong' : isDone(it) ? 'is-done' : '';
         return (
           <button
             key={it.id}
@@ -34,7 +33,10 @@ export function StepList({ items, currentIndex, isDone, isWrong, onPick, labelOf
             className={`step ${state}`}
             onClick={() => onPick(i)}
             aria-current={i === currentIndex ? 'step' : undefined}
-            aria-label={t('Question {0}{1}', [labelOf ? labelOf(it) : i + 1, wrong ? t(' — answered incorrectly') : isDone(it) ? t(' — answered correctly') : ''])}
+            aria-label={t('Question {0}{1}', [
+              labelOf ? labelOf(it) : i + 1,
+              wrong ? t(' — answered incorrectly') : isDone(it) ? t(' — answered correctly') : '',
+            ])}
           >
             {labelOf ? labelOf(it) : i + 1}
           </button>

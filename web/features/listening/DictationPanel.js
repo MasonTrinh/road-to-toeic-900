@@ -2,10 +2,9 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { Notice } from '@/shared/ui/atoms/Notice';
-import { AnswerNote } from './AnswerNote';
 import { DictationField } from './DictationField';
 import { canGrade, spokenText } from './dictation';
-import { CHOICES } from './rules';
+import { CHOICES } from './listeningRules';
 
 /**
  * Dictation: listen and type EXACTLY WHAT YOU HEAR, into a single box.
@@ -25,7 +24,8 @@ export function DictationPanel({ item, slug, value, onChange }) {
   if (!canGrade(item)) {
     return (
       <Notice>
-        {t('This question cannot be checked because its transcript is unavailable. Run')} <code>npm run transcribe {slug}</code> {t('locally to generate it.')}
+        {t('This question cannot be checked because its transcript is unavailable. Run')}{' '}
+        <code>npm run transcribe {slug}</code> {t('locally to generate it.')}
       </Notice>
     );
   }
@@ -41,27 +41,25 @@ export function DictationPanel({ item, slug, value, onChange }) {
           <>
             {t('Listen and')}{' '}
             <strong>
-              {t('transcribe')} {coCauHoi ? t('the question and ') : ''}{t('all')} {soPhuongAn} {t('answer choices in one go')}
+              {t('transcribe')} {coCauHoi ? t('the question and ') : ''}
+              {t('all')} {soPhuongAn} {t('answer choices in one go')}
             </strong>
             {t('. Skip the test instructions and answer labels such as A, B, and C.')}
           </>
         ) : (
           <>
-            {t('Listen and')} <strong>{t('transcribe everything you hear')}</strong>{t('. Click')}{' '}
-            <strong>{t('Check')}</strong> {t('to review your answer. Each check reveals one more word.')}
+            {t('Listen and')} <strong>{t('transcribe everything you hear')}</strong>
+            {t('. Click')} <strong>{t('Check')}</strong> {t('to review your answer. Each check reveals one more word.')}
           </>
         )}
       </p>
 
       <DictationField
         answer={spokenText(item.transcript)}
-        translation={item.transcriptVi}
         value={value}
         onChange={onChange}
         minHeight={nhieuPhuongAn ? 132 : 96}
       />
-
-      {item.source?.transcript !== 'drive' && <AnswerNote />}
     </>
   );
 }

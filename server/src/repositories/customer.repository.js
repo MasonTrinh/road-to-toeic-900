@@ -1,26 +1,35 @@
 // `customer/{uid}`: the public ranking profile (name, photo, score, updatedAt) and preferences
-// (lastPhase, locale, palette) in one doc, so every write merges.
+// (lastPhase, locale, palette, dayPercent) in one document. This file only reads and writes it; which fields
+// mean what, and what "delete" means for a field, is decided by the services and rules.
 
 import { FieldValue } from 'firebase-admin/firestore';
 
 export function customerRepository(db) {
-  const ref = (uid) => db().collection('customer').doc(uid);
+  const customers = () => db().collection('customer');
 
   return {
+    /** `{ uid, ...fields }`, or null when the customer has no document yet. */
     async get(uid) {
-      const found = await ref(uid).get();
-      return found.exists ? found.data() : null;
+      const found = await customers().doc(uid).get();
+      return found.exists ? { uid, ...found.data() } : null;
     },
 
-    async merge(uid, patch) {
-      const data = Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value === null ? FieldValue.delete() : value]));
-      await ref(uid).set(data, { merge: true });
+    /**
+     * Customers sorted by one field, as `{ uid, ...fields }`. Docs without the field are left out by Firestore.
+     * Which field, which direction and how many are the caller's decision.
+     */
+    async list({ orderBy, direction = 'desc', limit }) {
+      const found = await customers().orderBy(orderBy, direction).limit(limit).get();
+      return found.docs.map((d) => ({ uid: d.id, ...d.data() }));
     },
 
-    /** Highest score first. Docs without `score` (preferences only) are left out by the query. */
-    async topScores(max) {
-      const found = await db().collection('customer').orderBy('score', 'desc').limit(max).get();
-      return found.docs.map((d) => ({ uid: d.id, name: d.data().name, photo: d.data().photo, score: d.data().score }));
+    /**
+     * Writes `set` and deletes the fields named in `remove`; every other field stays. Creates the document if it
+     * is missing. A map inside `set` (dayPercent) is merged key by key: that is how Firestore merges maps.
+     */
+    async save(uid, { set = {}, remove = [] }) {
+      const deletes = Object.fromEntries(remove.map((field) => [field, FieldValue.delete()]));
+      await customers().doc(uid).set({ ...set, ...deletes }, { merge: true });
     },
   };
 }

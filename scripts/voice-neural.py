@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate file-backed neural vocabulary speech using Microsoft Edge TTS.
 
-This generator updates content/<slug>/vocabulary.json. Copy voice and source.voice
+This generator updates content/<slug>/vocabulary.json. Copy voice
 by word ID into content/library/vocabulary/ before uploading media or rebuilding.
 Setup: python3 -m venv .cache/voice-env
        .cache/voice-env/bin/pip install -r scripts/voice/requirements.txt
@@ -72,16 +72,13 @@ async def lesson(slug):
         backup.write_text(file.read_text())
     for word in data['items']:
         word['voice'] = {accent: f'/assets/{slug}/voice-neural/{word["id"]}-{accent}.mp3' for accent in VOICES}
-        word.setdefault('source', {})['voice'] = 'tts'
     data['voiceGeneration'] = generation
     # Do not overwrite vocabulary edited while this lesson was generating.
     current = json.loads(file.read_text())
-    current_words = [{k: v for k, v in word.items() if k not in ('voice', 'source')} for word in current['items']]
-    expected_words = [{k: v for k, v in word.items() if k not in ('voice', 'source')} for word in data['items']]
+    current_words = [{k: v for k, v in word.items() if k != 'voice'} for word in current['items']]
+    expected_words = [{k: v for k, v in word.items() if k != 'voice'} for word in data['items']]
     if current_words != expected_words:
         raise RuntimeError(f'{slug}: vocabulary changed during generation; rerun to merge safely')
-    for generated, original in zip(data['items'], current['items']):
-        generated['source'] = {**original.get('source', {}), 'voice': 'tts'}
     data = {**current, 'items': data['items'], 'voiceGeneration': data['voiceGeneration']}
     temporary = file.with_suffix('.json.tmp')
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')

@@ -1,6 +1,6 @@
 # UI kit
 
-Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to `web/features/kit/registry.js`.
+Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to the file of its layer in `web/features/kit/entries/` (`atoms.js`, `molecules.js`, `organisms.js`, `templates.js`); `registry.js` only joins them and lists the groups.
 
 ## Rules
 
@@ -8,7 +8,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 2. Colors, spacing and radii come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
 3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
 4. Choosing one of many uses `Select`, not a plain `<select>`.
-5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button.
+5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` / `usePagedResource` (`web/api/hooks/`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
 6. Deleting offers undo (`.undo-bar`), not a confirm dialog.
 7. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
 8. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
@@ -23,12 +23,13 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Input | `Input`, `Textarea`, `Select`, `Switch` | `web/shared/ui/atoms` |
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
 | Container, message | `Card`, `Section`, `Callout`, `Notice` | `web/shared/ui/atoms` |
+| A failure: whole screen or one part | `ErrorScreen` (with `errorKind()`), `InlineError` | `templates`, `molecules` |
 | Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
 | Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `web/styles/` |
 | Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `web/shared/ui/molecules` |
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |
-| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `EventGreeting`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |
+| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |
 
 `npm run test:ui-kit` blocks: a new component missing from the kit or this file, a plain `<select>`, color codes in JS, hand-made buttons.

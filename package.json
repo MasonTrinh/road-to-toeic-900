@@ -13,6 +13,9 @@
     "build": "npm run build -w web",
     "dev:api": "npm run dev -w server",
     "test": "node scripts/check.mjs",
+    "format": "prettier --write",
+    "format:check": "prettier --check",
+    "move": "node scripts/move-files.mjs",
     "check:content": "node scripts/check.mjs --content",
     "test:docs": "node scripts/test-docs.mjs",
     "test:progress-engine": "node scripts/test-progress-engine.mjs",
@@ -53,5 +56,8 @@
     "@road-to-toeic/shared": "*",
     "@upstash/redis": "^1.41.1",
     "firebase-admin": "^14.3.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

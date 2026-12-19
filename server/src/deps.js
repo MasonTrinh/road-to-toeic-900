@@ -11,16 +11,19 @@ import { redisCache } from './integrations/redis.js';
 import { contentRepository } from './repositories/content.repository.js';
 import { customerRepository } from './repositories/customer.repository.js';
 import { progressRepository } from './repositories/progress.repository.js';
+import { themeRepository } from './repositories/theme.repository.js';
 
 export function realDeps() {
+  const cache = redisCache({ url: config.upstashUrl, token: config.upstashToken }); // one client for content and theme
   return {
     verifyIdToken,
     askGemini,
     findVoice,
     keyRepository: keyRepository(adminDb),
     wordRepository: wordRepository(adminDb),
-    contentRepository: contentRepository(adminDb, { cache: redisCache({ url: config.upstashUrl, token: config.upstashToken }) }),
+    contentRepository: contentRepository(adminDb, { cache }),
     customerRepository: customerRepository(adminDb),
     progressRepository: progressRepository(adminDb),
+    themeRepository: themeRepository(adminDb, { cache }),
   };
 }

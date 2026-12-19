@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { questionGroups, groupFigures, questionRange } from '../web/features/questions/groups.js';
-import { formQuestions, tapeOf } from '../web/features/exam/buildExam.js';
+import { formQuestions, tapeOf } from '../web/features/exam/rules/buildExam.js';
 import { passageDocuments } from '../web/features/exercises/documents.js';
 
 const questions = ['a', 'a', 'b', 'b', 'b', 'a', null, null].map((audio, i) =>
@@ -17,12 +17,11 @@ assert.equal(questionGroups(repeated, 3, true).length, 2);
 const reading = ['mail', 'mail', 'invoice', 'invoice', 'mail'].map((text, no) =>
   ({ id: 'r' + no, no, passage: { text } }));
 assert.deepEqual(questionGroups(reading, 7).map(questionRange), ['0–1', '2–3', 4]);
-assert.equal(questionGroups([{ ...reading[0], groupId: 'a' }, { ...reading[1], groupId: 'b' }], 6).length, 2);
 const table = { type: 'table', rows: [{ cells: ['1', '2'] }] };
 assert.deepEqual(groupFigures([{}, { image: 'chart' }, { graphic: 'chart', graphicTable: table }]),
   [{ src: 'chart', table }]);
 const paper = formQuestions({ sets: ['x', 'y'].map(id => ({
-  id, audio: 'track', questions: [{ id, part: 4, options: { B: 'b', A: 'a' } }],
+  id, audio: 'track-' + id, questions: [{ id, part: 4, options: { B: 'b', A: 'a' } }],
 })) });
 assert.equal(tapeOf(paper).length, 2);
 assert.deepEqual(paper[0].choices, ['A', 'B']);

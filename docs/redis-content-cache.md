@@ -7,7 +7,7 @@ The decision itself is [0006](decisions/0006-redis-content-cache.md). Settings a
 
 | Cached (same for everyone, changes only when the owner publishes) | Not cached |
 | --- | --- |
-| `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam/<form>`, `phases`, `index/<phase>` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
+| `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam/<form>`, `vocabulary/page/...`, `vocabulary/ids/...`, `vocabulary/text/...` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
 
 Progress already syncs only what is newer than a cursor ([data model](data-model.md)); caching it would show learners stale answers.
 
@@ -39,7 +39,7 @@ browser (Cache-Control max-age 60 s + ETag)
 
 ## What learners see after a publish
 
-Redis is cleared at the end of `push-content` or `push-exam`. A learner can still hold the old answer in the browser (60 s) and in an instance's memory (60 s), so the new content shows within about **2 minutes** at worst.
+Redis is cleared at the end of `push-content` (the lesson keys and every `vocabulary/*` key) or `push-exam`. The data commands in `scripts/commands/` that change lessons or vocabulary directly in Firestore (`add-listening-choices`, `remove-content-unused-fields`, `remove-vocabulary-unused-fields`) delete **every** `content:*` key after a real run (`clearCacheAfterDirectWrite` in [contentCache.mjs](../scripts/lib/contentCache.mjs)), because they do not know which keys they touched; the cache refills as learners read. A learner can still hold the old answer in the browser (60 s) and in an instance's memory (60 s), so the new content shows within about **2 minutes** at worst.
 
 ## Limits and known gaps
 

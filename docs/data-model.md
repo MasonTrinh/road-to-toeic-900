@@ -8,17 +8,19 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 
 | Firestore | What it is | Who reads it |
 |---|---|---|
-| `vocabulary/{id}` `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` `quiz/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
+| `vocabulary/{id}` | One document per word; a word does not know its session | **App**: the Vocabulary page pages through it, reads it by id (starred words) and finds a word by its text |
+| `theory/{id}` `listening/{id}` `exercises/{id}` `grammar/{id}` | One document per item; an item does not know its session | For browsing and queries only, the app does not read them |
 | `manifests/{slug}` | Ordered ID list of one session (built from `content/days/{slug}.json`) | Scripts |
 | `bundles/{slug}` | The whole session, pre-assembled (the script enforces a 900,000-byte JSON limit) | **App: 1 read per session** |
 | `days/{slug}` | Light metadata + counts, used by the home page | App |
 | `days/{slug}/collections/{name}` | Per-part data in the older format | App, when the bundle is missing |
-| `meta/days` | List of published slugs | Written by the script; the home page uses the `days` collection |
 | `meta/theme` | The event currently active site-wide | Server reads over REST, Dev zone writes with the Admin SDK |
-| `customer/{uid}` | Name, photo, score, Phase, language and palette | Anyone can read it, preferences included. The owner updates it |
-| `meta/vocabulary-{phase}` | Word index of a whole Phase (Vocabulary page + games) | App |
-| `meta/vocabulary-phase` | `{ phases: { wordId: phase } }`, used to know which Phase index to load | App |
+| `customer/{uid}` | Name, photo, score, Phase, language, palette and `dayPercent` (percent done per lesson, `{"day-21": 8}`) | Anyone can read it, preferences included. The owner updates it |
 | `exam/{form}` | One document per 200-question exam paper | App |
+
+A vocabulary word stores no `no` and no `group`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day. The All tab of the Vocabulary page has no number: it lists `vocabulary/{id}` in id order.
+
+`dayPercent` is display-only: the open lesson recomputes its own percent from the merged progress and saves it (`PATCH /me`, batched), so the home page draws its bars without loading any lesson. A lesson nobody has opened since this field existed shows 0, and a day keeps its old number until it is opened again.
 
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
 
@@ -28,19 +30,25 @@ A bundle is **derived data**: after changing items or lists, `npm run push-conte
 The home page then loads the full content of the sessions in the open Phase. The app keeps
 the list and the successfully loaded sessions in memory until the page is reloaded.
 
-`slug` is the path key, `no` is the display number, `sourceDay` is the session number in the source material.
+`slug` is the path key and `no` is the display number.
 For example `day-25` displays as Day 24. When merging lessons, keep word and question IDs, and check
 the old `days/{slug}` on Firestore too. `push-content` only writes the selected sessions, so
 removing a slug from `content/days.json` can still leave a duplicate card on the home page.
 
 ### Listening groups and shared documents
 
-In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of a set that share Part, `groupId` and a non-empty audio URL. Older sets may leave `groupId` empty. The exam room uses the set ID as the boundary. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
+In Parts 3-4, `web/features/questions/groups.js` groups consecutive questions of a set that share Part and a non-empty audio URL. Questions do not store a group ID. Each group keeps its questions in original order and an index range `from`-`to` (both ends included). Progress is still saved per question ID. No progress migration or bundle re-export is needed.
 
 - The exam's `question.image` or `set.graphic` is shown once for the whole talk. A `graphicTable` can be added next to the image once its cells have been checked against the original. Diagrams and charts stay as images that can be enlarged.
 - Parts 6-7 group adjacent questions of the same set and the same `passage`. A different document starts a new group. Parts 1, 2, 5 and text-input exercises show one question at a time. The exam room still records one choice per position on the answer sheet.
 - A reading passage can declare `passage.documents[]`. Each document has a `title`, an optional `original.src` and `blocks[]` of paragraphs `{type: 'paragraph', text}` or tables `{type: 'table', caption, columns, rows: [{cells: [...]}]}`. `graphicTable` uses the same table structure. Images must be URLs of already cropped regions.
 - With the older `passage.text`, a line of at least three `—` characters separates documents. A table is built only from at least two consecutive lines with cells separated by ` | `, with equal cell counts and no empty cell. Uncertain lines stay as plain text.
+
+**Set ids and URLs.** A listening or exercise set id is `d<number>-<short path>`; its URL segment is the id without that prefix (`d1-p11` is `/day/day-1/listen/p11`, derived by `setPathFromId` in `packages/shared/setPath.js`). The part after the prefix is short, has no diacritics and is unique within a Day's collection. There is no `code` field; ids never change because progress is keyed on them.
+
+**No explanations or question translations.** An exercise question has no `explain` or `vi`, a listening question has no `transcriptVi`, and an exam set or question has no `explanation`; no screen shows them and imports do not create them. What stays: vocabulary `meaningVi` and `example.vi`, grammar and theory `vi`, `nameVi`.
+
+**Set modes.** Listening and exercise sets carry no `kind`, `type`, `mode` or `relatedPart`. A listening set (`part` 1-4, with `choices`: Part 2 is A-C, other Parts A-D or a shorter run from A) opens as multiple choice when every question has an `answer`, with a switch to dictation, and as dictation only when it has no answers. An exercise set (`part` 5-7 or none) whose questions have no `options` is shown as rewrite cards, otherwise as multiple choice.
 
 ## 2. Progress (per learner, keyed by item)
 
@@ -52,7 +60,7 @@ progress/{uid}/dictation/{id}       { lines, updatedAt, syncedAt }
 progress/{uid}/exams/{attemptId}    { startedAt, attempt, updatedAt, syncedAt }
 ```
 
-- `words` holds only the CONTENT of words the learner saved (id `my-<word>`, `context` is the sentence at lookup time, deleting writes `deleted: true`). Known / starred state of such a word lives in `vocabulary/{wordId}` like any other word. It does not count toward the leaderboard score. Lookup goes through `web/app/api/words/lookup` (requires sign-in and `GEMINI_API_KEY`). `web/app/api/words/save` writes the doc for the browser extension; a word already saved is answered without calling Gemini. The caller is the app's signed-in user (ID token, written over Firestore REST) or the extension with a personal key (`X-Extension-Key`, written with the Admin SDK for that uid only). Keys live in `extensionKeys/{uid}` = `{ key, createdAt }`, which browsers cannot read (rules) and only server code touches; Settings shows the key and can replace it. Production needs `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (from the Firebase service account; line breaks written as `\n`); locally `.cache/firebase-admin.json` is the fallback. Lookups without a key are allowed but limited per address (`LOOKUPS_PER_MINUTE` in `web/services/wordCallerService.js`).
+- `words` holds only the CONTENT of words the learner saved (id `my-<word>`, `context` is the sentence at lookup time, deleting writes `deleted: true`). Known / starred state of such a word lives in `vocabulary/{wordId}` like any other word. It does not count toward the leaderboard score. Lookup goes through the API: `POST /app/v1/words/lookup` for the app (requires sign-in; the server holds `GEMINI_API_KEY`) and `POST /public/v1/words/lookup` for the extension. The extension saves with `PUT /public/v1/words/{id}`; a word already saved is answered without calling Gemini. The app itself saves a looked-up word through its progress store, like any other progress. The extension's caller is identified by a personal key (`X-Extension-Key`) and the server writes with the Admin SDK for that uid only. Keys live in `extensionKeys/{uid}` = `{ key, createdAt }`, which browsers cannot read (rules) and only server code touches; Settings shows the key and can replace it. The API server needs `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` for this (from the Firebase service account; line breaks written as `\n`). Lookups without a key are allowed but limited per address (`LOOKUPS_PER_MINUTE` in `server/src/middleware/rateLimit.js`).
 - **There is no `day` field**: moving an item to another session loses nobody's progress.
 - `updatedAt` = device time (decides who wins a merge). `syncedAt` = server time (so other devices pull only what is new: `where syncedAt > cursor`).
 - Nothing is deleted: unstarring writes `star:false`, relearning writes `status:null` (a tombstone) so old copies do not come back.

@@ -8,7 +8,7 @@ import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
 import { ChristmasScene } from '@/shared/ui/organisms/ChristmasScene';
 import { TetScene } from '@/shared/ui/organisms/TetScene';
-import { useActiveEvent } from '@/shared/lib/EventProvider';
+import { useActiveEvent } from '@/features/event/EventProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
@@ -51,18 +51,33 @@ export function AppShell({ children, initialPalette }) {
       {event === 'christmas' && <ChristmasScene />}
       {event === 'tet' && <TetScene />}
 
-      <NavDrawer
-        open={open}
-        onClose={() => setOpen(false)}
-        onNavigate={closeIfNarrow}
-        currentPath={pathname}
-      />
+      <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
 
       <div className="shell-main">
         <div className="workspace-bar">
-          <button type="button" className="workspace-menu" onClick={() => setOpen(!open)} aria-label={t(open ? 'Collapse navigation menu' : 'Open navigation menu')} aria-expanded={open}><Icon name="menu" /></button>
-          <Link href="/" className="workspace-brand">TOEIC <b>900</b></Link>
-          <span className="workspace-context">{t(inLesson ? 'Lesson navigation' : pathname.startsWith('/exam') ? 'Exam room' : pathname.startsWith('/vocabulary') ? 'Vocabulary' : 'Choose a lesson to get started')}</span>
+          <button
+            type="button"
+            className="workspace-menu"
+            onClick={() => setOpen(!open)}
+            aria-label={t(open ? 'Collapse navigation menu' : 'Open navigation menu')}
+            aria-expanded={open}
+          >
+            <Icon name="menu" />
+          </button>
+          <Link href="/" className="workspace-brand">
+            TOEIC <b>900</b>
+          </Link>
+          <span className="workspace-context">
+            {t(
+              inLesson
+                ? 'Lesson navigation'
+                : pathname.startsWith('/exam')
+                ? 'Exam room'
+                : pathname.startsWith('/vocabulary')
+                ? 'Vocabulary'
+                : 'Choose a lesson to get started',
+            )}
+          </span>
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />
         </div>

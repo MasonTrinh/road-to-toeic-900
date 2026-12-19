@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate } from '../web/features/language/translate.js';
-import { assemble } from '../web/features/lesson/schema.js';
-import { englishLabel } from '../web/shared/lib/englishLabels.js';
+import { assemble } from '../web/features/lesson/rules/schema.js';
+import { englishLabel } from '../web/shared/lib/text/englishLabels.js';
 
 const messages = JSON.parse(readFileSync('web/features/language/messages.json', 'utf8'));
 const placeholders = (text) => [...text.matchAll(/\{(\d+)\}/g)].map((match) => match[1]).sort();
@@ -58,7 +58,7 @@ for (const slug of lessons) {
     .map((name) => [name.slice(0, -5), JSON.parse(readFileSync(`content/${slug}/${name}`, 'utf8'))]));
   const day = assemble(slug, lessonFiles);
   const items = [day, ...day.listening, ...day.exercises, ...day.theory, ...day.vocabulary];
-  const labels = items.flatMap((item) => [item.title, item.subtitle, item.group]);
+  const labels = items.flatMap((item) => [item.title, item.subtitle]);
   for (const block of day.theory) {
     labels.push(...(block.columns || []).map(englishLabel), ...(block.items || []).map((item) => englishLabel(item.title)), ...Object.keys(block.groups || {}).map(englishLabel));
   }

@@ -1,0 +1,10 @@
+node_modules
+.next
+.cache
+content
+package-lock.json
+*.json
+*.md
+*.css
+*.html
+*.yaml

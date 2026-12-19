@@ -1,7 +1,7 @@
 'use client';
 
 import { use } from 'react';
-import { DayGate } from '@/features/lesson/DayGate';
+import { DayGate } from '@/features/lesson/components/DayGate';
 import { DayOverviewScreen } from '@/features/lesson/DayOverviewScreen';
 
 export default function Page({ params }) {

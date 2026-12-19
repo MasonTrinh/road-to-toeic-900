@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Notice } from '@/shared/ui/atoms/Notice';
-import { EVENTS, eventKey } from '@/shared/lib/event';
+import { EVENTS, eventKey } from '@/features/event/events';
 
 // Simulated screen size of the preview frame; the frame is scaled down to fit.
 const VIEW_WIDTH = 1280;
@@ -70,10 +70,20 @@ export function DevPanel({ current }) {
             <legend>Theme</legend>
             {EVENTS.map((event) => (
               <label key={eventKey(event.id)} className={`dev-option ${selected === event.id ? 'is-selected' : ''}`}>
-                <input type="radio" name="event" checked={selected === event.id} onChange={() => { setSelected(event.id); setState({ busy: false, error: null, done: false }); }} />
+                <input
+                  type="radio"
+                  name="event"
+                  checked={selected === event.id}
+                  onChange={() => {
+                    setSelected(event.id);
+                    setState({ busy: false, error: null, done: false });
+                  }}
+                />
                 <span className="dev-option-name">{event.label}</span>
                 {saved === event.id && <span className="dev-live">live</span>}
-                <span className="dev-option-check" aria-hidden="true">{selected === event.id ? '✓' : ''}</span>
+                <span className="dev-option-check" aria-hidden="true">
+                  {selected === event.id ? '✓' : ''}
+                </span>
               </label>
             ))}
           </fieldset>

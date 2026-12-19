@@ -32,6 +32,7 @@
 @import '../styles/kit.css';
 
 @import '../styles/loading.css';
+@import '../styles/error.css';
 
 @import '../styles/action-games.css';
 @import '../styles/dev.css';

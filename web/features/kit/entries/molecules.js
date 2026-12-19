@@ -1,0 +1,224 @@
+'use client';
+
+// Kit entries: shared/ui/molecules.
+
+import { useState } from 'react';
+import { Skeleton } from '@/shared/ui/atoms/Skeleton';
+import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
+import { CountBadge } from '@/shared/ui/molecules/CountBadge';
+import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
+import { NavCard } from '@/shared/ui/molecules/NavCard';
+import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
+import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { InlineError } from '@/shared/ui/molecules/InlineError';
+import { Pagination } from '@/shared/ui/molecules/Pagination';
+import { Speak } from '@/shared/ui/molecules/Speak';
+import { StepList } from '@/shared/ui/molecules/StepList';
+import { CHILDREN, CLASSNAME, entry, example } from './helpers';
+
+function PaginationDemo() {
+  const [page, setPage] = useState(0);
+  return <Pagination page={page} total={20} pageSize={6} onChange={setPage} />;
+}
+
+function StepDemo() {
+  const [step, setStep] = useState(1);
+  return (
+    <StepList
+      items={[{ id: 'a' }, { id: 'b' }, { id: 'c' }]}
+      currentIndex={step}
+      onPick={setStep}
+      isDone={(s) => s.id === 'a'}
+      isWrong={(s) => s.id === 'c'}
+    />
+  );
+}
+
+export const MOLECULES_ENTRIES = [
+  entry(
+    'count-badge',
+    'CountBadge',
+    'Display',
+    'molecules',
+    'done / total. Do not rebuild this if-chain.',
+    [
+      example(
+        'Three states',
+        () => (
+          <>
+            <CountBadge done={0} total={5} />
+            <CountBadge done={2} total={5} />
+            <CountBadge done={5} total={5} />
+          </>
+        ),
+        '<CountBadge done={2} total={5} />',
+      ),
+    ],
+    [
+      ['done', 'number', '', 'Finished items.'],
+      ['total', 'number', '', 'All items.'],
+      ['emptyLabel', 'string', "'none yet'", 'Label when there is nothing to count.'],
+      ['startLabel', 'string', "'start'", 'Label before the first one.'],
+    ],
+  ),
+  entry(
+    'loading-block',
+    'LoadingBlock',
+    'Loading',
+    'molecules',
+    'Wrap skeletons so screen readers hear the wait.',
+    [
+      example(
+        'Default',
+        () => (
+          <LoadingBlock label="Loading words">
+            <Skeleton height={60} radius={12} />
+          </LoadingBlock>
+        ),
+        '<LoadingBlock label="Loading words">\n  <Skeleton height={60} radius={12} />\n</LoadingBlock>',
+      ),
+    ],
+    [['label', 'string', '', 'Read by screen readers.'], CHILDREN],
+  ),
+  entry(
+    'nav-card-skeleton',
+    'NavCardSkeleton',
+    'Loading',
+    'molecules',
+    'Waiting version of NavCard.',
+    [example('Default', () => <NavCardSkeleton />, '<NavCardSkeleton />')],
+    [['lines', 'number', '2', 'Text lines.']],
+  ),
+  entry(
+    'page-header',
+    'PageHeader',
+    'Navigation',
+    'molecules',
+    'Top of every screen.',
+    [
+      example(
+        'Default',
+        () => <PageHeader eyebrow="Day 1" title="Listening practice" subtitle="4 sets · 100 questions" />,
+        '<PageHeader eyebrow="Day 1" title="Listening practice" subtitle="4 sets · 100 questions" />',
+      ),
+    ],
+    [
+      ['eyebrow', 'string', '', 'Small line above.'],
+      ['title', 'string', '', 'Page title.'],
+      ['subtitle', 'string', '', 'Line below.'],
+      ['children', 'node', '', 'Actions or progress.'],
+    ],
+  ),
+  entry(
+    'nav-card',
+    'NavCard',
+    'Navigation',
+    'molecules',
+    'A lesson or activity in a list.',
+    [
+      example(
+        'With progress',
+        () => <NavCard href="/kit/nav-card" lead="1" title="Listening practice" meta="12 questions" percent={40} />,
+        '<NavCard href="/day/day-1/listen" lead="1" title="Listening practice"\n  meta="12 questions" percent={40} />',
+      ),
+    ],
+    [
+      ['href', 'string', '', 'Target. Without it the card is inert.'],
+      ['title', 'string', '', 'Title.'],
+      ['meta', 'string', '', 'Second line.'],
+      ['lead', 'string', '', 'Number or emoji mapped to an icon.'],
+      ['percent', 'number', '', 'Shows a small progress bar.'],
+      ['art', 'node', '', 'Illustrated layout.'],
+      ['artLayout', "'banner' | 'side'", "'banner'", 'Where the art sits.'],
+      ['tone', 'string', "'mint'", 'Art background.'],
+      ['trailing', 'node', '', 'Right-hand content.'],
+      ['empty', 'boolean', '', 'Inert card.'],
+    ],
+  ),
+  entry(
+    'step-list',
+    'StepList',
+    'Navigation',
+    'molecules',
+    'Question numbers.',
+    [
+      example(
+        'Done, current, wrong',
+        StepDemo,
+        '<StepList items={questions} currentIndex={index} onPick={setIndex}\n  isDone={(q) => q.correct} isWrong={(q) => q.wrong} />',
+      ),
+    ],
+    [
+      ['items', '{ id }[]', '', 'One step each.'],
+      ['currentIndex', 'number', '', 'Highlighted step.'],
+      ['onPick', '(index) => void', '', 'Jump to a step.'],
+      ['isDone', '(item) => boolean', '', 'Green state.'],
+      ['isWrong', '(item) => boolean', '', 'Red state.'],
+      ['labelOf', '(item) => string', '', 'Text instead of the number.'],
+    ],
+  ),
+  entry(
+    'pagination',
+    'Pagination',
+    'Navigation',
+    'molecules',
+    'Paged lists.',
+    [example('Default', PaginationDemo, '<Pagination page={page} total={20} pageSize={6} onChange={setPage} />')],
+    [
+      ['page', 'number', '', 'Current page, from 0.'],
+      ['total', 'number', '', 'Number of items.'],
+      ['pageSize', 'number', '', 'Items per page.'],
+      ['onChange', '(page) => void', '', 'Go to a page.'],
+    ],
+  ),
+  entry(
+    'speak',
+    'Speak',
+    'Media',
+    'molecules',
+    'Pronounce a word: mp3 first, browser voice as fallback.',
+    [example('Default', () => <Speak text="reluctant" />, '<Speak text="reluctant" />')],
+    [
+      ['text', 'string', '', 'Word to say.'],
+      ['lang', 'string', "'en-US'", 'Browser voice language.'],
+      ['src', 'string', '', 'mp3 URL.'],
+      ['label', 'string', '', 'Button text.'],
+    ],
+  ),
+  entry(
+    'audio-player',
+    'AudioPlayer',
+    'Media',
+    'molecules',
+    'Lesson audio with seek and speed.',
+    [example('Without a source', () => <AudioPlayer />, '<AudioPlayer src={set.audio} shortcuts />')],
+    [
+      ['src', 'string', '', 'Audio URL.'],
+      ['autoPlay', 'boolean', '', 'Start on load.'],
+      ['loop', 'boolean', '', 'Replay at the end.'],
+      ['shortcuts', 'boolean', '', 'Keyboard control.'],
+      ['onEnded', '() => void', '', 'Finished.'],
+      ['onPlayingChange', '(playing) => void', '', 'Play / pause.'],
+    ],
+  ),
+  entry(
+    'inline-error',
+    'InlineError',
+    'Display',
+    'molecules',
+    'One part of a screen failed (a list, a board, a card) while the rest still works. Say what failed, offer Try again.',
+    [
+      example(
+        'With retry',
+        () => <InlineError what="Could not load the leaderboard." kind="offline" onRetry={() => {}} />,
+        '<InlineError what="Could not load the leaderboard." kind={errorKind(error)} onRetry={reload} />',
+      ),
+    ],
+    [
+      ['what', 'string', '', 'What could not be done. Translated.'],
+      ['kind', 'same as ErrorScreen', "'crash'", 'Picks the second line.'],
+      ['onRetry', 'function', '', 'Adds a Try again button.'],
+      CLASSNAME,
+    ],
+  ),
+];

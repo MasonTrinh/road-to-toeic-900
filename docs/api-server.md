@@ -23,7 +23,7 @@ server/src/
   controllers/                 read the request, call one service, answer
   services/<area>/             one file per user action (saveWord.js, pullChanges.js…)
   rules/                       pure functions and limits; re-exports packages/shared
-  repositories/                the only code that touches Firestore
+  repositories/                the only code that touches Firestore; it reads and writes, nothing else
   integrations/                Firebase Admin, Gemini, pronunciation files
   middleware/                  cors, authUser, authKey, requireCaller, rateLimit, cacheHeaders, errorHandler
   schemas/                     request shapes (Fastify refuses unknown fields with 400)
@@ -31,6 +31,14 @@ server/src/
 ```
 
 A layer imports only the layers below it: routes → controllers → services → repositories, rules, integrations.
+
+What each layer decides (so a rule has one home):
+- **repositories** run the read or write they are given: by id, by a field, a sorted list, a batch. They turn Firestore
+  types (Timestamp, FieldValue) into plain values. They never decide which field to sort by, what "saved" or
+  "deleted" means, how a page ends, or what the clock says: the caller passes those in.
+- **services** decide the business: which query to ask for (top by score), what a tombstone is, how a sync pages
+  through collections, which fields leave the server, when "now" is.
+- **rules** are the pure parts of those decisions (patterns, shapes, `splitNulls`, `laterMark`), runnable without Firestore.
 [`server/test/architecture.test.js`](../server/test/architecture.test.js) enforces this.
 Rules needed by both the web and the server live in [`packages/shared/`](../packages/shared/words.js).
 
@@ -73,7 +81,7 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 - The 200 comes from the 4.5 MB response cap of Vercel: the largest doc is a full 200-question exam attempt,
   about 16 KB (estimated from the code, not measured on real data), and 200 x 16 KB = 3.2 MB.
 - Compatibility: the web sends `limit=200` and merges all pages before the sync engine sees them
-  ([pullPages.js](../web/features/progress/pullPages.js)). A server from before paging ignores `limit` and sends no
+  ([pullPages.js](../web/api/helpers/pullPages.js)). A server from before paging ignores `limit` and sends no
   `more`: the web then treats that one answer as everything. Deploy the server first or the web first, both work.
 
 ## Numbers without a measured basis
@@ -84,11 +92,12 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 
 ## What is switched over
 
-1. The web app reads and writes all data through `/app/v1` ([apiClient.js](../web/services/apiClient.js)).
+1. The web app reads and writes all data through `/app/v1` ([client.js](../web/api/client.js)).
    It keeps the `firebase` library for Google sign-in only; `npm run test:architecture` fails on any
    `firebase/firestore` import in `web/`. The web needs `NEXT_PUBLIC_API_URL`.
-2. Not yet: the extension still calls the Next routes `web/app/api/words/*` and `web/app/api/extension-key`,
-   and `firestore.rules` still allow browser reads and writes. Next: point the extension at `/public/v1`,
-   then close browser access in `firestore.rules`, then remove the old Next routes.
+2. The extension calls `/public/v1/words/*` (set `API_URL` in its `config.js`), and the app's lookup and key
+   screens call `/app/v1/words/lookup` and `/app/v1/keys`. The old Next routes `web/app/api/words/*` and
+   `web/app/api/extension-key` are removed, so an extension installed before this change must be updated.
+3. Not yet: `firestore.rules` still allow browser reads and writes. Next: close browser access there.
 
 `npm run dev` starts both (web on 3000, API on 8080); `npm run dev:web` and `npm run dev:api` start one.

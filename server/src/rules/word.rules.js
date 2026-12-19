@@ -4,6 +4,12 @@ export { MAX_SENTENCE, cleanEntry, lookupText, wordId } from '../../../packages/
 
 export const WORD_ID_PATTERN = '^my-[a-z0-9-]{1,80}$';
 
+/** A word is saved when its document exists and is not a `deleted` tombstone. */
+export const isSavedWord = (doc) => Boolean(doc) && doc.deleted !== true;
+
+/** What a removal writes: a tombstone, the same one the app writes. */
+export const tombstone = (now) => ({ deleted: true, updatedAt: now });
+
 /** Gemini's flat answer + pronunciation files → the entry shape the app stores and shows. */
 export function entryFromGemini(answer, voice) {
   return {
