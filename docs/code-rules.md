@@ -44,6 +44,9 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
   `contentController.js`, `wordRepository.js`, `keyRules.js`, `routes/app/wordRoutes.js`; a service is named after its
   action (`services/word/saveWord.js`); a test is `<name>.test.js`. Three styles (`content.controller.js`,
   `getDayBundle.js`, `customer-score.test.js`) sat side by side before. **check** `server/test/architecture.test.js`.
+- Server code passes ESLint ([server/eslint.config.mjs](../server/eslint.config.mjs)) and Prettier: exported functions are
+  `export async function name(…) { … }`, never a one-line arrow constant. `npm run lint:server` runs both;
+  `npm run test:server` fails on either. **check**
 - Tests use in-memory fakes of the repositories. A fake must only store and return data; if it copies an algorithm, the
   test checks the fake, not the code.
 
