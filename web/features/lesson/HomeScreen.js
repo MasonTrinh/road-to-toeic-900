@@ -2,7 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
-import { errorDetails, errorKind } from '@/api/errors';
+import { errorDetails, errorKind } from '@/adapters/errors';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
 import { EventGreeting } from '@/features/event/EventGreeting';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';

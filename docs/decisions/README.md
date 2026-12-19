@@ -17,5 +17,6 @@ Keep it to one screen.
 | [0006](0006-redis-content-cache.md) | Cache lesson, exam and vocabulary reads in Upstash Redis | Accepted |
 | [0007](0007-dev-zone-stays-in-the-web-app.md) | The `/dev` zone (login, theme) stays in the web app | Accepted (theme part superseded by 0009) |
 
-| [0008](0008-web-api-layer-throws-and-hooks.md) | `web/api`: calls throw ApiError, screens read them with shared hooks | Accepted |
+| [0008](0008-web-api-layer-throws-and-hooks.md) | `web/adapters`: calls throw ApiError, screens read them with shared hooks | Accepted |
 | [0009](0009-theme-served-by-the-api.md) | The theme is read and written through the API, cached in Redis | Accepted |
+| [0010](0010-no-api-folder-in-the-web-root.md) | No `api/` folder in the web root: Vercel makes each file a function; API calls live in `web/adapters` | Accepted |

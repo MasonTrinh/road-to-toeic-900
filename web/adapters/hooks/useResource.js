@@ -9,7 +9,7 @@
 // `deps` must hold strings or numbers (they are compared as text). `enabled: false` waits (nothing is
 // requested, `loading` stays false). `reload()` asks again: the old `data` stays on screen until the new
 // answer arrives, and a failed request keeps its `error` until then. Show the error with
-// `<ErrorScreen kind={errorKind(error)} onRetry={reload} />` (web/api/errors.js).
+// `<ErrorScreen kind={errorKind(error)} onRetry={reload} />` (web/adapters/errors.js).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 

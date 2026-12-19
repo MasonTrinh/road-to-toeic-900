@@ -5,7 +5,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { errorKind } from '@/api/errors';
+import { errorKind } from '@/adapters/errors';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { VocabularyGames } from '@/features/game/GameScreen';
 import { Button } from '@/shared/ui/atoms/Button';

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isDevAuthorized } from '@/features/dev/session';
 import { isEventId } from '@/features/event/events';
-import { setActiveEvent } from '@/api/resources/theme';
+import { setActiveEvent } from '@/adapters/resources/theme';
 
 export const runtime = 'nodejs';
 

@@ -3,7 +3,7 @@
 // Gate for each lesson screen: render only after the content has loaded.
 // In one place so 9 screens do not repeat the loading / not found check.
 
-import { errorDetails, errorKind } from '@/api/errors';
+import { errorDetails, errorKind } from '@/adapters/errors';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { LessonSkeleton } from './LessonSkeleton';
 import { useDay } from '../state/DayProvider';

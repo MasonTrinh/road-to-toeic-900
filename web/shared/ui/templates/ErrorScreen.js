@@ -3,7 +3,7 @@
 // The page shown when something fails: a wrong address, a screen that could not load, a crash.
 // One layout for every kind (picture, short title, one sentence, one main action). It is used as
 // the app's not-found.js and error.js, and inside a screen whose whole content failed to load.
-// `kind` comes from errorKind() (web/api/errors.js). Mockup: docs/error-page-mockup.html.
+// `kind` comes from errorKind() (web/adapters/errors.js). Mockup: docs/error-page-mockup.html.
 
 import { useState } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';

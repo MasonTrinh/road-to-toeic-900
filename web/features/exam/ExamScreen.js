@@ -10,7 +10,7 @@
 // /day/[slug].
 
 import { useCallback, useMemo, useState } from 'react';
-import { errorKind } from '@/api/errors';
+import { errorKind } from '@/adapters/errors';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
