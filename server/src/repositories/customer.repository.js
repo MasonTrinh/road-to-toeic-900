@@ -17,10 +17,13 @@ export function customerRepository(db) {
       await ref(uid).set(data, { merge: true });
     },
 
-    /** Highest score first. Docs without `score` (preferences only) are left out by the query. */
-    async topScores(max) {
-      const found = await db().collection('customer').orderBy('score', 'desc').limit(max).get();
-      return found.docs.map((d) => ({ uid: d.id, name: d.data().name, photo: d.data().photo, score: d.data().score }));
+    /**
+     * Customers sorted by one field, as `{ uid, ...fields }`. It only runs the query it is given: which field,
+     * which direction and how many are the caller's decision. Docs without the field are left out by Firestore.
+     */
+    async list({ orderBy, direction = 'desc', limit }) {
+      const found = await db().collection('customer').orderBy(orderBy, direction).limit(limit).get();
+      return found.docs.map((d) => ({ uid: d.id, ...d.data() }));
     },
   };
 }

@@ -73,8 +73,13 @@ export function fakeCustomerRepository(docs = new Map()) {
       }
       docs.set(uid, next);
     },
-    async topScores(max) {
-      return [...docs].filter(([, d]) => 'score' in d).sort((a, b) => b[1].score - a[1].score).slice(0, max).map(([uid, d]) => ({ uid, name: d.name, photo: d.photo, score: d.score }));
+    async list({ orderBy, direction = 'desc', limit }) {
+      const sign = direction === 'desc' ? -1 : 1;
+      return [...docs]
+        .filter(([, d]) => orderBy in d)
+        .sort((a, b) => sign * (a[1][orderBy] < b[1][orderBy] ? -1 : a[1][orderBy] > b[1][orderBy] ? 1 : 0))
+        .slice(0, limit)
+        .map(([uid, d]) => ({ uid, ...d }));
     },
   };
 }
