@@ -16,7 +16,9 @@
    Every selector starts with :root[data-event='tet'] and uses ev-tet-* class names, so
    nothing here leaks into the other events.
 
-   Brand is a deep red (#7f1030), not a bright one, so it stays far from --danger.
+   Brand is lucky red (#b8121b day, #ff7d6b night), more saturated than the brick
+   --danger (#b53535 / #ff7a7a). Contrast: white on brand 6.69, brand on --bg 6.25;
+   night 6.81 / 7.60.
    ========================================================================== */
 
 /* -------------------------------------------------------------- 1. DAY */
@@ -33,22 +35,22 @@
   --text-muted: #6a3f33;
   --text-subtle: #7a5444;
   --text-on-brand: #ffffff;
-  --brand: #7f1030;
-  --brand-hover: #9b1640;
-  --brand-surface: rgba(127, 16, 48, 0.09);
-  --brand-border: rgba(127, 16, 48, 0.3);
+  --brand: #b8121b;
+  --brand-hover: #960e16;
+  --brand-surface: rgba(184, 18, 27, 0.09);
+  --brand-border: rgba(184, 18, 27, 0.3);
   --accent: #7a5200;
   --accent-surface: rgba(201, 151, 27, 0.16);
   --shadow-sm: 0 1px 2px rgba(80, 30, 10, 0.07);
   --shadow-md: 0 2px 6px rgba(80, 30, 10, 0.08), 0 8px 20px rgba(80, 30, 10, 0.06);
   --shadow-lg: 0 4px 12px rgba(80, 30, 10, 0.1), 0 18px 44px rgba(80, 30, 10, 0.09);
-  --ring: 0 0 0 3px rgba(127, 16, 48, 0.75);
+  --ring: 0 0 0 3px rgba(184, 18, 27, 0.75);
   --photo-bg: #ffffff;
   color-scheme: light;
   --ev-gold: #c9971b;
   --ev-pat-op: 0.1;
   --ev-petal: #f2a0b5;
-  --ev-greet-bg: #7f1030;
+  --ev-greet-bg: #a50f18;
   --ev-greet-title: #ffe08a;
   --ev-greet-body: #fff4e0;
 }
@@ -67,22 +69,22 @@
     --text-muted: #d1b39b;
     --text-subtle: #ad9078;
     --text-on-brand: #3b0a0a;
-    --brand: #ffae9e;
-    --brand-hover: #ffc4b8;
-    --brand-surface: rgba(255, 174, 158, 0.12);
-    --brand-border: rgba(255, 174, 158, 0.32);
+    --brand: #ff7d6b;
+    --brand-hover: #ffa395;
+    --brand-surface: rgba(255, 125, 107, 0.12);
+    --brand-border: rgba(255, 125, 107, 0.32);
     --accent: #f2c94c;
     --accent-surface: rgba(242, 201, 76, 0.14);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
-    --ring: 0 0 0 3px rgba(255, 174, 158, 0.7);
+    --ring: 0 0 0 3px rgba(255, 125, 107, 0.7);
     --photo-bg: #f7f2e9;
     color-scheme: dark;
     --ev-gold: #e8b93f;
     --ev-pat-op: 0.09;
     --ev-petal: #ffb7c8;
-    --ev-greet-bg: #4a1118;
+    --ev-greet-bg: #5c0d12;
     --ev-greet-title: #ffd98a;
     --ev-greet-body: #fbeedd;
   }
@@ -102,22 +104,22 @@
   --text-muted: #d1b39b;
   --text-subtle: #ad9078;
   --text-on-brand: #3b0a0a;
-  --brand: #ffae9e;
-  --brand-hover: #ffc4b8;
-  --brand-surface: rgba(255, 174, 158, 0.12);
-  --brand-border: rgba(255, 174, 158, 0.32);
+  --brand: #ff7d6b;
+  --brand-hover: #ffa395;
+  --brand-surface: rgba(255, 125, 107, 0.12);
+  --brand-border: rgba(255, 125, 107, 0.32);
   --accent: #f2c94c;
   --accent-surface: rgba(242, 201, 76, 0.14);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 8px 34px rgba(0, 0, 0, 0.6);
-  --ring: 0 0 0 3px rgba(255, 174, 158, 0.7);
+  --ring: 0 0 0 3px rgba(255, 125, 107, 0.7);
   --photo-bg: #f7f2e9;
   color-scheme: dark;
   --ev-gold: #e8b93f;
   --ev-pat-op: 0.09;
   --ev-petal: #ffb7c8;
-  --ev-greet-bg: #4a1118;
+  --ev-greet-bg: #5c0d12;
   --ev-greet-title: #ffd98a;
   --ev-greet-body: #fbeedd;
 }
@@ -268,7 +270,7 @@
 }
 
 /* Lacquer-red banner, gold title, cream body. The colours are fixed, not tokens, so
-   the contrast is the same in both modes (gold on red 8.06, cream on red 9.54).
+   the contrast stays high in both modes (day: gold on red 6.07, cream 7.19; night: 10.22, 12.08).
    Layout (mascot left, text column right) comes from components.css. */
 :root[data-event='tet'] .event-greeting {
   position: relative;
