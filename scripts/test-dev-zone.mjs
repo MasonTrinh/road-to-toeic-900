@@ -32,14 +32,14 @@ assert.equal(DEV_COOKIE, 'toeic900-dev');
 console.log('✓ phiên: ký bằng HMAC, hết hạn, đổi mật khẩu là vô hiệu, token rác bị từ chối');
 
 // Events
-assert.deepEqual(EVENTS.map((e) => e.id), [null, 'women-day', 'ha-giang', 'mid-autumn']);
-for (const id of [null, 'women-day', 'ha-giang', 'mid-autumn']) assert.equal(isEventId(id), true, String(id));
-for (const id of [undefined, '', 'tet', 'HA-GIANG', 0, {}]) assert.equal(isEventId(id), false, String(id));
+assert.deepEqual(EVENTS.map((e) => e.id), [null, 'christmas', 'tet', 'women-day', 'ha-giang', 'mid-autumn']);
+for (const id of [null, 'christmas', 'tet', 'women-day', 'ha-giang', 'mid-autumn']) assert.equal(isEventId(id), true, String(id));
+for (const id of [undefined, '', 'xmas', 'HA-GIANG', 0, {}]) assert.equal(isEventId(id), false, String(id));
 assert.equal(isEventId(DEFAULT_EVENT), true);
 // Preview path names: round-trip both ways, unknown names are rejected.
 for (const e of EVENTS) assert.equal(eventFromKey(eventKey(e.id)).id, e.id, String(e.id));
 assert.equal(eventKey(null), 'none');
-for (const bad of ['', 'null', 'tet', 'HA-GIANG', '__proto__']) assert.equal(eventFromKey(bad), undefined, bad);
+for (const bad of ['', 'null', 'xmas', 'HA-GIANG', '__proto__']) assert.equal(eventFromKey(bad), undefined, bad);
 assert.equal(SESSION_SECONDS, 30 * 24 * 60 * 60, 'phiên nhớ 30 ngày');
 for (const e of EVENTS) assert.ok(themeColorOf(e.id).light, `màu thanh địa chỉ cho ${e.id}`);
 console.log('✓ sự kiện: chỉ nhận id có trong danh sách, ai cũng có màu thanh địa chỉ');
