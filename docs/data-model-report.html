@@ -74,7 +74,7 @@ content/exam/{form}.json            →    exam/{form}       (1 đề 200 câu) 
 (app, khi người học đăng nhập)      →    progress/{uid}/{vocabulary|words|answers|dictation|exams}/{id}
                                          customer/{uid}    (hồ sơ + bảng xếp hạng + tuỳ chọn)
                                          meta/theme        (sự kiện toàn trang)
-                                         extensionKeys/{uid}
+                                         apiKeys/{uid}
 </pre>
 
 <table>
@@ -82,7 +82,7 @@ content/exam/{form}.json            →    exam/{form}       (1 đề 200 câu) 
   <tr><td>Nội dung</td><td><code>vocabulary theory listening exercises grammar</code> · <code>manifests</code> · <code>days</code> · <code>bundles</code></td><td>script <code>push-content</code> (Admin SDK)</td><td>API server (days, bundles, vocabulary); còn lại script/tra cứu</td></tr>
   <tr><td>Thi</td><td><code>exam</code></td><td>script <code>push-exam</code></td><td>API server</td></tr>
   <tr><td>Tiến độ</td><td><code>progress/{uid}/…</code></td><td>chủ tài khoản (qua API đồng bộ), hoặc server (từ đã lưu bởi extension)</td><td>chủ tài khoản</td></tr>
-  <tr><td>Người dùng</td><td><code>customer</code> · <code>extensionKeys</code></td><td>API server</td><td>customer: công khai; extensionKeys: chỉ server</td></tr>
+  <tr><td>Người dùng</td><td><code>customer</code> · <code>apiKeys</code></td><td>API server</td><td>customer: công khai; apiKeys: chỉ server</td></tr>
   <tr><td>Hệ thống</td><td><code>meta/theme</code></td><td>Dev zone (Admin SDK)</td><td>server</td></tr>
 </table>
 
@@ -316,11 +316,11 @@ content/exam/{form}.json            →    exam/{form}       (1 đề 200 câu) 
 </div>
 
 <div class="card">
-  <div class="path">extensionKeys/{uid}</div>
+  <div class="path">apiKeys/{uid}</div>
   <div class="meta"><span><b>Vai trò:</b> khóa cá nhân để extension trình duyệt lưu từ vào tài khoản</span><span><b>Đọc/ghi:</b> chỉ server (rules chặn trình duyệt)</span></div>
   <table>
     <tr><th>Field</th><th>Ý nghĩa</th></tr>
-    <tr><td>key</td><td>Khóa gửi kèm header <code>X-Extension-Key</code></td></tr>
+    <tr><td>key</td><td>Khóa gửi kèm header <code>X-Api-Key</code></td></tr>
     <tr><td>createdAt</td><td>Ngày tạo; Settings có thể đổi khóa mới</td></tr>
   </table>
 </div>

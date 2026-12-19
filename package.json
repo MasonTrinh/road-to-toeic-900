@@ -45,6 +45,7 @@
     "build-content": "node scripts/build-content.mjs",
     "migrate-content": "node scripts/migrate-content.mjs",
     "migrate-progress": "node scripts/migrate-progress.mjs",
+    "migrate-api-keys": "node scripts/migrate-api-keys.mjs",
     "backup": "node scripts/backup-firestore.mjs",
     "push-content": "node scripts/push-content.mjs",
     "push-exam": "node scripts/push-exam.mjs",

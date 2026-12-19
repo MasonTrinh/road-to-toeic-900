@@ -1,18 +1,18 @@
 // The learner's key, made on the first request.
 
-import { generateExtensionKey } from '../../rules/apiKeyRules.js';
+import { generateApiKey } from '../../rules/apiKeyRules.js';
 
 /**
- * The learner's personal key, made on the first request.
- * @param {Dependencies} dependencies - uses keyRepository, now
+ * The learner's API key, made on the first request.
+ * @param {Dependencies} dependencies - uses apiKeyRepository, now
  * @param {string} learnerId - the learner's Firebase uid
  * @returns {Promise<string>} the key
  * @typedef {import('../../dependencies.js').Dependencies} Dependencies
  */
-export async function getOrCreateExtensionKey({ keyRepository, now }, learnerId) {
-  const existingKey = await keyRepository.readKeyOfLearner(learnerId);
+export async function getOrCreateApiKey({ apiKeyRepository, now }, learnerId) {
+  const existingKey = await apiKeyRepository.readKeyOfLearner(learnerId);
   if (existingKey) return existingKey;
-  const key = generateExtensionKey();
-  await keyRepository.writeKeyOfLearner(learnerId, key, now());
+  const key = generateApiKey();
+  await apiKeyRepository.writeKeyOfLearner(learnerId, key, now());
   return key;
 }

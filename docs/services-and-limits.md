@@ -94,7 +94,7 @@ If audio becomes slow or is blocked, move the files to Cloudflare R2 or Vercel B
 | Data use | free-tier prompts may be used to improve Google's products | not used |
 
 Sources: [pricing](https://ai.google.dev/gemini-api/docs/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
-The lookup route without an extension key is limited to 10 calls a minute per IP (`server/test`), so one visitor cannot
+The lookup route without an API key is limited to 10 calls a minute per IP (`server/test`), so one visitor cannot
 burn the quota alone. Users' selected words are sent to Google on the free tier: say so in the
 privacy text if the app is opened to the public.
 

@@ -4,7 +4,7 @@ import { getAdminFirestore } from './integrations/firebaseAdmin.js';
 import { verifyFirebaseIdToken } from './integrations/idToken.js';
 import { askGeminiToExplainWord } from './integrations/gemini.js';
 import { findPronunciationAudioUrls } from './integrations/pronunciation.js';
-import { keyRepository } from './repositories/apiKeyRepository.js';
+import { apiKeyRepository } from './repositories/apiKeyRepository.js';
 import { wordRepository } from './repositories/wordRepository.js';
 import { config } from './config.js';
 import { createRedisSharedCache } from './integrations/redis.js';
@@ -17,7 +17,7 @@ import { themeRepository } from './repositories/themeRepository.js';
  * The real outside world: Firestore repositories (content and theme behind the shared Redis cache), the
  * sign-in token check, Gemini, the dictionary and the clock. Tests pass fakes of the same shape instead.
  * @returns {{ verifyFirebaseIdToken: Function, now: () => string, askGeminiToExplainWord: Function,
- *   findPronunciationAudioUrls: Function, keyRepository: object, wordRepository: object, contentRepository: object,
+ *   findPronunciationAudioUrls: Function, apiKeyRepository: object, wordRepository: object, contentRepository: object,
  *   customerRepository: object, progressRepository: object, themeRepository: object }} `now()` gives ISO-8601 text
  * @typedef {ReturnType<typeof createRealDependencies>} Dependencies
  */
@@ -28,7 +28,7 @@ export function createRealDependencies() {
     now: () => new Date().toISOString(),
     askGeminiToExplainWord,
     findPronunciationAudioUrls,
-    keyRepository: keyRepository(getAdminFirestore),
+    apiKeyRepository: apiKeyRepository(getAdminFirestore),
     wordRepository: wordRepository(getAdminFirestore),
     contentRepository: contentRepository(getAdminFirestore, { cache }),
     customerRepository: customerRepository(getAdminFirestore),

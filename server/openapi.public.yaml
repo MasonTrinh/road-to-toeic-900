@@ -1,4 +1,4 @@
-# Public API: the Chrome extension and any other client that holds a personal key.
+# Public API: the Chrome extension and any other client that holds an API key.
 # Stable contract: add fields, never change the meaning of a field; a breaking change ships as /public/v2.
 # Used by the browser extension (extension/background.js). The old Next routes /api/words/* are removed.
 openapi: 3.0.3
@@ -8,13 +8,13 @@ info:
 servers:
   - url: https://api.road-to-toiec-900.meanhoang.io.vn
 security:
-  - extensionKey: []
+  - apiKey: []
 paths:
   /public/v1/words/lookup:
     post:
       summary: Look up a word or phrase in its sentence (Gemini)
-      description: Works without a key but is limited per IP (10 per minute, provisional number). A wrong key answers 401.
-      security: [{}, {extensionKey: []}]
+      description: Works without an API key but is limited per IP (10 per minute, provisional number). A wrong key answers 401.
+      security: [{}, {apiKey: []}]
       operationId: lookupWord
       requestBody:
         required: true
@@ -82,11 +82,11 @@ paths:
         "401": {$ref: "#/components/responses/Error"}
 components:
   securitySchemes:
-    extensionKey:
+    apiKey:
       type: apiKey
       in: header
-      name: X-Extension-Key
-      description: "Personal key from the app Settings, shape rt_ followed by 43 characters. Revoked when the owner resets it."
+      name: X-Api-Key
+      description: "The learner's API key from the app (Extension guide), used by every public route; shape rt_ followed by 43 characters. Revoked when the owner resets it."
   responses:
     Error:
       description: Every error has this shape

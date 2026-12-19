@@ -16,7 +16,7 @@ export function fakeDependencies(overrides = {}) {
     askGeminiToExplainWord: fakeGemini(),
     findPronunciationAudioUrls: fakeFindPronunciationAudioUrls,
     now: () => NOW,
-    keyRepository: fakeKeyRepository(),
+    apiKeyRepository: fakeApiKeyRepository(),
     wordRepository: fakeWordRepository(),
     contentRepository: fakeContentRepository(),
     customerRepository: fakeCustomerRepository(),
@@ -30,7 +30,7 @@ function fakeVerifyFirebaseIdToken(token) {
   return Promise.resolve(token === USER_TOKEN ? USER : null);
 }
 
-export function fakeKeyRepository(keys = new Map()) {
+export function fakeApiKeyRepository(keys = new Map()) {
   const createdAt = new Map();
   return {
     keys,

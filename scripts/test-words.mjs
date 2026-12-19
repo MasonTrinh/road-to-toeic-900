@@ -98,16 +98,16 @@ for (const origin of manifest.host_permissions) {
   );
 }
 
-// Extension key mode: no Google sign-in, so no "identity" permission and no OAuth values in the package.
+// API key mode: no Google sign-in, so no "identity" permission and no OAuth values in the package.
 assert.ok(!manifest.permissions.includes('identity'), 'extension không còn đăng nhập Google, bỏ quyền identity');
 
-// Personal keys: random, shaped like the pattern the server accepts, never the same twice.
-import { isWellFormedExtensionKey, generateExtensionKey } from '../server/src/rules/apiKeyRules.js';
-const keyA = generateExtensionKey();
-assert.ok(isWellFormedExtensionKey(keyA), 'khoá mới đúng dạng');
-assert.notEqual(keyA, generateExtensionKey());
+// API keys: random, shaped like the pattern the server accepts, never the same twice.
+import { isWellFormedApiKey, generateApiKey } from '../server/src/rules/apiKeyRules.js';
+const keyA = generateApiKey();
+assert.ok(isWellFormedApiKey(keyA), 'khoá mới đúng dạng');
+assert.notEqual(keyA, generateApiKey());
 assert.ok(
-  !isWellFormedExtensionKey('rt_short') && !isWellFormedExtensionKey(null) && !isWellFormedExtensionKey(`x${keyA}`),
+  !isWellFormedApiKey('rt_short') && !isWellFormedApiKey(null) && !isWellFormedApiKey(`x${keyA}`),
   'khoá sai dạng bị từ chối',
 );
 

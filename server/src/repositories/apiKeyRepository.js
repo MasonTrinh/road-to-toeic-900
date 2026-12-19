@@ -1,19 +1,19 @@
-// Personal keys in `extensionKeys/{uid}` = { key, createdAt }.
+// API keys in `apiKeys/{uid}` = { key, createdAt }.
 // Browsers have no access to this collection (firestore.rules); only the server reads it.
 
 import { FIRESTORE_COLLECTION } from './firestore.js';
 
 /**
- * Reads and writes personal keys in `extensionKeys/{uid}`.
+ * Reads and writes API keys in `apiKeys/{uid}`.
  * @param {() => import('firebase-admin/firestore').Firestore} firestoreDatabase - gives the database; called on each read
  * @returns {object} the key reads and writes below
  */
-export function keyRepository(firestoreDatabase) {
+export function apiKeyRepository(firestoreDatabase) {
   /**
-   * The `extensionKeys` collection.
+   * The `apiKeys` collection.
    * @returns {import('firebase-admin/firestore').CollectionReference}
    */
-  const extensionKeyCollection = () => firestoreDatabase().collection(FIRESTORE_COLLECTION.extensionKeys);
+  const apiKeyCollection = () => firestoreDatabase().collection(FIRESTORE_COLLECTION.apiKeys);
 
   return {
     /**
@@ -22,7 +22,7 @@ export function keyRepository(firestoreDatabase) {
      * @returns {Promise<string | null>} the key, or null when they have none yet
      */
     async readKeyOfLearner(learnerId) {
-      return (await extensionKeyCollection().doc(learnerId).get()).data()?.key || null;
+      return (await apiKeyCollection().doc(learnerId).get()).data()?.key || null;
     },
 
     /**
@@ -33,7 +33,7 @@ export function keyRepository(firestoreDatabase) {
      * @returns {Promise<void>}
      */
     async writeKeyOfLearner(learnerId, key, createdAt) {
-      await extensionKeyCollection().doc(learnerId).set({ key, createdAt });
+      await apiKeyCollection().doc(learnerId).set({ key, createdAt });
     },
 
     /**
@@ -42,7 +42,7 @@ export function keyRepository(firestoreDatabase) {
      * @returns {Promise<string | null>} the learner's uid, or null when no learner has it
      */
     async findLearnerIdByKey(key) {
-      const keyOwners = await extensionKeyCollection().where('key', '==', key).limit(1).get();
+      const keyOwners = await apiKeyCollection().where('key', '==', key).limit(1).get();
       return keyOwners.empty ? null : keyOwners.docs[0].id;
     },
   };

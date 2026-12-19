@@ -35,7 +35,7 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
 
 - A repository function is a *storage operation* (`readSavedWordDocument`, `listDayDocuments`, `mergeCustomerFields`),
   not a *use case* (`topScores`, `markDeleted`, `scoreInputs`). If its name sounds like the product, the rule is in the wrong layer.
-- **API groups.** `/public/v1` is only for the browser extension (caller proved by `X-Extension-Key`). Everything the web
+- **API groups.** `/public/v1` is only for the browser extension (caller proved by `X-Api-Key`). Everything the web
   app calls is `/app/v1`, including data that needs no sign-in (content, theme, ranking). Name routes after the
   data (`/customers/top`), not after a screen.
 - A route that changes shared data needs a decision about who may call it. If it ships open, say so in the route file,

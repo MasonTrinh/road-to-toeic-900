@@ -24,7 +24,7 @@ paths:
     delete: {summary: Remove the saved word, operationId: appRemoveWord, responses: {"200": {description: "removed and id"}, "401": {$ref: "#/components/responses/Error"}}}
   /app/v1/keys:
     post:
-      summary: Get my personal key for the extension (created on first call)
+      summary: Get my API key (for the extension and the public API) (created on first call)
       operationId: getKey
       responses:
         "200": {description: ok, content: {application/json: {schema: {type: object, required: [key], properties: {key: {type: string}}}}}}

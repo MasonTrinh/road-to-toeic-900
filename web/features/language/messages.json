@@ -5799,15 +5799,15 @@
     "zh": "下载扩展",
     "ko": "확장 프로그램 다운로드"
   },
-  "Paste your key": {
-    "vi": "Dán khoá của bạn",
-    "zh": "粘贴你的密钥",
-    "ko": "키 붙여넣기"
+  "Paste your API key": {
+    "vi": "Dán API key của bạn",
+    "zh": "粘贴你的 API 密钥",
+    "ko": "API 키 붙여넣기"
   },
-  "Click the extension icon in the toolbar, paste your key, then press Save key.": {
-    "vi": "Bấm biểu tượng tiện ích trên thanh công cụ, dán khoá của bạn rồi bấm Save key.",
-    "zh": "点击工具栏中的扩展图标，粘贴你的密钥，然后点击 Save key。",
-    "ko": "도구 모음의 확장 프로그램 아이콘을 누르고 키를 붙여넣은 뒤 Save key를 누르세요."
+  "Click the extension icon in the toolbar, paste your API key, then press Save API key.": {
+    "vi": "Bấm biểu tượng tiện ích trên thanh công cụ, dán API key của bạn rồi bấm Save API key.",
+    "zh": "点击工具栏中的扩展图标，粘贴你的 API 密钥，然后点击 Save API key。",
+    "ko": "도구 모음의 확장 프로그램 아이콘을 누르고 API 키를 붙여넣은 뒤 Save API key를 누르세요."
   },
   "Select a word": {
     "vi": "Bôi đen một từ",
@@ -5819,30 +5819,30 @@
     "zh": "在任何网站上选中一个单词并点击 Look up。点击 Save 即可保存到 My words。",
     "ko": "어느 웹사이트에서나 단어를 선택하고 Look up을 누르세요. Save를 누르면 My words에 보관됩니다."
   },
-  "You can look words up without a key. The key is only needed to save them.": {
-    "vi": "Không có khoá vẫn tra từ được. Khoá chỉ cần khi lưu từ.",
-    "zh": "没有密钥也可以查词，只有保存单词时才需要密钥。",
-    "ko": "키가 없어도 단어를 검색할 수 있습니다. 키는 저장할 때만 필요합니다."
+  "You can look words up without an API key. The API key is only needed to save them.": {
+    "vi": "Không có API key vẫn tra từ được. API key chỉ cần khi lưu từ.",
+    "zh": "没有 API 密钥也可以查词，只有保存单词时才需要 API 密钥。",
+    "ko": "API 키가 없어도 단어를 검색할 수 있습니다. API 키는 저장할 때만 필요합니다."
   },
-  "Sign in with Google to get your key.": {
-    "vi": "Đăng nhập bằng Google để lấy khoá của bạn.",
-    "zh": "请使用 Google 登录以获取你的密钥。",
-    "ko": "Google로 로그인하여 키를 받으세요."
+  "Sign in with Google to get your API key.": {
+    "vi": "Đăng nhập bằng Google để lấy API key của bạn.",
+    "zh": "请使用 Google 登录以获取你的 API 密钥。",
+    "ko": "Google로 로그인하여 API 키를 받으세요."
   },
-  "Show my key": {
-    "vi": "Hiện khoá của tôi",
-    "zh": "显示我的密钥",
-    "ko": "내 키 보기"
+  "Show my API key": {
+    "vi": "Hiện API key của tôi",
+    "zh": "显示我的 API 密钥",
+    "ko": "내 API 키 보기"
   },
   "Loading…": {
     "vi": "Đang tải…",
     "zh": "加载中…",
     "ko": "불러오는 중…"
   },
-  "Your key": {
-    "vi": "Khoá của bạn",
-    "zh": "你的密钥",
-    "ko": "내 키"
+  "Your API key": {
+    "vi": "API key của bạn",
+    "zh": "你的 API 密钥",
+    "ko": "내 API 키"
   },
   "Copy": {
     "vi": "Sao chép",
@@ -5854,20 +5854,20 @@
     "zh": "已复制",
     "ko": "복사됨"
   },
-  "Reset key": {
-    "vi": "Tạo khoá mới",
-    "zh": "重置密钥",
-    "ko": "키 재설정"
+  "Reset API key": {
+    "vi": "Tạo API key mới",
+    "zh": "重置 API 密钥",
+    "ko": "API 키 재설정"
   },
-  "Anyone with this key can save words to your account. Do not share it. Resetting stops the old key from working.": {
-    "vi": "Ai có khoá này đều lưu được từ vào tài khoản của bạn. Đừng chia sẻ. Tạo khoá mới sẽ làm khoá cũ ngừng hoạt động.",
-    "zh": "任何拥有此密钥的人都可以向你的账户保存单词，请勿分享。重置后旧密钥将失效。",
-    "ko": "이 키가 있는 사람은 누구나 내 계정에 단어를 저장할 수 있습니다. 공유하지 마세요. 재설정하면 이전 키는 작동하지 않습니다."
+  "Anyone with this API key can save words to your account. Do not share it. Resetting stops the old API key from working.": {
+    "vi": "Ai có API key này đều lưu được từ vào tài khoản của bạn. Đừng chia sẻ. Tạo API key mới sẽ làm API key cũ ngừng hoạt động.",
+    "zh": "任何拥有此 API 密钥的人都可以向你的账户保存单词，请勿分享。重置后旧 API 密钥将失效。",
+    "ko": "이 API 키가 있는 사람은 누구나 내 계정에 단어를 저장할 수 있습니다. 공유하지 마세요. 재설정하면 이전 API 키는 작동하지 않습니다."
   },
-  "Could not get the key. Try again.": {
-    "vi": "Không lấy được khoá. Hãy thử lại.",
-    "zh": "无法获取密钥，请重试。",
-    "ko": "키를 가져오지 못했습니다. 다시 시도하세요."
+  "Could not get the API key. Try again.": {
+    "vi": "Không lấy được API key. Hãy thử lại.",
+    "zh": "无法获取 API 密钥，请重试。",
+    "ko": "API 키를 가져오지 못했습니다. 다시 시도하세요."
   },
   "Download and unzip": {
     "vi": "Tải về và giải nén",

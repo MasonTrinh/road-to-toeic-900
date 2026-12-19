@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { MAX_SENTENCE } from '../../packages/shared/words.js';
-import { authHeader, fakeDependencies, fakeKeyRepository, NOW, USER } from './fakes.js';
+import { authHeader, fakeDependencies, fakeApiKeyRepository, NOW, USER } from './fakes.js';
 
 const KEY = 'rt_' + 'a'.repeat(43);
-const keyHeader = { 'x-extension-key': KEY };
+const keyHeader = { 'x-api-key': KEY };
 
 const dependenciesWithLearnerKey = () =>
-  fakeDependencies({ keyRepository: fakeKeyRepository(new Map([[USER.learnerId, KEY]])) });
+  fakeDependencies({ apiKeyRepository: fakeApiKeyRepository(new Map([[USER.learnerId, KEY]])) });
 
 const put = (app, id, body, headers = keyHeader) =>
   app.inject({ method: 'PUT', url: `/public/v1/words/${id}`, headers, payload: body });
@@ -29,11 +29,11 @@ test('lookup: wrong key 401, empty text 400', async () => {
   const wrong = await app.inject({
     method: 'POST',
     url: '/public/v1/words/lookup',
-    headers: { 'x-extension-key': 'rt_' + 'b'.repeat(43) },
+    headers: { 'x-api-key': 'rt_' + 'b'.repeat(43) },
     payload: { text: 'agenda' },
   });
   assert.equal(wrong.statusCode, 401);
-  assert.deepEqual(wrong.json(), { error: 'Invalid key.' });
+  assert.deepEqual(wrong.json(), { error: 'Invalid API key.' });
   const empty = await app.inject({ method: 'POST', url: '/public/v1/words/lookup', payload: { text: '123' } });
   assert.equal(empty.statusCode, 400);
 });
@@ -143,11 +143,11 @@ test('a malformed key is refused like an unknown one', async () => {
   const res = await app.inject({
     method: 'POST',
     url: '/public/v1/words/lookup',
-    headers: { 'x-extension-key': 'not-a-key' },
+    headers: { 'x-api-key': 'not-a-key' },
     payload: { text: 'agenda' },
   });
   assert.equal(res.statusCode, 401);
-  assert.deepEqual(res.json(), { error: 'Invalid key.' });
+  assert.deepEqual(res.json(), { error: 'Invalid API key.' });
 });
 
 test('save refuses, in this order: nothing to look up, an id that does not match, an entry that is not a word', async () => {

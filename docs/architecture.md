@@ -10,7 +10,7 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 | Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only). Its own server side holds only the `/dev` zone (login and page; the theme itself is the API's `/app/v1/theme`) |
 | API server (Fastify) | `server/` | Vercel project `server`, Root Directory `server` (one Node function) | Firestore (Admin SDK), Gemini, Google's token keys |
 | Shared rules | `packages/shared/` | inside web, server and scripts | nothing (pure functions) |
-| Browser extension | `extension/` | learner's Chrome | API `/public/v1` (personal key in `X-Extension-Key`) |
+| Browser extension | `extension/` | learner's Chrome | API `/public/v1` (API key in `X-Api-Key`) |
 | Content tooling | `scripts/`, `content/` (private) | owner's machine | Firestore (publish), Hugging Face (media) |
 
 ## One request, end to end

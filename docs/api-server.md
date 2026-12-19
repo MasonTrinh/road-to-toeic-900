@@ -8,7 +8,7 @@ The web app gets all its data from it: see [What is switched over](#what-is-swit
 
 | Group | Callers | Sign-in | Contract |
 | --- | --- | --- | --- |
-| `/public/v1` | Extension and other clients | Personal key in `X-Extension-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](../server/openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
+| `/public/v1` | Extension and other clients | API key in `X-Api-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](../server/openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
 | `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content and the board read are open | [openapi.app.yaml](../server/openapi.app.yaml). Changes together with the web |
 
 Both groups call the same services. `npm run test:server` fails when a served route is missing
@@ -25,7 +25,7 @@ server/src/
   rules/                       pure functions and limits; re-exports packages/shared
   repositories/                the only code that touches Firestore; it reads and writes, nothing else
   integrations/                Firebase Admin, Gemini, pronunciation files
-  middleware/                  allowWebAppOrigins, authenticateSignedInLearner, authenticateByExtensionKey, requireIdentifiedLearner, limitWordLookupsPerMinute, addContentCacheHeaders, errorHandler
+  middleware/                  allowWebAppOrigins, authenticateSignedInLearner, authenticateByApiKey, requireIdentifiedLearner, limitWordLookupsPerMinute, addContentCacheHeaders, errorHandler
   schemas/                     request shapes (Fastify refuses unknown fields with 400)
   utils/                       helpers that know nothing about the app
 ```

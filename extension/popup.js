@@ -1,4 +1,4 @@
-// Toolbar popup: add or remove the personal key. Copy follows the app (messages.json).
+// Toolbar popup: add or remove the learner's API key. Copy follows the app (messages.json).
 const status = document.getElementById('status');
 const keyInput = document.getElementById('key');
 const action = document.getElementById('action');
@@ -14,8 +14,8 @@ async function show() {
   keyInput.value = '';
   action.hidden = false;
   if (data.hasKey) {
-    status.textContent = 'Key added. Select a word on any page, then press Save.';
-    action.textContent = 'Remove key';
+    status.textContent = 'API key added. Select a word on any page, then press Save.';
+    action.textContent = 'Remove API key';
     action.className = 'btn';
     action.onclick = async () => {
       await chrome.runtime.sendMessage({ type: 'remove-key' });
@@ -23,8 +23,8 @@ async function show() {
     };
     return;
   }
-  status.textContent = 'You can look words up now. Add your key to save them.';
-  action.textContent = 'Save key';
+  status.textContent = 'You can look words up now. Add your API key to save them.';
+  action.textContent = 'Save API key';
   action.className = 'btn btn-primary'; // the only primary button, and only when there is no key yet
   action.onclick = async () => {
     action.disabled = true;

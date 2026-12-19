@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { authHeader, fakeDependencies, NOW, USER } from './fakes.js';
-import { isWellFormedExtensionKey } from '../src/rules/apiKeyRules.js';
+import { isWellFormedApiKey } from '../src/rules/apiKeyRules.js';
 
 test('POST /app/v1/keys makes a key once, then returns the same key', async () => {
   const app = await testApp();
   const first = await app.inject({ method: 'POST', url: '/app/v1/keys', headers: authHeader });
   const second = await app.inject({ method: 'POST', url: '/app/v1/keys', headers: authHeader });
   assert.equal(first.statusCode, 200);
-  assert.ok(isWellFormedExtensionKey(first.json().key));
+  assert.ok(isWellFormedApiKey(first.json().key));
   assert.equal(second.json().key, first.json().key);
 });
 
@@ -19,8 +19,12 @@ test('POST /app/v1/keys/reset replaces the key', async () => {
   const before = (await app.inject({ method: 'POST', url: '/app/v1/keys', headers: authHeader })).json().key;
   const after = (await app.inject({ method: 'POST', url: '/app/v1/keys/reset', headers: authHeader })).json().key;
   assert.notEqual(after, before);
-  assert.equal(dependencies.keyRepository.keys.get(USER.learnerId), after);
-  assert.equal(dependencies.keyRepository.createdAt.get(USER.learnerId), NOW, 'the key is dated by the server clock');
+  assert.equal(dependencies.apiKeyRepository.keys.get(USER.learnerId), after);
+  assert.equal(
+    dependencies.apiKeyRepository.createdAt.get(USER.learnerId),
+    NOW,
+    'the key is dated by the server clock',
+  );
 });
 
 test('keys need a valid sign-in token', async () => {

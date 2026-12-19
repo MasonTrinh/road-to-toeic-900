@@ -15,7 +15,7 @@ const recentLookups = new Map(); // learnerId or IP → times (ms) of its lookup
 
 /**
  * `preHandler` of the open lookup route: refuses with 429 a caller over LOOKUPS_PER_MINUTE (Gemini costs quota).
- * @param {import('fastify').FastifyRequest} request - reads `caller` (set by authenticateByExtensionKey) and `ip`
+ * @param {import('fastify').FastifyRequest} request - reads `caller` (set by authenticateByApiKey) and `ip`
  * @returns {Promise<void>} throws 429 when over the limit
  */
 export async function limitWordLookupsPerMinute(request) {

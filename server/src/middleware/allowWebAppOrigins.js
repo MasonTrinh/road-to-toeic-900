@@ -4,7 +4,7 @@
 import { config } from '../config.js';
 
 const ALLOWED_METHODS = 'GET, POST, PUT, PATCH, DELETE';
-const ALLOWED_HEADERS = 'Authorization, Content-Type, X-Extension-Key, If-None-Match';
+const ALLOWED_HEADERS = 'Authorization, Content-Type, X-Api-Key, If-None-Match';
 // How long a browser may reuse the answer to a preflight (OPTIONS) before asking again.
 const PREFLIGHT_CACHE_SECONDS = 600;
 

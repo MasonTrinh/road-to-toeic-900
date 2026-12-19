@@ -4,23 +4,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { customerRepository } from '../src/repositories/customerRepository.js';
-import { keyRepository } from '../src/repositories/apiKeyRepository.js';
+import { apiKeyRepository } from '../src/repositories/apiKeyRepository.js';
 import { progressRepository } from '../src/repositories/progressRepository.js';
 import { wordRepository } from '../src/repositories/wordRepository.js';
 import { FIRESTORE_BATCH_WRITE_LIMIT } from '../src/rules/progressRules.js';
 
 test('keys: read by learnerId, written with the given createdAt, found by key', async () => {
-  const store = firestore({ 'extensionKeys/u1': { key: 'rt_k', createdAt: 'x' } });
-  const repository = keyRepository(store.db);
+  const store = firestore({ 'apiKeys/u1': { key: 'rt_k', createdAt: 'x' } });
+  const repository = apiKeyRepository(store.db);
   assert.equal(await repository.readKeyOfLearner('u1'), 'rt_k');
   assert.equal(await repository.readKeyOfLearner('u2'), null);
   await repository.writeKeyOfLearner('u2', 'rt_new', '2026-12-19T08:00:00.000Z');
   assert.deepEqual(store.writes, [
-    ['set', 'extensionKeys/u2', { key: 'rt_new', createdAt: '2026-12-19T08:00:00.000Z' }, undefined],
+    ['set', 'apiKeys/u2', { key: 'rt_new', createdAt: '2026-12-19T08:00:00.000Z' }, undefined],
   ]);
   assert.equal(await repository.findLearnerIdByKey('rt_k'), 'u1');
   assert.deepEqual(store.queries.at(-1), [
-    'extensionKeys',
+    'apiKeys',
     [
       ['where', 'key', '==', 'rt_k'],
       ['limit', 1],

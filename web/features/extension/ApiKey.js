@@ -1,6 +1,6 @@
 'use client';
 
-// The learner's personal key for the browser extension: show it, copy it, replace it.
+// The learner's API key (the extension and every public API route use it): show it, copy it, replace it.
 // Nothing is created until the learner asks (Show my key), so opening Settings writes nothing.
 
 import { useState } from 'react';
@@ -9,9 +9,13 @@ import { Input } from '@/shared/ui/atoms/Input';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
-import { getExtensionKey } from '@/adapters/resources/apiKeys';
+import { getApiKey } from '@/adapters/resources/apiKeys';
 
-export function ExtensionKey() {
+/**
+ * The learner's API key on the Extension guide: sign in, show it, copy it, reset it.
+ * @returns {JSX.Element}
+ */
+export function ApiKey() {
   const { anonymous, signIn } = useAuth();
   const { t } = useLanguage();
   const [key, setKey] = useState('');
@@ -20,8 +24,8 @@ export function ExtensionKey() {
 
   if (anonymous) {
     return (
-      <div className="extension-key">
-        <p>{t('Sign in with Google to get your key.')}</p>
+      <div className="api-key">
+        <p>{t('Sign in with Google to get your API key.')}</p>
         <Button variant="primary" onClick={signIn}>
           Sign in with Google
         </Button>
@@ -33,10 +37,10 @@ export function ExtensionKey() {
     setStatus('loading');
     setCopied(false);
     try {
-      setKey(await getExtensionKey({ reset }));
+      setKey(await getApiKey({ reset }));
       setStatus('idle');
-    } catch (e) {
-      console.warn('[extension] lấy khoá lỗi:', e.message);
+    } catch (error) {
+      console.warn('[api key] could not get the API key:', error.message);
       setStatus('error');
     }
   }
@@ -48,35 +52,35 @@ export function ExtensionKey() {
 
   if (!key) {
     return (
-      <div className="extension-key">
+      <div className="api-key">
         <Button variant="primary" disabled={status === 'loading'} onClick={() => loadKey(false)}>
-          {status === 'loading' ? 'Loading…' : 'Show my key'}
+          {status === 'loading' ? t('Loading…') : t('Show my API key')}
         </Button>
-        {status === 'error' && <Notice>Could not get the key. Try again.</Notice>}
+        {status === 'error' && <Notice>{t('Could not get the API key. Try again.')}</Notice>}
       </div>
     );
   }
 
   return (
-    <div className="extension-key">
-      <label className="extension-key-field">
-        <span>{t('Your key')}</span>
+    <div className="api-key">
+      <label className="api-key-field">
+        <span>{t('Your API key')}</span>
         <Input readOnly value={key} onFocus={(event) => event.target.select()} />
       </label>
-      <div className="extension-key-actions">
+      <div className="api-key-actions">
         <Button variant="primary" onClick={copyKey}>
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('Copied') : t('Copy')}
         </Button>
         <Button variant="quiet" disabled={status === 'loading'} onClick={() => loadKey(true)}>
-          Reset key
+          {t('Reset API key')}
         </Button>
       </div>
       <small>
         {t(
-          'Anyone with this key can save words to your account. Do not share it. Resetting stops the old key from working.',
+          'Anyone with this API key can save words to your account. Do not share it. Resetting stops the old API key from working.',
         )}
       </small>
-      {status === 'error' && <Notice>Could not get the key. Try again.</Notice>}
+      {status === 'error' && <Notice>{t('Could not get the API key. Try again.')}</Notice>}
     </div>
   );
 }

@@ -1,18 +1,18 @@
-// /app/v1/keys: the signed-in learner's personal key for the extension.
+// /app/v1/keys: the signed-in learner's API key (for the extension and the public API).
 
-import { getOrCreateExtensionKey } from '../services/apiKey/getOrCreateApiKey.js';
-import { replaceExtensionKey } from '../services/apiKey/replaceApiKey.js';
+import { getOrCreateApiKey } from '../services/apiKey/getOrCreateApiKey.js';
+import { replaceApiKey } from '../services/apiKey/replaceApiKey.js';
 
 /**
- * POST /app/v1/keys: the signed-in learner's personal key for the extension, made on first use.
+ * POST /app/v1/keys: the signed-in learner's API key (for the extension and the public API), made on first use.
  * @param {import('fastify').FastifyRequest} request - `caller.learnerId` is the signed-in learner
  * @returns {Promise<{ key: string }>} the key, "rt_" + 43 characters
  */
-export async function handleGetOrCreateMyExtensionKey(request) {
+export async function handleGetOrCreateMyApiKey(request) {
   const dependencies = request.server.dependencies;
   const learnerId = request.caller.learnerId;
 
-  const key = await getOrCreateExtensionKey(dependencies, learnerId);
+  const key = await getOrCreateApiKey(dependencies, learnerId);
   return { key };
 }
 
@@ -21,10 +21,10 @@ export async function handleGetOrCreateMyExtensionKey(request) {
  * @param {import('fastify').FastifyRequest} request - `caller.learnerId` is the signed-in learner
  * @returns {Promise<{ key: string }>} the new key
  */
-export async function handleResetMyExtensionKey(request) {
+export async function handleResetMyApiKey(request) {
   const dependencies = request.server.dependencies;
   const learnerId = request.caller.learnerId;
 
-  const key = await replaceExtensionKey(dependencies, learnerId);
+  const key = await replaceApiKey(dependencies, learnerId);
   return { key };
 }

@@ -5,7 +5,7 @@ import Fastify from 'fastify';
 import compress from '@fastify/compress';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { registerHealthRoutes } from './routes/healthRoutes.js';
-import { registerAppKeyRoutes } from './routes/app/apiKeyRoutes.js';
+import { registerAppApiKeyRoutes } from './routes/app/apiKeyRoutes.js';
 import { registerAppWordRoutes } from './routes/app/wordRoutes.js';
 import { registerAppContentRoutes } from './routes/app/contentRoutes.js';
 import { registerAppMeRoutes } from './routes/app/meRoutes.js';
@@ -68,7 +68,7 @@ export async function registerMiddlewareAndRoutes(
   // Step 2: routes.
   await app.register(registerHealthRoutes);
   await app.register(registerPublicWordRoutes, { prefix: '/public/v1' });
-  await app.register(registerAppKeyRoutes, { prefix: '/app/v1' });
+  await app.register(registerAppApiKeyRoutes, { prefix: '/app/v1' });
   await app.register(registerAppWordRoutes, { prefix: '/app/v1' });
   await app.register(registerAppContentRoutes, { prefix: '/app/v1' });
   await app.register(registerAppMeRoutes, { prefix: '/app/v1' });

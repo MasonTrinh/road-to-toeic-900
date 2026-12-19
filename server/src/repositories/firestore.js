@@ -11,7 +11,7 @@ export const FIRESTORE_COLLECTION = {
   exams: 'exam',
   vocabulary: 'vocabulary',
   customers: 'customer',
-  extensionKeys: 'extensionKeys',
+  apiKeys: 'apiKeys',
   progress: 'progress',
   savedWords: 'words', // a progress collection: `progress/{uid}/words`
 };
