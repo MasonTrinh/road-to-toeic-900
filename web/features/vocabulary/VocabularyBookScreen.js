@@ -2,6 +2,8 @@
 
 // Cross-lesson vocabulary book: review starred words, words to revise, your own saved words or
 // every word, and play games on exactly those. Data comes from useVocabularyBook.
+// Starred and All read one page per click. Searching or playing needs every word of the tab, so it reads them all
+// and pages through the matches here.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -30,22 +32,16 @@ export function VocabularyBookScreen() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
-  const {
-    ready,
-    error,
-    words,
-    hasMore,
-    loadingMore,
-    loadMore,
-    loadMoreError,
-    reload,
-    progress,
-    setStar,
-    setVocab,
-    saveWord,
-  } = useVocabularyBook(source);
+  const searching = query.trim() !== '';
+  // Pages come from the server one at a time, unless the screen needs every word (My words always has them).
+  const serverPages = source !== MINE && !searching && !playing;
+  const { ready, error, reload, words, total, progress, setStar, setVocab, saveWord } = useVocabularyBook(source, {
+    page,
+    pageSize,
+    wholeList: !serverPages,
+  });
   const [removed, setRemoved] = useState(null);
-  useEffect(() => setPage(0), [query, source]);
+  useEffect(() => setPage(0), [query, source, pageSize]);
   useEffect(() => setRemoved(null), [source]);
 
   // Replace, not push: Back from the cards page must land on this tab, not step through tab switches.
@@ -59,10 +55,15 @@ export function VocabularyBookScreen() {
   }
 
   const rows = useMemo(
-    () => filterVocabulary(words, { vocabState: progress.vocab, starState: progress.star, query, filter: 'all' }),
-    [words, progress, query],
+    () =>
+      serverPages
+        ? words
+        : filterVocabulary(words, { vocabState: progress.vocab, starState: progress.star, query, filter: 'all' }),
+    [serverPages, words, progress, query],
   );
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(rows.length / pageSize) - 1));
+  const rowCount = serverPages ? total : rows.length;
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(rowCount / pageSize) - 1));
+  const rowsOnPage = serverPages ? rows : rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const sources = [
     [STARRED, t('★ Starred')],
     [ALL, t('All')],
@@ -92,8 +93,8 @@ export function VocabularyBookScreen() {
         subtitle={t('Review starred words, or play games across every lesson.')}
       >
         <div className="row" style={{ marginTop: 'var(--space-4)' }}>
-          <Button variant="primary" disabled={!ready || words.length < 1} onClick={() => setPlaying(true)}>
-            {t('Play games')} {ready && words.length ? `(${words.length})` : ''}
+          <Button variant="primary" disabled={!ready || total < 1 || playing} onClick={() => setPlaying(true)}>
+            {t('Play games')} {ready && total ? `(${total})` : ''}
           </Button>
           {ready && source === MINE && words.length > 0 && (
             <Button href="/vocabulary/cards">{t('Study as flashcards ({0})', [words.length])}</Button>
@@ -169,7 +170,7 @@ export function VocabularyBookScreen() {
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((w) => {
+                {rowsOnPage.map((w) => {
                   const known = isKnown(progress.vocab, w.id);
                   const starred = Boolean(progress.star[w.id]);
                   return (
@@ -197,15 +198,7 @@ export function VocabularyBookScreen() {
               )}
             </p>
           )}
-          <Pagination page={currentPage} total={rows.length} pageSize={pageSize} onChange={setPage} />
-          {source === ALL && hasMore && (
-            <Button onClick={loadMore} disabled={loadingMore}>
-              {t('Load more words')}
-            </Button>
-          )}
-          {source === ALL && loadMoreError && (
-            <InlineError what="Could not load more words." kind={errorKind(loadMoreError)} />
-          )}
+          <Pagination page={currentPage} total={rowCount} pageSize={pageSize} onChange={setPage} />
         </>
       )}
     </>

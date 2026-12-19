@@ -1213,12 +1213,7 @@
     "vi": "Tất cả",
     "zh": "全部",
     "ko": "전체"
-  },
-  "Load more words": {
-    "vi": "Tải thêm từ",
-    "zh": "加载更多单词",
-    "ko": "단어 더 보기"
-  },
+  },
   "★ Starred": {
     "vi": "★ Gắn sao",
     "zh": "★ 已加星",
@@ -6098,12 +6093,7 @@
     "vi": "Đã có lỗi xảy ra.",
     "zh": "出错了。",
     "ko": "문제가 발생했습니다."
-  },
-  "Could not load more words.": {
-    "vi": "Không tải thêm được từ.",
-    "zh": "无法加载更多单词。",
-    "ko": "단어를 더 불러오지 못했습니다."
-  },
+  },
   "Could not load the tests.": {
     "vi": "Không tải được các đề thi.",
     "zh": "无法加载试卷。",

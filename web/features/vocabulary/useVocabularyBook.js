@@ -1,22 +1,28 @@
 'use client';
 
-// The CROSS-LESSON word book. Each tab loads only its own data, and the server assembles nothing:
-//   - Starred: the star ids come from the learner's progress; the API returns those words by id;
-//   - All: the `vocabulary` collection, one page after another (loadMore asks for the next page);
+// The CROSS-LESSON word book. Each screen page reads only its own words, and the server assembles nothing:
+//   - Starred: the star ids come from the learner's progress; the API returns one page of those words by id;
+//   - All: the `vocabulary` collection, one page by position (`after` = last id of the page before);
 //   - My words: read straight from progress, no request.
+// The page count is known without reading words: starred ids from progress, lesson words from the lesson list.
+// Search and games need every word of the tab, so `wholeList` reads them all.
 
 import { useMemo, useRef } from 'react';
-import { usePagedResource } from '@/adapters/hooks/usePagedResource';
+import { useResource } from '@/adapters/hooks/useResource';
+import { getAllVocabulary, getVocabularyByIds, getVocabularyPage } from '@/adapters/resources/vocabulary';
+import { useDayIndex } from '@/features/lesson/state/useDayIndex';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { getVocabularyByIds, getVocabularyPage } from '@/adapters/resources/vocabulary';
-import { ALL, MINE, STARRED, ownWords } from './rules/savedWords';
+import { ALL, MINE, STARRED, lessonWordCount, ownWords, pageOf, starredList } from './rules/savedWords';
 
 /**
- * `{ ready, error, words, hasMore, loadMore, loadingMore, loadMoreError, reload, progress, setStar, setVocab, saveWord }`.
- * `error` is an ApiError from the first read (show it with an ErrorScreen); `loadMoreError` is one from a later page.
+ * `{ ready, error, reload, words, total, progress, setStar, setVocab, saveWord }`.
+ * Starred and All: `words` is page `page` of `pageSize` words, or every word when `wholeList`; `total` is the
+ * tab's word count. My words: `words` is every saved word and `total` its count.
+ * `error` is an ApiError (show it with InlineError and `reload`).
  */
-export function useVocabularyBook(source) {
+export function useVocabularyBook(source, { page, pageSize, wholeList }) {
   const { progress, ready, synced, cloud, setStar, setVocab, saveWord } = useProgress();
+  const dayIndex = useDayIndex();
 
   // Signed in: wait for cloud progress (a new machine has none yet); guests use the local copy.
   const waiting = !ready || (cloud && !synced);
@@ -24,39 +30,51 @@ export function useVocabularyBook(source) {
   progressRef.current = progress;
 
   // The list is fixed when the source is picked and does NOT follow star clicks: unstarring a word keeps it on screen.
-  const page = usePagedResource(async (after) => {
-    if (source === STARRED) {
-      const p = progressRef.current;
-      const ids = Object.keys(p.star).filter((id) => p.star[id] === true);
-      const own = ownWords(p).filter((w) => p.star[w.id] === true);
-      const ownIds = new Set(own.map((w) => w.id));
-      return { items: [...own, ...(await getVocabularyByIds(ids.filter((id) => !ownIds.has(id))))], next: null };
-    }
-    if (source === ALL) {
-      const { words, next } = await getVocabularyPage(after);
-      return { items: words, next };
-    }
-    return { items: [], next: null }; // MINE: read straight from progress below, no request
-  }, [source], { enabled: !waiting });
+  const starred = useMemo(() => (waiting ? [] : starredList(progressRef.current)), [source, waiting]);
 
+  // All: page N starts after the last id of page N-1, remembered when that page arrived (pages go one step at a time).
+  const afterIdOfPage = useRef(new Map());
+
+  const loaded = useResource(
+    async () => {
+      if (source === STARRED) return readStarredWords(wholeList ? starred : pageOf(starred, page, pageSize));
+      if (wholeList) return getAllVocabulary();
+      const { words, next } = await getVocabularyPage(afterIdOfPage.current.get(`${pageSize}/${page}`), pageSize);
+      if (next) afterIdOfPage.current.set(`${pageSize}/${page + 1}`, next);
+      return words;
+    },
+    [source, wholeList ? 'whole' : `${pageSize}/${page}`],
+    { enabled: !waiting && source !== MINE },
+  );
+
+  const own = useMemo(() => ownWords(progress), [progress]);
   // Saved words are read straight from progress, so delete, undo and new saves show at once.
   const words = useMemo(
-    () => (source === MINE ? ownWords(progress) : page.items.filter((w) => !w.own || progress.word[w.id])),
-    [source, page.items, progress],
+    () => (source === MINE ? own : (loaded.data || []).filter((word) => !word.own || progress.word[word.id])),
+    [source, own, loaded.data, progress],
   );
+  const total = source === STARRED ? starred.length : source === ALL ? lessonWordCount(dayIndex.days) : own.length;
+  const countLoading = source === ALL && dayIndex.loading;
 
   return useMemo(
     () => ({
-      ready: !waiting && !page.loading,
-      error: page.error,
+      ready: !waiting && !loaded.loading && !countLoading,
+      error: loaded.error || (source === ALL ? dayIndex.error : null),
+      reload: () => {
+        loaded.reload();
+        if (dayIndex.error) dayIndex.reload();
+      },
       words,
-      hasMore: page.hasMore,
-      loadMore: page.loadMore,
-      loadingMore: page.loadingMore,
-      loadMoreError: page.moreError,
-      reload: page.reload,
+      total,
       progress, setStar, setVocab, saveWord,
     }),
-    [waiting, page, words, progress, setStar, setVocab, saveWord],
+    [waiting, loaded, countLoading, source, dayIndex, words, total, progress, setStar, setVocab, saveWord],
   );
+}
+
+/** Starred entries → words, in the same order: saved words as they are, lesson words read by id. */
+async function readStarredWords(entries) {
+  const lessonWords = await getVocabularyByIds(entries.filter((entry) => entry.id).map((entry) => entry.id));
+  const lessonWordById = new Map(lessonWords.map((word) => [word.id, word]));
+  return entries.map((entry) => entry.word || lessonWordById.get(entry.id)).filter(Boolean);
 }
