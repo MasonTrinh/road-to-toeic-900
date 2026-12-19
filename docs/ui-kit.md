@@ -1,6 +1,6 @@
 # UI kit
 
-Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to `web/features/kit/registry.js`.
+Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to the file of its layer in `web/features/kit/entries/` (`atoms.js`, `molecules.js`, `organisms.js`, `templates.js`); `registry.js` only joins them and lists the groups.
 
 ## Rules
 

@@ -18,7 +18,7 @@ const HEX_ALLOWED = [
 ];
 const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/components/CopyUnknown.js']; // predates the kit
 
-const kit = read('web/features/kit/registry.js');
+const kit = ['web/features/kit/registry.js', ...filesIn('web/features/kit/entries')].map(read).join('\n');
 const doc = read('docs/ui-kit.md');
 const problems = [];
 
