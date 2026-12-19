@@ -70,7 +70,7 @@ export function KeyArt({ label }) {
   return (
     <Frame label={label}>
       <rect className="ga-window" x="8" y="30" width="148" height="120" rx="10" />
-      <text className="ga-title" x="22" y="54">Your key</text>
+      <text className="ga-title" x="22" y="54">Your API key</text>
       <rect className="ga-block" x="22" y="64" width="120" height="22" rx="5" />
       <text className="ga-text" x="30" y="79">rt_k3J9…x2Q</text>
       <rect className="ga-brand" x="22" y="96" width="52" height="20" rx="5" />
@@ -80,9 +80,9 @@ export function KeyArt({ label }) {
       <circle className="ga-brand" cx="214" cy="50" r="8" />
       <text className="ga-title" x="228" y="54">Road to TOEIC</text>
       <rect className="ga-block" x="208" y="66" width="92" height="22" rx="5" />
-      <text className="ga-muted-text" x="216" y="81">Paste your key</text>
-      <rect className="ga-brand" x="208" y="98" width="62" height="20" rx="5" />
-      <text className="ga-text-on-brand" x="239" y="111" textAnchor="middle">Save key</text>
+      <text className="ga-muted-text" x="216" y="81">Paste API key</text>
+      <rect className="ga-brand" x="208" y="98" width="80" height="20" rx="5" />
+      <text className="ga-text-on-brand" x="248" y="111" textAnchor="middle">Save API key</text>
     </Frame>
   );
 }

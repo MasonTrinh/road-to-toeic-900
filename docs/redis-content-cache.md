@@ -20,7 +20,7 @@ browser (Cache-Control max-age 60 s + ETag)
       → Firestore
 ```
 
-- **Code:** [content.repository.js](../server/src/repositories/content.repository.js) (`remember` and `readThroughSharedCache`), [redis.js](../server/src/integrations/redis.js), key names and lifetime in [contentCache.js](../packages/shared/contentCache.js), clearing in [contentCache.mjs](../scripts/lib/contentCache.mjs).
+- **Code:** [readThroughCache.js](../server/src/repositories/readThroughCache.js) (memory, then shared cache, then Firestore; used by [contentRepository.js](../server/src/repositories/contentRepository.js)), [redis.js](../server/src/integrations/redis.js), key names and lifetime in [contentCache.js](../packages/shared/contentCache.js), clearing in [contentCache.mjs](../scripts/lib/contentCache.mjs).
 - Redis key = `content:` + the repository's key, for example `content:day/day-31`. The server and the publish scripts share the names through `packages/shared`.
 - The two 60-second levels are the existing `CONTENT_MAX_AGE_SECONDS`. They are kept on purpose: every lookup that reaches Redis costs one command of the free plan.
 

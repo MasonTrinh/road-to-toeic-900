@@ -1,33 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { themeRepository } from '../src/repositories/theme.repository.js';
-import { DEFAULT_EVENT } from '../src/rules/theme.rules.js';
+import { themeRepository } from '../src/repositories/themeRepository.js';
+import { DEFAULT_EVENT } from '../src/rules/themeRules.js';
 import { testApp } from './helpers.js';
+import { fakeSharedCache, NOW } from './fakes.js';
 
-// A one-document Firestore stand-in that counts reads, and a shared cache that records the lifetime it was given.
+// A one-document Firestore stand-in that counts reads.
 function fakeDb(stored = null) {
   const db = { reads: 0, writes: [], stored };
   db.of = () => ({
     doc: () => ({
-      get: async () => { db.reads += 1; return { exists: db.stored !== null, data: () => db.stored }; },
-      set: async (value) => { db.writes.push(value); db.stored = value; },
+      get: async () => {
+        db.reads += 1;
+        return { exists: db.stored !== null, data: () => db.stored };
+      },
+      set: async (value) => {
+        db.writes.push(value);
+        db.stored = value;
+      },
     }),
   });
   return db;
-}
-function fakeCache(store = new Map()) {
-  return {
-    store,
-    ttls: [],
-    async get(key) { return store.has(key) ? store.get(key) : null; },
-    async set(key, value, ttl) { store.set(key, value); this.ttls.push(ttl); },
-  };
 }
 const app = (repo) => testApp({ themeRepository: repo });
 
 test('nobody has chosen yet: the default event, read from Firestore and not cached', async () => {
   const db = fakeDb();
-  const cache = fakeCache();
+  const cache = fakeSharedCache();
   const res = await (await app(themeRepository(db.of, { cache }))).inject({ method: 'GET', url: '/app/v1/theme' });
   assert.deepEqual(res.json(), { event: DEFAULT_EVENT });
   assert.equal(cache.store.size, 0, 'a missing document is not cached, so a first choice shows at once');
@@ -35,7 +34,7 @@ test('nobody has chosen yet: the default event, read from Firestore and not cach
 
 test('the theme is read from Firestore once, then from the shared cache', async () => {
   const db = fakeDb({ event: 'mid-autumn', updatedAt: 'x' });
-  const cache = fakeCache();
+  const cache = fakeSharedCache();
   const first = await app(themeRepository(db.of, { cache }));
   assert.deepEqual((await first.inject({ method: 'GET', url: '/app/v1/theme' })).json(), { event: 'mid-autumn' });
   const second = await app(themeRepository(db.of, { cache })); // another server instance
@@ -45,19 +44,27 @@ test('the theme is read from Firestore once, then from the shared cache', async 
 });
 
 test('"None" chosen on purpose is kept, not replaced by the default', async () => {
-  const res = await (await app(themeRepository(fakeDb({ event: null }).of))).inject({ method: 'GET', url: '/app/v1/theme' });
+  const res = await (
+    await app(themeRepository(fakeDb({ event: null }).of))
+  ).inject({ method: 'GET', url: '/app/v1/theme' });
   assert.deepEqual(res.json(), { event: null });
 });
 
 test('an event the code no longer knows reads as the default', async () => {
-  const res = await (await app(themeRepository(fakeDb({ event: 'removed-event' }).of))).inject({ method: 'GET', url: '/app/v1/theme' });
+  const res = await (
+    await app(themeRepository(fakeDb({ event: 'removed-event' }).of))
+  ).inject({ method: 'GET', url: '/app/v1/theme' });
   assert.deepEqual(res.json(), { event: DEFAULT_EVENT });
 });
 
 test('GET /app/v1/theme carries an ETag, so a repeat read is a 304', async () => {
   const server = await app(themeRepository(fakeDb({ event: 'women-day' }).of));
   const first = await server.inject({ method: 'GET', url: '/app/v1/theme' });
-  const again = await server.inject({ method: 'GET', url: '/app/v1/theme', headers: { 'if-none-match': first.headers.etag } });
+  const again = await server.inject({
+    method: 'GET',
+    url: '/app/v1/theme',
+    headers: { 'if-none-match': first.headers.etag },
+  });
   assert.equal(again.statusCode, 304);
 });
 
@@ -66,7 +73,7 @@ test('GET /app/v1/theme carries an ETag, so a repeat read is a 304', async () =>
 
 async function change(event = 'women-day') {
   const db = fakeDb({ event: 'ha-giang' });
-  const cache = fakeCache(new Map([['theme', { event: 'ha-giang' }]]));
+  const cache = fakeSharedCache(new Map([['theme', { event: 'ha-giang' }]]));
   const server = await app(themeRepository(db.of, { cache }));
   const res = await server.inject({ method: 'PUT', url: '/app/v1/theme', payload: { event } });
   return { res, db, cache, server };
@@ -76,7 +83,7 @@ test('changing the theme writes Firestore and replaces the cached value, so the 
   const { res, db, cache, server } = await change();
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.json(), { event: 'women-day' });
-  assert.equal(db.writes[0].event, 'women-day');
+  assert.deepEqual(db.writes[0], { event: 'women-day', updatedAt: NOW });
   assert.deepEqual(cache.store.get('theme'), { event: 'women-day' });
   assert.deepEqual((await server.inject({ method: 'GET', url: '/app/v1/theme' })).json(), { event: 'women-day' });
 });

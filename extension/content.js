@@ -104,7 +104,7 @@ function renderEntry() {
   const actions = savedId
     ? [el('span', { class: 'word-saved' }, justSaved ? 'Saved to My words.' : 'Already in My words.'), justSaved && el('button', { class: 'btn btn-quiet', onclick: undoSave }, 'Undo')]
     : current.noKey
-      ? [el('span', { class: 'word-note' }, 'To save words, add your key in the extension (toolbar icon).')]
+      ? [el('span', { class: 'word-note' }, 'To save words, add your API key in the extension (toolbar icon).')]
       : [el('button', { class: 'btn btn-primary', onclick: saveCurrent }, 'Save')];
   render([
     el('div', { class: 'word-head' }, [el('strong', {}, entry.word), entry.pos && el('span', { class: 'word-pos' }, entry.pos)]),

@@ -6,7 +6,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Button } from '@/shared/ui/atoms/Button';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { CopyAddress } from './CopyAddress';
-import { ExtensionKey } from './ExtensionKey';
+import { ApiKey } from './ApiKey';
 import { DownloadUnzipArt, KeyArt, LoadExtensionArt, UseArt } from './GuideArt';
 
 export const EXTENSION_ZIP = '/extension/road-to-toeic-extension.zip';
@@ -42,9 +42,9 @@ export function ExtensionGuideScreen() {
     },
     {
       Art: KeyArt,
-      title: 'Paste your key',
-      text: 'Click the extension icon in the toolbar, paste your key, then press Save key.',
-      extra: <ExtensionKey />,
+      title: 'Paste your API key',
+      text: 'Click the extension icon in the toolbar, paste your API key, then press Save API key.',
+      extra: <ApiKey />,
     },
     {
       Art: UseArt,
@@ -72,7 +72,7 @@ export function ExtensionGuideScreen() {
           </li>
         ))}
       </ol>
-      <p className="guide-note">{t('You can look words up without a key. The key is only needed to save them.')}</p>
+      <p className="guide-note">{t('You can look words up without an API key. The API key is only needed to save them.')}</p>
     </>
   );
 }

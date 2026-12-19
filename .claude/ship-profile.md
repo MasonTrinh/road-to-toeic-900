@@ -45,7 +45,9 @@ this file only says how the workflow uses them. Start with [docs/README.md](../d
 - Skills: `arch-review` (web layers), `ui-review` (measured UI checks), `toeic-import` / `toeic-exam-import` for content. Read [docs/ui-kit.md](../docs/ui-kit.md) before UI work.
 
 ## §8 Review command
-`/code-review` on the branch diff, then `arch-review` for files in `web/`.
+`npm run test:clean-code` first (machine checks of the Clean Code rules on the lines the branch adds: JSDoc, magic
+numbers, short names, empty catch, step comments, exported arrows, machine paths; also part of `npm test`). Its
+findings are must-fix. Then `/code-review` on the branch diff, then `arch-review` for files in `web/`.
 
 ## §9 Ship
 - Pre-push: `npm test` (all must pass), `npm run build` for web changes, `npm run test:server` for API changes, `npm run test:docs` when docs or scripts changed.
@@ -67,9 +69,32 @@ Data migrations or publishes to Firestore, changes to `firestore.rules`, anythin
 - New API endpoint = route + JSON schema + controller + one service file + contract entry in `server/openapi.app.yaml` or `openapi.public.yaml` ([docs/api-server.md](../docs/api-server.md)).
 - UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text goes through `translate` with entries in `messages.json` for vi, zh, ko.
 - A choice between real options adds a record in `docs/decisions/`.
+- Clean Code (owner 2026-12-19, [docs/code-rules.md](../docs/code-rules.md) "Names answer why, what and how" and
+  "Clean Code in the server"): every function you write or change gets a JSDoc block (what it is for, `@param {type}
+  name - format` with an example value, `@returns {type}` with the error it throws); limits and stored names get a
+  named constant where they are decided; whole-word names (`dependencies`, `learnerId`, `word`, never `deps`, `uid`,
+  `w`); a function with steps becomes one function per step; catch only where you recover. Run
+  `npm run test:clean-code` before reporting: 0 findings, or a `// clean-code-ok: <reason>` you name in the report.
 
 ### reviewer
 - Check layer rules (server layers point down only; `packages/shared` pure) and that contracts match routes.
+- Clean Code (owner 2026-12-19: "review chạy sẽ luôn tuân"). `npm run test:clean-code` checks what a machine can; the
+  reviewer checks the rest on every changed function. A broken rule below is **must-fix** (the rule and `file:line`
+  are the proof); this overrides reviewer.md's "naming = optional" for these rules:
+  1. Names answer why, what and how: controller `handle<Action>`, service verb + data + for whom
+     (`saveWordForLearner`), repository storage verb + document (`readSavedWordDocument`), no generic verb alone
+     (`save`, `get`, `changes`).
+  2. A name that reads as a question changes nothing (`isWordSavedByLearner`); one that also records says so
+     (`recordLookupIfAllowed`).
+  3. One function does one thing at one level: no sections, no mixed business rule and storage detail; a long
+     function or an `if` that picks behaviour is split into named functions.
+  4. The JSDoc is TRUE: role, every `@param` format and the `@returns` (including thrown statuses) match the code.
+  5. Comments say why, warn, or mark `PROVISIONAL`/`TODO`; a comment that repeats the code, or is stale, is a finding.
+  6. Errors: thrown where found (`httpError` on the server), caught only where the code recovers; no `null` to check
+     for when a do-nothing object works (`NO_SHARED_CACHE`).
+  7. A controller assigns what it reads from the request to named variables, then calls one service.
+  8. Every `// clean-code-ok: <reason>`: is the reason real? A made-up reason is a finding.
+  9. A design pattern only where the code already branches on a type or a mode; a pattern for one case is a finding.
 
 ### verifier
 - UI claims need a screenshot at 390 and 1280; backend claims need raw test or `curl` output.

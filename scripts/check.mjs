@@ -6,6 +6,7 @@ const codeTests = [
   'docs', 'architecture', 'ui-kit', 'dev-zone', 'merge', 'progress-shape', 'progress-engine',
   'score', 'words', 'dictation', 'question-groups', 'block-puzzle', 'blast-motion', 'toeic-types', 'i18n',
   'server', 'saved-cards', 'vocabulary-numbers', 'exam-paper-identity', 'set-path', 'set-modes', 'content-cache',
+  'clean-code',
 ];
 const contentTests = [
   'content-library', 'set-path', 'set-modes', 'cleanup-command', 'progress-shape', 'toeic-types', 'i18n', 'ui-language',

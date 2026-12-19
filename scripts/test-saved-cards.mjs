@@ -1,7 +1,17 @@
 // Saved words as a flashcard deck: the word list rule and the ?source= tab reader.
 //   node scripts/test-saved-cards.mjs
 import assert from 'node:assert/strict';
-import { ALL, MINE, STARRED, contextSentence, ownWords, tabFromSource } from '../web/features/vocabulary/rules/savedWords.js';
+import {
+  ALL,
+  MINE,
+  STARRED,
+  contextSentence,
+  lessonWordCount,
+  ownWords,
+  pageOf,
+  starredList,
+  tabFromSource,
+} from '../web/features/vocabulary/rules/savedWords.js';
 
 const T1 = '2026-12-14T10:00:00.000Z';
 const T2 = '2026-12-14T11:00:00.000Z';
@@ -40,3 +50,14 @@ assert.equal(contextSentence('', 'agenda'), '');
 assert.equal(contextSentence('Fine.[citation needed] Other.', 'fine'), 'Fine.');
 
 console.log('saved-cards: ok');
+
+// Vocabulary book pages: ★ Starred shows saved words first, then lesson ids; a page reads only its own slice.
+{
+  const progress = { star: { 'd1-v01': true, 'my-a': true, 'd1-v02': false, 'd2-v05': true }, word: { 'my-a': E(T1), 'my-b': E(T2) } };
+  const list = starredList(progress);
+  assert.deepEqual(list.map((entry) => entry.word?.id || entry.id), ['my-a', 'd1-v01', 'd2-v05'], 'saved words first, unstarred left out');
+  assert.deepEqual(pageOf(['a', 'b', 'c', 'd', 'e', 'f', 'g'], 1, 6), ['g'], 'page 2 of 6 per page holds the 7th item only');
+  assert.deepEqual(pageOf(['a', 'b'], 0, 6), ['a', 'b']);
+  assert.equal(lessonWordCount([{ counts: { vocabulary: 60 } }, { counts: {} }, { counts: { vocabulary: 4 } }]), 64, 'total from lesson counts');
+  console.log('✓ vocabulary pages: starred order, one page slice, total from lesson counts');
+}

@@ -16,14 +16,14 @@ By hand:
 1. Copy `config.example.js` to `config.js` and set `APP_URL` (production: `https://road-to-toiec-900.meanhoang.io.vn`) and `API_URL` (production: `https://api.road-to-toiec-900.meanhoang.io.vn`; local: `http://localhost:8080`).
 2. `manifest.json` → `host_permissions` already lists both production domains and localhost; change it only if a domain changes.
 3. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → this folder.
-4. In the app: Settings → the guide → **Show my key**, copy it, paste it in the extension popup, **Save key**.
+4. In the app: Settings → the guide → **Show my API key**, copy it, paste it in the extension popup, **Save API key**.
 
 Without a key you can still look words up (limited per minute); the Save button appears once a key is added.
 
 ## How it works
 
-- No Google sign-in. The learner's personal key (`rt_…`, random, from `POST /app/v1/keys`) is kept in `chrome.storage.local`
-  and sent as `X-Extension-Key`. The API server maps it to the learner (`extensionKeys/{uid}`) and writes with the Admin SDK.
+- No Google sign-in. The learner's API key (`rt_…`, random, from `POST /app/v1/keys`) is kept in `chrome.storage.local`
+  and sent as `X-Api-Key`. The API server maps it to the learner (`apiKeys/{uid}`) and writes with the Admin SDK.
 - `background.js`: keeps the key and calls the public API. `popup.js`: add or remove the key (the app must accept it first).
 - `ui.css`: tokens copied from `web/styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches `messages.json` where the app has the same text.
 - `content.js`: the selection card (shadow DOM). Its word pattern must match `lookupText`; `node scripts/test-words.mjs` checks it.

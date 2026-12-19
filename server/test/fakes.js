@@ -1,78 +1,152 @@
-// In-memory stand-ins for Firestore repositories and Firebase Auth.
+// In-memory stand-ins for Firestore repositories, Firebase Auth, Gemini, the shared cache and the clock.
 
-export const USER = { uid: 'user-1', email: 'learner@example.com', name: 'Lan Anh', picture: 'https://example.com/me.png' };
+export const USER = {
+  learnerId: 'user-1',
+  email: 'learner@example.com',
+  name: 'Lan Anh',
+  picture: 'https://example.com/me.png',
+};
 export const USER_TOKEN = 'good-token';
+export const NOW = '2026-12-19T08:00:00.000Z';
 
-export function fakeVerifyIdToken(token) {
+/** Every dependency of the app as a fake; `overrides` replaces some of them (a seeded store, a real repository over a stub). */
+export function fakeDependencies(overrides = {}) {
+  return {
+    verifyFirebaseIdToken: fakeVerifyFirebaseIdToken,
+    askGeminiToExplainWord: fakeGemini(),
+    findPronunciationAudioUrls: fakeFindPronunciationAudioUrls,
+    now: () => NOW,
+    apiKeyRepository: fakeApiKeyRepository(),
+    wordRepository: fakeWordRepository(),
+    contentRepository: fakeContentRepository(),
+    customerRepository: fakeCustomerRepository(),
+    progressRepository: fakeProgressRepository(),
+    themeRepository: fakeThemeRepository(),
+    ...overrides,
+  };
+}
+
+function fakeVerifyFirebaseIdToken(token) {
   return Promise.resolve(token === USER_TOKEN ? USER : null);
 }
 
-export function fakeKeyRepository(keys = new Map()) {
+export function fakeApiKeyRepository(keys = new Map()) {
+  const createdAt = new Map();
   return {
     keys,
-    async keyOf(uid) { return keys.get(uid) || null; },
-    async saveKey(uid, key) { keys.set(uid, key); },
-    async uidOfKey(key) { return [...keys].find(([, value]) => value === key)?.[0] || null; },
+    createdAt,
+    async readKeyOfLearner(learnerId) {
+      return keys.get(learnerId) || null;
+    },
+    async writeKeyOfLearner(learnerId, key, created) {
+      keys.set(learnerId, key);
+      createdAt.set(learnerId, created);
+    },
+    async findLearnerIdByKey(key) {
+      return [...keys].find(([, value]) => value === key)?.[0] || null;
+    },
   };
 }
 
 export const authHeader = { authorization: `Bearer ${USER_TOKEN}` };
 
-export function fakeWordRepository(docs = new Map()) {
-  const key = (uid, id) => `${uid}/${id}`;
+function fakeWordRepository(docs = new Map()) {
+  const storeKey = (learnerId, wordId) => `${learnerId}/${wordId}`;
   return {
     docs,
-    async get(uid, id) { return docs.has(key(uid, id)) ? { ...docs.get(key(uid, id)) } : null; },
-    async set(uid, id, data) { docs.set(key(uid, id), { ...data }); },
-    async update(uid, id, fields) { docs.set(key(uid, id), { ...docs.get(key(uid, id)), ...fields }); },
+    async readSavedWordDocument(learnerId, wordId) {
+      return docs.has(storeKey(learnerId, wordId)) ? { ...docs.get(storeKey(learnerId, wordId)) } : null;
+    },
+    async writeSavedWordDocument(learnerId, wordId, data) {
+      docs.set(storeKey(learnerId, wordId), { ...data });
+    },
+    async updateSavedWordFields(learnerId, wordId, fields) {
+      docs.set(storeKey(learnerId, wordId), { ...docs.get(storeKey(learnerId, wordId)), ...fields });
+    },
   };
 }
 
 /** Gemini stand-in: gives the base form "reluctant" for "reluctantly", the text itself otherwise. Counts calls. */
-export function fakeGemini() {
+function fakeGemini() {
   const ask = async (text) => {
     ask.calls += 1;
     const word = text.toLowerCase() === 'reluctantly' ? 'reluctant' : text.toLowerCase();
-    return { word, pos: 'adj', ipaUk: '/x/', ipaUs: '/x/', meaningVi: `nghĩa của ${word}`, exampleEn: 'An example.', exampleVi: 'Một ví dụ.' };
+    return {
+      word,
+      pos: 'adj',
+      ipaUk: '/x/',
+      ipaUs: '/x/',
+      meaningVi: `nghĩa của ${word}`,
+      exampleEn: 'An example.',
+      exampleVi: 'Một ví dụ.',
+    };
   };
   ask.calls = 0;
   return ask;
 }
 
-export const fakeFindVoice = async () => ({ us: 'https://example.com/us.mp3' });
+const fakeFindPronunciationAudioUrls = async () => ({ us: 'https://example.com/us.mp3' });
+
+const VOCABULARY = [
+  { id: 'd1-v01', word: 'agenda' },
+  { id: 'd1-v02', word: 'budget' },
+  { id: 'd1-v03', word: 'invoice' },
+];
 
 export function fakeContentRepository() {
   const calls = { days: 0 };
   return {
     calls,
-    async listDays() { calls.days += 1; return [{ slug: 'day-1', title: 'Day 1' }]; },
-    async bundle(slug) { return slug === 'day-1' ? { day: { slug }, vocabulary: { items: [1, 2] }, builtAt: 'x', sourceHash: 'y' } : null; },
-    async legacyDay() { return null; },
-    async listExams() { return [{ form: 'ets-1' }]; },
-    async exam(form) { return form === 'ets-1' ? { form, questions: Array.from({ length: 200 }, (_, i) => ({ no: i + 1, text: 'x'.repeat(200) })) } : null; },
-    async vocabularyAfter() { return [{ id: 'd1-v01', word: 'agenda' }]; },
-    async vocabularyByIds(ids) { return ids.includes('d1-v01') ? [{ id: 'd1-v01', word: 'agenda' }] : []; },
-    async vocabularyByText(spellings) { return spellings.includes('agenda') ? { id: 'd1-v01', word: 'agenda' } : null; },
+    async listDayDocuments() {
+      calls.days += 1;
+      return [{ slug: 'day-1', title: 'Day 1' }];
+    },
+    async readBundleDocument(slug) {
+      return slug === 'day-1' ? { day: { slug }, vocabulary: { items: [1, 2] }, builtAt: 'x', sourceHash: 'y' } : null;
+    },
+    async readLegacyDayDocuments(slug) {
+      return slug === 'day-old' ? { day: { slug }, vocabulary: { items: [1] } } : null;
+    },
+    async listExamDocuments() {
+      return [{ form: 'ets-1' }];
+    },
+    async readExamDocument(form) {
+      return form === 'ets-1'
+        ? { form, questions: Array.from({ length: 200 }, (_, i) => ({ no: i + 1, text: 'x'.repeat(200) })) }
+        : null;
+    },
+    async listVocabularyDocumentsAfterId(limit, after) {
+      return VOCABULARY.filter((w) => !after || w.id > after).slice(0, limit);
+    },
+    async readVocabularyDocumentsByIds(ids) {
+      return ids.includes('d1-v01') ? [{ id: 'd1-v01', word: 'agenda' }] : [];
+    },
+    async findVocabularyDocumentByWordText(spellings) {
+      return spellings.includes('agenda') ? { id: 'd1-v01', word: 'agenda' } : null;
+    },
   };
 }
 
-export function fakeCustomerRepository(docs = new Map()) {
+function fakeCustomerRepository(docs = new Map()) {
   return {
     docs,
-    async get(uid) { return docs.has(uid) ? { uid, ...docs.get(uid) } : null; },
-    async save(uid, { set = {}, remove = [] }) {
-      const next = { ...(docs.get(uid) || {}) };
-      for (const [key, value] of Object.entries(set)) next[key] = key === 'dayPercent' ? { ...next[key], ...value } : value; // a map merges key by key, like Firestore
-      for (const key of remove) delete next[key];
-      docs.set(uid, next);
+    async readCustomerDocument(learnerId) {
+      return docs.has(learnerId) ? { uid: learnerId, ...docs.get(learnerId) } : null;
     },
-    async list({ orderBy, direction = 'desc', limit }) {
+    async mergeCustomerFields(learnerId, { set = {}, remove = [] }) {
+      const next = { ...(docs.get(learnerId) || {}) };
+      for (const [key, value] of Object.entries(set))
+        next[key] = isMap(value) && isMap(next[key]) ? { ...next[key], ...value } : value; // a map merges key by key, like Firestore
+      for (const key of remove) delete next[key];
+      docs.set(learnerId, next);
+    },
+    async listCustomerDocumentsSortedBy({ orderBy, direction = 'desc', limit }) {
       const sign = direction === 'desc' ? -1 : 1;
       return [...docs]
         .filter(([, d]) => orderBy in d)
         .sort((a, b) => sign * (a[1][orderBy] < b[1][orderBy] ? -1 : a[1][orderBy] > b[1][orderBy] ? 1 : 0))
         .slice(0, limit)
-        .map(([uid, d]) => ({ uid, ...d }));
+        .map(([learnerId, d]) => ({ uid: learnerId, ...d }));
     },
   };
 }
@@ -81,35 +155,84 @@ export function fakeCustomerRepository(docs = new Map()) {
 export function fakeProgressRepository() {
   const docs = new Map();
   let clock = 1_000_000;
-  const COLLECTIONS = ['vocabulary', 'words', 'answers', 'dictation', 'exams'];
   const markOf = (t) => `${Math.floor(t / 1000)}.${String((t % 1000) * 1_000_000).padStart(9, '0')}`;
-  const order = (mark) => { const [s, n] = mark.split('.'); return BigInt(s) * 1_000_000_000n + BigInt(n); };
-  const docsOf = (uid, name) => [...docs]
-    .map(([key, { syncedAt, ...data }]) => ({ owner: key.split('/')[0], name: key.split('/')[1], id: key.split('/')[2], mark: markOf(syncedAt), data }))
-    .filter((d) => d.owner === uid && d.name === name)
-    .sort((a, b) => (order(a.mark) < order(b.mark) ? -1 : order(a.mark) > order(b.mark) ? 1 : a.id < b.id ? -1 : 1));
-  const newerThan = (mark) => (d) => !mark || order(d.mark) > order(mark);
+  const order = (mark) => {
+    const [s, n] = mark.split('.');
+    return BigInt(s) * 1_000_000_000n + BigInt(n);
+  };
+  const docsOf = (learnerId, name) =>
+    [...docs]
+      .map(([key, { syncedAt, ...data }]) => ({
+        owner: key.split('/')[0],
+        name: key.split('/')[1],
+        id: key.split('/')[2],
+        mark: markOf(syncedAt),
+        data,
+      }))
+      .filter((storedDocument) => storedDocument.owner === learnerId && storedDocument.name === name)
+      .sort((a, b) => (order(a.mark) < order(b.mark) ? -1 : order(a.mark) > order(b.mark) ? 1 : a.id < b.id ? -1 : 1));
+  const newerThan = (mark) => (storedDocument) => !mark || order(storedDocument.mark) > order(mark);
   return {
     docs,
-    async readChanges(uid, name, { since = null, after = null, limit = null } = {}) {
-      let found = docsOf(uid, name);
+    async readDocumentsChangedSince(learnerId, name, { since = null, after = null, limit = null } = {}) {
+      let found = docsOf(learnerId, name);
       if (since && !after) found = found.filter(newerThan(since));
-      if (after) found = found.filter((d) => order(d.mark) > order(after.syncedAt) || (d.mark === after.syncedAt && d.id > after.docId));
+      if (after)
+        found = found.filter(
+          (storedDocument) =>
+            order(storedDocument.mark) > order(after.syncedAt) ||
+            (storedDocument.mark === after.syncedAt && storedDocument.id > after.docId),
+        );
       if (limit) found = found.slice(0, limit);
-      return found.map((d) => ({ id: d.id, data: d.data, syncedAt: d.mark }));
+      return found.map((storedDocument) => ({
+        id: storedDocument.id,
+        data: storedDocument.data,
+        syncedAt: storedDocument.mark,
+      }));
     },
-    async write(uid, writes) {
+    async mergeDocuments(learnerId, writes) {
       clock += 1;
       for (const { collection, id, data } of writes) {
-        const key = `${uid}/${collection}/${id}`;
+        const key = `${learnerId}/${collection}/${id}`;
         docs.set(key, { ...(docs.get(key) || {}), ...data, syncedAt: clock });
       }
     },
-    async idsWhere(uid, name, field, value) {
-      return [...docs].filter(([key, d]) => key.startsWith(`${uid}/${name}/`) && d[field] === value).map(([key]) => key.split('/')[2]);
+    async listDocumentIdsWhereFieldEquals(learnerId, name, field, value) {
+      return [...docs]
+        .filter(([key, d]) => key.startsWith(`${learnerId}/${name}/`) && d[field] === value)
+        .map(([key]) => key.split('/')[2]);
     },
-    async countWhere(uid, name, field, value) {
-      return [...docs].filter(([key, d]) => key.startsWith(`${uid}/${name}/`) && d[field] === value).length;
+    async countDocumentsWhereFieldEquals(learnerId, name, field, value) {
+      return [...docs].filter(([key, d]) => key.startsWith(`${learnerId}/${name}/`) && d[field] === value).length;
     },
   };
 }
+
+/** `meta/theme` as one stored value: `{ event }` or null. */
+function fakeThemeRepository(stored = null) {
+  return {
+    async readThemeDocument() {
+      return stored;
+    },
+    async writeThemeDocument(event) {
+      stored = { event };
+    },
+  };
+}
+
+/** The shared cache (integrations/redis.js) over a Map; records the lifetime of each write. */
+export function fakeSharedCache(store = new Map()) {
+  return {
+    store,
+    ttls: [],
+    async get(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    async set(key, value, ttl) {
+      store.set(key, value);
+      this.ttls.push(ttl);
+    },
+  };
+}
+
+const isMap = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);

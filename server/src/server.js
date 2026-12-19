@@ -5,11 +5,11 @@
 // so `await app.listen()` would hang the module load and every request would fail.
 
 import Fastify from 'fastify';
-import { FASTIFY_OPTIONS, setupApp } from './buildApp.js';
+import { FASTIFY_OPTIONS, registerMiddlewareAndRoutes } from './buildApp.js';
 import { config } from './config.js';
 
 const app = Fastify({ ...FASTIFY_OPTIONS, logger: true });
-await setupApp(app);
+await registerMiddlewareAndRoutes(app);
 await app.ready(); // plugins loaded now, so listen() reaches the HTTP server at once
 app.listen({ port: config.port, host: '0.0.0.0' }).catch((error) => {
   app.log.error(error, 'server failed to start');

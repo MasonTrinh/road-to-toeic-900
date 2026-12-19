@@ -96,7 +96,7 @@
     <ol>
       <li><b>Số lần đọc Firestore.</b> Thiết bị mới hoặc lần đăng nhập đầu kéo toàn bộ doc (mỗi doc một lượt đọc); các lần sau chỉ kéo doc mới hơn cursor. Ngoài ra <code>scoreInputs</code> đọc mọi doc <code>vocabulary</code> có <code>status == 'known'</code> mỗi lần công bố điểm, nên càng nhiều từ biết càng tốn. Nếu quota đọc hết nữa thì đây là chỗ nên xem. Chưa đo.</li>
       <li><b>Gộp dựa vào giờ thiết bị.</b> <code>at</code> là giờ máy người dùng; đồng hồ lệch có thể làm bản sửa sau vẫn thua. Chưa có cơ chế bù lệch.</li>
-      <li><b>Tài liệu lệch code.</b> Chú thích trong <code>progress.rules.js</code> ghi "chưa có lần thi nào" (không kiểm chứng được). <code>firestore.rules</code> còn nhắc <code>services/progressShape.js</code>, file thực tế là <code>packages/shared/progress/shape.js</code>.</li>
+      <li><b>Tài liệu lệch code.</b> Chú thích trong <code>progressRules.js</code> ghi "chưa có lần thi nào" (không kiểm chứng được). <code>firestore.rules</code> còn nhắc <code>services/progressShape.js</code>, file thực tế là <code>packages/shared/progress/shape.js</code>.</li>
       <li><b>Thứ tự deploy khi thêm collection:</b> deploy <code>firestore.rules</code> trước code, nếu không phần kéo tiến độ bị từ chối và cả đồng bộ dừng.</li>
       <li><b>Liên quan task cache:</b> chỉ cache nội dung bài học (public). Các endpoint <code>/progress/*</code> cần đăng nhập và là dữ liệu riêng, <b>không được cache chung</b> trên CDN.</li>
       <li><b>Liên quan PR #4:</b> id từ và id câu hỏi không đổi nên tiến độ hiện có không mất. Các lệnh dọn data chỉ đụng nội dung (<code>vocabulary</code>, <code>listening</code>…), không đụng <code>progress/*</code>.</li>
@@ -107,7 +107,7 @@
   <ul>
     <li>Web: <code>web/features/progress/{localStore,engine,ProgressProvider,pullPages,summarize}.js</code>, <code>web/services/progressService.js</code></li>
     <li>Dùng chung: <code>packages/shared/progress/{merge,shape}.js</code></li>
-    <li>Server: <code>server/src/routes/app/progress.routes.js</code>, <code>controllers/progress.controller.js</code>, <code>services/progress/{pullChanges,pushChanges}.js</code>, <code>rules/progress.rules.js</code>, <code>schemas/progress.schema.js</code>, <code>repositories/progress.repository.js</code></li>
+    <li>Server: <code>server/src/routes/app/progressRoutes.js</code>, <code>controllers/progressController.js</code>, <code>services/progress/{pullChanges,pushChanges}.js</code>, <code>rules/progressRules.js</code>, <code>schemas/progressSchema.js</code>, <code>repositories/progressRepository.js</code></li>
     <li>Rules và script: <code>firestore.rules</code>, <code>scripts/migrate-progress.mjs</code></li>
     <li>Tài liệu: <code>docs/data-model.md</code> mục 2</li>
   </ul>

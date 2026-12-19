@@ -70,5 +70,5 @@ What is decided (December 2026):
 | Phase | A step inside a day (theory, vocabulary, listening…), see `web/features/lesson/rules/phases.js` |
 | Paper / form | One full test in the exam room; `exam/{form}` |
 | Part 1-7 | The seven TOEIC sections; 1-4 Listening, 5-7 Reading |
-| Personal key | `rt_…` key the extension sends instead of a Google sign-in |
+| API key | `rt_…` key the extension sends instead of a Google sign-in |
 | Tombstone | A deleted progress item kept as a marker so devices merge the delete |

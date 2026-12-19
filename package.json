@@ -15,9 +15,11 @@
     "test": "node scripts/check.mjs",
     "format": "prettier --write",
     "format:check": "prettier --check",
+    "lint:server": "eslint -c server/eslint.config.mjs server && prettier --check server",
     "move": "node scripts/move-files.mjs",
     "check:content": "node scripts/check.mjs --content",
     "test:docs": "node scripts/test-docs.mjs",
+    "test:clean-code": "node scripts/test-clean-code.mjs",
     "test:progress-engine": "node scripts/test-progress-engine.mjs",
     "import": "node scripts/import-day.mjs",
     "import-exam": "node scripts/import-exam-ets.mjs",
@@ -43,6 +45,7 @@
     "build-content": "node scripts/build-content.mjs",
     "migrate-content": "node scripts/migrate-content.mjs",
     "migrate-progress": "node scripts/migrate-progress.mjs",
+    "migrate-api-keys": "node scripts/migrate-api-keys.mjs",
     "backup": "node scripts/backup-firestore.mjs",
     "push-content": "node scripts/push-content.mjs",
     "push-exam": "node scripts/push-exam.mjs",
@@ -58,6 +61,9 @@
     "firebase-admin": "^14.3.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "prettier": "^3.10.3"
   }
 }

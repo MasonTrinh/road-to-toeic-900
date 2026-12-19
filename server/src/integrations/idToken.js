@@ -8,10 +8,18 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { config } from '../config.js';
 
-const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
+const GOOGLE_KEYS = createRemoteJWKSet(
+  new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'),
+);
 
-/** The signed-in learner `{ uid, email, name, picture }`, or null for a bad, expired or anonymous token. */
-export async function verifyIdToken(idToken) {
+/**
+ * Checks a Firebase ID token (Google sign-in in the web app): Google's RS256 signature, issuer and audience =
+ * this project, not expired.
+ * @param {string} idToken - the token from `Authorization: Bearer`
+ * @returns {Promise<{ learnerId: string, email: string, name: string, picture: string } | null>} the learner, or
+ *   null for a bad, expired or anonymous (no email) token; throws when Google's keys cannot be reached (a 500)
+ */
+export async function verifyFirebaseIdToken(idToken) {
   let payload;
   try {
     ({ payload } = await jwtVerify(idToken, GOOGLE_KEYS, {
@@ -24,10 +32,14 @@ export async function verifyIdToken(idToken) {
     throw error; // network trouble reaching Google's keys: a 500, not a silent sign-out
   }
   if (!payload.sub || !payload.email) return null; // anonymous guests have no email
-  return { uid: payload.sub, email: payload.email, name: payload.name || '', picture: payload.picture || '' };
+  return { learnerId: payload.sub, email: payload.email, name: payload.name || '', picture: payload.picture || '' };
 }
 
-/** jose's errors for a token that is malformed, expired, wrongly signed or for another project. */
+/**
+ * Is this one of jose's errors for a token that is malformed, expired, wrongly signed or for another project.
+ * @param {Error & { code?: string }} error - what jwtVerify threw
+ * @returns {boolean} true for a bad token, false for anything else (such as a network failure)
+ */
 function isBadToken(error) {
   return /^ERR_(JWT|JWS)_/.test(error.code || '') || error.code === 'ERR_JWKS_NO_MATCHING_KEY';
 }
