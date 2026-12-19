@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { testApp } from './helpers.js';
-import { authHeader, fakeProgressRepository, fakeVerifyIdToken, USER } from './fakes.js';
+import { authHeader, fakeProgressRepository, USER } from './fakes.js';
 
 const setup = async () => {
   const progressRepository = fakeProgressRepository();
-  const app = await testApp({ verifyIdToken: fakeVerifyIdToken, progressRepository });
+  const app = await testApp({ progressRepository });
   const write = (writes) => progressRepository.write(USER.uid, writes);
   const get = async (query = '') => app.inject({ url: `/app/v1/progress/changes${query}`, headers: authHeader });
   return { app, progressRepository, write, get };

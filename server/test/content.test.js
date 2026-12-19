@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { fakeContentRepository } from './fakes.js';
+import { fakeSharedCache } from './fakes.js';
 import { contentRepository } from '../src/repositories/content.repository.js';
 import { redisCache } from '../src/integrations/redis.js';
 
-const app = () => testApp({ contentRepository: fakeContentRepository() });
+const app = () => testApp();
 
 test('content routes answer without sign-in', async () => {
   const a = await app();
@@ -13,7 +13,7 @@ test('content routes answer without sign-in', async () => {
   assert.deepEqual(Object.keys((await a.inject('/app/v1/days/day-1/bundle')).json()), ['day', 'vocabulary']);
   assert.equal((await a.inject('/app/v1/exams')).json().exams.length, 1);
   const agenda = { id: 'd1-v01', word: 'agenda', pos: null, ipa: {}, meaningVi: null, voice: null };
-  assert.deepEqual((await a.inject('/app/v1/vocabulary')).json(), { words: [agenda], next: null });
+  assert.deepEqual((await a.inject('/app/v1/vocabulary?limit=1')).json(), { words: [agenda], next: 'd1-v01' });
   assert.deepEqual((await a.inject('/app/v1/vocabulary/by-ids?ids=d1-v01&ids=x')).json(), { words: [agenda] });
   assert.deepEqual((await a.inject('/app/v1/vocabulary/find?text=Agenda')).json(), { word: agenda });
 });
@@ -58,14 +58,6 @@ test('the content repository keeps a read in memory for the cache time', async (
 });
 
 // --- Redis as the second cache (shared by every server instance) ---
-
-function fakeSharedCache(store = new Map()) {
-  return {
-    store,
-    async get(key) { return store.has(key) ? store.get(key) : null; },
-    async set(key, value) { store.set(key, value); },
-  };
-}
 
 function countingDb(docs) {
   const counter = { reads: 0 };

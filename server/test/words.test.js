@@ -1,20 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { authHeader, fakeFindVoice, fakeGemini, fakeKeyRepository, fakeVerifyIdToken, fakeWordRepository, USER } from './fakes.js';
+import { authHeader, fakeDeps, fakeKeyRepository, USER } from './fakes.js';
 
 const KEY = 'rt_' + 'a'.repeat(43);
 const keyHeader = { 'x-extension-key': KEY };
 
-function deps() {
-  return {
-    verifyIdToken: fakeVerifyIdToken,
-    keyRepository: fakeKeyRepository(new Map([[USER.uid, KEY]])),
-    wordRepository: fakeWordRepository(),
-    askGemini: fakeGemini(),
-    findVoice: fakeFindVoice,
-  };
-}
+const deps = () => fakeDeps({ keyRepository: fakeKeyRepository(new Map([[USER.uid, KEY]])) });
 
 const put = (app, id, body, headers = keyHeader) => app.inject({ method: 'PUT', url: `/public/v1/words/${id}`, headers, payload: body });
 
