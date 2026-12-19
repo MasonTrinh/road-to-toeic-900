@@ -80,7 +80,7 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 
 - `LOOKUPS_PER_MINUTE = 10` in [rateLimit.js](../server/src/middleware/rateLimit.js): replace with a share of the Gemini quota.
 - `CONTENT_MAX_AGE_SECONDS = 60` in [content.rules.js](../server/src/rules/content.rules.js): browser cache and server memory for content.
-- Rate-limit counts and the content cache live in one server instance's memory.
+- Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](decisions/0006-redis-content-cache.md)).
 
 ## What is switched over
 

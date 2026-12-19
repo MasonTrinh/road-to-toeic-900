@@ -28,6 +28,7 @@
     "test:content-library": "node scripts/test-content-library.mjs",
     "test:progress-shape": "node scripts/test-progress-shape.mjs",
     "test:merge": "node scripts/test-merge.mjs",
+    "test:content-cache": "node scripts/test-content-cache.mjs",
     "test:score": "node scripts/test-score.mjs",
     "voice-vocab": "node scripts/voice-vocab.mjs",
     "test:dictation": "node scripts/test-dictation.mjs",
@@ -50,6 +51,7 @@
   },
   "dependencies": {
     "@road-to-toeic/shared": "*",
+    "@upstash/redis": "^1.41.1",
     "firebase-admin": "^14.3.0"
   }
 }

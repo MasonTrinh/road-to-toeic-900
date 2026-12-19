@@ -24,6 +24,7 @@ import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { buildBundle, buildDayFiles, readDayIndex, readJson, readLibrary, readManifest, writeView } from './lib/content.mjs';
+import { clearContentCache, contentCacheClientFromEnv, reportCacheClear } from './lib/contentCache.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const KEY_PATH = path.join(ROOT, '.cache', 'firebase-admin.json');
@@ -67,50 +68,54 @@ async function main() {
   const set = (ref, data) => { if (writer) writer.set(store.doc(ref), data); };
 
   let failed = false;
-  for (const slug of slugs) {
-    if (!existsSync(path.join(ROOT, 'content', 'days', `${slug}.json`))) {
-      console.error(`✖ ${slug}: chưa có content/days/${slug}.json (chạy node scripts/migrate-content.mjs ${slug})`);
-      failed = true;
-      continue;
-    }
-    const manifest = readManifest(ROOT, slug);
-    const files = buildDayFiles(lib, manifest);
-    writeView(ROOT, slug, files); // the built view always matches what was just pushed
-    const counts = countsOf(files);
-    const { day } = files;
-
-    console.log(`\n${slug}`);
-    console.log(`  days/${slug}  ${JSON.stringify(counts)}`);
-    set(`days/${slug}`, { ...day, counts });
-    set(`manifests/${slug}`, { slug, sections: manifest.sections });
-
-    let items = 0;
-    for (const [collection, { items: ids }] of Object.entries(manifest.sections)) {
-      for (const id of ids) set(`${collection}/${id}`, lib.get(collection).get(id).item);
-      items += ids.length;
-    }
-    console.log(`  ${items} item riêng (vocabulary/…, theory/…, listening/…)`);
-
-    const bundle = buildBundle(files);
-    bundle.sourceHash = createHash('sha1').update(JSON.stringify(files)).digest('hex').slice(0, 12);
-    if (Buffer.byteLength(JSON.stringify(bundle)) > LIMIT) {
-      console.error(`  ✖ bundles/${slug} nặng ${kb(bundle)} — sát giới hạn 1 MB của Firestore`);
-      failed = true;
-      continue;
-    }
-    console.log(`  bundles/${slug}  (${kb(bundle)})`);
-    set(`bundles/${slug}`, bundle);
-
-    if (legacy) {
-      for (const [name, data] of Object.entries(files)) {
-        if (name === 'day') continue;
-        set(`days/${slug}/collections/${name}`, data);
+  try {
+    for (const slug of slugs) {
+      if (!existsSync(path.join(ROOT, 'content', 'days', `${slug}.json`))) {
+        console.error(`✖ ${slug}: chưa có content/days/${slug}.json (chạy node scripts/migrate-content.mjs ${slug})`);
+        failed = true;
+        continue;
       }
-      console.log('  days/…/collections/*  (bản dự phòng khi thiếu bundle)');
-    }
-  }
+      const manifest = readManifest(ROOT, slug);
+      const files = buildDayFiles(lib, manifest);
+      writeView(ROOT, slug, files); // the built view always matches what was just pushed
+      const counts = countsOf(files);
+      const { day } = files;
 
-  if (writer) await writer.close();
+      console.log(`\n${slug}`);
+      console.log(`  days/${slug}  ${JSON.stringify(counts)}`);
+      set(`days/${slug}`, { ...day, counts });
+      set(`manifests/${slug}`, { slug, sections: manifest.sections });
+
+      let items = 0;
+      for (const [collection, { items: ids }] of Object.entries(manifest.sections)) {
+        for (const id of ids) set(`${collection}/${id}`, lib.get(collection).get(id).item);
+        items += ids.length;
+      }
+      console.log(`  ${items} item riêng (vocabulary/…, theory/…, listening/…)`);
+
+      const bundle = buildBundle(files);
+      bundle.sourceHash = createHash('sha1').update(JSON.stringify(files)).digest('hex').slice(0, 12);
+      if (Buffer.byteLength(JSON.stringify(bundle)) > LIMIT) {
+        console.error(`  ✖ bundles/${slug} nặng ${kb(bundle)} — sát giới hạn 1 MB của Firestore`);
+        failed = true;
+        continue;
+      }
+      console.log(`  bundles/${slug}  (${kb(bundle)})`);
+      set(`bundles/${slug}`, bundle);
+
+      if (legacy) {
+        for (const [name, data] of Object.entries(files)) {
+          if (name === 'day') continue;
+          set(`days/${slug}/collections/${name}`, data);
+        }
+        console.log('  days/…/collections/*  (bản dự phòng khi thiếu bundle)');
+      }
+    }
+
+    if (writer) await writer.close();
+  } finally {
+    if (!dry) reportCacheClear(await clearContentCache(contentCacheClientFromEnv(), { slugs }));
+  }
   if (failed) process.exitCode = 1;
   console.log(dry ? '\n(--dry: chưa ghi gì cả)' : failed ? '\n✖ đẩy xong nhưng có lỗi ở trên' : '\n✓ đã đẩy lên Firestore');
 }

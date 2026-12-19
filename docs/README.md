@@ -27,6 +27,7 @@ API: https://api.road-to-toiec-900.meanhoang.io.vn/
 | Change games or dictation | [Practice rules](../web/features/game/practice.js), [dictation grading](../web/features/listening/dictation.js) | `npm run test:blocks`, `npm run test:blast-motion`, `npm run test:dictation`. `npm run test:practice` needs Day 10 data |
 | Change lesson loading or Phases | [Lesson API](../web/features/lesson/api.js), [content API calls](../web/services/contentService.js), [Phases](../web/features/lesson/phases.js) | `npm run test:content-library` checks the source, `npm run test:lesson-phases` checks the built views |
 | Change the exam | [Paper assembly](../web/features/exam/buildExam.js), [rules](../web/features/exam/rules.js) | `npm run test:exam` needs the private papers. Try one Part, submit and review |
+| Change the content cache (Redis) | [Redis content cache](redis-content-cache.md), [decision 0006](decisions/0006-redis-content-cache.md), [repository](../server/src/repositories/content.repository.js) | `npm run test:server`, `npm run test:content-cache` |
 | Change the API server | [API guide](api-server.md), [public contract](../server/openapi.public.yaml), [app contract](../server/openapi.app.yaml), [app setup](../server/src/buildApp.js) | `npm run test:server` (routes, contracts, layer rules). Start it with `npm run dev:api` |
 | Change site-wide events | [Theme service](../web/services/themeService.js), [event list](../web/shared/lib/event.js) | `npm run test:dev-zone` |
 

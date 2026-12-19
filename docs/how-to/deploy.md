@@ -11,6 +11,10 @@ Hosting facts (projects, domains, variables) are in [infrastructure](../infrastr
 4. Changed a `NEXT_PUBLIC_*` variable only? Vercel → web project → Deployments → current Production →
    Redeploy, without the build cache. An empty commit is skipped ("Not affected").
 
+Before the first deploy that includes the content cache, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
+(from the Upstash database page, REST API) to the `server` Vercel project and to `.env.local`, then redeploy the server.
+Without them the API still works and reads Firestore directly.
+
 ## Check a deploy
 
 Run these against production after every deploy. They need no sign-in.

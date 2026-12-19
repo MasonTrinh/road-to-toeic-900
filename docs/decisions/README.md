@@ -14,3 +14,4 @@ Keep it to one screen.
 | [0003](0003-verify-firebase-tokens-with-jose.md) | Check Firebase ID tokens with `jose`, not `firebase-admin/auth` | Accepted |
 | [0004](0004-server-imports-shared-by-relative-path.md) | Server imports `packages/shared` by relative path | Accepted |
 | [0005](0005-web-has-no-firestore-access.md) | The web app reads and writes data only through the API | Accepted |
+| [0006](0006-redis-content-cache.md) | Cache lesson, exam and vocabulary reads in Upstash Redis | Accepted |

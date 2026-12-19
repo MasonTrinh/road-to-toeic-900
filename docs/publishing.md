@@ -43,6 +43,8 @@ Project settings → Service accounts → Generate new private key, saved as
 5. Preview with `npm run push-content -- day-31 --dry` and publish with
    `npm run push-content -- day-31`. The preview writes local views. Omit the slug
    to publish all indexed lessons after changing shared items or moving words across phases.
+   The command then clears the lesson's keys in the Redis content cache; if it prints
+   `KHÔNG xóa được cache Redis`, run it again ([decision 0006](decisions/0006-redis-content-cache.md)).
 
    **Before any push, compare the library with Firestore.** A push from an older local copy
    replaces what is published with the older content (words, recordings, sets). Run it only

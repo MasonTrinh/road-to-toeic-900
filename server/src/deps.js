@@ -6,6 +6,8 @@ import { askGemini } from './integrations/gemini.js';
 import { findVoice } from './integrations/pronunciation.js';
 import { keyRepository } from './repositories/key.repository.js';
 import { wordRepository } from './repositories/word.repository.js';
+import { config } from './config.js';
+import { redisCache } from './integrations/redis.js';
 import { contentRepository } from './repositories/content.repository.js';
 import { customerRepository } from './repositories/customer.repository.js';
 import { progressRepository } from './repositories/progress.repository.js';
@@ -17,7 +19,7 @@ export function realDeps() {
     findVoice,
     keyRepository: keyRepository(adminDb),
     wordRepository: wordRepository(adminDb),
-    contentRepository: contentRepository(adminDb),
+    contentRepository: contentRepository(adminDb, { cache: redisCache({ url: config.upstashUrl, token: config.upstashToken }) }),
     customerRepository: customerRepository(adminDb),
     progressRepository: progressRepository(adminDb),
   };
