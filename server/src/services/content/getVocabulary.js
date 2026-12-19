@@ -1,6 +1,6 @@
 // Vocabulary words for the vocabulary page and word lookup. Only the fields those screens use leave the server.
 
-import { VOCABULARY_PAGE_SIZE } from '../../rules/content.rules.js';
+import { VOCABULARY_PAGE_SIZE } from '../../rules/contentRules.js';
 
 const shape = (w) => ({ id: w.id, word: w.word, pos: w.pos ?? null, ipa: w.ipa ?? {}, meaningVi: w.meaningVi ?? null, voice: w.voice ?? null });
 

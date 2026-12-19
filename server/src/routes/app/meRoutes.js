@@ -1,8 +1,8 @@
 // /app/v1/me — see openapi.app.yaml.
 
-import { patchMe, readMe } from '../../controllers/me.controller.js';
+import { patchMe, readMe } from '../../controllers/meController.js';
 import { authUser } from '../../middleware/authUser.js';
-import { updateMeSchema } from '../../schemas/me.schema.js';
+import { updateMeSchema } from '../../schemas/meSchema.js';
 
 export async function appMeRoutes(app) {
   app.addHook('preHandler', authUser);

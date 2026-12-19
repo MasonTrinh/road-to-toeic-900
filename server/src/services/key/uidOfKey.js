@@ -1,6 +1,6 @@
 // Who a key belongs to, or null for a malformed or unknown key.
 
-import { isKey } from '../../rules/key.rules.js';
+import { isKey } from '../../rules/keyRules.js';
 
 export async function uidOfKey({ keyRepository }, key) {
   if (!isKey(key)) return null;

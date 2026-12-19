@@ -1,6 +1,6 @@
 // Replaces the learner's key. The old key stops working at once (it no longer matches any doc).
 
-import { newKey } from '../../rules/key.rules.js';
+import { newKey } from '../../rules/keyRules.js';
 
 export async function resetKey({ keyRepository, now }, uid) {
   const key = newKey();

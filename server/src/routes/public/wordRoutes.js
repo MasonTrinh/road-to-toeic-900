@@ -1,10 +1,10 @@
 // /public/v1/words — see openapi.public.yaml. Looking up is open (limited); the rest needs a personal key.
 
-import { check, lookup, remove, save } from '../../controllers/words.controller.js';
+import { check, lookup, remove, save } from '../../controllers/wordController.js';
 import { authKey } from '../../middleware/authKey.js';
 import { rateLimit } from '../../middleware/rateLimit.js';
 import { requireCaller } from '../../middleware/requireCaller.js';
-import { lookupSchema, saveSchema, wordIdSchema } from '../../schemas/word.schema.js';
+import { lookupSchema, saveSchema, wordIdSchema } from '../../schemas/wordSchema.js';
 
 export async function publicWordRoutes(app) {
   app.addHook('preHandler', authKey);

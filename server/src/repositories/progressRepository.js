@@ -3,7 +3,7 @@
 // (services/progress). A sync mark is a doc's `syncedAt` as "seconds.nanos" text, which keeps the Timestamp's precision.
 
 import { FieldPath, Timestamp } from 'firebase-admin/firestore';
-import { BATCH } from '../rules/progress.rules.js';
+import { BATCH } from '../rules/progressRules.js';
 import { progressCollection, withSyncStamp } from './firestore.js';
 
 export function progressRepository(db) {

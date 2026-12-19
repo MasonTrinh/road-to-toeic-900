@@ -3,11 +3,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { customerRepository } from '../src/repositories/customer.repository.js';
-import { keyRepository } from '../src/repositories/key.repository.js';
-import { progressRepository } from '../src/repositories/progress.repository.js';
-import { wordRepository } from '../src/repositories/word.repository.js';
-import { BATCH } from '../src/rules/progress.rules.js';
+import { customerRepository } from '../src/repositories/customerRepository.js';
+import { keyRepository } from '../src/repositories/keyRepository.js';
+import { progressRepository } from '../src/repositories/progressRepository.js';
+import { wordRepository } from '../src/repositories/wordRepository.js';
+import { BATCH } from '../src/rules/progressRules.js';
 
 test('keys: read by uid, written with the given createdAt, found by key', async () => {
   const store = firestore({ 'extensionKeys/u1': { key: 'rt_k', createdAt: 'x' } });

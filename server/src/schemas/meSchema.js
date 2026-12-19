@@ -1,4 +1,4 @@
-import { DAY_SLUG_PATTERN, LOCALES, PALETTES, PERCENT_MAX, PERCENT_MIN, PHASE_MAX, PHASE_MIN } from '../rules/customer.rules.js';
+import { DAY_SLUG_PATTERN, LOCALES, PALETTES, PERCENT_MAX, PERCENT_MIN, PHASE_MAX, PHASE_MIN } from '../rules/customerRules.js';
 
 export const updateMeSchema = {
   body: {

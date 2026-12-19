@@ -2,9 +2,9 @@
 // TODO(owner): the change route is NOT protected yet. The Dev zone page is the only thing that asks for the password,
 // so anyone who knows the API address could call PUT directly. Add a check here when it matters (decision 0009).
 
-import { changeTheme, theme } from '../../controllers/theme.controller.js';
+import { changeTheme, theme } from '../../controllers/themeController.js';
 import { cacheHeaders } from '../../middleware/cacheHeaders.js';
-import { changeThemeSchema } from '../../schemas/theme.schema.js';
+import { changeThemeSchema } from '../../schemas/themeSchema.js';
 
 export async function appThemeRoutes(app) {
   app.get('/theme', { onSend: cacheHeaders }, theme);

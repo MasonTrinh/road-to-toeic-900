@@ -1,6 +1,6 @@
 // Explains a word in its sentence: meaning from Gemini, then pronunciation files.
 
-import { entryFromGemini, lookupText, sentenceOf } from '../../rules/word.rules.js';
+import { entryFromGemini, lookupText, sentenceOf } from '../../rules/wordRules.js';
 import { httpError } from '../../utils/httpError.js';
 
 /** The request's text cleaned to a word, explained in its sentence (the text itself when none is sent). */

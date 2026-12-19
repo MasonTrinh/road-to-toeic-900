@@ -1,6 +1,6 @@
 // "Undo" of a save: the same tombstone the app writes when a word is removed.
 
-import { tombstone } from '../../rules/word.rules.js';
+import { tombstone } from '../../rules/wordRules.js';
 import { httpError } from '../../utils/httpError.js';
 
 export async function removeWord({ wordRepository, now }, uid, id) {

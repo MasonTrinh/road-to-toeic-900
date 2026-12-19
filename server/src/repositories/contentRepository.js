@@ -4,7 +4,7 @@
 // memory → shared cache → Firestore.
 
 import { FieldPath } from 'firebase-admin/firestore';
-import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
+import { CONTENT_MAX_AGE_SECONDS } from '../rules/contentRules.js';
 import { dataOrNull, withId } from './firestore.js';
 
 export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now, cache: sharedCache = null } = {}) {

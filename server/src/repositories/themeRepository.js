@@ -2,7 +2,7 @@
 // read on every page of the site, so it is served from the shared cache (Redis) and Firestore is the fallback.
 // A change writes Firestore first, then REPLACES the cached value, so the next read already sees it.
 
-import { THEME_CACHE_TTL_SECONDS } from '../rules/theme.rules.js';
+import { THEME_CACHE_TTL_SECONDS } from '../rules/themeRules.js';
 import { dataOrNull } from './firestore.js';
 
 const CACHE_KEY = 'theme';

@@ -4,15 +4,15 @@
 import Fastify from 'fastify';
 import compress from '@fastify/compress';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
-import { healthRoutes } from './routes/health.routes.js';
-import { appKeyRoutes } from './routes/app/keys.routes.js';
-import { appWordRoutes } from './routes/app/words.routes.js';
-import { appContentRoutes } from './routes/app/content.routes.js';
-import { appMeRoutes } from './routes/app/me.routes.js';
-import { appProgressRoutes } from './routes/app/progress.routes.js';
-import { appCustomerRoutes } from './routes/app/customer.routes.js';
-import { appThemeRoutes } from './routes/app/theme.routes.js';
-import { publicWordRoutes } from './routes/public/words.routes.js';
+import { healthRoutes } from './routes/healthRoutes.js';
+import { appKeyRoutes } from './routes/app/keyRoutes.js';
+import { appWordRoutes } from './routes/app/wordRoutes.js';
+import { appContentRoutes } from './routes/app/contentRoutes.js';
+import { appMeRoutes } from './routes/app/meRoutes.js';
+import { appProgressRoutes } from './routes/app/progressRoutes.js';
+import { appCustomerRoutes } from './routes/app/customerRoutes.js';
+import { appThemeRoutes } from './routes/app/themeRoutes.js';
+import { publicWordRoutes } from './routes/public/wordRoutes.js';
 import { cors } from './middleware/cors.js';
 import { realDeps } from './deps.js';
 

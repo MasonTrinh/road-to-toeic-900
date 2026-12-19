@@ -1,4 +1,4 @@
-import { VOCABULARY_IDS_MAX } from '../rules/content.rules.js';
+import { VOCABULARY_IDS_MAX } from '../rules/contentRules.js';
 
 // Path parameters of the content routes. Ids are plain slugs: no slashes, so they cannot reach another collection.
 

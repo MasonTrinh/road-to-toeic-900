@@ -1,7 +1,7 @@
 // Counts the learner's score from their progress in Firestore and puts it on the board.
 // The browser no longer sends a score, so it cannot be faked.
 
-import { boardNameOf, scoreOf } from '../../rules/leaderboard.rules.js';
+import { boardNameOf, scoreOf } from '../../rules/leaderboardRules.js';
 
 // "Known" words and "correct" answers are what the score counts (see rules/leaderboard.rules.js).
 const readScoreInputs = async (progressRepository, uid) => {

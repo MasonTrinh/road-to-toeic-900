@@ -1,4 +1,4 @@
-import { COLLECTIONS, CURSOR_PATTERN, ITEM_ID_PATTERN, MAX_WRITES, PAGE_LIMIT_MAX, TOKEN_PATTERN } from '../rules/progress.rules.js';
+import { COLLECTIONS, CURSOR_PATTERN, ITEM_ID_PATTERN, MAX_WRITES, PAGE_LIMIT_MAX, TOKEN_PATTERN } from '../rules/progressRules.js';
 
 export const changesSchema = {
   querystring: {

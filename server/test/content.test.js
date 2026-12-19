@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { fakeContentRepository, fakeSharedCache } from './fakes.js';
-import { contentRepository } from '../src/repositories/content.repository.js';
+import { contentRepository } from '../src/repositories/contentRepository.js';
 import { redisCache } from '../src/integrations/redis.js';
 
 const app = () => testApp();

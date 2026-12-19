@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { themeRepository } from '../src/repositories/theme.repository.js';
-import { DEFAULT_EVENT } from '../src/rules/theme.rules.js';
+import { themeRepository } from '../src/repositories/themeRepository.js';
+import { DEFAULT_EVENT } from '../src/rules/themeRules.js';
 import { testApp } from './helpers.js';
 import { fakeSharedCache, NOW } from './fakes.js';
 

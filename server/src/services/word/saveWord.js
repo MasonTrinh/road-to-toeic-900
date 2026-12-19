@@ -4,7 +4,7 @@
 //   3. Gemini may give the base form ("reluctantly" → "reluctant"): never overwrite a word saved under it.
 //   4. Write.
 
-import { cleanEntry, isSavedWord, lookupText, newSavedWord, sentenceOf, wordId } from '../../rules/word.rules.js';
+import { cleanEntry, isSavedWord, lookupText, newSavedWord, sentenceOf, wordId } from '../../rules/wordRules.js';
 import { httpError } from '../../utils/httpError.js';
 import { explainWord } from './lookupWord.js';
 

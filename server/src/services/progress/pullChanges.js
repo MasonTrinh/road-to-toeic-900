@@ -3,7 +3,7 @@
 // With `limit`: one page of at most `limit` docs, `more`, and a `page` token for the next call;
 // the new-format cursor comes only with the last page.
 
-import { COLLECTIONS, checkPagingParams, laterMark, readCursor, readPage, stateFromDocs, writeCursor, writePage } from '../../rules/progress.rules.js';
+import { COLLECTIONS, checkPagingParams, laterMark, readCursor, readPage, stateFromDocs, writeCursor, writePage } from '../../rules/progressRules.js';
 
 export async function pullChanges({ progressRepository }, uid, { since, limit, page }) {
   checkPagingParams({ since, limit, page });

@@ -2,7 +2,7 @@
 // 304 with no body, and a short Cache-Control. Used as an `onSend` hook on the content routes.
 
 import { createHash } from 'node:crypto';
-import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
+import { CONTENT_MAX_AGE_SECONDS } from '../rules/contentRules.js';
 
 export async function cacheHeaders(request, reply, payload) {
   if (reply.statusCode !== 200 || typeof payload !== 'string') return payload;

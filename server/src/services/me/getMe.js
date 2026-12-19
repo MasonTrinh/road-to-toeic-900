@@ -1,6 +1,6 @@
 // The learner's own profile and preferences. Empty object for a learner without a doc yet.
 
-import { PREFERENCE_FIELDS, PUBLIC_FIELDS } from '../../rules/customer.rules.js';
+import { PREFERENCE_FIELDS, PUBLIC_FIELDS } from '../../rules/customerRules.js';
 
 export async function getMe({ customerRepository }, uid) {
   const doc = (await customerRepository.get(uid)) || {};

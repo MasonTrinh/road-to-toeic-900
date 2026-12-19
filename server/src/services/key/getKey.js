@@ -1,6 +1,6 @@
 // The learner's key, made on the first request.
 
-import { newKey } from '../../rules/key.rules.js';
+import { newKey } from '../../rules/keyRules.js';
 
 export async function getKey({ keyRepository, now }, uid) {
   const existing = await keyRepository.keyOf(uid);

@@ -1,6 +1,6 @@
 // /app/v1/keys — see openapi.app.yaml.
 
-import { getMyKey, resetMyKey } from '../../controllers/keys.controller.js';
+import { getMyKey, resetMyKey } from '../../controllers/keyController.js';
 import { authUser } from '../../middleware/authUser.js';
 
 export async function appKeyRoutes(app) {
