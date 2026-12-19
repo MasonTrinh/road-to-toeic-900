@@ -76,6 +76,6 @@ Backup and `.cache/firebase-admin.json` exist only on the work machine: run the 
 
 ## Theme through the API (decision 0009)
 - Code: `GET/PUT /app/v1/theme` on the server (Redis cache, write replaces it), `web/server/theme.js` calls it, `packages/shared/theme.js` holds the ids. Not run, not tested.
-- Owner to do BEFORE deploying: set the SAME `ADMIN_API_KEY` (any long random string) in the web project and the server project; make sure the web project has `NEXT_PUBLIC_API_URL`. Without it the Dev zone cannot change the theme (reading still works).
+- `PUT /app/v1/theme` is NOT protected yet (owner decision, keep it simple): anyone who knows the API address can change the theme. Add a check later (decision 0009). No new env var is needed; the web needs `NEXT_PUBLIC_API_URL`, which it already has.
 - Owner to do AFTER it works: close `meta/*` reads in `firestore.rules`, remove `FIREBASE_ADMIN_KEY` from the web project and `firebase-admin` from `web/package.json` (needs `npm install` to refresh the lockfile).
 - Run `npm test` in `server/` (new `test/theme.test.js`) and `npm run test:dev-zone` (the event list now derives from the shared ids; needs the workspace linked).

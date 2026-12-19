@@ -8,19 +8,20 @@ web touched Firestore itself, against [0005](0005-web-has-no-firestore-access.md
 hold a service account (`FIREBASE_ADMIN_KEY`) and `meta/*` to stay world-readable. The theme changes a few times a
 year and is needed on the first render of every page, before anyone signs in.
 
-**Options.** (1) Leave it. (2) `GET/PUT /app/v1/theme` on the API server, cached in Redis. Writing needs a way to
-prove the caller is the owner: (a) a shared secret header, (b) the owner's Google account as an admin.
+**Options.** (1) Leave it. (2) `GET/PUT /app/v1/theme` on the API server, cached in Redis. Writing could be protected
+by (a) a shared secret header or (b) the owner's Google account as an admin.
 
-**Decision.** Option 2 with (a).
+**Decision.** Option 2, with the write route NOT protected for now (the owner chose to keep it simple and add
+protection later).
 - `GET /app/v1/theme` is open (like content), served from Redis, Firestore only on a miss; the answer has an ETag.
-- `PUT /app/v1/theme` needs `X-Admin-Key` equal to `ADMIN_API_KEY` on the API server. With no key configured the
-  route is closed for everyone. The write goes to Firestore first, then REPLACES the cached value, so the next read
+- `PUT /app/v1/theme` takes `{ event }`. **It has no authentication yet**: only the `/dev` page asks for the
+  password, so anyone who knows the API address can call it directly. The damage is cosmetic and reversible. The write goes to Firestore first, then REPLACES the cached value, so the next read
   is already new. The cache entry also expires after one hour as a safety net.
 - The web layout still reads the theme on the server (so the first paint has the right colours) through Next's cache
   (tag `theme`, 300 seconds); a change in the Dev zone clears that tag at once.
 - The Dev zone itself (password, 30-day cookie, page) stays in the web app: it is an owner-only screen with no outside
-  client. Its route calls the API with the same `ADMIN_API_KEY`.
+  client. Its route calls the API.
 
-**Consequences.** The web project no longer needs `FIREBASE_ADMIN_KEY`; it needs `ADMIN_API_KEY` (server-only, never
-`NEXT_PUBLIC_`). The API project needs the same `ADMIN_API_KEY`. After this change is deployed, `firestore.rules` can
-close reads on `meta/*`. Keep `ADMIN_API_KEY` out of git and rotate it by changing both projects.
+**Consequences.** The web project no longer needs `FIREBASE_ADMIN_KEY`, and no new secret is added. After this
+change is deployed, `firestore.rules` can close reads on `meta/*`. **To do later:** protect `PUT /app/v1/theme`
+(a shared secret header, or the owner's Google account as admin).

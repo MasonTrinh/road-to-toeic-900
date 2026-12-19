@@ -44,7 +44,6 @@ authorized domains. Change them together.
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | API server (Firestore Admin) | `.env.local`, server project. The web project no longer needs the last two or `GEMINI_API_KEY`: remove them there if they are set | secret (private key keeps line breaks as `\n`) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | API server (content cache); `push-content` and `push-exam` (clear the cache after publishing) | `.env.local`, server project | secret. Both empty = no shared cache, the API reads Firestore as before. See [Redis content cache](redis-content-cache.md) |
 | `APP_ORIGINS` | API server, CORS for `/app/v1` | server project (optional, has a default) | public |
-| `ADMIN_API_KEY` | owner-only API routes (`PUT /app/v1/theme`): the API server checks it, the web `/dev` route sends it. The SAME value in both projects | `.env.local`, web project and server project | secret. Empty on the API = those routes closed. Never `NEXT_PUBLIC_` |
 | `DEV_ZONE_PASSWORD` | web `/dev` zone (password to open the page) | web project | secret |
 | `HF_TOKEN` | scripts (`push-assets`, media checks) | `.env.local` only | secret |
 | `PORT` | API server locally | optional, default 8080 | public |

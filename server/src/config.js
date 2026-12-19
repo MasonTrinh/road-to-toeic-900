@@ -18,8 +18,6 @@ export const config = {
   // Shared content cache (Upstash Redis REST). Both empty = no shared cache.
   upstashUrl: process.env.UPSTASH_REDIS_REST_URL || '',
   upstashToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
-  // Secret for owner-only routes (the Dev zone sends it). Empty = those routes are closed.
-  adminKey: process.env.ADMIN_API_KEY || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   // Origins allowed to call /app/v1 from a browser. Comma separated.
   appOrigins: (process.env.APP_ORIGINS || 'http://localhost:3000,https://road-to-toiec-900.meanhoang.io.vn').split(',').map((origin) => origin.trim()).filter(Boolean),

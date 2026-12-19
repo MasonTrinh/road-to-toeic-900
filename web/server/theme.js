@@ -5,8 +5,8 @@
 // READ: through Next's cache (tag `theme`), so most page renders do not call the API at all. On error
 // or a slow answer use DEFAULT_EVENT: a broken theme must not take the app down.
 //
-// WRITE: only the Dev zone's route calls it, after checking the Dev zone session. It proves itself to
-// the API with ADMIN_API_KEY (the same secret the API server holds), then clears Next's cache.
+// WRITE: only the Dev zone's route calls it, after checking the Dev zone session. It calls the API, then
+// clears Next's cache.
 
 import { revalidateTag } from 'next/cache';
 import { DEFAULT_EVENT, isEventId } from '@/shared/lib/event';
@@ -35,12 +35,11 @@ export async function getActiveEvent() {
 /** Change the active event for ALL users. `event` must pass isEventId. */
 export async function setActiveEvent(event) {
   if (!isEventId(event)) throw new Error('Sự kiện không hợp lệ');
-  const key = process.env.ADMIN_API_KEY;
-  if (!apiUrl() || !key) throw new Error('Thiếu NEXT_PUBLIC_API_URL hoặc ADMIN_API_KEY để ghi theme.');
+  if (!apiUrl()) throw new Error('Thiếu NEXT_PUBLIC_API_URL để ghi theme.');
 
   const res = await fetch(`${apiUrl()}/app/v1/theme`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ event }),
     signal: AbortSignal.timeout(8000),
   });

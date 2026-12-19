@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { config } from '../src/config.js';
 import { themeRepository } from '../src/repositories/theme.repository.js';
 import { testApp } from './helpers.js';
 
@@ -62,18 +61,17 @@ test('GET /app/v1/theme carries an ETag, so a repeat read is a 304', async () =>
 });
 
 // --- changing it ---
+// The change route has no authentication yet (decision 0009); these tests cover what it does.
 
-async function change({ key = 'secret', adminKey = 'secret', event = 'women-day' } = {}) {
-  config.adminKey = adminKey;
+async function change(event = 'women-day') {
   const db = fakeDb({ event: 'ha-giang' });
   const cache = fakeCache(new Map([['theme', { event: 'ha-giang' }]]));
   const server = await app(themeRepository(db.of, { cache }));
-  const headers = key === null ? {} : { 'x-admin-key': key };
-  const res = await server.inject({ method: 'PUT', url: '/app/v1/theme', headers, payload: { event } });
+  const res = await server.inject({ method: 'PUT', url: '/app/v1/theme', payload: { event } });
   return { res, db, cache, server };
 }
 
-test('the owner changes the theme: Firestore is written and the cached value is replaced, so the next read is new', async () => {
+test('changing the theme writes Firestore and replaces the cached value, so the next read is new', async () => {
   const { res, db, cache, server } = await change();
   assert.equal(res.statusCode, 200);
   assert.deepEqual(res.json(), { event: 'women-day' });
@@ -83,31 +81,15 @@ test('the owner changes the theme: Firestore is written and the cached value is 
 });
 
 test('"None" can be chosen (event: null)', async () => {
-  const { res, db } = await change({ event: null });
+  const { res, db } = await change(null);
   assert.equal(res.statusCode, 200);
   assert.equal(db.writes[0].event, null);
 });
 
-test('a wrong or missing admin key cannot change the theme', async () => {
-  for (const key of ['wrong', 'secre', '', null]) {
-    const { res, db } = await change({ key });
-    assert.equal(res.statusCode, 401, String(key));
-    assert.equal(db.writes.length, 0);
-  }
-});
-
-test('with no ADMIN_API_KEY configured the route is closed, even for an empty key', async () => {
-  for (const key of ['', 'anything', null]) {
-    const { res, db } = await change({ adminKey: '', key });
-    assert.equal(res.statusCode, 403, String(key));
-    assert.equal(db.writes.length, 0);
-  }
-});
-
-test('an unknown event or extra field is refused with 400', async () => {
-  assert.equal((await change({ event: 'christmas' })).res.statusCode, 400);
-  config.adminKey = 'secret';
-  const server = await app(themeRepository(fakeDb().of));
-  const res = await server.inject({ method: 'PUT', url: '/app/v1/theme', headers: { 'x-admin-key': 'secret' }, payload: { event: 'ha-giang', extra: 1 } });
+test('an unknown event or extra field is refused with 400 and nothing is written', async () => {
+  const { res, db, server } = await change('christmas');
   assert.equal(res.statusCode, 400);
+  const extra = await server.inject({ method: 'PUT', url: '/app/v1/theme', payload: { event: 'ha-giang', extra: 1 } });
+  assert.equal(extra.statusCode, 400);
+  assert.equal(db.writes.length, 0);
 });
