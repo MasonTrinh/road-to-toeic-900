@@ -13,6 +13,11 @@ const ONE_MINUTE_MS = 60_000;
 const TRACKED_CALLERS_BEFORE_CLEANUP = 5000;
 const recentLookups = new Map(); // learnerId or IP → times (ms) of its lookups in the last minute
 
+/**
+ * `preHandler` of the open lookup route: refuses with 429 a caller over LOOKUPS_PER_MINUTE (Gemini costs quota).
+ * @param {import('fastify').FastifyRequest} request - reads `caller` (set by authenticateByExtensionKey) and `ip`
+ * @returns {Promise<void>} throws 429 when over the limit
+ */
 export async function limitWordLookupsPerMinute(request) {
   if (!recordLookupIfAllowed(request.caller, request.ip))
     throw httpError(429, 'Too many lookups. Try again in a minute.');
@@ -21,6 +26,10 @@ export async function limitWordLookupsPerMinute(request) {
 /**
  * Counts this lookup and answers true, or answers false without counting it when the caller is over the limit.
  * Checking and counting are one call on purpose, so no caller can check without counting.
+ * @param {{ learnerId?: string | null, kind?: string } | undefined} caller - signed-in learners are never limited
+ * @param {string | undefined} ipAddress - counts a caller without a learnerId
+ * @param {number} [now] - the time in ms (tests pass their own)
+ * @returns {boolean} true when the lookup may go on
  */
 export function recordLookupIfAllowed(caller, ipAddress, now = Date.now()) {
   if (caller?.kind === CALLER_KIND.signedInLearner) return true;
@@ -35,6 +44,11 @@ export function recordLookupIfAllowed(caller, ipAddress, now = Date.now()) {
   return true;
 }
 
+/**
+ * Frees memory: drops every caller with no lookup in the last minute.
+ * @param {number} now - the time in ms
+ * @returns {void}
+ */
 function forgetIdleCallers(now) {
   for (const [callerKey, times] of recentLookups)
     if (!times.some((time) => now - time < ONE_MINUTE_MS)) recentLookups.delete(callerKey);

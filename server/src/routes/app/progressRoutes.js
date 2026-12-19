@@ -5,6 +5,11 @@ import { authenticateSignedInLearner } from '../../middleware/authenticateSigned
 import { REQUEST_LIMIT_BYTES } from '../../rules/progressRules.js';
 import { pushProgressChangesSchema, pullProgressChangesSchema } from '../../schemas/progressSchema.js';
 
+/**
+ * Adds /app/v1/progress: pulling and pushing the signed-in learner's progress.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerAppProgressRoutes(app) {
   app.addHook('preHandler', authenticateSignedInLearner);
   app.get('/progress/changes', { schema: pullProgressChangesSchema }, handlePullProgressChanges);

@@ -4,6 +4,11 @@ import { handleGetMyProfile, handleUpdateMyPreferences } from '../../controllers
 import { authenticateSignedInLearner } from '../../middleware/authenticateSignedInLearner.js';
 import { updateMyPreferencesSchema } from '../../schemas/meSchema.js';
 
+/**
+ * Adds /app/v1/me: the signed-in learner's profile and preferences.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerAppMeRoutes(app) {
   app.addHook('preHandler', authenticateSignedInLearner);
   app.get('/me', handleGetMyProfile);

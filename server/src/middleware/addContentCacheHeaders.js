@@ -4,6 +4,14 @@
 import { createHash } from 'node:crypto';
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/contentRules.js';
 
+/**
+ * `onSend` hook of content routes: adds an ETag and a short public Cache-Control to a 200 answer, and turns it
+ * into an empty 304 when the browser already holds that ETag (`If-None-Match`).
+ * @param {import('fastify').FastifyRequest} request - reads the `if-none-match` header
+ * @param {import('fastify').FastifyReply} reply - gets the headers, and status 304 when nothing changed
+ * @param {string | unknown} payload - the serialized answer (other payloads and non-200 answers pass unchanged)
+ * @returns {Promise<string | unknown>} the payload to send: unchanged, or '' for a 304
+ */
 export async function addContentCacheHeaders(request, reply, payload) {
   if (reply.statusCode !== 200 || typeof payload !== 'string') return payload;
   const etag = `"${createHash('sha1').update(payload).digest('base64url')}"`;

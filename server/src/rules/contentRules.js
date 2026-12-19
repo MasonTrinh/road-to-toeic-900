@@ -14,7 +14,12 @@ export const VOCABULARY_FIND_TEXT_MAX_LENGTH = 60;
 // Lesson slugs, test forms and vocabulary ids: no slash, so an id can never reach another collection.
 export const CONTENT_ID_PATTERN = '^[A-Za-z0-9_-]{1,100}$';
 
-/** A vocabulary document reduced to the fields the vocabulary and lookup screens show; missing fields read as empty. */
+/**
+ * A vocabulary document reduced to the fields the vocabulary and lookup screens show; missing fields read as empty.
+ * @param {{ id: string, word: string, pos?: string, ipa?: object, meaningVi?: string, voice?: string }} vocabularyDocument
+ * @returns {{ id: string, word: string, pos: string | null, ipa: object, meaningVi: string | null, voice: string | null }}
+ *   the fields in this order
+ */
 export function vocabularyWordForScreens(vocabularyDocument) {
   return {
     id: vocabularyDocument.id,
@@ -26,7 +31,11 @@ export function vocabularyWordForScreens(vocabularyDocument) {
   };
 }
 
-/** The spellings a lesson word may be stored under: as typed, lower case, and capitalized ("Agenda"). */
+/**
+ * The spellings a lesson word may be stored under: as typed, lower case, and capitalized ("Agenda").
+ * @param {string} text - a non-empty spelling
+ * @returns {string[]} 1 to 3 spellings, without repeats
+ */
 export function usualLetterCasesOf(text) {
   const lowerCase = text.toLowerCase();
   const capitalized = lowerCase[0].toUpperCase() + lowerCase.slice(1);

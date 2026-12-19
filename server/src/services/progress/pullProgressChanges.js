@@ -14,6 +14,15 @@ import {
   pageTokenFromPosition,
 } from '../../rules/progressRules.js';
 
+/**
+ * The learner's progress changed since a cursor, in the app's flat store shape: everything (old clients) or
+ * one page when `limit` is sent.
+ * @param {Dependencies} dependencies - uses progressRepository
+ * @param {string} learnerId - the learner's Firebase uid
+ * @param {{ since?: string, limit?: number, page?: string }} pullRequest - the cursor, page size and page token
+ * @returns {Promise<object>} `{ state, cursor }`, or with `limit` `{ state, more: true, page }` / `{ state, more: false, cursor }`
+ * @typedef {import('../../dependencies.js').Dependencies} Dependencies
+ */
 export async function pullProgressChanges({ progressRepository }, learnerId, { since, limit, page }) {
   refuseInvalidPagingParams({ since, limit, page });
   return limit
@@ -21,7 +30,13 @@ export async function pullProgressChanges({ progressRepository }, learnerId, { s
     : pullAllChangesSince(progressRepository, learnerId, since);
 }
 
-/** Old clients: every change in one answer, and the newest mark seen as one old-format cursor. */
+/**
+ * Old clients: every change in one answer, and the newest mark seen as one old-format cursor.
+ * @param {object} progressRepository - the progress repository
+ * @param {string} learnerId - the learner's Firebase uid
+ * @param {string | undefined} since - the cursor sent
+ * @returns {Promise<{ state: object, cursor: string | null }>}
+ */
 async function pullAllChangesSince(progressRepository, learnerId, since) {
   const marks = syncMarksFromCursor(since);
   const changesOfEachCollection = await Promise.all(
@@ -38,7 +53,13 @@ async function pullAllChangesSince(progressRepository, learnerId, since) {
   return { state: stateFromDocs(rows), cursor: newestMark };
 }
 
-/** New clients: one page, then either a `page` token to go on or, on the last page, the new-format cursor. */
+/**
+ * New clients: one page, then either a `page` token to go on or, on the last page, the new-format cursor.
+ * @param {object} progressRepository - the progress repository
+ * @param {string} learnerId - the learner's Firebase uid
+ * @param {{ since?: string, limit: number, page?: string }} pullRequest - the cursor, page size and page token
+ * @returns {Promise<object>} `{ state, more: true, page }` or `{ state, more: false, cursor }`
+ */
 async function pullOnePageOfChanges(progressRepository, learnerId, { since, limit, page }) {
   const after = page ? pagePositionFromToken(page) : null;
   const { rows, marks, last, more } = await readOnePageOfChanges(progressRepository, learnerId, {
@@ -55,8 +76,12 @@ async function pullOnePageOfChanges(progressRepository, learnerId, { since, limi
 /**
  * One page of at most `limit` docs, walking the collections in COLLECTIONS order; each is read in
  * (syncedAt, doc id) order so a page may stop inside a group of docs written at the same time.
- * `after` = last doc of the previous page ({ collection, syncedAt, docId }) or null.
- * Returns the docs, `more`, `last` (the last doc returned) and each collection's newest mark so far.
+ * @param {object} progressRepository - the progress repository
+ * @param {string} learnerId - the learner's Firebase uid
+ * @param {{ marks: object, after: object | null, limit: number }} walk - each collection's mark, the last doc of the
+ *   previous page (`{ collection, syncedAt, docId }`) or null, and the page size
+ * @returns {Promise<{ rows: object, marks: object, last: object | null, more: boolean }>} the docs per collection,
+ *   each collection's newest mark so far, the last doc returned, and whether more remain
  */
 async function readOnePageOfChanges(progressRepository, learnerId, { marks, after, limit }) {
   const rows = Object.fromEntries(COLLECTIONS.map((name) => [name, []]));

@@ -3,6 +3,12 @@
 
 import { LEADERBOARD_ROW_COUNT } from '../../rules/leaderboardRules.js';
 
+/**
+ * The ranking: the LEADERBOARD_ROW_COUNT customers with the highest score. Only public fields leave the server.
+ * @param {Dependencies} dependencies - uses customerRepository
+ * @returns {Promise<{ uid: string, name: string, photo: string | null, score: number }[]>} best score first
+ * @typedef {import('../../dependencies.js').Dependencies} Dependencies
+ */
 export async function getLeaderboardRows({ customerRepository }) {
   const customers = await customerRepository.listCustomerDocumentsSortedBy({
     orderBy: 'score',

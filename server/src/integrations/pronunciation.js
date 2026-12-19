@@ -3,7 +3,13 @@
 const DICTIONARY_URL = 'https://api.dictionaryapi.dev/api/v2/entries/en/';
 const DICTIONARY_TIMEOUT_MS = 4000;
 
-/** `{ us?, uk? }`: audio file URLs of the word, or `{}` when the dictionary has none or cannot be reached. */
+/**
+ * Pronunciation audio files of a word from dictionaryapi.dev. A failure is fine: the client then uses the
+ * browser's speech.
+ * @param {string} word - the dictionary form of the word
+ * @param {{ warn: Function }} [log] - where a failure is noted (the request's logger; console by default)
+ * @returns {Promise<{ us?: string, uk?: string }>} file URLs, or `{}` when there is none or the dictionary fails
+ */
 export async function findPronunciationAudioUrls(word, log = console) {
   try {
     const dictionaryResponse = await fetch(`${DICTIONARY_URL}${encodeURIComponent(word)}`, {
@@ -18,7 +24,11 @@ export async function findPronunciationAudioUrls(word, log = console) {
   }
 }
 
-/** The US file (else the first one) and the UK file among the entries' phonetics. */
+/**
+ * Picks the US file (else the first file) and the UK file among the entries' phonetics.
+ * @param {{ phonetics?: { audio?: string }[] }[]} dictionaryEntries - dictionaryapi.dev's answer
+ * @returns {{ us?: string, uk?: string }} only the files found
+ */
 function usAndUkAudioOf(dictionaryEntries) {
   const audioUrls = dictionaryEntries
     .flatMap((entry) => entry.phonetics || [])

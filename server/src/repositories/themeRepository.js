@@ -8,12 +8,26 @@ import { THEME_DOCUMENT_PATH, documentDataOrNull } from './firestore.js';
 
 const THEME_CACHE_KEY = 'theme';
 
-/** `cache` is the shared cache (integrations/redis.js); without it every read goes to Firestore. */
+/**
+ * Reads and writes the active event `meta/theme`, served from the shared cache with Firestore as the fallback.
+ * @param {() => import('firebase-admin/firestore').Firestore} firestoreDatabase - gives the database; called on each read
+ * @param {object} [options]
+ * @param {{ get: Function, set: Function }} [options.cache] - the shared cache; without it every read goes to Firestore
+ * @returns {object} the theme read and write below
+ */
 export function themeRepository(firestoreDatabase, { cache = NO_SHARED_CACHE } = {}) {
+  /**
+   * The `meta/theme` document.
+   * @returns {import('firebase-admin/firestore').DocumentReference}
+   */
   const themeDocumentReference = () => firestoreDatabase().doc(THEME_DOCUMENT_PATH);
 
   return {
-    /** `{ event }` as stored (`event` may be null: "None" was chosen on purpose), or null if nobody has chosen yet. */
+    /**
+     * The stored event, from the cache when it holds it.
+     * @returns {Promise<{ event: string | null } | null>} `event` null means "None" was chosen on purpose; null
+     *   when nobody has chosen yet
+     */
     async readThemeDocument() {
       const cachedTheme = await cache.get(THEME_CACHE_KEY);
       if (cachedTheme) return cachedTheme;
@@ -24,6 +38,12 @@ export function themeRepository(firestoreDatabase, { cache = NO_SHARED_CACHE } =
       return themeForCache;
     },
 
+    /**
+     * Writes the event to Firestore, then REPLACES the cached value, so the next read already sees it.
+     * @param {string | null} event - an event id
+     * @param {string} updatedAt - ISO-8601 time
+     * @returns {Promise<void>}
+     */
     async writeThemeDocument(event, updatedAt) {
       await themeDocumentReference().set({ event, updatedAt });
       await cache.set(THEME_CACHE_KEY, { event }, THEME_CACHE_TTL_SECONDS);

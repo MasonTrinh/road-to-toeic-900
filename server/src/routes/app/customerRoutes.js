@@ -4,6 +4,11 @@
 import { handleGetLeaderboard, handlePublishMyScore } from '../../controllers/customerController.js';
 import { authenticateSignedInLearner } from '../../middleware/authenticateSignedInLearner.js';
 
+/**
+ * Adds /app/v1/customers: the open leaderboard and publishing the signed-in learner's score.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerAppCustomerRoutes(app) {
   app.get('/customers/top', handleGetLeaderboard);
   app.post('/customers/me/score', { preHandler: authenticateSignedInLearner }, handlePublishMyScore);

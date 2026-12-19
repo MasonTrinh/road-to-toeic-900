@@ -14,7 +14,11 @@ export const PUBLIC_FIELDS = ['name', 'photo', 'score', 'updatedAt'];
 // PROVISIONAL: no measured basis yet. Most lessons whose percent one request may change.
 export const DAY_PERCENT_DAYS_MAX = 99;
 
-/** A change sent as `{ field: value | null }` becomes what to write and what to delete: `null` means "delete this field". */
+/**
+ * A change sent as `{ field: value | null }` becomes what to write and what to delete: null means "delete".
+ * @param {object} patch - e.g. `{ locale: 'vi', palette: null }`
+ * @returns {{ set: object, remove: string[] }} e.g. `{ set: { locale: 'vi' }, remove: ['palette'] }`
+ */
 export function splitPatchIntoSetAndRemove(patch) {
   const entries = Object.entries(patch);
   return {

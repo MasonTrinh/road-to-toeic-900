@@ -112,3 +112,33 @@ function localImports(file) {
     path.resolve(path.dirname(file), spec),
   );
 }
+
+// docs/code-rules.md: every function says what it is for, what it takes and what it gives back.
+test('every function has a JSDoc block: its role, @param for its inputs, @returns', () => {
+  const FUNCTION_START = [
+    /^\s*(?:export\s+)?(?:async\s+)?function\s+\w+\s*\((.*)$/, // function declarations
+    /^\s+(?:async\s+)?(?!if\b|for\b|while\b|switch\b|catch\b)\w+\s*\((.*)\)\s*\{\s*$/, // object methods
+    /^\s+const\s+\w+\s*=\s*(?:async\s+)?\(([^()]*)\)\s*=>/, // helper arrows inside a function
+    /^\s+return\s+async\s+function\s+\w+\s*\((.*)$/, // a returned named function
+  ];
+  const offenders = [];
+  for (const file of files(SRC)) {
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    lines.forEach((line, index) => {
+      const match = FUNCTION_START.map((pattern) => line.match(pattern)).find(Boolean);
+      if (!match) return;
+      const where = `${path.relative(SRC, file)}:${index + 1}`;
+      if (lines[index - 1]?.trim() !== '*/') return offenders.push(`${where} has no JSDoc block`);
+      let start = index - 1;
+      while (start > 0 && !lines[start].trim().startsWith('/**')) start -= 1;
+      const block = lines.slice(start, index).join('\n');
+      const signatureContinues = line.trimEnd().endsWith('(');
+      const takesInput = signatureContinues || match[1].split(')')[0].trim() !== '';
+      const roleLine = lines[start + 1]?.trim().replace(/^\*\s?/, '') || '';
+      if (!roleLine || roleLine.startsWith('@')) offenders.push(`${where} JSDoc does not say what the function is for`);
+      if (takesInput && !block.includes('@param')) offenders.push(`${where} JSDoc has no @param`);
+      if (!block.includes('@returns')) offenders.push(`${where} JSDoc has no @returns`);
+    });
+  }
+  assert.deepEqual(offenders, []);
+});

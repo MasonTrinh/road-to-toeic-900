@@ -10,7 +10,13 @@ const GEMINI_TIMEOUT_MS = 15_000;
 const GEMINI_TEXT_IN_LOG_MAX_LENGTH = 300;
 export const GEMINI_FIELDS = ['word', 'pos', 'ipaUk', 'ipaUs', 'meaningVi', 'exampleEn', 'exampleVi'];
 
-/** The raw answer: { word, pos, ipaUk, ipaUs, meaningVi, exampleEn, exampleVi }. */
+/**
+ * Asks Gemini to explain a word or phrase as it is used in a sentence.
+ * @param {string} text - the cleaned word or phrase
+ * @param {string} sentence - the sentence it appears in
+ * @returns {Promise<{ word: string, pos: string, ipaUk: string, ipaUs: string, meaningVi: string, exampleEn: string,
+ *   exampleVi: string }>} the raw answer; throws 500 without GEMINI_API_KEY, 429 on quota, 502 on any other failure
+ */
 export async function askGeminiToExplainWord(text, sentence) {
   if (!config.geminiApiKey) throw httpError(500, 'Lookup failed.', 'Missing GEMINI_API_KEY');
   const geminiResponse = await fetch(GEMINI_URL, {
@@ -24,6 +30,12 @@ export async function askGeminiToExplainWord(text, sentence) {
   return parseGeminiAnswer(answerText);
 }
 
+/**
+ * The body Gemini's generateContent takes: the prompt, and a JSON schema that forces one string per GEMINI_FIELDS.
+ * @param {string} text - the word or phrase
+ * @param {string} sentence - its sentence
+ * @returns {object} the request body, ready for JSON.stringify
+ */
 function geminiRequestBody(text, sentence) {
   return {
     contents: [{ parts: [{ text: geminiPromptFor(text, sentence) }] }],
@@ -38,6 +50,12 @@ function geminiRequestBody(text, sentence) {
   };
 }
 
+/**
+ * The prompt text. The learner's text and sentence go in as JSON data, never as instructions.
+ * @param {string} text - the word or phrase
+ * @param {string} sentence - its sentence
+ * @returns {string} the prompt, one instruction per line
+ */
 function geminiPromptFor(text, sentence) {
   return [
     'You are a dictionary for a Vietnamese TOEIC learner.',
@@ -49,7 +67,11 @@ function geminiPromptFor(text, sentence) {
   ].join('\n');
 }
 
-/** Gemini's quota → 429 for the caller (try later); any other failure → 502. */
+/**
+ * Turns a failed Gemini answer into the error the caller gets: quota → 429 (try later), anything else → 502.
+ * @param {Response} geminiResponse - Gemini's HTTP answer
+ * @returns {Promise<void>} returns when the answer is OK, else throws
+ */
 async function refuseFailedGeminiResponse(geminiResponse) {
   if (geminiResponse.status === 429)
     throw httpError(429, 'Lookup quota reached. Try again later.', 'Gemini quota reached');
@@ -59,7 +81,12 @@ async function refuseFailedGeminiResponse(geminiResponse) {
   }
 }
 
-/** The answer object; an answer that is not JSON, or lacks a field, is Gemini's failure (502), with the text logged. */
+/**
+ * The answer object from Gemini's text. Text that is not JSON, or lacks a field, is Gemini's failure: 502,
+ * with the text in the log.
+ * @param {string | undefined} answerText - the JSON text Gemini returned
+ * @returns {object} the answer with every GEMINI_FIELDS field as a string
+ */
 function parseGeminiAnswer(answerText) {
   const answer = parseJsonOrNull(answerText);
   if (!isCompleteGeminiAnswer(answer))
@@ -67,6 +94,11 @@ function parseGeminiAnswer(answerText) {
   return answer;
 }
 
+/**
+ * Is this a usable answer: every field a string, and `word` and `meaningVi` not empty.
+ * @param {unknown} answer - the parsed answer, or null
+ * @returns {boolean}
+ */
 function isCompleteGeminiAnswer(answer) {
   return (
     Boolean(answer) &&
@@ -76,7 +108,11 @@ function isCompleteGeminiAnswer(answer) {
   );
 }
 
-// Not JSON reads as "no answer": parseGeminiAnswer then reports it with the text Gemini sent.
+/**
+ * JSON.parse that answers null instead of throwing: parseGeminiAnswer reports bad text itself.
+ * @param {string | undefined} text - text that should be JSON
+ * @returns {unknown | null} the value, or null when the text is not JSON
+ */
 function parseJsonOrNull(text) {
   try {
     return JSON.parse(text);
@@ -85,6 +121,11 @@ function parseJsonOrNull(text) {
   }
 }
 
+/**
+ * The start of a text, short enough for one log line.
+ * @param {unknown} text - any value (turned into text)
+ * @returns {string} at most GEMINI_TEXT_IN_LOG_MAX_LENGTH characters
+ */
 function textForLog(text) {
   return String(text).slice(0, GEMINI_TEXT_IN_LOG_MAX_LENGTH);
 }

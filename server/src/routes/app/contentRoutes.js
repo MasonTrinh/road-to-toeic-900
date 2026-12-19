@@ -18,6 +18,11 @@ import {
   getVocabularyPageSchema,
 } from '../../schemas/contentSchema.js';
 
+/**
+ * Adds the /app/v1 content routes (lessons, tests, vocabulary), with ETag and short cache headers.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerAppContentRoutes(app) {
   app.addHook('onSend', addContentCacheHeaders);
   app.get('/days', handleListDays);

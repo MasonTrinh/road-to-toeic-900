@@ -9,6 +9,11 @@ import {
 import { authenticateSignedInLearner } from '../../middleware/authenticateSignedInLearner.js';
 import { lookUpWordSchema, saveWordSchema, savedWordIdSchema } from '../../schemas/wordSchema.js';
 
+/**
+ * Adds /app/v1/words for the signed-in web app: lookup, check, save, remove.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerAppWordRoutes(app) {
   app.addHook('preHandler', authenticateSignedInLearner);
   app.post('/words/lookup', { schema: lookUpWordSchema }, handleLookUpWord);

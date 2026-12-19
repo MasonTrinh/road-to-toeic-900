@@ -6,6 +6,11 @@ import { handleChangeSiteTheme, handleGetSiteTheme } from '../../controllers/the
 import { addContentCacheHeaders } from '../../middleware/addContentCacheHeaders.js';
 import { changeSiteThemeSchema } from '../../schemas/themeSchema.js';
 
+/**
+ * Adds /app/v1/theme: reading the site event (open, cached) and changing it.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerAppThemeRoutes(app) {
   app.get('/theme', { onSend: addContentCacheHeaders }, handleGetSiteTheme);
   app.put('/theme', { schema: changeSiteThemeSchema }, handleChangeSiteTheme);

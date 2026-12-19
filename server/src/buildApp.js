@@ -29,14 +29,29 @@ export const FASTIFY_OPTIONS = {
   ajv: { customOptions: { removeAdditional: false } },
 };
 
-/** A ready-to-use app for tests. `onRoute` lets the contract test list every route the server serves. */
+/**
+ * A ready-to-use app for tests (production starts in server.js).
+ * @param {object} [options]
+ * @param {Dependencies} [options.dependencies] - the outside world; fakes in tests, the real ones by default
+ * @param {boolean} [options.logger] - Fastify logging on (default) or off
+ * @param {Function | null} [options.onRoute] - called for every route added; the contract test lists routes with it
+ * @returns {Promise<import('fastify').FastifyInstance>} the app, routes registered, not listening
+ * @typedef {import('./dependencies.js').Dependencies} Dependencies
+ */
 export async function buildApp({ dependencies = createRealDependencies(), logger = true, onRoute = null } = {}) {
   const app = Fastify({ ...FASTIFY_OPTIONS, logger });
   await registerMiddlewareAndRoutes(app, { dependencies, onRoute });
   return app;
 }
 
-/** Adds the middleware and the routes of each group to a Fastify instance. */
+/**
+ * Adds the shared middleware, the error handlers and the routes of each group to a Fastify instance.
+ * @param {import('fastify').FastifyInstance} app - a fresh instance made with FASTIFY_OPTIONS
+ * @param {object} [options]
+ * @param {Dependencies} [options.dependencies] - stored on the app as `app.dependencies` for the controllers
+ * @param {Function | null} [options.onRoute] - an `onRoute` hook, when given
+ * @returns {Promise<import('fastify').FastifyInstance>} the same app
+ */
 export async function registerMiddlewareAndRoutes(
   app,
   { dependencies = createRealDependencies(), onRoute = null } = {},

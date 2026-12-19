@@ -11,6 +11,11 @@ import { limitWordLookupsPerMinute } from '../../middleware/limitWordLookupsPerM
 import { requireIdentifiedLearner } from '../../middleware/requireIdentifiedLearner.js';
 import { lookUpWordSchema, saveWordSchema, savedWordIdSchema } from '../../schemas/wordSchema.js';
 
+/**
+ * Adds /public/v1/words for the extension: lookup is open (rate limited); check, save and remove need a personal key.
+ * @param {import('fastify').FastifyInstance} app - the Fastify instance (or plugin scope) to add the routes to
+ * @returns {Promise<void>}
+ */
 export async function registerPublicWordRoutes(app) {
   app.addHook('preHandler', authenticateByExtensionKey);
   app.post('/words/lookup', { schema: lookUpWordSchema, preHandler: limitWordLookupsPerMinute }, handleLookUpWord);

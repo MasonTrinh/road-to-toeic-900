@@ -62,7 +62,11 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
     function named after it (`saveWordForLearner` → `checkedSaveWordRequest`, `alreadySavedAnswer`).
   - A name that sounds like a question does not change anything (`isWordSavedByLearner`); a function that both
     checks and records says so (`recordLookupIfAllowed`).
-  - Comments say why, warn, or mark `PROVISIONAL`/`TODO`; a comment that repeats the code is deleted.
+  - Every function, method and helper arrow has a JSDoc block (owner's rule, 2026-12-19): first line what it is
+    for, then `@param {type} name - format` for each input (with an example value where the format is not
+    obvious: `"day-3"`, `"seconds.nanoseconds"`) and `@returns {type}` with what comes back, including the
+    error it throws. **check** `server/test/architecture.test.js`.
+  - Other comments say why, warn, or mark `PROVISIONAL`/`TODO`; a comment that repeats the code is deleted.
   - Errors: throw `httpError` where the problem is found; catch only where the code can recover (an expired token
     is a sign-out, a missing pronunciation file or a Redis failure is a miss). No empty `catch` that hides a failure.
   - No null to check for when a do-nothing object works: without Redis the cache is `NO_SHARED_CACHE`, which holds

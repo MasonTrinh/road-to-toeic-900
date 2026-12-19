@@ -8,6 +8,11 @@ import { getVocabularyWordsByIds } from '../services/content/getVocabularyWordsB
 import { listAllDays } from '../services/content/listAllDays.js';
 import { listAllExams } from '../services/content/listAllExams.js';
 
+/**
+ * GET /app/v1/days: the metadata of every lesson, for the navigation tree.
+ * @param {import('fastify').FastifyRequest} request - needs nothing from the request
+ * @returns {Promise<{ days: object[] }>} `{ days }`, one entry per lesson (slug, title, counts…)
+ */
 export async function handleListDays(request) {
   const dependencies = request.server.dependencies;
 
@@ -15,6 +20,11 @@ export async function handleListDays(request) {
   return { days };
 }
 
+/**
+ * GET /app/v1/days/:slug/bundle: the whole content of one lesson.
+ * @param {import('fastify').FastifyRequest} request - `params.slug` is the lesson slug, e.g. "day-3"
+ * @returns {Promise<object>} `{ day, <collection>: data, … }`; 404 when no lesson has that slug
+ */
 export async function handleGetDayBundle(request) {
   const dependencies = request.server.dependencies;
   const daySlug = request.params.slug;
@@ -22,6 +32,11 @@ export async function handleGetDayBundle(request) {
   return getDayBundleBySlug(dependencies, daySlug);
 }
 
+/**
+ * GET /app/v1/exams: every full test paper, for the exam room's list.
+ * @param {import('fastify').FastifyRequest} request - needs nothing from the request
+ * @returns {Promise<{ exams: object[] }>} `{ exams }`
+ */
 export async function handleListExams(request) {
   const dependencies = request.server.dependencies;
 
@@ -29,6 +44,11 @@ export async function handleListExams(request) {
   return { exams };
 }
 
+/**
+ * GET /app/v1/exams/:form: one test paper.
+ * @param {import('fastify').FastifyRequest} request - `params.form` is the paper's form id, e.g. "ets-1"
+ * @returns {Promise<object>} the paper document; 404 when no paper has that form
+ */
 export async function handleGetExam(request) {
   const dependencies = request.server.dependencies;
   const examForm = request.params.form;
@@ -36,6 +56,11 @@ export async function handleGetExam(request) {
   return getExamByForm(dependencies, examForm);
 }
 
+/**
+ * GET /app/v1/vocabulary: one page of lesson words in id order.
+ * @param {import('fastify').FastifyRequest} request - `query.limit` (1–100, default 50) and `query.after` (the `next` of the previous page)
+ * @returns {Promise<{ words: object[], next: string | null }>} the words and the id to ask after; `next` null on the last page
+ */
 export async function handleGetVocabularyPage(request) {
   const dependencies = request.server.dependencies;
   const { limit, after } = request.query;
@@ -43,6 +68,11 @@ export async function handleGetVocabularyPage(request) {
   return getVocabularyPage(dependencies, { limit, after });
 }
 
+/**
+ * GET /app/v1/vocabulary/by-ids: the lesson words with these ids.
+ * @param {import('fastify').FastifyRequest} request - `query.ids` is an array of 1–50 word ids
+ * @returns {Promise<{ words: object[] }>} the words that exist, in the order asked
+ */
 export async function handleGetVocabularyWordsByIds(request) {
   const dependencies = request.server.dependencies;
   const wordIds = request.query.ids;
@@ -51,6 +81,11 @@ export async function handleGetVocabularyWordsByIds(request) {
   return { words };
 }
 
+/**
+ * GET /app/v1/vocabulary/find: the lesson word spelled like a text.
+ * @param {import('fastify').FastifyRequest} request - `query.text` is the spelling (1–60 characters)
+ * @returns {Promise<{ word: object | null }>} the word, or null when no lesson has it
+ */
 export async function handleFindVocabularyWord(request) {
   const dependencies = request.server.dependencies;
   const spelling = request.query.text;

@@ -8,6 +8,14 @@ import {
   scoreFromKnownWordsAndCorrectAnswers,
 } from '../../rules/leaderboardRules.js';
 
+/**
+ * Counts the learner's score from their progress in Firestore and puts it on the board, with their name and photo.
+ * The browser sends no score, so it cannot be faked.
+ * @param {Dependencies} dependencies - uses progressRepository, customerRepository, now
+ * @param {{ learnerId: string, email: string, name?: string, picture?: string }} signedInLearner - the caller
+ * @returns {Promise<number>} the score written
+ * @typedef {import('../../dependencies.js').Dependencies} Dependencies
+ */
 export async function publishLearnerScore({ progressRepository, customerRepository, now }, signedInLearner) {
   const scoreInputs = await readScoreInputsOfLearner(progressRepository, signedInLearner.learnerId);
   const score = scoreFromKnownWordsAndCorrectAnswers(scoreInputs);
@@ -22,6 +30,12 @@ export async function publishLearnerScore({ progressRepository, customerReposito
   return score;
 }
 
+/**
+ * What the score counts, read from progress: known lesson words and correct answers.
+ * @param {object} progressRepository - the progress repository
+ * @param {string} learnerId - the learner's Firebase uid
+ * @returns {Promise<{ knownIds: string[], correctAnswers: number }>}
+ */
 async function readScoreInputsOfLearner(progressRepository, learnerId) {
   const [knownIds, correctAnswers] = await Promise.all([
     progressRepository.listDocumentIdsWhereFieldEquals(
