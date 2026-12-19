@@ -6,7 +6,7 @@ Nothing else in `web/` uses `fetch` for data. Read this before adding a call.
 | --- | --- | --- |
 | `client.js` | The **one door**: `api(path, { method, body, signedIn })`. Adds the sign-in token, throws `ApiError` on any failure | never: there is one |
 | `errors.js` | `ApiError`, `errorKind(error)` (→ which `ErrorScreen`), `errorDetails(error)` (text for support) | a new kind of failure |
-| `resources/` | One file per **kind of data** (`content`, `customer`, `keys`, `progress`, `vocabulary`, `words`). Each function is one API route and returns the data or throws | the API gets a new group of routes |
+| `resources/` | One file per **kind of data** (`content`, `customer`, `keys`, `progress`, `theme`, `vocabulary`, `words`). Each function is one API route and returns the data or throws | the API gets a new group of routes |
 | `hooks/` | `useResource` (one request) and `usePagedResource` (a list with "Load more"). They hold loading, error and retry for a screen. They know nothing about any route | the same loading logic appears in a third screen |
 | `helpers/` | Small pure functions with no network and no React (`chunk`, `splitBatches`, `withQuery`, `pullPages`). Safe to test and to reuse | the same piece of code is needed by two resources |
 

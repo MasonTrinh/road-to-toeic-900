@@ -42,5 +42,5 @@ Inside a file the main function comes first and its helpers below it.
 
 Reading and writing the browser's storage always goes through
 [`shared/lib/browserStorage.js`](../shared/lib/browserStorage.js), and every key is listed once in
-[`shared/lib/storageKeys.js`](../shared/lib/storageKeys.js). Server-only code for the Dev zone lives in
-`web/server/dev/`, not in a feature.
+[`shared/lib/storageKeys.js`](../shared/lib/storageKeys.js). `dev/` holds the Dev zone: its two screens and
+the server-only password session (`session.js`, `token.js`, used by the `/dev` page and `app/api/dev/*` routes).

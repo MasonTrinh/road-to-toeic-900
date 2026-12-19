@@ -17,7 +17,7 @@ answer); "there is no such lesson" is the only answer that is not an error. `err
 one of six kinds and `ErrorScreen` / `InlineError` (in `shared/ui`) show it. `useResource` (one request) and
 `usePagedResource` (a list with "Load more") hold the loading, error and retry state. Next's `not-found.js` and
 `error.js` render the same `ErrorScreen`, at the address the learner already has. Sign-in moved to `features/auth/`,
-the theme reader to `web/server/`, and `paths.js` was deleted.
+the theme reader to `web/api/resources/theme.js` (it was first moved to `web/server/`, which no longer exists), and `paths.js` was deleted.
 
 **Consequences.** A new screen that loads data writes no state by hand. The hooks have no cache: `features/lesson/api.js`
 still caches lessons, and progress sync keeps its own engine. A library can replace the hooks later without changing

@@ -1,6 +1,6 @@
 // The active event (theme), changed in the Dev zone and served by the API server (`/app/v1/theme`,
-// kept in Redis there). Runs on the web's SERVER only (layout, route handler); the client gets the
-// result through EventProvider and never calls this.
+// kept in Redis there). Unlike the other resources this one runs on the web's SERVER only (layout, route
+// handler, no browser, no sign-in); the client gets the result through EventProvider and never calls it.
 //
 // READ: through Next's cache (tag `theme`), so most page renders do not call the API at all. On error
 // or a slow answer use DEFAULT_EVENT: a broken theme must not take the app down.
