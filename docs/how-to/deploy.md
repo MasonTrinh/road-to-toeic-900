@@ -4,12 +4,39 @@ Hosting facts (projects, domains, variables) are in [infrastructure](../infrastr
 
 ## Deploy
 
-1. Run the checks for what changed: `npm test`, plus `npm run build` for web changes and
-   `npm run test:server` for API changes.
-2. Commit on a branch, push it and open a pull request. Branches never build.
-3. Merge the pull request into `main`: each Vercel project whose folder changed builds and goes to production.
-4. Changed a `NEXT_PUBLIC_*` variable only? Vercel → web project → Deployments → current Production →
-   Redeploy, without the build cache. An empty commit is skipped ("Not affected").
+**A merge into `main` does not deploy.** Production changes only when a version tag is pushed. Merge as often as you like;
+release when you want users to get it.
+
+1. Run the checks: `npm test` and `npm run build` (the workflow runs them again and stops if they fail).
+2. Merge the pull request into `main`.
+3. When you want it live, tag the merged commit and push the tag. Use the next number: `v1.4.0` for a feature,
+   `v1.4.1` for a fix.
+   ```bash
+   git checkout main && git pull
+   git tag v1.4.0
+   git push origin v1.4.0
+   ```
+4. Watch GitHub > Actions > **Deploy**. It runs the tests, deploys the API, checks `/healthz`, then deploys the web and
+   checks the home page. The API goes first because the web calls it.
+5. To retry, or to put an older version back: Actions > Deploy > **Run workflow** and choose the tag (or branch) as the ref.
+6. Changed only an environment variable (a `NEXT_PUBLIC_*` one needs a rebuild)? Run the workflow again; or Vercel >
+   the project > Deployments > current Production > Redeploy, without the build cache.
+
+### One-time setup of the workflow (owner)
+
+The workflow `.github/workflows/deploy.yml` needs four repository secrets (GitHub > Settings > Secrets and variables >
+Actions > New repository secret):
+
+| Secret | Value |
+| --- | --- |
+| `VERCEL_TOKEN` | a token made at vercel.com/account/tokens (scope: the team). Treat it like a password |
+| `VERCEL_ORG_ID` | `team_3QlWSAdYVE5eJC0YcGJGbxil` (the team id; an identifier, not a secret) |
+| `VERCEL_WEB_PROJECT_ID` | `prj_mPF47fcZkO4gpOpUvQHDWOsSuYhu` (project `road-to-toiec-900`) |
+| `VERCEL_SERVER_PROJECT_ID` | `prj_hrFIS0nCXGosks52uUJHvxNRPQm8` (project `server`) |
+
+Vercel's own Git integration is turned off (`"git": { "deploymentEnabled": false }` in `web/vercel.json` and
+`server/vercel.json`), so until the secrets exist **nothing deploys**. First test: push a tag, or run the workflow by
+hand, and read the log.
 
 Before the first deploy that includes the content cache, add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
 (from the Upstash database page, REST API) to the `server` Vercel project and to `.env.local`, then redeploy the server.
@@ -17,14 +44,14 @@ Without them the API still works and reads Firestore directly.
 
 ## What deploys what (every mechanism there is)
 
-Audited on 2026-12-19 against the repository and the Vercel account. There is **no GitHub Actions workflow and no CI**:
-nothing runs `npm test` before a merge, so run it yourself first (step 1 above).
+Audited on 2026-12-19 against the repository and the Vercel account. The only automation is the GitHub Actions
+workflow **Deploy**, which runs on a version tag; nothing runs `npm test` on a pull request, so run it yourself first.
 
 | What | How it ships | Trigger | Who |
 | --- | --- | --- | --- |
-| Web (`web/`) | Vercel project `road-to-toiec-900` (Root Directory `web`, Next.js). `prebuild` packs `extension/` into `web/public/extension/*.zip` | merge into `main` that changes `web/` or what it imports | Vercel Git integration |
-| API (`server/`) | Vercel project `server` (Root Directory `server`, Fastify) | merge into `main` that changes `server/` or `packages/shared` | Vercel Git integration |
-| Other branches | never build: `ignoreCommand` in `web/vercel.json` and `server/vercel.json` cancels them. A "Canceled" preview on a branch is normal | | |
+| Web (`web/`) | Vercel project `road-to-toiec-900` (Root Directory `web`, Next.js). `prebuild` packs `extension/` into `web/public/extension/*.zip` | a pushed tag `v*` (workflow Deploy, job `web`) | GitHub Actions + `vercel deploy --prod` |
+| API (`server/`) | Vercel project `server` (Root Directory `server`, Fastify) | a pushed tag `v*` (job `api`, before the web) | GitHub Actions + `vercel deploy --prod` |
+| Merges and branches | build nothing: `"git": { "deploymentEnabled": false }` in `web/vercel.json` and `server/vercel.json` | | |
 | Firestore rules (`firestore.rules`) | `npx firebase-tools deploy --only firestore:rules --project road-to-toiec-900` (`firebase.json` holds only this) | by hand, after `firebase login`; not run by any deploy | owner (not run in this audit) |
 | Lessons, exams, vocabulary | `npm run push-content`, `push-exam` (they also clear the Redis cache) | by hand | owner, needs `.cache/firebase-admin.json` |
 | Media (audio, images) | `npm run push-assets` to the Hugging Face dataset | by hand | owner, needs `HF_TOKEN` |

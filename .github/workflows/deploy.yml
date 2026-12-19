@@ -1,0 +1,55 @@
+# Production deploys happen here, on a version tag, not on every merge into main.
+#   git tag v1.2.0 && git push origin v1.2.0
+# The Vercel Git integration is switched off (web/vercel.json and server/vercel.json), so nothing else deploys.
+# Order: tests, then the API, then the web (the web calls the API, so an API change must be live first).
+# Re-deploy an older version, or retry: Actions > Deploy > Run workflow, and choose that tag as the ref.
+# Setup and secrets: docs/how-to/deploy.md.
+name: Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  api:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SERVER_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Check the API is up
+        run: curl --retry 5 --retry-delay 5 -fsS https://api.road-to-toiec-900.meanhoang.io.vn/healthz
+
+  web:
+    needs: api
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Check the web is up
+        run: curl --retry 5 --retry-delay 5 -fsS -o /dev/null https://road-to-toiec-900.meanhoang.io.vn/

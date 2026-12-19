@@ -54,11 +54,12 @@ redeploy the web project without the build cache. Locally, `.cache/firebase-admi
 
 ## Deploys
 
-**A commit on `main` deploys; other branches never build** (`ignoreCommand` in `web/vercel.json` and
-`server/vercel.json` checks `VERCEL_GIT_COMMIT_REF`). Work happens on a branch and reaches production by merging
-its pull request; not merging is how a change is held back. Vercel also skips a project whose Root Directory did not
-change in the commit ("Skipped - Not affected"): a merge that only touches `web/` builds the web, `docs/` builds nothing.
-To deploy without a code change (for example after changing a `NEXT_PUBLIC_*` variable), use **Redeploy** in the dashboard.
+**Production deploys on a version tag, not on a merge.** Vercel's Git integration is off for both projects
+(`"git": { "deploymentEnabled": false }` in `web/vercel.json` and `server/vercel.json`); the GitHub Actions workflow
+`.github/workflows/deploy.yml` runs the tests and deploys the API, then the web, when a tag `v*` is pushed. Steps, the
+secrets it needs and how to roll back: [deploy runbook](how-to/deploy.md). Because both projects ship in the same run,
+a change that touches the API and the web together (a renamed route, for example) goes out in the right order.
+To deploy without a code change (for example after changing a `NEXT_PUBLIC_*` variable), run the workflow again.
 Firestore rules (`firestore.rules`), lesson content, media and one-off data commands are published by hand, not by a deploy: see [what deploys what](how-to/deploy.md#what-deploys-what-every-mechanism-there-is) and [publishing](publishing.md).
 
 ## Limits that shape the code
