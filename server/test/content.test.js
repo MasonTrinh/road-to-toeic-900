@@ -111,7 +111,7 @@ test('ACC4: Redis failing on write still answers, and the next read in memory co
 test('ACC5: a missing lesson (404) or an empty answer is never stored in the shared cache', async () => {
   const cache = fakeSharedCache();
   const missingDoc = () => ({ collection: () => ({ doc: () => ({ get: async () => ({ exists: false, data: () => undefined }), collection: () => ({ get: async () => ({ forEach() {} }) }) }) }) });
-  assert.equal(await contentRepository(missingDoc, { cache }).dayFiles('nope'), null);
+  assert.equal(await contentRepository(missingDoc, { cache }).bundle('nope'), null);
   const { db } = countingDb([]);
   assert.deepEqual(await contentRepository(db, { cache }).listDays(), []);
   assert.equal(cache.store.size, 0);

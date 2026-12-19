@@ -20,6 +20,18 @@ export const PAGE_LIMIT_MAX = 200;
 const MARK = new RegExp(MARK_PATTERN);
 const DOC_ID = new RegExp(ITEM_ID_PATTERN);
 
+const orderOf = (mark) => {
+  const [seconds, nanos] = mark.split('.');
+  return BigInt(seconds) * 1_000_000_000n + BigInt(nanos);
+};
+
+/** The later of two sync marks ("seconds.nanos"); either may be null. */
+export function laterMark(a, b) {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  return orderOf(b) > orderOf(a) ? b : a;
+}
+
 /** The mark of each collection ({ vocabulary: "s.n" | null, … }) from a cursor, old or new. */
 export function readCursor(cursor) {
   if (!cursor) return markEach(null);

@@ -9,8 +9,9 @@ export function keyRepository(db) {
       return (await db().collection(COLLECTION).doc(uid).get()).data()?.key || null;
     },
 
-    async saveKey(uid, key) {
-      await db().collection(COLLECTION).doc(uid).set({ key, createdAt: new Date().toISOString() });
+    /** Replaces the learner's key. `createdAt` is given by the caller (the service owns the clock). */
+    async saveKey(uid, key, createdAt) {
+      await db().collection(COLLECTION).doc(uid).set({ key, createdAt });
     },
 
     async uidOfKey(key) {

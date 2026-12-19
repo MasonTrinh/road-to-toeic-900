@@ -23,7 +23,7 @@ server/src/
   controllers/                 read the request, call one service, answer
   services/<area>/             one file per user action (saveWord.js, pullChanges.js…)
   rules/                       pure functions and limits; re-exports packages/shared
-  repositories/                the only code that touches Firestore
+  repositories/                the only code that touches Firestore; it reads and writes, nothing else
   integrations/                Firebase Admin, Gemini, pronunciation files
   middleware/                  cors, authUser, authKey, requireCaller, rateLimit, cacheHeaders, errorHandler
   schemas/                     request shapes (Fastify refuses unknown fields with 400)
@@ -31,6 +31,14 @@ server/src/
 ```
 
 A layer imports only the layers below it: routes → controllers → services → repositories, rules, integrations.
+
+What each layer decides (so a rule has one home):
+- **repositories** run the read or write they are given: by id, by a field, a sorted list, a batch. They turn Firestore
+  types (Timestamp, FieldValue) into plain values. They never decide which field to sort by, what "saved" or
+  "deleted" means, how a page ends, or what the clock says: the caller passes those in.
+- **services** decide the business: which query to ask for (top by score), what a tombstone is, how a sync pages
+  through collections, which fields leave the server, when "now" is.
+- **rules** are the pure parts of those decisions (patterns, shapes, `splitNulls`, `laterMark`), runnable without Firestore.
 [`server/test/architecture.test.js`](../server/test/architecture.test.js) enforces this.
 Rules needed by both the web and the server live in [`packages/shared/`](../packages/shared/words.js).
 

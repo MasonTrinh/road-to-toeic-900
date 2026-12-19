@@ -4,9 +4,10 @@ import { VOCABULARY_PAGE_SIZE } from '../../rules/content.rules.js';
 
 const shape = (w) => ({ id: w.id, word: w.word, pos: w.pos ?? null, ipa: w.ipa ?? {}, meaningVi: w.meaningVi ?? null, voice: w.voice ?? null });
 
+/** A page of words and `next`: the id to ask for after this page, or null when this was the last one. */
 export async function getVocabularyPage({ contentRepository }, { limit = VOCABULARY_PAGE_SIZE, after }) {
-  const page = await contentRepository.vocabularyPage(limit, after);
-  return { words: page.words.map(shape), next: page.next };
+  const words = await contentRepository.vocabularyAfter(limit, after);
+  return { words: words.map(shape), next: words.length === limit ? words[words.length - 1].id : null };
 }
 
 export async function getVocabularyByIds({ contentRepository }, ids) {

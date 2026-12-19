@@ -8,7 +8,7 @@ export const redisKeyOf = (key) => `content:${key}`;
 
 /**
  * Redis keys to delete after publishing lessons (`slugs`) and/or exams (`forms`). Vocabulary pages have many keys
- * (`vocabulary/page/...`, `vocabulary/ids/...`, `vocabulary/text/...`), so they are deleted by prefix instead (see scripts/lib/contentCache.mjs).
+ * (`vocabulary/after/...`, `vocabulary/ids/...`, `vocabulary/text/...`), so they are deleted by prefix instead (see scripts/lib/contentCache.mjs).
  */
 export const VOCABULARY_KEY_PREFIX = 'vocabulary/';
 export function redisKeysToClear({ slugs = [], forms = [] }) {

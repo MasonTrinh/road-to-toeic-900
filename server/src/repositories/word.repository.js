@@ -1,5 +1,6 @@
-// Saved words in `progress/{uid}/words/{id}`. Written the way the app's own sync writes them:
-// `updatedAt` = server clock as ISO text, `syncedAt` = Firestore server time (other devices pull by it).
+// Saved words in `progress/{uid}/words/{id}`. Written the way the app's own sync writes them: each write
+// also stamps `syncedAt` with Firestore's server time (other devices pull by it). Whether a word counts as
+// "saved", and what a removal looks like, is decided by the services (see rules/word.rules.js).
 
 import { FieldValue } from 'firebase-admin/firestore';
 
@@ -7,22 +8,20 @@ export function wordRepository(db) {
   const ref = (uid, id) => db().collection('progress').doc(uid).collection('words').doc(id);
 
   return {
-    /** True when the word is saved (a `deleted` tombstone does not count). */
-    async isSaved(uid, id) {
+    /** The stored document, or null when there is none. */
+    async get(uid, id) {
       const found = await ref(uid, id).get();
-      return found.exists && found.data().deleted !== true;
+      return found.exists ? found.data() : null;
     },
 
-    async save(uid, id, savedWord) {
-      await ref(uid, id).set({ ...savedWord, syncedAt: FieldValue.serverTimestamp() });
+    /** Writes the whole document. */
+    async set(uid, id, data) {
+      await ref(uid, id).set({ ...data, syncedAt: FieldValue.serverTimestamp() });
     },
 
-    /** Tombstone (`deleted: true`). False when there is no such doc. */
-    async markDeleted(uid, id, now) {
-      const doc = ref(uid, id);
-      if (!(await doc.get()).exists) return false;
-      await doc.update({ deleted: true, updatedAt: now, syncedAt: FieldValue.serverTimestamp() });
-      return true;
+    /** Changes only these fields of an existing document. */
+    async update(uid, id, fields) {
+      await ref(uid, id).update({ ...fields, syncedAt: FieldValue.serverTimestamp() });
     },
   };
 }

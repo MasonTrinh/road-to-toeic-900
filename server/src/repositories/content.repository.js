@@ -28,13 +28,14 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
   return {
     listDays: () => remember('days', async () => (await db().collection('days').get()).docs.map((d) => d.data())),
 
-    /** `{ day, <collection>: data, … }` from `bundles/{slug}`, else from the old `days/{slug}` + `collections/*`; null if missing. */
-    dayFiles: (slug) => remember(`day/${slug}`, async () => {
-      const bundle = await db().collection('bundles').doc(slug).get();
-      if (bundle.exists) {
-        const { builtAt, sourceHash, ...files } = bundle.data(); // build provenance, not a collection
-        return files;
-      }
+    /** The document `bundles/{slug}` as stored (including its build provenance); null if missing. */
+    bundle: (slug) => remember(`day/${slug}`, async () => {
+      const found = await db().collection('bundles').doc(slug).get();
+      return found.exists ? found.data() : null;
+    }),
+
+    /** A lesson from before bundles existed: `{ day, <collection>: data, … }` from `days/{slug}` + its `collections/*`; null if missing. */
+    legacyDay: (slug) => remember(`day/${slug}/legacy`, async () => {
       const day = await db().collection('days').doc(slug).get();
       if (!day.exists) return null;
       const files = { day: day.data() };
@@ -49,12 +50,11 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
       return found.exists ? found.data() : null;
     }),
 
-    /** One page of the `vocabulary` collection in id order: `{ words, next }`; `next` is the last id, or null at the end. */
-    vocabularyPage: (limit, after) => remember(`vocabulary/page/${limit}/${after || ''}`, async () => {
+    /** Up to `limit` words of the `vocabulary` collection in id order, starting after the word `after`. */
+    vocabularyAfter: (limit, after) => remember(`vocabulary/after/${limit}/${after || ''}`, async () => {
       let query = db().collection('vocabulary').orderBy(FieldPath.documentId()).limit(limit);
       if (after) query = query.startAfter(after);
-      const docs = (await query.get()).docs;
-      return { words: docs.map((d) => ({ id: d.id, ...d.data() })), next: docs.length === limit ? docs[docs.length - 1].id : null };
+      return (await query.get()).docs.map((d) => ({ id: d.id, ...d.data() }));
     }),
 
     /** The words with these ids (those that exist), in the order asked. */

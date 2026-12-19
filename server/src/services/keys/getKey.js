@@ -6,6 +6,6 @@ export async function getKey({ keyRepository }, uid) {
   const existing = await keyRepository.keyOf(uid);
   if (existing) return existing;
   const key = newKey();
-  await keyRepository.saveKey(uid, key);
+  await keyRepository.saveKey(uid, key, new Date().toISOString());
   return key;
 }

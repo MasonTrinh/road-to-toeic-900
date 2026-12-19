@@ -1,57 +1,34 @@
-// The learner's progress docs under `progress/{uid}/{collection}/{id}`.
-// A sync mark is a `syncedAt` as "seconds.nanos" text (keeps the Timestamp's precision); each collection has its own.
+// The learner's progress docs under `progress/{uid}/{collection}/{id}`. This file only reads and writes them.
+// How a sync walks the collections, where a page stops and what the cursor is, is decided by the services
+// (services/progress). A sync mark is a doc's `syncedAt` as "seconds.nanos" text, which keeps the Timestamp's precision.
 
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { BATCH, COLLECTIONS } from '../rules/progress.rules.js';
+import { BATCH } from '../rules/progress.rules.js';
 
 export function progressRepository(db) {
   const collection = (uid, name) => db().collection('progress').doc(uid).collection(name);
 
   return {
-    /** Every doc written after each collection's mark (all when null), and the newest mark as one old-format cursor. */
-    async changesSince(uid, marks) {
-      let newest = Object.values(marks).filter(Boolean).map(decode).reduce((a, b) => (a && !isLater(b, a) ? a : b), null);
-      const rows = {};
-      await Promise.all(COLLECTIONS.map(async (name) => {
-        const col = collection(uid, name);
-        const found = await (marks[name] ? col.where('syncedAt', '>', decode(marks[name])) : col).get();
-        rows[name] = found.docs.map((d) => {
-          const { syncedAt, ...data } = d.data();
-          if (syncedAt && (!newest || isLater(syncedAt, newest))) newest = syncedAt;
-          return { id: d.id, ...data };
-        });
-      }));
-      return { rows, cursor: newest ? encode(newest) : null };
-    },
-
     /**
-     * One page of at most `limit` docs, walking the collections in COLLECTIONS order; each is read in
-     * (syncedAt, doc id) order so a page may stop inside a group of docs written at the same time.
-     * `after` = last doc of the previous page ({ collection, syncedAt, docId }) or null.
-     * Returns the docs, `more`, `last` (the last doc returned) and each collection's newest mark so far.
+     * The docs of one collection written after the mark `since` (all when null), as `{ id, data, syncedAt }`
+     * (`data` without `syncedAt`; `syncedAt` is a mark, or null for a doc that never had one).
+     * Without `limit` the order is unspecified. With `limit` the docs come in (syncedAt, doc id) order, at most
+     * `limit` of them, starting after the doc `after` ({ syncedAt, docId }) when given; a doc without
+     * `syncedAt` cannot be ordered, so it is not in a limited read.
      */
-    async changesPage(uid, { marks, after, limit }) {
-      const rows = Object.fromEntries(COLLECTIONS.map((name) => [name, []]));
-      const newMarks = { ...marks };
-      let last = null;
-      let remaining = limit;
-      for (const name of COLLECTIONS.slice(after ? COLLECTIONS.indexOf(after.collection) : 0)) {
-        const resumed = after && after.collection === name;
-        const col = collection(uid, name);
-        const bounded = !resumed && marks[name] ? col.where('syncedAt', '>', decode(marks[name])) : col;
-        const ordered = bounded.orderBy('syncedAt').orderBy(FieldPath.documentId());
-        const found = await (resumed ? ordered.startAfter(decode(after.syncedAt), after.docId) : ordered).limit(remaining + 1).get();
-        const taken = found.docs.slice(0, remaining);
-        for (const d of taken) {
-          const { syncedAt, ...data } = d.data();
-          rows[name].push({ id: d.id, ...data });
-          last = { collection: name, syncedAt: encode(syncedAt), docId: d.id };
-          newMarks[name] = last.syncedAt;
-        }
-        remaining -= taken.length;
-        if (found.docs.length > taken.length) return { rows, marks: newMarks, last, more: true };
+    async readChanges(uid, name, { since = null, after = null, limit = null } = {}) {
+      let query = collection(uid, name);
+      if (since && !after) query = query.where('syncedAt', '>', decode(since));
+      if (limit) {
+        query = query.orderBy('syncedAt').orderBy(FieldPath.documentId());
+        if (after) query = query.startAfter(decode(after.syncedAt), after.docId);
+        query = query.limit(limit);
       }
-      return { rows, marks: newMarks, last, more: false };
+      const found = await query.get();
+      return found.docs.map((d) => {
+        const { syncedAt, ...data } = d.data();
+        return { id: d.id, data, syncedAt: syncedAt ? encode(syncedAt) : null };
+      });
     },
 
     /** Writes `[{ collection, id, data }]` merged into the docs, with server time in `syncedAt`. */
@@ -65,20 +42,22 @@ export function progressRepository(db) {
       }
     },
 
-    /** What the score needs: ids of words marked known, and how many answers are correct. */
-    async scoreInputs(uid) {
-      const [known, correct] = await Promise.all([
-        collection(uid, 'vocabulary').where('status', '==', 'known').select().get(),
-        collection(uid, 'answers').where('correct', '==', true).count().get(),
-      ]);
-      return { knownIds: known.docs.map((d) => d.id), correctAnswers: correct.data().count };
+    /** The ids of the docs in `name` whose `field` equals `value`. Reads the ids only, not the docs' content. */
+    async idsWhere(uid, name, field, value) {
+      const found = await collection(uid, name).where(field, '==', value).select().get();
+      return found.docs.map((d) => d.id);
+    },
+
+    /** How many docs in `name` have `field` equal to `value`. Counted by Firestore, no docs are read. */
+    async countWhere(uid, name, field, value) {
+      const found = await collection(uid, name).where(field, '==', value).count().get();
+      return found.data().count;
     },
   };
 }
 
 const encode = (ts) => `${ts.seconds}.${String(ts.nanoseconds).padStart(9, '0')}`;
-const isLater = (a, b) => a.seconds > b.seconds || (a.seconds === b.seconds && a.nanoseconds > b.nanoseconds);
-const decode = (cursor) => {
-  const [seconds, nanos] = cursor.split('.');
+const decode = (mark) => {
+  const [seconds, nanos] = mark.split('.');
   return new Timestamp(Number(seconds), Number(nanos));
 };
