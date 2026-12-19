@@ -3,6 +3,7 @@
 // mean what, and what "delete" means for a field, is decided by the services and rules.
 
 import { FieldValue } from 'firebase-admin/firestore';
+import { withId } from './firestore.js';
 
 export function customerRepository(db) {
   const customers = () => db().collection('customer');
@@ -11,7 +12,7 @@ export function customerRepository(db) {
     /** `{ uid, ...fields }`, or null when the customer has no document yet. */
     async get(uid) {
       const found = await customers().doc(uid).get();
-      return found.exists ? { uid, ...found.data() } : null;
+      return found.exists ? withId(found, 'uid') : null;
     },
 
     /**
@@ -20,7 +21,7 @@ export function customerRepository(db) {
      */
     async list({ orderBy, direction = 'desc', limit }) {
       const found = await customers().orderBy(orderBy, direction).limit(limit).get();
-      return found.docs.map((d) => ({ uid: d.id, ...d.data() }));
+      return found.docs.map((d) => withId(d, 'uid'));
     },
 
     /**

@@ -5,6 +5,7 @@
 
 import { FieldPath } from 'firebase-admin/firestore';
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/content.rules.js';
+import { dataOrNull, withId } from './firestore.js';
 
 export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now, cache: sharedCache = null } = {}) {
   const cache = new Map(); // key → { at, value }
@@ -29,44 +30,38 @@ export function contentRepository(db, { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 100
     listDays: () => remember('days', async () => (await db().collection('days').get()).docs.map((d) => d.data())),
 
     /** The document `bundles/{slug}` as stored (including its build provenance); null if missing. */
-    bundle: (slug) => remember(`day/${slug}`, async () => {
-      const found = await db().collection('bundles').doc(slug).get();
-      return found.exists ? found.data() : null;
-    }),
+    bundle: (slug) => remember(`day/${slug}`, async () => dataOrNull(await db().collection('bundles').doc(slug).get())),
 
     /** A lesson from before bundles existed: `{ day, <collection>: data, … }` from `days/{slug}` + its `collections/*`; null if missing. */
     legacyDay: (slug) => remember(`day/${slug}/legacy`, async () => {
-      const day = await db().collection('days').doc(slug).get();
-      if (!day.exists) return null;
-      const files = { day: day.data() };
+      const day = dataOrNull(await db().collection('days').doc(slug).get());
+      if (!day) return null;
+      const files = { day };
       (await db().collection('days').doc(slug).collection('collections').get()).forEach((d) => { files[d.id] = d.data(); });
       return files;
     }),
 
     listExams: () => remember('exams', async () => (await db().collection('exam').get()).docs.map((d) => d.data())),
 
-    exam: (form) => remember(`exam/${form}`, async () => {
-      const found = await db().collection('exam').doc(form).get();
-      return found.exists ? found.data() : null;
-    }),
+    exam: (form) => remember(`exam/${form}`, async () => dataOrNull(await db().collection('exam').doc(form).get())),
 
     /** Up to `limit` words of the `vocabulary` collection in id order, starting after the word `after`. */
     vocabularyAfter: (limit, after) => remember(`vocabulary/after/${limit}/${after || ''}`, async () => {
       let query = db().collection('vocabulary').orderBy(FieldPath.documentId()).limit(limit);
       if (after) query = query.startAfter(after);
-      return (await query.get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+      return (await query.get()).docs.map((d) => withId(d));
     }),
 
     /** The words with these ids (those that exist), in the order asked. */
     vocabularyByIds: (ids) => remember(`vocabulary/ids/${ids.join(',')}`, async () => {
       const docs = await db().getAll(...ids.map((id) => db().collection('vocabulary').doc(id)));
-      return docs.filter((d) => d.exists).map((d) => ({ id: d.id, ...d.data() }));
+      return docs.filter((d) => d.exists).map((d) => withId(d));
     }),
 
     /** The word whose text is one of `spellings` (lookup in lessons); null if no lesson has it. */
     vocabularyByText: (spellings) => remember(`vocabulary/text/${spellings.join('|')}`, async () => {
       const found = await db().collection('vocabulary').where('word', 'in', spellings).limit(1).get();
-      return found.empty ? null : { id: found.docs[0].id, ...found.docs[0].data() };
+      return found.empty ? null : withId(found.docs[0]);
     }),
   };
 }

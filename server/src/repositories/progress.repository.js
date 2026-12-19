@@ -2,11 +2,12 @@
 // How a sync walks the collections, where a page stops and what the cursor is, is decided by the services
 // (services/progress). A sync mark is a doc's `syncedAt` as "seconds.nanos" text, which keeps the Timestamp's precision.
 
-import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { FieldPath, Timestamp } from 'firebase-admin/firestore';
 import { BATCH } from '../rules/progress.rules.js';
+import { progressCollection, withSyncStamp } from './firestore.js';
 
 export function progressRepository(db) {
-  const collection = (uid, name) => db().collection('progress').doc(uid).collection(name);
+  const collection = (uid, name) => progressCollection(db, uid, name);
 
   return {
     /**
@@ -36,7 +37,7 @@ export function progressRepository(db) {
       for (let i = 0; i < writes.length; i += BATCH) {
         const batch = db().batch();
         for (const { collection: name, id, data } of writes.slice(i, i + BATCH)) {
-          batch.set(collection(uid, name).doc(id), { ...data, syncedAt: FieldValue.serverTimestamp() }, { merge: true });
+          batch.set(collection(uid, name).doc(id), withSyncStamp(data), { merge: true });
         }
         await batch.commit();
       }

@@ -2,26 +2,25 @@
 // also stamps `syncedAt` with Firestore's server time (other devices pull by it). Whether a word counts as
 // "saved", and what a removal looks like, is decided by the services (see rules/word.rules.js).
 
-import { FieldValue } from 'firebase-admin/firestore';
+import { dataOrNull, progressCollection, withSyncStamp } from './firestore.js';
 
 export function wordRepository(db) {
-  const ref = (uid, id) => db().collection('progress').doc(uid).collection('words').doc(id);
+  const ref = (uid, id) => progressCollection(db, uid, 'words').doc(id);
 
   return {
     /** The stored document, or null when there is none. */
     async get(uid, id) {
-      const found = await ref(uid, id).get();
-      return found.exists ? found.data() : null;
+      return dataOrNull(await ref(uid, id).get());
     },
 
     /** Writes the whole document. */
     async set(uid, id, data) {
-      await ref(uid, id).set({ ...data, syncedAt: FieldValue.serverTimestamp() });
+      await ref(uid, id).set(withSyncStamp(data));
     },
 
     /** Changes only these fields of an existing document. */
     async update(uid, id, fields) {
-      await ref(uid, id).update({ ...fields, syncedAt: FieldValue.serverTimestamp() });
+      await ref(uid, id).update(withSyncStamp(fields));
     },
   };
 }

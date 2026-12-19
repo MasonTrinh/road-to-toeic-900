@@ -3,6 +3,7 @@
 // A change writes Firestore first, then REPLACES the cached value, so the next read already sees it.
 
 import { THEME_CACHE_TTL_SECONDS } from '../rules/theme.rules.js';
+import { dataOrNull } from './firestore.js';
 
 const CACHE_KEY = 'theme';
 
@@ -13,9 +14,9 @@ export function themeRepository(db, { cache = null } = {}) {
     async get() {
       const cached = await cache?.get(CACHE_KEY);
       if (cached) return cached;
-      const doc = await db().doc('meta/theme').get();
-      if (!doc.exists) return null;
-      const stored = { event: doc.data().event ?? null };
+      const doc = dataOrNull(await db().doc('meta/theme').get());
+      if (!doc) return null;
+      const stored = { event: doc.event ?? null };
       await cache?.set(CACHE_KEY, stored, THEME_CACHE_TTL_SECONDS);
       return stored;
     },
