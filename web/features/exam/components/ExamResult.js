@@ -63,93 +63,101 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
   return (
     <div className="exam-result">
       <div className="exam-result-summary">
-      <Card className="exam-score">
-        <span className="eyebrow">
-          {t(attempt.label)}
-          {attempt.learner ? ` · ${attempt.learner}` : ''}
-        </span>
-        <b className="exam-score-big">
-          {correct}/{attempt.total}
-        </b>
-        <span className="caption">{t('correct answers')}</span>
-        <Progress percent={(correct / attempt.total) * 100} label={t('Accuracy')} />
-        {blank > 0 && (
-          <p className="caption">
-            {blank} {t('unanswered questions. In the actual test, unanswered questions count as incorrect, so make a guess rather than leave them blank.')}
-          </p>
-        )}
-      </Card>
+        <Card className="exam-score">
+          <span className="eyebrow">
+            {t(attempt.label)}
+            {attempt.learner ? ` · ${attempt.learner}` : ''}
+          </span>
+          <b className="exam-score-big">
+            {correct}/{attempt.total}
+          </b>
+          <span className="caption">{t('correct answers')}</span>
+          <Progress percent={(correct / attempt.total) * 100} label={t('Accuracy')} />
+          {blank > 0 && (
+            <p className="caption">
+              {blank}{' '}
+              {t(
+                'unanswered questions. In the actual test, unanswered questions count as incorrect, so make a guess rather than leave them blank.',
+              )}
+            </p>
+          )}
+        </Card>
 
-      {/* Only shown when the test has more than one section: for a Listening-only
+        {/* Only shown when the test has more than one section: for a Listening-only
           attempt, a "by section" table with a single row is just noise. */}
-      {sections.length > 1 && (
-        <Card>
-          <span className="eyebrow">{t('By section')}</span>
-          <div className="exam-sections">
-            {sections.map((s) => (
-              <div key={s.label} className="exam-section-score">
-                <b>{t(s.label)}</b>
-                <span className="exam-section-num">
-                  {s.correct}/{s.count}
-                </span>
-                <Progress percent={(s.correct / s.count) * 100} size="sm" />
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
+        {sections.length > 1 && (
+          <Card>
+            <span className="eyebrow">{t('By section')}</span>
+            <div className="exam-sections">
+              {sections.map((s) => (
+                <div key={s.label} className="exam-section-score">
+                  <b>{t(s.label)}</b>
+                  <span className="exam-section-num">
+                    {s.correct}/{s.count}
+                  </span>
+                  <Progress percent={(s.correct / s.count) * 100} size="sm" />
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
 
-      {/* By Part: knowing the weak Part tells you which one to practice. */}
-      {parts.length > 1 && (
-        <Card>
-          <span className="eyebrow">{t('By part')}</span>
-          <div className="exam-sections">
-            {parts.map((p) => (
-              <div key={p.part} className="exam-section-score">
-                <b>{t(partTitle(p.part))}</b>
-                <span className="exam-section-num">
-                  {p.correct}/{p.count}
-                </span>
-                <Progress percent={(p.correct / p.count) * 100} size="sm" />
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-
+        {/* By Part: knowing the weak Part tells you which one to practice. */}
+        {parts.length > 1 && (
+          <Card>
+            <span className="eyebrow">{t('By part')}</span>
+            <div className="exam-sections">
+              {parts.map((p) => (
+                <div key={p.part} className="exam-section-score">
+                  <b>{t(partTitle(p.part))}</b>
+                  <span className="exam-section-num">
+                    {p.correct}/{p.count}
+                  </span>
+                  <Progress percent={(p.correct / p.count) * 100} size="sm" />
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
       </div>
       <Card className="review-card">
         <span className="eyebrow">{t('Question review')}</span>
-        <p className="caption">{t('Select an incorrect or unanswered question to review it and see the correct answer.')}</p>
-        {sections.filter((s) => s.from < (page + 1) * pageSize && s.from + s.count > page * pageSize).map((s) => (
-          <div key={s.label} className="exam-review">
-            {sections.length > 1 && <span className="caption">{t(s.label)}</span>}
-            {s.answers.map((a, i) => {
-              const position = s.from + i;
-              if (position < page * pageSize || position >= (page + 1) * pageSize) return null;
-              const ok = a.picked === a.answer;
-              const Row = ok ? 'div' : 'button';
-              return (
-                <Row
-                  key={a.id}
-                  className={`exam-review-row ${ok ? '' : 'exam-review-trigger'}`}
-                  {...(!ok && {
-                    type: 'button',
-                    onClick: () => setSelected({ ...a, no: a.no ?? s.from + i + 1 }),
-                    'aria-label': t('Review question {0}', [a.no ?? s.from + i + 1]),
-                    'aria-haspopup': 'dialog',
-                  })}
-                >
-                  <span className="exam-review-no">{a.no ?? s.from + i + 1}</span>
-                  <Badge tone={ok ? 'success' : 'danger'}>{ok ? t('correct') : a.picked ? t('incorrect') : t('unanswered')}</Badge>
-                  <span className="caption">
-                    {t('Your answer')} {a.picked || '—'} {t('· Correct answer')} {a.answer}
-                  </span>
-                </Row>
-              );
-            })}
-          </div>
-        ))}
+        <p className="caption">
+          {t('Select an incorrect or unanswered question to review it and see the correct answer.')}
+        </p>
+        {sections
+          .filter((s) => s.from < (page + 1) * pageSize && s.from + s.count > page * pageSize)
+          .map((s) => (
+            <div key={s.label} className="exam-review">
+              {sections.length > 1 && <span className="caption">{t(s.label)}</span>}
+              {s.answers.map((a, i) => {
+                const position = s.from + i;
+                if (position < page * pageSize || position >= (page + 1) * pageSize) return null;
+                const ok = a.picked === a.answer;
+                const Row = ok ? 'div' : 'button';
+                return (
+                  <Row
+                    key={a.id}
+                    className={`exam-review-row ${ok ? '' : 'exam-review-trigger'}`}
+                    {...(!ok && {
+                      type: 'button',
+                      onClick: () => setSelected({ ...a, no: a.no ?? s.from + i + 1 }),
+                      'aria-label': t('Review question {0}', [a.no ?? s.from + i + 1]),
+                      'aria-haspopup': 'dialog',
+                    })}
+                  >
+                    <span className="exam-review-no">{a.no ?? s.from + i + 1}</span>
+                    <Badge tone={ok ? 'success' : 'danger'}>
+                      {ok ? t('correct') : a.picked ? t('incorrect') : t('unanswered')}
+                    </Badge>
+                    <span className="caption">
+                      {t('Your answer')} {a.picked || '—'} {t('· Correct answer')} {a.answer}
+                    </span>
+                  </Row>
+                );
+              })}
+            </div>
+          ))}
         <Pagination page={page} total={attempt.answers.length} pageSize={pageSize} onChange={setPage} />
       </Card>
 
@@ -162,16 +170,27 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
           <div className="stack exam-answer-review">
             <p>
               {selected.picked ? t('Your answer {0}', [selected.picked]) : t('You left this question unanswered')}
-              {' · '}{t('Correct answer:')} <b>{selected.answer}</b>
+              {' · '}
+              {t('Correct answer:')} <b>{selected.answer}</b>
             </p>
             {question && (
               <>
                 <ExamQuestion question={{ ...question, answer: selected.answer }} picked={selected.picked} />
-                {question.audio && <audio key={question.id} controls src={question.audio} preload="none" aria-label={t('Replay question audio')} />}
+                {question.audio && (
+                  <audio
+                    key={question.id}
+                    controls
+                    src={question.audio}
+                    preload="none"
+                    aria-label={t('Replay question audio')}
+                  />
+                )}
                 {question.script?.length > 0 && (
                   <div className="script-list">
                     <span className="eyebrow">{t('Transcript')}</span>
-                    {question.script.map((line, i) => <p key={i}>{line.text}</p>)}
+                    {question.script.map((line, i) => (
+                      <p key={i}>{line.text}</p>
+                    ))}
                   </div>
                 )}
               </>

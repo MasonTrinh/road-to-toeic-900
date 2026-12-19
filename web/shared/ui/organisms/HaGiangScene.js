@@ -36,8 +36,27 @@ const CLOUDS = [
 // Two mountain ranges, far to near: [center x, peak y, half base width].
 // Coordinates in viewBox 1440 × 320, origin at top. Ha Giang peaks are steep rounded
 // cones packed together, hence narrow bases and tall summits.
-const FAR = [[40, 92, 120], [210, 60, 130], [380, 104, 110], [540, 52, 140], [720, 96, 120], [880, 70, 130], [1060, 40, 150], [1230, 88, 120], [1400, 58, 130]];
-const MID = [[110, 150, 120], [300, 118, 140], [520, 160, 110], [690, 128, 130], [900, 150, 120], [1090, 112, 140], [1290, 146, 120], [1460, 130, 120]];
+const FAR = [
+  [40, 92, 120],
+  [210, 60, 130],
+  [380, 104, 110],
+  [540, 52, 140],
+  [720, 96, 120],
+  [880, 70, 130],
+  [1060, 40, 150],
+  [1230, 88, 120],
+  [1400, 58, 130],
+];
+const MID = [
+  [110, 150, 120],
+  [300, 118, 140],
+  [520, 160, 110],
+  [690, 128, 130],
+  [900, 150, 120],
+  [1090, 112, 140],
+  [1290, 146, 120],
+  [1460, 130, 120],
+];
 const BASE = 320;
 
 /** Join the peaks into a closed outline. Rounded tops, steep sides: the two control
@@ -98,7 +117,11 @@ function HmongPerson({ x, y, scale = 1, flip = false, basket = false, hand = [11
       {basket && (
         <g>
           <path d="M-18 -62 L1 -62 L-2 -36 L-14 -36 Z" fill="#b8874c" />
-          <path d="M-17 -56 L0 -56 M-16 -50 L-0.5 -50 M-15.5 -44 L-1 -44 M-15 -39 L-1.5 -39" stroke="#8a6034" strokeWidth="1.2" />
+          <path
+            d="M-17 -56 L0 -56 M-16 -50 L-0.5 -50 M-15.5 -44 L-1 -44 M-15 -39 L-1.5 -39"
+            stroke="#8a6034"
+            strokeWidth="1.2"
+          />
           <path d="M-18 -62 L1 -62" stroke="#7a522b" strokeWidth="2" strokeLinecap="round" />
         </g>
       )}

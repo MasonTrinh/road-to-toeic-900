@@ -25,10 +25,7 @@ import { useTape } from './useTape';
 export function useExamRun(paper, onDone) {
   // Flat list with each question's section, so the screen needs only one index.
   const flat = useMemo(
-    () =>
-      paper.sections.flatMap((s, si) =>
-        s.questions.map((q) => ({ question: q, sectionIndex: si })),
-      ),
+    () => paper.sections.flatMap((s, si) => s.questions.map((q) => ({ question: q, sectionIndex: si }))),
     [paper],
   );
   const firstOf = useMemo(() => {
@@ -104,7 +101,6 @@ export function useExamRun(paper, onDone) {
     },
     [firstOf, sectionIndex, paper.sections],
   );
-
 
   const inSection = index - firstOf[sectionIndex];
   const sectionTotal = section.questions.length;

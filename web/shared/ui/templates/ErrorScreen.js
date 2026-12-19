@@ -10,14 +10,83 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { errorCopyOf } from '@/shared/lib/text/errorCopy';
 import { Button } from '@/shared/ui/atoms/Button';
 
-const ROAD = <><path d="M110 184C60 160 52 130 108 112S170 78 118 52" stroke="currentColor" strokeWidth="30" strokeLinecap="round" opacity=".14" /><path d="M110 184C60 160 52 130 108 112S170 78 118 52" stroke="var(--surface)" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 10" /></>;
+const ROAD = (
+  <>
+    <path
+      d="M110 184C60 160 52 130 108 112S170 78 118 52"
+      stroke="currentColor"
+      strokeWidth="30"
+      strokeLinecap="round"
+      opacity=".14"
+    />
+    <path
+      d="M110 184C60 160 52 130 108 112S170 78 118 52"
+      stroke="var(--surface)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeDasharray="3 10"
+    />
+  </>
+);
 const ART = {
-  '404': <>{ROAD}<g transform="translate(86 30)"><rect x="0" y="14" width="48" height="12" rx="3" fill="currentColor" /><path d="M8 14l10 12M22 14l10 12M36 14l10 12" stroke="var(--surface)" strokeWidth="4" /><rect x="8" y="26" width="4" height="26" fill="currentColor" /><rect x="36" y="26" width="4" height="26" fill="currentColor" /></g></>,
-  offline: <><path d="M62 128a28 28 0 0 1 6-55 38 38 0 0 1 72-8 32 32 0 0 1 14 63z" fill="currentColor" opacity=".14" /><path d="M62 128a28 28 0 0 1 6-55 38 38 0 0 1 72-8 32 32 0 0 1 14 63z" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /><path d="M70 150l80-84" stroke="var(--surface)" strokeWidth="12" strokeLinecap="round" /><path d="M70 150l80-84" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></>,
-  server: <>{ROAD}<g transform="translate(78 96)"><path d="M32 4L6 62h52z" fill="currentColor" /><path d="M19 34h26M13 49h38" stroke="var(--surface)" strokeWidth="5" /><rect x="0" y="62" width="64" height="8" rx="3" fill="currentColor" /></g></>,
-  signedout: <><rect x="64" y="84" width="92" height="76" rx="14" fill="currentColor" opacity=".14" /><rect x="64" y="84" width="92" height="76" rx="14" stroke="currentColor" strokeWidth="5" /><path d="M84 84V64a26 26 0 0 1 52 0v20" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /><circle cx="110" cy="116" r="8" fill="currentColor" /><path d="M110 120v18" stroke="currentColor" strokeWidth="6" strokeLinecap="round" /></>,
-  slow: <><circle cx="110" cy="100" r="62" fill="currentColor" opacity=".14" /><circle cx="110" cy="100" r="62" stroke="currentColor" strokeWidth="5" /><path d="M110 60v42l28 16" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></>,
-  crash: <><rect x="50" y="56" width="120" height="86" rx="12" fill="currentColor" opacity=".14" /><rect x="50" y="56" width="120" height="86" rx="12" stroke="currentColor" strokeWidth="5" /><path d="M92 142v22h36v-22" stroke="currentColor" strokeWidth="5" /><path d="M96 84l28 28M124 84l-28 28" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></>,
+  '404': (
+    <>
+      {ROAD}
+      <g transform="translate(86 30)">
+        <rect x="0" y="14" width="48" height="12" rx="3" fill="currentColor" />
+        <path d="M8 14l10 12M22 14l10 12M36 14l10 12" stroke="var(--surface)" strokeWidth="4" />
+        <rect x="8" y="26" width="4" height="26" fill="currentColor" />
+        <rect x="36" y="26" width="4" height="26" fill="currentColor" />
+      </g>
+    </>
+  ),
+  offline: (
+    <>
+      <path d="M62 128a28 28 0 0 1 6-55 38 38 0 0 1 72-8 32 32 0 0 1 14 63z" fill="currentColor" opacity=".14" />
+      <path
+        d="M62 128a28 28 0 0 1 6-55 38 38 0 0 1 72-8 32 32 0 0 1 14 63z"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+      <path d="M70 150l80-84" stroke="var(--surface)" strokeWidth="12" strokeLinecap="round" />
+      <path d="M70 150l80-84" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    </>
+  ),
+  server: (
+    <>
+      {ROAD}
+      <g transform="translate(78 96)">
+        <path d="M32 4L6 62h52z" fill="currentColor" />
+        <path d="M19 34h26M13 49h38" stroke="var(--surface)" strokeWidth="5" />
+        <rect x="0" y="62" width="64" height="8" rx="3" fill="currentColor" />
+      </g>
+    </>
+  ),
+  signedout: (
+    <>
+      <rect x="64" y="84" width="92" height="76" rx="14" fill="currentColor" opacity=".14" />
+      <rect x="64" y="84" width="92" height="76" rx="14" stroke="currentColor" strokeWidth="5" />
+      <path d="M84 84V64a26 26 0 0 1 52 0v20" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="110" cy="116" r="8" fill="currentColor" />
+      <path d="M110 120v18" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+    </>
+  ),
+  slow: (
+    <>
+      <circle cx="110" cy="100" r="62" fill="currentColor" opacity=".14" />
+      <circle cx="110" cy="100" r="62" stroke="currentColor" strokeWidth="5" />
+      <path d="M110 60v42l28 16" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  crash: (
+    <>
+      <rect x="50" y="56" width="120" height="86" rx="12" fill="currentColor" opacity=".14" />
+      <rect x="50" y="56" width="120" height="86" rx="12" stroke="currentColor" strokeWidth="5" />
+      <path d="M92 142v22h36v-22" stroke="currentColor" strokeWidth="5" />
+      <path d="M96 84l28 28M124 84l-28 28" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+    </>
+  ),
 };
 
 /**
@@ -36,12 +105,49 @@ export function ErrorScreen({ kind = 'crash', onRetry, onSignIn, onBack, details
   const back = onBack || (() => window.history.back());
   const retry = onRetry || (kind === 'crash' ? () => window.location.reload() : null);
 
-  const home = <Button key="home" href={homeHref}>Go to my lessons</Button>;
+  const home = (
+    <Button key="home" href={homeHref}>
+      Go to my lessons
+    </Button>
+  );
   let actions;
-  if (kind === '404') actions = [<Button key="home" variant="primary" href={homeHref}>Go to my lessons</Button>, <Button key="back" onClick={back}>Go back</Button>];
-  else if (kind === 'signedout' && onSignIn) actions = [<Button key="in" variant="primary" onClick={onSignIn}>Sign in with Google</Button>, <Button key="guest" href={homeHref}>Continue as guest</Button>];
-  else if (kind === 'slow' && !retry) actions = [<Button key="back" variant="primary" onClick={back}>Go back</Button>];
-  else actions = retry ? [<Button key="retry" variant="primary" onClick={retry}>Try again</Button>, home] : [<Button key="home" variant="primary" href={homeHref}>Go to my lessons</Button>];
+  if (kind === '404')
+    actions = [
+      <Button key="home" variant="primary" href={homeHref}>
+        Go to my lessons
+      </Button>,
+      <Button key="back" onClick={back}>
+        Go back
+      </Button>,
+    ];
+  else if (kind === 'signedout' && onSignIn)
+    actions = [
+      <Button key="in" variant="primary" onClick={onSignIn}>
+        Sign in with Google
+      </Button>,
+      <Button key="guest" href={homeHref}>
+        Continue as guest
+      </Button>,
+    ];
+  else if (kind === 'slow' && !retry)
+    actions = [
+      <Button key="back" variant="primary" onClick={back}>
+        Go back
+      </Button>,
+    ];
+  else
+    actions = retry
+      ? [
+          <Button key="retry" variant="primary" onClick={retry}>
+            Try again
+          </Button>,
+          home,
+        ]
+      : [
+          <Button key="home" variant="primary" href={homeHref}>
+            Go to my lessons
+          </Button>,
+        ];
 
   return (
     <div className={`error-screen${compact ? ' error-screen-compact' : ''}`} role="alert">
@@ -69,13 +175,17 @@ function ErrorDetails({ text }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-    } catch { /* The text is selectable, so it can still be copied by hand. */ }
+    } catch {
+      /* The text is selectable, so it can still be copied by hand. */
+    }
   }
   return (
     <details className="error-details">
       <summary>{t('Details for support')}</summary>
       <pre>{text}</pre>
-      <Button size="sm" onClick={copy}>{copied ? 'Copied' : 'Copy details'}</Button>
+      <Button size="sm" onClick={copy}>
+        {copied ? 'Copied' : 'Copy details'}
+      </Button>
     </details>
   );
 }

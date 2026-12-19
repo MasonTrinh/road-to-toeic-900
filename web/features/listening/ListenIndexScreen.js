@@ -21,8 +21,8 @@ function NoAnswersNote({ sets }) {
   return (
     <Callout style={{ marginTop: 'var(--space-6)' }}>
       <p>
-        <strong>{t('No answer key')}</strong>{t('. Listen and transcribe, then compare with the audio transcript:')}{' '}
-        {noKey.map((s) => s.title).join(', ')}.
+        <strong>{t('No answer key')}</strong>
+        {t('. Listen and transcribe, then compare with the audio transcript:')} {noKey.map((s) => s.title).join(', ')}.
       </p>
     </Callout>
   );
@@ -50,7 +50,19 @@ export function ListenIndexScreen({ slug, day }) {
             <NavCard
               key={set.id}
               href={`/day/${slug}/listen/${path}`}
-              art={<LearningArt kind={path === 'vocab' ? 'vocab' : path.startsWith('hw') ? 'headphones' : isGradable(set) ? 'headphones' : 'dictation'} />}
+              art={
+                <LearningArt
+                  kind={
+                    path === 'vocab'
+                      ? 'vocab'
+                      : path.startsWith('hw')
+                      ? 'headphones'
+                      : isGradable(set)
+                      ? 'headphones'
+                      : 'dictation'
+                  }
+                />
+              }
               tone={path === 'vocab' ? 'mint' : path.startsWith('hw') ? 'lilac' : 'sky'}
               title={set.title}
               meta={set.subtitle}

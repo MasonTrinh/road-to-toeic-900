@@ -30,7 +30,20 @@ export function VocabularyBookScreen() {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = usePageSize(6, 3);
-  const { ready, error, words, hasMore, loadingMore, loadMore, loadMoreError, reload, progress, setStar, setVocab, saveWord } = useVocabularyBook(source);
+  const {
+    ready,
+    error,
+    words,
+    hasMore,
+    loadingMore,
+    loadMore,
+    loadMoreError,
+    reload,
+    progress,
+    setStar,
+    setVocab,
+    saveWord,
+  } = useVocabularyBook(source);
   const [removed, setRemoved] = useState(null);
   useEffect(() => setPage(0), [query, source]);
   useEffect(() => setRemoved(null), [source]);
@@ -50,7 +63,11 @@ export function VocabularyBookScreen() {
     [words, progress, query],
   );
   const currentPage = Math.min(page, Math.max(0, Math.ceil(rows.length / pageSize) - 1));
-  const sources = [[STARRED, t('★ Starred')], [ALL, t('All')], [MINE, t('My words')]];
+  const sources = [
+    [STARRED, t('★ Starred')],
+    [ALL, t('All')],
+    [MINE, t('My words')],
+  ];
   const day = useMemo(() => ({ title: t('Vocabulary'), vocabulary: words }), [words, t]);
 
   if (playing && ready) {
@@ -94,7 +111,13 @@ export function VocabularyBookScreen() {
           style={{ flex: 1, minWidth: 200 }}
         />
         {sources.map(([id, label]) => (
-          <Button key={id} size="sm" variant={source === id ? 'primary' : 'quiet'} aria-pressed={source === id} onClick={() => setSource(id)}>
+          <Button
+            key={id}
+            size="sm"
+            variant={source === id ? 'primary' : 'quiet'}
+            aria-pressed={source === id}
+            onClick={() => setSource(id)}
+          >
             {label}
           </Button>
         ))}
@@ -103,7 +126,15 @@ export function VocabularyBookScreen() {
       {removed && (
         <div className="undo-bar" role="status">
           <span>{t('Removed “{0}”.', [removed.entry.word])}</span>
-          <Button size="sm" onClick={() => { saveWord(removed.id, removed.entry); setRemoved(null); }}>{t('Undo')}</Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              saveWord(removed.id, removed.entry);
+              setRemoved(null);
+            }}
+          >
+            {t('Undo')}
+          </Button>
         </div>
       )}
       {!ready && <VocabTableSkeleton rows={pageSize} />}
@@ -112,7 +143,9 @@ export function VocabularyBookScreen() {
       {ready && !error && source === MINE && !words.length && (
         <div className="empty-state">
           <h3>{t('No saved words yet')}</h3>
-          <p>{t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}</p>
+          <p>
+            {t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}
+          </p>
         </div>
       )}
 
@@ -122,7 +155,11 @@ export function VocabularyBookScreen() {
             <table>
               <thead>
                 <tr>
-                  <th className="col-star"><span aria-label={t('Star')} title={t('Star')}>★</span></th>
+                  <th className="col-star">
+                    <span aria-label={t('Star')} title={t('Star')}>
+                      ★
+                    </span>
+                  </th>
                   <th>{t('Word')}</th>
                   <th>UK</th>
                   <th>US</th>
@@ -153,14 +190,22 @@ export function VocabularyBookScreen() {
           </div>
           {rows.length === 0 && (
             <p className="section-lead" style={{ marginTop: 'var(--space-4)' }}>
-              {t(source === STARRED ? 'No starred words yet. Click ★ here or press S while studying flashcards.' : 'No matching words.')}
+              {t(
+                source === STARRED
+                  ? 'No starred words yet. Click ★ here or press S while studying flashcards.'
+                  : 'No matching words.',
+              )}
             </p>
           )}
           <Pagination page={currentPage} total={rows.length} pageSize={pageSize} onChange={setPage} />
           {source === ALL && hasMore && (
-            <Button onClick={loadMore} disabled={loadingMore}>{t('Load more words')}</Button>
+            <Button onClick={loadMore} disabled={loadingMore}>
+              {t('Load more words')}
+            </Button>
           )}
-          {source === ALL && loadMoreError && <InlineError what="Could not load more words." kind={errorKind(loadMoreError)} />}
+          {source === ALL && loadMoreError && (
+            <InlineError what="Could not load more words." kind={errorKind(loadMoreError)} />
+          )}
         </>
       )}
     </>

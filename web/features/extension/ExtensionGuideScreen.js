@@ -17,8 +17,13 @@ export function ExtensionGuideScreen() {
     {
       Art: DownloadUnzipArt,
       title: 'Download and unzip',
-      text: 'Download the file below, then open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.',
-      extra: <Button variant="primary" href={EXTENSION_ZIP} download prefetch={false}>Download extension</Button>,
+      text:
+        'Download the file below, then open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.',
+      extra: (
+        <Button variant="primary" href={EXTENSION_ZIP} download prefetch={false}>
+          Download extension
+        </Button>
+      ),
     },
     {
       Art: LoadExtensionArt,
@@ -35,13 +40,26 @@ export function ExtensionGuideScreen() {
         </>
       ),
     },
-    { Art: KeyArt, title: 'Paste your key', text: 'Click the extension icon in the toolbar, paste your key, then press Save key.', extra: <ExtensionKey /> },
-    { Art: UseArt, title: 'Select a word', text: 'On any website, select a word and press Look up. Press Save to keep it in My words.' },
+    {
+      Art: KeyArt,
+      title: 'Paste your key',
+      text: 'Click the extension icon in the toolbar, paste your key, then press Save key.',
+      extra: <ExtensionKey />,
+    },
+    {
+      Art: UseArt,
+      title: 'Select a word',
+      text: 'On any website, select a word and press Look up. Press Save to keep it in My words.',
+    },
   ];
 
   return (
     <>
-      <PageHeader eyebrow="Browser extension" title="Look up and save words on any website" subtitle="Works in Chrome on a computer. Setup takes about two minutes." />
+      <PageHeader
+        eyebrow="Browser extension"
+        title="Look up and save words on any website"
+        subtitle="Works in Chrome on a computer. Setup takes about two minutes."
+      />
       <ol className="guide-steps">
         {steps.map(({ Art, title, text, extra }) => (
           <li key={title} className="guide-step">

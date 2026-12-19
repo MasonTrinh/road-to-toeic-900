@@ -25,13 +25,19 @@ export function WordCard({ query, onDone }) {
   const { progress, setStar, saveWord } = useProgress();
   const [saved, setSaved] = useState(null);
   const [saving, setSaving] = useState(false);
-  const { data: entry, error, reload } = useResource(() => lookupWord(query.text, query.sentence), [query.text, query.sentence], { enabled: !anonymous });
+  const { data: entry, error, reload } = useResource(
+    () => lookupWord(query.text, query.sentence),
+    [query.text, query.sentence],
+    { enabled: !anonymous },
+  );
 
   if (anonymous) {
     return (
       <div className="word-card">
         <p>{t('Sign in with Google to look up and save words.')}</p>
-        <Button variant="primary" onClick={signIn}>{t('Sign in with Google')}</Button>
+        <Button variant="primary" onClick={signIn}>
+          {t('Sign in with Google')}
+        </Button>
       </div>
     );
   }
@@ -67,20 +73,42 @@ export function WordCard({ query, onDone }) {
         <span className="word-pos">{entry.pos}</span>
       </div>
       <div className="word-voices">
-        {[['UK', entry.ipa.uk, entry.voice?.uk, 'en-GB'], ['US', entry.ipa.us, entry.voice?.us, 'en-US']].map(([accent, ipa, src, lang]) => (
+        {[
+          ['UK', entry.ipa.uk, entry.voice?.uk, 'en-GB'],
+          ['US', entry.ipa.us, entry.voice?.us, 'en-US'],
+        ].map(([accent, ipa, src, lang]) => (
           <div key={accent}>
             <Speak text={entry.word} src={src} lang={lang} label={`${accent}: ${entry.word}`} />
-            <span><b>{accent}</b> <span className="ipa">{ipa}</span></span>
+            <span>
+              <b>{accent}</b> <span className="ipa">{ipa}</span>
+            </span>
           </div>
         ))}
       </div>
       <p className="word-meaning">{entry.meaningVi}</p>
-      <blockquote className="word-example">{entry.example.en}<span>{entry.example.vi}</span></blockquote>
+      <blockquote className="word-example">
+        {entry.example.en}
+        <span>{entry.example.vi}</span>
+      </blockquote>
       {saved ? <p role="status">{t(saved)}</p> : null}
       <div className="word-actions">
-        {mine
-          ? <Button variant="quiet" onClick={() => { saveWord(id, null); setSaved('Removed from My words.'); }}>{t('Remove')}</Button>
-          : !saved && <Button variant="primary" onClick={save} disabled={saving}>{t('Save')}</Button>}
+        {mine ? (
+          <Button
+            variant="quiet"
+            onClick={() => {
+              saveWord(id, null);
+              setSaved('Removed from My words.');
+            }}
+          >
+            {t('Remove')}
+          </Button>
+        ) : (
+          !saved && (
+            <Button variant="primary" onClick={save} disabled={saving}>
+              {t('Save')}
+            </Button>
+          )
+        )}
         <Button onClick={onDone}>{t('Close')}</Button>
       </div>
     </div>
@@ -92,7 +120,9 @@ function WordCardSkeleton({ text }) {
   return (
     <div className="word-card">
       <LoadingBlock label="Looking up the word">
-        <div className="word-head"><strong>{text}</strong></div>
+        <div className="word-head">
+          <strong>{text}</strong>
+        </div>
         <div className="word-voices">
           <Skeleton width={150} height={44} radius={12} />
           <Skeleton width={150} height={44} radius={12} />
