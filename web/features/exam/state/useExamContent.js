@@ -4,8 +4,8 @@
 // separate index. Tests are not bundled in the app or committed to git, because a bundle exposes questions and
 // answers to anyone who downloads the JS.
 
-import { fetchExamDocs } from '@/api/resources/content';
-import { useResource } from '@/api/hooks/useResource';
+import { fetchExamDocs } from '@/adapters/resources/content';
+import { useResource } from '@/adapters/hooks/useResource';
 import { isCompleteForm } from '../rules/parts';
 
 const SCHEMA_VERSION = 2;

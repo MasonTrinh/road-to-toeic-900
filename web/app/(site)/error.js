@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { errorDetails, errorKind } from '@/api/errors';
+import { errorDetails, errorKind } from '@/adapters/errors';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 
 // A screen that crashed while rendering. Next passes the error (in production only its `digest`, an id

@@ -2,7 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
-import { errorKind } from '@/api/errors';
+import { errorKind } from '@/adapters/errors';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';

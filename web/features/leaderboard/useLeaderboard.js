@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useResource } from '@/api/hooks/useResource';
+import { useResource } from '@/adapters/hooks/useResource';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { fetchTopScores, publishScore } from '@/api/resources/customer';
+import { fetchTopScores, publishScore } from '@/adapters/resources/customer';
 import { scoreOfProgress } from '@road-to-toeic/shared/score.js';
 
 // Wait for progress to finish SYNCING before writing the score.

@@ -5,10 +5,10 @@
 // instead of adding a copy.
 
 import { useState } from 'react';
-import { errorKind } from '@/api/errors';
-import { useResource } from '@/api/hooks/useResource';
-import { findLessonWord } from '@/api/resources/vocabulary';
-import { lookupWord } from '@/api/resources/words';
+import { errorKind } from '@/adapters/errors';
+import { useResource } from '@/adapters/hooks/useResource';
+import { findLessonWord } from '@/adapters/resources/vocabulary';
+import { lookupWord } from '@/adapters/resources/words';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';

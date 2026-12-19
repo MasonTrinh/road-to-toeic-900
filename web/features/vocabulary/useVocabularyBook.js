@@ -6,9 +6,9 @@
 //   - My words: read straight from progress, no request.
 
 import { useMemo, useRef } from 'react';
-import { usePagedResource } from '@/api/hooks/usePagedResource';
+import { usePagedResource } from '@/adapters/hooks/usePagedResource';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { getVocabularyByIds, getVocabularyPage } from '@/api/resources/vocabulary';
+import { getVocabularyByIds, getVocabularyPage } from '@/adapters/resources/vocabulary';
 import { ALL, MINE, STARRED, ownWords } from './rules/savedWords';
 
 /**

@@ -14,7 +14,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { pullProgress, pushProgress } from '@/api/resources/progress';
+import { pullProgress, pushProgress } from '@/adapters/resources/progress';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from './engine';
 import { claimLocalStore, readMeta, readProgress, writeMeta, writeProgress } from './localStore';
 import { progressActions } from './progressActions';

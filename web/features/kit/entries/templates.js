@@ -124,7 +124,7 @@ export const TEMPLATES_ENTRIES = [
       example(
         'Every kind',
         ErrorScreenDemo,
-        "import { errorDetails, errorKind } from '@/api/errors';\n\nif (error) return <ErrorScreen kind={errorKind(error)} onRetry={reload} details={errorDetails(error, 'GET /app/v1/days')} />;",
+        "import { errorDetails, errorKind } from '@/adapters/errors';\n\nif (error) return <ErrorScreen kind={errorKind(error)} onRetry={reload} details={errorDetails(error, 'GET /app/v1/days')} />;",
       ),
     ],
     [

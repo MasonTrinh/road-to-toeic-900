@@ -18,10 +18,10 @@ const read = (dir) => walk(path.join(ROOT, dir)).map((file) => ({ file: rel(file
 const problems = [];
 
 // 1) The Firebase SDK is for sign-in only, and only features/auth/ talks to it.
-for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/api')]) {
+for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/adapters')]) {
   if (!file.startsWith('web/features/auth/') && /from\s+['"]firebase\//.test(text)) problems.push(`${file}: import 'firebase/*' ngoài features/auth/`);
   // The Firebase client itself stays inside features/auth/ and the API client (it needs the ID token). Others may only read isConfigured.
-  if (!file.startsWith('web/features/auth/') && file !== 'web/api/client.js') {
+  if (!file.startsWith('web/features/auth/') && file !== 'web/adapters/client.js') {
     for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]@\/features\/auth\/firebase['"]/g)) {
       const names = m[1].split(',').map((n) => n.trim()).filter(Boolean);
       if (names.some((n) => n !== 'isConfigured')) problems.push(`${file}: import ${names.join(', ')} từ features/auth/firebase — chỉ isConfigured được ra ngoài`);
@@ -29,22 +29,22 @@ for (const { file, text } of [...read('web/app'), ...read('web/features'), ...re
   }
 }
 
-// 2) The browser never talks to Firestore: data goes through the API (web/api/client.js).
-for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/api')]) {
-  if (/from\s+['"]firebase\/firestore['"]/.test(text)) problems.push(`${file}: import 'firebase/firestore', dùng web/api`);
+// 2) The browser never talks to Firestore: data goes through the API (web/adapters/client.js).
+for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/adapters')]) {
+  if (/from\s+['"]firebase\/firestore['"]/.test(text)) problems.push(`${file}: import 'firebase/firestore', dùng web/adapters`);
 }
 
-// 3) web/api sits below features: it may import nothing from them except the sign-in client.
-for (const { file, text } of read('web/api')) {
+// 3) web/adapters sits below features: it may import nothing from them except the sign-in client.
+for (const { file, text } of read('web/adapters')) {
   for (const m of text.matchAll(/from\s+['"]@\/features\/([^'"]+)['"]/g)) {
-    if (m[1] !== 'auth/firebase') problems.push(`${file}: import @/features/${m[1]} — web/api không được phụ thuộc features`);
+    if (m[1] !== 'auth/firebase') problems.push(`${file}: import @/features/${m[1]} — web/adapters không được phụ thuộc features`);
   }
-  if (/from\s+['"]\.\.\/features\//.test(text)) problems.push(`${file}: import ../features — web/api không được phụ thuộc features`);
+  if (/from\s+['"]\.\.\/features\//.test(text)) problems.push(`${file}: import ../features — web/adapters không được phụ thuộc features`);
 }
 
 // 4) shared/ui is presentation only: it never calls the API.
 for (const { file, text } of read('web/shared')) {
-  if (/from\s+['"]@\/api\//.test(text)) problems.push(`${file}: import @/api — shared/ui không gọi API`);
+  if (/from\s+['"]@\/adapters\//.test(text)) problems.push(`${file}: import @/adapters — shared/ui không gọi API`);
 }
 
 // 5) shared/ knows no feature (it is reused by all of them), except the translation hook that every control uses.
@@ -56,7 +56,7 @@ for (const { file, text } of read('web/shared')) {
 
 // 6) The browser's storage is used through ONE helper (safe on the server, never throws), and every key is listed in storageKeys.js.
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
-for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/api')]) {
+for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/adapters')]) {
   if (file === 'web/shared/lib/storage/browserStorage.js') continue;
   if (/\b(localStorage|sessionStorage)\b/.test(stripComments(text))) problems.push(`${file}: dùng localStorage/sessionStorage trực tiếp — dùng loadText/saveText/loadJson/saveJson (shared/lib/storage/browserStorage.js) và khoá trong storageKeys.js`);
 }
@@ -83,5 +83,13 @@ for (const { file, text } of [...read('web'), ...read('server/src'), ...read('se
   }
 }
 
+// 9) Vercel turns every file in a top-level api/ (or pages/) folder of the web project into a Serverless Function; the Hobby
+//    plan allows 12 per deployment. Calls to the API server live in web/adapters (docs/decisions/0010).
+for (const folder of ['api', 'pages']) {
+  if (existsSync(path.join(ROOT, 'web', folder)) && walk(path.join(ROOT, 'web', folder)).length) {
+    problems.push(`web/${folder}/: Vercel biến mỗi file trong thư mục này thành một Serverless Function (gói Hobby tối đa 12) — đổi tên, API gọi từ web nằm ở web/adapters`);
+  }
+}
+
 assert.deepEqual(problems, [], `Vi phạm ranh giới của web:\n${problems.join('\n')}`);
-console.log('✓ chỉ features/auth import firebase; web không import firebase/firestore; web/api và shared không phụ thuộc features; localStorage chỉ qua helper; không dòng >220 ký tự, không file >400 dòng; chú thích không trỏ tới file đã mất');
+console.log('✓ chỉ features/auth import firebase; web không import firebase/firestore; web/adapters và shared không phụ thuộc features; localStorage chỉ qua helper; không dòng >220 ký tự, không file >400 dòng; chú thích không trỏ tới file đã mất');

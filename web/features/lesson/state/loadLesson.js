@@ -1,7 +1,7 @@
 'use client';
 
-// Lesson content for the UI: takes raw data from web/api/resources/content.js and assembles
-// it into lessons. The calls to the API live in web/api/.
+// Lesson content for the UI: takes raw data from web/adapters/resources/content.js and assembles
+// it into lessons. The calls to the API live in web/adapters/.
 //
 // Content is read from Firestore ONLY. Deliberately no bundled copy in the app or in git:
 // a bundle would expose everything (answers, transcripts, tests) to anyone who downloads
@@ -9,7 +9,7 @@
 //
 // Images and audio are NOT here: they are on the CDN (Hugging Face), the JSON only holds URLs.
 
-import { fetchDayFiles, listDayMeta } from '@/api/resources/content';
+import { fetchDayFiles, listDayMeta } from '@/adapters/resources/content';
 import { assemble } from '../rules/schema';
 import { englishMetadata } from '@/shared/lib/text/englishLabels';
 

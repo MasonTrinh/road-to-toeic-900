@@ -1,7 +1,7 @@
 'use client';
 
 // Client-side Firebase setup: SIGN-IN ONLY. The browser never talks to Firestore; data goes
-// through the API (web/api/client.js), which checks the ID token this sign-in produces.
+// through the API (web/adapters/client.js), which checks the ID token this sign-in produces.
 //
 // This config is PUBLIC and safe to expose.
 //

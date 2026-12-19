@@ -8,7 +8,7 @@ and the Firestore client library made the web bundle larger.
 **Options.** Keep the browser SDK for reads; move everything to the API.
 
 **Decision.** The web services (`contentService`, `customerService`, `progressService`,
-`vocabularyService`) call `/app/v1` through `web/api/client.js` (now the files in `web/api/`, see [decision 0008](0008-web-api-layer-throws-and-hooks.md)), with the same function names
+`vocabularyService`) call `/app/v1` through `web/adapters/client.js` (now the files in `web/adapters/`, see [decision 0008](0008-web-api-layer-throws-and-hooks.md)), with the same function names
 and return shapes as before. `firebase` stays only for `firebase/auth` (Google sign-in).
 
 **Consequences.** `npm run test:architecture` fails on any `firebase/firestore` import in `web/`.

@@ -81,7 +81,7 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 - The 200 comes from the 4.5 MB response cap of Vercel: the largest doc is a full 200-question exam attempt,
   about 16 KB (estimated from the code, not measured on real data), and 200 x 16 KB = 3.2 MB.
 - Compatibility: the web sends `limit=200` and merges all pages before the sync engine sees them
-  ([pullPages.js](../web/api/helpers/pullPages.js)). A server from before paging ignores `limit` and sends no
+  ([pullPages.js](../web/adapters/helpers/pullPages.js)). A server from before paging ignores `limit` and sends no
   `more`: the web then treats that one answer as everything. Deploy the server first or the web first, both work.
 
 ## Numbers without a measured basis
@@ -92,7 +92,7 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 
 ## What is switched over
 
-1. The web app reads and writes all data through `/app/v1` ([client.js](../web/api/client.js)).
+1. The web app reads and writes all data through `/app/v1` ([client.js](../web/adapters/client.js)).
    It keeps the `firebase` library for Google sign-in only; `npm run test:architecture` fails on any
    `firebase/firestore` import in `web/`. The web needs `NEXT_PUBLIC_API_URL`.
 2. The extension calls `/public/v1/words/*` (set `API_URL` in its `config.js`), and the app's lookup and key

@@ -41,6 +41,7 @@ need a Google account in the browser.
 | API hangs then fails at cold start | Vercel's launcher replaces `listen()` with a stub that never calls back; an awaited `listen()` blocks the module | `await app.ready()`, then `app.listen()` without `await` |
 | API log `ERR_REQUIRE_ESM` from `jwks-rsa` / `jose` | `firebase-admin/auth` loads ESM-only `jose` through `require()`, refused on Vercel | Tokens are checked with `jose` directly ([0003](../decisions/0003-verify-firebase-tokens-with-jose.md)); do not import `firebase-admin/auth` in `server/` |
 | Web shows no lessons, console `NEXT_PUBLIC_API_URL is not set` | Variable missing at build time, or saved as type Secret | Set it as type Config, redeploy without cache |
+| Web deploy fails at "Deploying outputs…" with `exceeded_serverless_functions_per_deployment` ("No more than 12 Serverless Functions … Hobby plan") | A folder named `api/` at the web project root (`web/api/`): Vercel makes each `.js` in it a function. Next's own routes are grouped into about 4 functions and do not count one by one | Keep that folder out of `web/` ([0010](../decisions/0010-no-api-folder-in-the-web-root.md)). Read the real error with `vercel login`, then `vercel api /v13/deployments/<id>` (the field `errorMessage`); the build log alone does not show it |
 | Word lookup 503 "high demand" | Gemini overloaded (external) | Retry; not a bug in the app |
 
 To reproduce a Vercel-only failure locally, `vercel build` in the project folder and run the built

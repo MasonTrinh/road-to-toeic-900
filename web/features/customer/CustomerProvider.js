@@ -18,7 +18,7 @@ import { validPhase } from '@road-to-toeic/shared/customer.js';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { applyPalette, currentPalette, paletteOf } from '@/features/appearance/palettes';
-import { getCustomer, saveCustomer } from '@/api/resources/customer';
+import { getCustomer, saveCustomer } from '@/adapters/resources/customer';
 import { preferencesFromCloud } from './cloudPreferences';
 import { readLocalCustomer, writeLocalCustomer } from './localCustomer';
 import { useDayPercent } from './useDayPercent';

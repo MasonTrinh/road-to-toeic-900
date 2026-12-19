@@ -1,7 +1,7 @@
 import '@/app/globals.css';
 import { SiteDocument } from '@/features/navigation/SiteDocument';
 import { themeColorOf } from '@/features/event/events';
-import { getActiveEvent } from '@/api/resources/theme';
+import { getActiveEvent } from '@/adapters/resources/theme';
 
 export const metadata = {
   title: 'Road to TOEIC 900',

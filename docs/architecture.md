@@ -18,7 +18,7 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 Example: a signed-in learner opens the home page.
 
 1. The browser loads the page from the web project (`road-to-toiec-900.meanhoang.io.vn`).
-2. `web/api/resources/content.js` calls `GET /app/v1/days` through `web/api/client.js` (the screen reads it with `useResource`),
+2. `web/adapters/resources/content.js` calls `GET /app/v1/days` through `web/adapters/client.js` (the screen reads it with `useResource`),
    which adds the Firebase ID token when the learner is signed in.
 3. Fastify route → controller → service → `server/src/repositories/` reads Firestore.
 4. The answer carries an `ETag`; the next visit gets `304` when nothing changed.

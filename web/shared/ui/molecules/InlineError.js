@@ -1,7 +1,7 @@
 'use client';
 
 // A failure inside a screen whose other parts still work (a list, a board, a card). For a screen whose whole
-// content failed, use ErrorScreen. `kind` comes from errorKind() (web/api/errors.js).
+// content failed, use ErrorScreen. `kind` comes from errorKind() (web/adapters/errors.js).
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { errorCopyOf } from '@/shared/lib/text/errorCopy';

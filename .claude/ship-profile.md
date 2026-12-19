@@ -12,7 +12,7 @@ this file only says how the workflow uses them. Start with [docs/README.md](../d
 
 ## §2 Surfaces
 - Web app `web/` (Next.js), API `server/` (`/app/v1` web, `/public/v1` extension), `packages/shared/` (used by web, server, scripts), Chrome extension `extension/`, content scripts `scripts/`.
-- Map: [docs/architecture.md](../docs/architecture.md). Data chain: Firestore → `server/src/repositories/` → services → `/app/v1` → `web/api/*` → `web/features/*` screens. Progress also lives in `localStorage` and merges by item ID ([docs/data-model.md](../docs/data-model.md)).
+- Map: [docs/architecture.md](../docs/architecture.md). Data chain: Firestore → `server/src/repositories/` → services → `/app/v1` → `web/adapters/*` → `web/features/*` screens. Progress also lives in `localStorage` and merges by item ID ([docs/data-model.md](../docs/data-model.md)).
 - A shared rule changed in `packages/shared/` reaches web, server and scripts at once.
 
 ## §3 Reading real settings / data
@@ -63,7 +63,7 @@ Data migrations or publishes to Firestore, changes to `firestore.rules`, anythin
 
 ### implementer
 - Plain JavaScript, no TypeScript. Names say the exact meaning; never `return undefined`; main functions first, helpers below (source: owner code-style rules).
-- Web data goes through `web/api/client.js` and `/app/v1`; never import `firebase/firestore` in `web/` ([decision 0005](../docs/decisions/0005-web-has-no-firestore-access.md)).
+- Web data goes through `web/adapters/client.js` and `/app/v1`; never import `firebase/firestore` in `web/` ([decision 0005](../docs/decisions/0005-web-has-no-firestore-access.md)).
 - New API endpoint = route + JSON schema + controller + one service file + contract entry in `server/openapi.app.yaml` or `openapi.public.yaml` ([docs/api-server.md](../docs/api-server.md)).
 - UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text goes through `translate` with entries in `messages.json` for vi, zh, ko.
 - A choice between real options adds a record in `docs/decisions/`.

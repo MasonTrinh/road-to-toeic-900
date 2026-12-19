@@ -56,7 +56,7 @@ to compile the app. Use `npm start -w web` to serve the production build locally
 ## Data model
 
 Home and navigation share a cached query of `days/{slug}`, sorted by `no`.
-Home also loads full lessons for the active phase. `web/api/resources/content.js`
+Home also loads full lessons for the active phase. `web/adapters/resources/content.js`
 reads `bundles/{slug}` first and falls back to the day document and its `collections`
 subcollection when the bundle is absent. `web/features/lesson/rules/schema.js` checks each
 collection's schema version and slug.
@@ -83,7 +83,7 @@ npm run test:progress-engine
 ## Design system
 
 Start with `web/styles/tokens.css` and `web/app/globals.css`. Learner palettes live in
-`web/features/appearance/`. Site-wide events use `web/features/event/events.js` and `web/api/resources/theme.js`.
+`web/features/appearance/`. Site-wide events use `web/features/event/events.js` and `web/adapters/resources/theme.js`.
 
 ## Deploying
 

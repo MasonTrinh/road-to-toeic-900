@@ -8,7 +8,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 2. Colors, spacing and radii come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
 3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
 4. Choosing one of many uses `Select`, not a plain `<select>`.
-5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` / `usePagedResource` (`web/api/hooks/`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
+5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` / `usePagedResource` (`web/adapters/hooks/`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
 6. Deleting offers undo (`.undo-bar`), not a confirm dialog.
 7. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
 8. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
