@@ -15,6 +15,7 @@ API: https://api.road-to-toiec-900.meanhoang.io.vn/
 | Where does it run, which domains, which env variables? | [Infrastructure](infrastructure.md) |
 | How do I deploy and check a deploy, why did a deploy fail? | [Deploy runbook](how-to/deploy.md) |
 | Why was it built this way? | [Decision records](decisions/README.md) |
+| Where does this file or function go, and which check enforces it? | [Code rules](code-rules.md) |
 
 | Task | Read first | Focused check |
 | --- | --- | --- |

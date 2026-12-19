@@ -55,6 +55,24 @@ test('the server imports packages/shared by relative path, never by workspace pa
   assert.deepEqual(offenders, []);
 });
 
+// A repository runs the read or write it is given (docs/code-rules.md). Deciding the time or naming a use case belongs to a service.
+test('repositories do not read the clock', () => {
+  const offenders = files(path.join(SRC, 'repositories'))
+    .filter((file) => /new Date\(|Date\.now\(/.test(readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '')))
+    .map((file) => path.relative(SRC, file));
+  // content.repository.js asks `now` of its caller for its in-memory cache; it is passed in, never read here.
+  assert.deepEqual(offenders, []);
+});
+
+test('repository functions are storage operations, not use cases', () => {
+  const USE_CASE = /\b(top|best|score|isSaved|markDeleted|publish|leaderboard|ranking)\w*\s*[(:]/i;
+  const offenders = files(path.join(SRC, 'repositories'))
+    .flatMap((file) => readFileSync(file, 'utf8').split('\n').map((line, i) => ({ file, line, i })))
+    .filter(({ line }) => /^\s{4}(async\s+)?\w+\s*\(/.test(line) && USE_CASE.test(line.trim().replace(/^async\s+/, '')))
+    .map(({ file, line, i }) => `${path.relative(SRC, file)}:${i + 1} ${line.trim()}`);
+  assert.deepEqual(offenders, [], 'name repository functions after the storage operation (get, list, save, readChanges), and put the rule in a service');
+});
+
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);

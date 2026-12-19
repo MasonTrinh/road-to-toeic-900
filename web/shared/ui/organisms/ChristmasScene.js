@@ -14,12 +14,30 @@
 const GARLAND_W = 4000;
 const TILE = 64;
 const BULB_COLORS = ['#f2b705', '#e0364a', '#6cc4ee', '#fff3c4'];
-const BULBS = [[0.2, 9.1], [0.5, 12], [0.8, 9.1]];
+const BULBS = [
+  [0.2, 9.1],
+  [0.5, 12],
+  [0.8, 9.1],
+];
 
 // Fir tiers, top to bottom: [top y, bottom y, half width] in viewBox 120 × 210.
-const TIERS = [[14, 54, 20], [34, 84, 31], [56, 116, 41], [82, 148, 50], [108, 182, 58]];
+const TIERS = [
+  [14, 54, 20],
+  [34, 84, 31],
+  [56, 116, 41],
+  [82, 148, 50],
+  [108, 182, 58],
+];
 // Baubles: [x, y, 'r' red | 'g' gold].
-const BAUBLES = [[50, 74, 'r'], [70, 104, 'g'], [44, 136, 'g'], [78, 140, 'r'], [60, 166, 'r'], [32, 174, 'g'], [90, 172, 'g']];
+const BAUBLES = [
+  [50, 74, 'r'],
+  [70, 104, 'g'],
+  [44, 136, 'g'],
+  [78, 140, 'r'],
+  [60, 166, 'r'],
+  [32, 174, 'g'],
+  [90, 172, 'g'],
+];
 
 export function ChristmasScene() {
   return (

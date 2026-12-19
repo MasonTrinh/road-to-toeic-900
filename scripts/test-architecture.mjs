@@ -1,11 +1,13 @@
-// Web layer boundaries: who may talk to Firebase and to the API.
+// Web layer boundaries: who may talk to Firebase, the API and the browser's storage; and file hygiene
+// (line length, file size, paths in comments). The rules and the reasons are in docs/code-rules.md.
 //   npm run test:architecture
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
+  if (name === 'node_modules' || name === '.next') return [];
   const full = path.join(dir, name);
   if (statSync(full).isDirectory()) return walk(full);
   return /\.(js|jsx|mjs)$/.test(name) ? [full] : [];
@@ -45,5 +47,41 @@ for (const { file, text } of read('web/shared')) {
   if (/from\s+['"]@\/api\//.test(text)) problems.push(`${file}: import @/api — shared/ui không gọi API`);
 }
 
+// 5) shared/ knows no feature (it is reused by all of them), except the translation hook that every control uses.
+for (const { file, text } of read('web/shared')) {
+  for (const m of text.matchAll(/from\s+['"]@\/features\/([^'"/]+)/g)) {
+    if (m[1] !== 'language') problems.push(`${file}: import @/features/${m[1]} — shared/ không biết feature nào (trừ language). Việc này thuộc về features/${m[1]}/`);
+  }
+}
+
+// 6) The browser's storage is used through ONE helper (safe on the server, never throws), and every key is listed in storageKeys.js.
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+for (const { file, text } of [...read('web/app'), ...read('web/features'), ...read('web/shared'), ...read('web/api')]) {
+  if (file === 'web/shared/lib/storage/browserStorage.js') continue;
+  if (/\b(localStorage|sessionStorage)\b/.test(stripComments(text))) problems.push(`${file}: dùng localStorage/sessionStorage trực tiếp — dùng loadText/saveText/loadJson/saveJson (shared/lib/storage/browserStorage.js) và khoá trong storageKeys.js`);
+}
+
+// 7) A readable file: no line past 220 characters (a sign several statements were pushed onto one line; run `npm run format`),
+//    and no file past 400 lines (it is doing more than one job: split it by role, see docs/code-rules.md).
+const MAX_LINE = 220;
+const MAX_LINES = 400;
+const TOO_BIG_ALLOWED = []; // a file may be listed here only with a reason, and only until it is split
+for (const { file, text } of [...read('web'), ...read('server/src')]) {
+  const lines = text.split('\n');
+  const long = lines.findIndex((line) => line.length > MAX_LINE);
+  if (long >= 0) problems.push(`${file}:${long + 1}: dòng dài ${lines[long].length} ký tự (tối đa ${MAX_LINE}) — chạy npm run format`);
+  if (lines.length > MAX_LINES && !TOO_BIG_ALLOWED.includes(file)) problems.push(`${file}: ${lines.length} dòng (tối đa ${MAX_LINES}) — tách theo vai trò`);
+}
+
+// 8) A path written in a comment or a message must exist. After moving a file these go stale without any import failing
+//    (npm run move rewrites imports and Markdown, not code comments).
+const PATH_IN_TEXT = /(?<![\w@./-])((?:web|server|packages|scripts|docs)\/[A-Za-z0-9_.\-/[\]()]+\.(?:json|mjs|css|yaml|js|md))(?![\w])/g;
+for (const { file, text } of [...read('web'), ...read('server/src'), ...read('server/test'), ...read('packages'), ...read('scripts')]) {
+  for (const m of text.matchAll(PATH_IN_TEXT)) {
+    if (/[*<>{}$]/.test(m[1])) continue;
+    if (!existsSync(path.join(ROOT, m[1]))) problems.push(`${file}: nhắc tới ${m[1]} nhưng file này không còn — cập nhật chú thích`);
+  }
+}
+
 assert.deepEqual(problems, [], `Vi phạm ranh giới của web:\n${problems.join('\n')}`);
-console.log('✓ chỉ features/auth import firebase (đăng nhập); web không import firebase/firestore; web/api không phụ thuộc features');
+console.log('✓ chỉ features/auth import firebase; web không import firebase/firestore; web/api và shared không phụ thuộc features; localStorage chỉ qua helper; không dòng >220 ký tự, không file >400 dòng; chú thích không trỏ tới file đã mất');

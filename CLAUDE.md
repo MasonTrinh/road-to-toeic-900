@@ -11,8 +11,13 @@ before changing persistent IDs, progress or cloud paths.
 
 - Before any UI work, read [the UI kit](docs/ui-kit.md): reuse its components and
   patterns, and add new shared components to `/kit` and that file.
-- Run `npm test` for code changes. Use the failing command printed by the runner
-  to isolate a regression. Report checks that require unavailable data separately.
+- Read [code rules](docs/code-rules.md) before adding a file or a function: where things go (web folders, the server's
+  layers, API groups) and which check enforces each rule. Format with `npm run format -- <files>`.
+- Run `npm test` and `npm run build` for code changes, before saying a change is done. Use the failing command printed by
+  the runner to isolate a regression. Report checks that require unavailable data separately, and say what you did not
+  run (Firestore, a browser) instead of implying it. A new git worktree needs `npm ci` first.
+- Moving or renaming files: use `npm run move -- moves.json --apply` (it fixes imports and doc links), commit the move
+  alone, then edit.
 - For private content changes, edit the library and manifests. Read
   [publishing](docs/publishing.md) before rebuilding generated views.
   `npm run check:content` rebuilds local views and checks the private dataset.
