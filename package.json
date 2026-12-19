@@ -19,6 +19,7 @@
     "move": "node scripts/move-files.mjs",
     "check:content": "node scripts/check.mjs --content",
     "test:docs": "node scripts/test-docs.mjs",
+    "test:clean-code": "node scripts/test-clean-code.mjs",
     "test:progress-engine": "node scripts/test-progress-engine.mjs",
     "import": "node scripts/import-day.mjs",
     "import-exam": "node scripts/import-exam-ets.mjs",

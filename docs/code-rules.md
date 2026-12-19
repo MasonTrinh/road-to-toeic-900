@@ -62,6 +62,10 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
     function named after it (`saveWordForLearner` → `checkedSaveWordRequest`, `alreadySavedAnswer`).
   - A name that sounds like a question does not change anything (`isWordSavedByLearner`); a function that both
     checks and records says so (`recordLookupIfAllowed`).
+  - `npm run test:clean-code` (in `npm test`) checks the lines a branch adds, in `web/`, `server/`, `packages/`,
+    `extension/` and `scripts/`: a function without JSDoc, a magic number, a banned short name, an empty catch, a
+    `// Step N` comment, an exported arrow, a machine path. A real exception carries `// clean-code-ok: <reason>`,
+    which the reviewer reads. The rest of these rules is the reviewer's checklist (`.claude/ship-profile.md` §11).
   - Every function, method and helper arrow has a JSDoc block (owner's rule, 2026-12-19): first line what it is
     for, then `@param {type} name - format` for each input (with an example value where the format is not
     obvious: `"day-3"`, `"seconds.nanoseconds"`) and `@returns {type}` with what comes back, including the

@@ -51,7 +51,7 @@ function resolve(spec, from) {
   return null;
 }
 
-const codeFiles = [...walk(abs('web')), ...walk(abs('server')), ...walk(abs('scripts'))].filter((f) => /\.(js|mjs|cjs)$/.test(f));
+const codeFiles = [...walk(abs('web')), ...walk(abs('server')), ...walk(abs('scripts'))].filter((filePath) => /\.(js|mjs|cjs)$/.test(filePath));
 const edits = [];
 for (const file of codeFiles) {
   const text = readFileSync(file, 'utf8');
