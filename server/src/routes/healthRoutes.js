@@ -1,5 +1,5 @@
 // Is the server alive. Uptime checks call it.
 
-export async function healthRoutes(app) {
+export async function registerHealthRoutes(app) {
   app.get('/healthz', async () => ({ ok: true }));
 }

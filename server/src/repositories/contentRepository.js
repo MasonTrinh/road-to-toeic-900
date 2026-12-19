@@ -5,72 +5,88 @@
 
 import { FieldPath } from 'firebase-admin/firestore';
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/contentRules.js';
-import { dataOrNull, withId } from './firestore.js';
+import { documentDataOrNull, documentWithId } from './firestore.js';
 
 export function contentRepository(
-  db,
+  firestoreDatabase,
   { maxAgeMs = CONTENT_MAX_AGE_SECONDS * 1000, now = Date.now, cache: sharedCache = null } = {},
 ) {
-  const cache = new Map(); // key → { at, value }
+  const memoryCache = new Map(); // key → { at, value }
 
-  const remember = async (key, read) => {
-    const hit = cache.get(key);
-    if (hit && now() - hit.at < maxAgeMs) return hit.value;
-    const value = await readThroughSharedCache(key, read);
-    cache.set(key, { at: now(), value });
+  const remember = async (key, readFromFirestore) => {
+    const memoryEntry = memoryCache.get(key);
+    if (memoryEntry && now() - memoryEntry.at < maxAgeMs) return memoryEntry.value;
+    const value = await readThroughSharedCache(key, readFromFirestore);
+    memoryCache.set(key, { at: now(), value });
     return value;
   };
 
-  const readThroughSharedCache = async (key, read) => {
-    const shared = await sharedCache?.get(key);
-    if (shared !== null && shared !== undefined) return shared;
-    const value = await read();
+  const readThroughSharedCache = async (key, readFromFirestore) => {
+    const sharedValue = await sharedCache?.get(key);
+    if (sharedValue !== null && sharedValue !== undefined) return sharedValue;
+    const value = await readFromFirestore();
     if (sharedCache && isWorthSharing(value)) await sharedCache.set(key, value);
     return value;
   };
 
   return {
-    listDays: () => remember('days', async () => (await db().collection('days').get()).docs.map((d) => d.data())),
+    listDayDocuments: () =>
+      remember('days', async () =>
+        (await firestoreDatabase().collection('days').get()).docs.map((snapshot) => snapshot.data()),
+      ),
 
-    /** The document `bundles/{slug}` as stored (including its build provenance); null if missing. */
-    bundle: (slug) => remember(`day/${slug}`, async () => dataOrNull(await db().collection('bundles').doc(slug).get())),
+    /** The document `bundles/{daySlug}` as stored (including its build provenance); null if missing. */
+    readBundleDocument: (daySlug) =>
+      remember(`day/${daySlug}`, async () =>
+        documentDataOrNull(await firestoreDatabase().collection('bundles').doc(daySlug).get()),
+      ),
 
-    /** A lesson from before bundles existed: `{ day, <collection>: data, … }` from `days/{slug}` + its `collections/*`; null if missing. */
-    legacyDay: (slug) =>
-      remember(`day/${slug}/legacy`, async () => {
-        const day = dataOrNull(await db().collection('days').doc(slug).get());
+    /** A lesson from before bundles existed: `{ day, <collection>: data, … }` from `days/{daySlug}` + its `collections/*`; null if missing. */
+    readLegacyDayDocuments: (daySlug) =>
+      remember(`day/${daySlug}/legacy`, async () => {
+        const day = documentDataOrNull(await firestoreDatabase().collection('days').doc(daySlug).get());
         if (!day) return null;
-        const files = { day };
-        (await db().collection('days').doc(slug).collection('collections').get()).forEach((d) => {
-          files[d.id] = d.data();
-        });
-        return files;
+        const legacyDayFiles = { day };
+        (await firestoreDatabase().collection('days').doc(daySlug).collection('collections').get()).forEach(
+          (snapshot) => {
+            legacyDayFiles[snapshot.id] = snapshot.data();
+          },
+        );
+        return legacyDayFiles;
       }),
 
-    listExams: () => remember('exams', async () => (await db().collection('exam').get()).docs.map((d) => d.data())),
+    listExamDocuments: () =>
+      remember('exams', async () =>
+        (await firestoreDatabase().collection('exam').get()).docs.map((snapshot) => snapshot.data()),
+      ),
 
-    exam: (form) => remember(`exam/${form}`, async () => dataOrNull(await db().collection('exam').doc(form).get())),
+    readExamDocument: (examForm) =>
+      remember(`exam/${examForm}`, async () =>
+        documentDataOrNull(await firestoreDatabase().collection('exam').doc(examForm).get()),
+      ),
 
-    /** Up to `limit` words of the `vocabulary` collection in id order, starting after the word `after`. */
-    vocabularyAfter: (limit, after) =>
-      remember(`vocabulary/after/${limit}/${after || ''}`, async () => {
-        let query = db().collection('vocabulary').orderBy(FieldPath.documentId()).limit(limit);
-        if (after) query = query.startAfter(after);
-        return (await query.get()).docs.map((d) => withId(d));
+    /** Up to `limit` words of the `vocabulary` collection in id order, starting after the word `afterWordId`. */
+    listVocabularyDocumentsAfterId: (limit, afterWordId) =>
+      remember(`vocabulary/after/${limit}/${afterWordId || ''}`, async () => {
+        let query = firestoreDatabase().collection('vocabulary').orderBy(FieldPath.documentId()).limit(limit);
+        if (afterWordId) query = query.startAfter(afterWordId);
+        return (await query.get()).docs.map((snapshot) => documentWithId(snapshot));
       }),
 
     /** The words with these ids (those that exist), in the order asked. */
-    vocabularyByIds: (ids) =>
-      remember(`vocabulary/ids/${ids.join(',')}`, async () => {
-        const docs = await db().getAll(...ids.map((id) => db().collection('vocabulary').doc(id)));
-        return docs.filter((d) => d.exists).map((d) => withId(d));
+    readVocabularyDocumentsByIds: (vocabularyIds) =>
+      remember(`vocabulary/ids/${vocabularyIds.join(',')}`, async () => {
+        const snapshots = await firestoreDatabase().getAll(
+          ...vocabularyIds.map((vocabularyId) => firestoreDatabase().collection('vocabulary').doc(vocabularyId)),
+        );
+        return snapshots.filter((snapshot) => snapshot.exists).map((snapshot) => documentWithId(snapshot));
       }),
 
     /** The word whose text is one of `spellings` (lookup in lessons); null if no lesson has it. */
-    vocabularyByText: (spellings) =>
+    findVocabularyDocumentByWordText: (spellings) =>
       remember(`vocabulary/text/${spellings.join('|')}`, async () => {
-        const found = await db().collection('vocabulary').where('word', 'in', spellings).limit(1).get();
-        return found.empty ? null : withId(found.docs[0]);
+        const found = await firestoreDatabase().collection('vocabulary').where('word', 'in', spellings).limit(1).get();
+        return found.empty ? null : documentWithId(found.docs[0]);
       }),
   };
 }

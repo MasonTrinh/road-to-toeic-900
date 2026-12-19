@@ -1,17 +1,12 @@
-// Explains a word in its sentence: meaning from Gemini, then pronunciation files.
+// Word lookup: the text the caller sent, cleaned to one word, explained in its sentence (the word itself when none is sent).
 
-import { entryFromGemini, lookupText, sentenceOf } from '../../rules/wordRules.js';
+import { cleanTextToLookUpWord, sentenceToExplainIn } from '../../rules/wordRules.js';
 import { httpError } from '../../utils/httpError.js';
+import { explainWordWithGeminiAndAudio } from './explainWordWithGeminiAndAudio.js';
 
-/** The request's text cleaned to a word, explained in its sentence (the text itself when none is sent). */
-export async function lookupWord(deps, { text, sentence }, log) {
-  const word = lookupText(text);
+export async function lookUpWordInSentence(dependencies, { text, sentence }, log) {
+  const word = cleanTextToLookUpWord(text);
   if (!word) throw httpError(400, 'Nothing to look up.');
-  return explainWord(deps, word, sentenceOf(sentence, word), log);
-}
-
-/** The entry of an already cleaned word; saveWord uses it too. */
-export async function explainWord({ askGemini, findVoice }, text, sentence, log) {
-  const answer = await askGemini(text, sentence);
-  return entryFromGemini(answer, await findVoice(answer.word, log));
+  const sentenceToExplain = sentenceToExplainIn(sentence, word);
+  return explainWordWithGeminiAndAudio(dependencies, word, sentenceToExplain, log);
 }

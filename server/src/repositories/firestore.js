@@ -3,21 +3,21 @@
 import { FieldValue } from 'firebase-admin/firestore';
 
 /** The document's fields, or null when it does not exist. */
-export function dataOrNull(snapshot) {
+export function documentDataOrNull(snapshot) {
   return snapshot.exists ? snapshot.data() : null;
 }
 
 /** The document's fields with its id under `idField`. */
-export function withId(snapshot, idField = 'id') {
+export function documentWithId(snapshot, idField = 'id') {
   return { [idField]: snapshot.id, ...snapshot.data() };
 }
 
-/** `progress/{uid}/{name}`: one collection of a learner's progress (saved words are `words`). */
-export function progressCollection(db, uid, name) {
-  return db().collection('progress').doc(uid).collection(name);
+/** `progress/{uid}/{collectionName}`: one collection of a learner's progress (saved words are `words`). */
+export function learnerProgressCollection(firestoreDatabase, learnerId, collectionName) {
+  return firestoreDatabase().collection('progress').doc(learnerId).collection(collectionName);
 }
 
 /** `data` with Firestore's server time in `syncedAt`, as every progress write has it (other devices pull by it). */
-export function withSyncStamp(data) {
+export function withServerSyncTimestamp(data) {
   return { ...data, syncedAt: FieldValue.serverTimestamp() };
 }

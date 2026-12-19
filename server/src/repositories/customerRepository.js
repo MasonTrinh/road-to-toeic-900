@@ -3,36 +3,36 @@
 // mean what, and what "delete" means for a field, is decided by the services and rules.
 
 import { FieldValue } from 'firebase-admin/firestore';
-import { withId } from './firestore.js';
+import { documentWithId } from './firestore.js';
 
-export function customerRepository(db) {
-  const customers = () => db().collection('customer');
+export function customerRepository(firestoreDatabase) {
+  const customerCollection = () => firestoreDatabase().collection('customer');
 
   return {
-    /** `{ uid, ...fields }`, or null when the customer has no document yet. */
-    async get(uid) {
-      const found = await customers().doc(uid).get();
-      return found.exists ? withId(found, 'uid') : null;
+    /** `{ uid, ...fields }` (`uid` = the document id), or null when the customer has no document yet. */
+    async readCustomerDocument(learnerId) {
+      const found = await customerCollection().doc(learnerId).get();
+      return found.exists ? documentWithId(found, 'uid') : null;
     },
 
     /**
      * Customers sorted by one field, as `{ uid, ...fields }`. Docs without the field are left out by Firestore.
      * Which field, which direction and how many are the caller's decision.
      */
-    async list({ orderBy, direction = 'desc', limit }) {
-      const found = await customers().orderBy(orderBy, direction).limit(limit).get();
-      return found.docs.map((d) => withId(d, 'uid'));
+    async listCustomerDocumentsSortedBy({ orderBy, direction = 'desc', limit }) {
+      const found = await customerCollection().orderBy(orderBy, direction).limit(limit).get();
+      return found.docs.map((snapshot) => documentWithId(snapshot, 'uid'));
     },
 
     /**
      * Writes `set` and deletes the fields named in `remove`; every other field stays. Creates the document if it
      * is missing. A map inside `set` (dayPercent) is merged key by key: that is how Firestore merges maps.
      */
-    async save(uid, { set = {}, remove = [] }) {
-      const deletes = Object.fromEntries(remove.map((field) => [field, FieldValue.delete()]));
-      await customers()
-        .doc(uid)
-        .set({ ...set, ...deletes }, { merge: true });
+    async mergeCustomerFields(learnerId, { set = {}, remove = [] }) {
+      const fieldDeletions = Object.fromEntries(remove.map((field) => [field, FieldValue.delete()]));
+      await customerCollection()
+        .doc(learnerId)
+        .set({ ...set, ...fieldDeletions }, { merge: true });
     },
   };
 }

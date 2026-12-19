@@ -1,7 +1,7 @@
 // In-memory stand-ins for Firestore repositories, Firebase Auth, Gemini, the shared cache and the clock.
 
 export const USER = {
-  uid: 'user-1',
+  learnerId: 'user-1',
   email: 'learner@example.com',
   name: 'Lan Anh',
   picture: 'https://example.com/me.png',
@@ -10,11 +10,11 @@ export const USER_TOKEN = 'good-token';
 export const NOW = '2026-12-19T08:00:00.000Z';
 
 /** Every dependency of the app as a fake; `overrides` replaces some of them (a seeded store, a real repository over a stub). */
-export function fakeDeps(overrides = {}) {
+export function fakeDependencies(overrides = {}) {
   return {
-    verifyIdToken: fakeVerifyIdToken,
-    askGemini: fakeGemini(),
-    findVoice: fakeFindVoice,
+    verifyFirebaseIdToken: fakeVerifyFirebaseIdToken,
+    askGeminiToExplainWord: fakeGemini(),
+    findPronunciationAudioUrls: fakeFindPronunciationAudioUrls,
     now: () => NOW,
     keyRepository: fakeKeyRepository(),
     wordRepository: fakeWordRepository(),
@@ -26,7 +26,7 @@ export function fakeDeps(overrides = {}) {
   };
 }
 
-function fakeVerifyIdToken(token) {
+function fakeVerifyFirebaseIdToken(token) {
   return Promise.resolve(token === USER_TOKEN ? USER : null);
 }
 
@@ -35,14 +35,14 @@ export function fakeKeyRepository(keys = new Map()) {
   return {
     keys,
     createdAt,
-    async keyOf(uid) {
-      return keys.get(uid) || null;
+    async readKeyOfLearner(learnerId) {
+      return keys.get(learnerId) || null;
     },
-    async saveKey(uid, key, created) {
-      keys.set(uid, key);
-      createdAt.set(uid, created);
+    async writeKeyOfLearner(learnerId, key, created) {
+      keys.set(learnerId, key);
+      createdAt.set(learnerId, created);
     },
-    async uidOfKey(key) {
+    async findLearnerIdByKey(key) {
       return [...keys].find(([, value]) => value === key)?.[0] || null;
     },
   };
@@ -51,17 +51,17 @@ export function fakeKeyRepository(keys = new Map()) {
 export const authHeader = { authorization: `Bearer ${USER_TOKEN}` };
 
 function fakeWordRepository(docs = new Map()) {
-  const key = (uid, id) => `${uid}/${id}`;
+  const key = (learnerId, id) => `${learnerId}/${id}`;
   return {
     docs,
-    async get(uid, id) {
-      return docs.has(key(uid, id)) ? { ...docs.get(key(uid, id)) } : null;
+    async readSavedWordDocument(learnerId, id) {
+      return docs.has(key(learnerId, id)) ? { ...docs.get(key(learnerId, id)) } : null;
     },
-    async set(uid, id, data) {
-      docs.set(key(uid, id), { ...data });
+    async writeSavedWordDocument(learnerId, id, data) {
+      docs.set(key(learnerId, id), { ...data });
     },
-    async update(uid, id, fields) {
-      docs.set(key(uid, id), { ...docs.get(key(uid, id)), ...fields });
+    async updateSavedWordFields(learnerId, id, fields) {
+      docs.set(key(learnerId, id), { ...docs.get(key(learnerId, id)), ...fields });
     },
   };
 }
@@ -85,7 +85,7 @@ function fakeGemini() {
   return ask;
 }
 
-const fakeFindVoice = async () => ({ us: 'https://example.com/us.mp3' });
+const fakeFindPronunciationAudioUrls = async () => ({ us: 'https://example.com/us.mp3' });
 
 const VOCABULARY = [
   { id: 'd1-v01', word: 'agenda' },
@@ -97,31 +97,31 @@ export function fakeContentRepository() {
   const calls = { days: 0 };
   return {
     calls,
-    async listDays() {
+    async listDayDocuments() {
       calls.days += 1;
       return [{ slug: 'day-1', title: 'Day 1' }];
     },
-    async bundle(slug) {
+    async readBundleDocument(slug) {
       return slug === 'day-1' ? { day: { slug }, vocabulary: { items: [1, 2] }, builtAt: 'x', sourceHash: 'y' } : null;
     },
-    async legacyDay(slug) {
+    async readLegacyDayDocuments(slug) {
       return slug === 'day-old' ? { day: { slug }, vocabulary: { items: [1] } } : null;
     },
-    async listExams() {
+    async listExamDocuments() {
       return [{ form: 'ets-1' }];
     },
-    async exam(form) {
+    async readExamDocument(form) {
       return form === 'ets-1'
         ? { form, questions: Array.from({ length: 200 }, (_, i) => ({ no: i + 1, text: 'x'.repeat(200) })) }
         : null;
     },
-    async vocabularyAfter(limit, after) {
+    async listVocabularyDocumentsAfterId(limit, after) {
       return VOCABULARY.filter((w) => !after || w.id > after).slice(0, limit);
     },
-    async vocabularyByIds(ids) {
+    async readVocabularyDocumentsByIds(ids) {
       return ids.includes('d1-v01') ? [{ id: 'd1-v01', word: 'agenda' }] : [];
     },
-    async vocabularyByText(spellings) {
+    async findVocabularyDocumentByWordText(spellings) {
       return spellings.includes('agenda') ? { id: 'd1-v01', word: 'agenda' } : null;
     },
   };
@@ -130,23 +130,23 @@ export function fakeContentRepository() {
 function fakeCustomerRepository(docs = new Map()) {
   return {
     docs,
-    async get(uid) {
-      return docs.has(uid) ? { uid, ...docs.get(uid) } : null;
+    async readCustomerDocument(learnerId) {
+      return docs.has(learnerId) ? { uid: learnerId, ...docs.get(learnerId) } : null;
     },
-    async save(uid, { set = {}, remove = [] }) {
-      const next = { ...(docs.get(uid) || {}) };
+    async mergeCustomerFields(learnerId, { set = {}, remove = [] }) {
+      const next = { ...(docs.get(learnerId) || {}) };
       for (const [key, value] of Object.entries(set))
         next[key] = isMap(value) && isMap(next[key]) ? { ...next[key], ...value } : value; // a map merges key by key, like Firestore
       for (const key of remove) delete next[key];
-      docs.set(uid, next);
+      docs.set(learnerId, next);
     },
-    async list({ orderBy, direction = 'desc', limit }) {
+    async listCustomerDocumentsSortedBy({ orderBy, direction = 'desc', limit }) {
       const sign = direction === 'desc' ? -1 : 1;
       return [...docs]
         .filter(([, d]) => orderBy in d)
         .sort((a, b) => sign * (a[1][orderBy] < b[1][orderBy] ? -1 : a[1][orderBy] > b[1][orderBy] ? 1 : 0))
         .slice(0, limit)
-        .map(([uid, d]) => ({ uid, ...d }));
+        .map(([learnerId, d]) => ({ uid: learnerId, ...d }));
     },
   };
 }
@@ -160,7 +160,7 @@ export function fakeProgressRepository() {
     const [s, n] = mark.split('.');
     return BigInt(s) * 1_000_000_000n + BigInt(n);
   };
-  const docsOf = (uid, name) =>
+  const docsOf = (learnerId, name) =>
     [...docs]
       .map(([key, { syncedAt, ...data }]) => ({
         owner: key.split('/')[0],
@@ -169,13 +169,13 @@ export function fakeProgressRepository() {
         mark: markOf(syncedAt),
         data,
       }))
-      .filter((d) => d.owner === uid && d.name === name)
+      .filter((d) => d.owner === learnerId && d.name === name)
       .sort((a, b) => (order(a.mark) < order(b.mark) ? -1 : order(a.mark) > order(b.mark) ? 1 : a.id < b.id ? -1 : 1));
   const newerThan = (mark) => (d) => !mark || order(d.mark) > order(mark);
   return {
     docs,
-    async readChanges(uid, name, { since = null, after = null, limit = null } = {}) {
-      let found = docsOf(uid, name);
+    async readDocumentsChangedSince(learnerId, name, { since = null, after = null, limit = null } = {}) {
+      let found = docsOf(learnerId, name);
       if (since && !after) found = found.filter(newerThan(since));
       if (after)
         found = found.filter(
@@ -184,20 +184,20 @@ export function fakeProgressRepository() {
       if (limit) found = found.slice(0, limit);
       return found.map((d) => ({ id: d.id, data: d.data, syncedAt: d.mark }));
     },
-    async write(uid, writes) {
+    async mergeDocuments(learnerId, writes) {
       clock += 1;
       for (const { collection, id, data } of writes) {
-        const key = `${uid}/${collection}/${id}`;
+        const key = `${learnerId}/${collection}/${id}`;
         docs.set(key, { ...(docs.get(key) || {}), ...data, syncedAt: clock });
       }
     },
-    async idsWhere(uid, name, field, value) {
+    async listDocumentIdsWhereFieldEquals(learnerId, name, field, value) {
       return [...docs]
-        .filter(([key, d]) => key.startsWith(`${uid}/${name}/`) && d[field] === value)
+        .filter(([key, d]) => key.startsWith(`${learnerId}/${name}/`) && d[field] === value)
         .map(([key]) => key.split('/')[2]);
     },
-    async countWhere(uid, name, field, value) {
-      return [...docs].filter(([key, d]) => key.startsWith(`${uid}/${name}/`) && d[field] === value).length;
+    async countDocumentsWhereFieldEquals(learnerId, name, field, value) {
+      return [...docs].filter(([key, d]) => key.startsWith(`${learnerId}/${name}/`) && d[field] === value).length;
     },
   };
 }
@@ -205,10 +205,10 @@ export function fakeProgressRepository() {
 /** `meta/theme` as one stored value: `{ event }` or null. */
 function fakeThemeRepository(stored = null) {
   return {
-    async get() {
+    async readThemeDocument() {
       return stored;
     },
-    async set(event) {
+    async writeThemeDocument(event) {
       stored = { event };
     },
   };

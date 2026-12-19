@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { CONTENT_MAX_AGE_SECONDS } from '../rules/contentRules.js';
 
-export async function cacheHeaders(request, reply, payload) {
+export async function addContentCacheHeaders(request, reply, payload) {
   if (reply.statusCode !== 200 || typeof payload !== 'string') return payload;
   const etag = `"${createHash('sha1').update(payload).digest('base64url')}"`;
   reply.header('ETag', etag);

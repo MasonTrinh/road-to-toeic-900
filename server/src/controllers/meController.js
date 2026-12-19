@@ -1,12 +1,19 @@
 // /app/v1/me: the signed-in learner's profile and preferences.
 
-import { getMe } from '../services/me/getLearnerProfile.js';
-import { updateMe } from '../services/me/updateLearnerPreferences.js';
+import { getLearnerProfile } from '../services/me/getLearnerProfile.js';
+import { updateLearnerPreferences } from '../services/me/updateLearnerPreferences.js';
 
-export async function readMe(request) {
-  return getMe(request.server.deps, request.caller.uid);
+export async function handleGetMyProfile(request) {
+  const dependencies = request.server.dependencies;
+  const learnerId = request.caller.learnerId;
+
+  return getLearnerProfile(dependencies, learnerId);
 }
 
-export async function patchMe(request) {
-  return updateMe(request.server.deps, request.caller.uid, request.body);
+export async function handleUpdateMyPreferences(request) {
+  const dependencies = request.server.dependencies;
+  const learnerId = request.caller.learnerId;
+  const preferencesPatch = request.body;
+
+  return updateLearnerPreferences(dependencies, learnerId, preferencesPatch);
 }

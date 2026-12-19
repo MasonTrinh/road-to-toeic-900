@@ -1,11 +1,11 @@
 // The learner's key, made on the first request.
 
-import { newKey } from '../../rules/keyRules.js';
+import { generateExtensionKey } from '../../rules/keyRules.js';
 
-export async function getKey({ keyRepository, now }, uid) {
-  const existing = await keyRepository.keyOf(uid);
+export async function getOrCreateExtensionKey({ keyRepository, now }, learnerId) {
+  const existing = await keyRepository.readKeyOfLearner(learnerId);
   if (existing) return existing;
-  const key = newKey();
-  await keyRepository.saveKey(uid, key, now());
+  const key = generateExtensionKey();
+  await keyRepository.writeKeyOfLearner(learnerId, key, now());
   return key;
 }

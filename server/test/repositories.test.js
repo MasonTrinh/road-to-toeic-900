@@ -7,18 +7,18 @@ import { customerRepository } from '../src/repositories/customerRepository.js';
 import { keyRepository } from '../src/repositories/keyRepository.js';
 import { progressRepository } from '../src/repositories/progressRepository.js';
 import { wordRepository } from '../src/repositories/wordRepository.js';
-import { BATCH } from '../src/rules/progressRules.js';
+import { FIRESTORE_BATCH_WRITE_LIMIT } from '../src/rules/progressRules.js';
 
-test('keys: read by uid, written with the given createdAt, found by key', async () => {
+test('keys: read by learnerId, written with the given createdAt, found by key', async () => {
   const store = firestore({ 'extensionKeys/u1': { key: 'rt_k', createdAt: 'x' } });
   const repo = keyRepository(store.db);
-  assert.equal(await repo.keyOf('u1'), 'rt_k');
-  assert.equal(await repo.keyOf('u2'), null);
-  await repo.saveKey('u2', 'rt_new', '2026-12-19T08:00:00.000Z');
+  assert.equal(await repo.readKeyOfLearner('u1'), 'rt_k');
+  assert.equal(await repo.readKeyOfLearner('u2'), null);
+  await repo.writeKeyOfLearner('u2', 'rt_new', '2026-12-19T08:00:00.000Z');
   assert.deepEqual(store.writes, [
     ['set', 'extensionKeys/u2', { key: 'rt_new', createdAt: '2026-12-19T08:00:00.000Z' }, undefined],
   ]);
-  assert.equal(await repo.uidOfKey('rt_k'), 'u1');
+  assert.equal(await repo.findLearnerIdByKey('rt_k'), 'u1');
   assert.deepEqual(store.queries.at(-1), [
     'extensionKeys',
     [
@@ -28,12 +28,12 @@ test('keys: read by uid, written with the given createdAt, found by key', async 
   ]);
 });
 
-test('customers: one doc with its uid, a list sorted as asked, a merge that deletes the removed fields', async () => {
+test('customers: one doc with its id as uid, a list sorted as asked, a merge that deletes the removed fields', async () => {
   const store = firestore({ 'customer/u1': { name: 'Lan', score: 3 } });
   const repo = customerRepository(store.db);
-  assert.deepEqual(await repo.get('u1'), { uid: 'u1', name: 'Lan', score: 3 });
-  assert.equal(await repo.get('u2'), null);
-  assert.deepEqual(await repo.list({ orderBy: 'score', direction: 'desc', limit: 10 }), [
+  assert.deepEqual(await repo.readCustomerDocument('u1'), { uid: 'u1', name: 'Lan', score: 3 });
+  assert.equal(await repo.readCustomerDocument('u2'), null);
+  assert.deepEqual(await repo.listCustomerDocumentsSortedBy({ orderBy: 'score', direction: 'desc', limit: 10 }), [
     { uid: 'u1', name: 'Lan', score: 3 },
   ]);
   assert.deepEqual(store.queries.at(-1), [
@@ -43,7 +43,7 @@ test('customers: one doc with its uid, a list sorted as asked, a merge that dele
       ['limit', 10],
     ],
   ]);
-  await repo.save('u1', { set: { locale: 'vi' }, remove: ['palette'] });
+  await repo.mergeCustomerFields('u1', { set: { locale: 'vi' }, remove: ['palette'] });
   const [, path, data, options] = store.writes[0];
   assert.equal(path, 'customer/u1');
   assert.deepEqual(options, { merge: true });
@@ -54,10 +54,10 @@ test('customers: one doc with its uid, a list sorted as asked, a merge that dele
 test('saved words: progress/{uid}/words/{id}, every write stamped with server time', async () => {
   const store = firestore({ 'progress/u1/words/my-agenda': { word: 'agenda' } });
   const repo = wordRepository(store.db);
-  assert.deepEqual(await repo.get('u1', 'my-agenda'), { word: 'agenda' });
-  assert.equal(await repo.get('u1', 'my-never'), null);
-  await repo.set('u1', 'my-budget', { word: 'budget' });
-  await repo.update('u1', 'my-agenda', { deleted: true });
+  assert.deepEqual(await repo.readSavedWordDocument('u1', 'my-agenda'), { word: 'agenda' });
+  assert.equal(await repo.readSavedWordDocument('u1', 'my-never'), null);
+  await repo.writeSavedWordDocument('u1', 'my-budget', { word: 'budget' });
+  await repo.updateSavedWordFields('u1', 'my-agenda', { deleted: true });
   assert.deepEqual(
     store.writes.map(([kind, path, data]) => [kind, path, Object.keys(data)]),
     [
@@ -74,13 +74,13 @@ test('progress changes: `since` filters by syncedAt; a limited read sorts by (sy
     'progress/u1/answers/q2': { correct: false },
   });
   const repo = progressRepository(store.db);
-  assert.deepEqual(await repo.readChanges('u1', 'answers', { since: '10.000000001' }), [
+  assert.deepEqual(await repo.readDocumentsChangedSince('u1', 'answers', { since: '10.000000001' }), [
     { id: 'q1', data: { correct: true }, syncedAt: '12.000000005' },
     { id: 'q2', data: { correct: false }, syncedAt: null },
   ]);
   assert.deepEqual(store.queries.at(-1), ['progress/u1/answers', [['where', 'syncedAt', '>', new Timestamp(10, 1)]]]);
 
-  await repo.readChanges('u1', 'answers', {
+  await repo.readDocumentsChangedSince('u1', 'answers', {
     since: '10.000000001',
     after: { syncedAt: '12.000000005', docId: 'q1' },
     limit: 3,
@@ -100,15 +100,15 @@ test('progress changes: `since` filters by syncedAt; a limited read sorts by (sy
   );
 });
 
-test('progress writes: merged, stamped, committed in batches of BATCH', async () => {
+test('progress writes: merged, stamped, committed in batches of FIRESTORE_BATCH_WRITE_LIMIT', async () => {
   const store = firestore();
-  const writes = Array.from({ length: BATCH + 1 }, (_, i) => ({
+  const writes = Array.from({ length: FIRESTORE_BATCH_WRITE_LIMIT + 1 }, (_, i) => ({
     collection: 'vocabulary',
     id: `v${i}`,
     data: { status: 'known' },
   }));
-  await progressRepository(store.db).write('u1', writes);
-  assert.deepEqual(store.commits, [BATCH, 1]);
+  await progressRepository(store.db).mergeDocuments('u1', writes);
+  assert.deepEqual(store.commits, [FIRESTORE_BATCH_WRITE_LIMIT, 1]);
   const [kind, path, data, options] = store.writes[0];
   assert.deepEqual([kind, path, data.status, options], ['set', 'progress/u1/vocabulary/v0', 'known', { merge: true }]);
   assert.ok(data.syncedAt.isEqual(FieldValue.serverTimestamp()));
@@ -121,9 +121,9 @@ test('progress counts: ids and counts of the docs whose field equals a value', a
     'progress/u1/vocabulary/c': { status: 'unknown' },
   });
   const repo = progressRepository(store.db);
-  assert.deepEqual(await repo.idsWhere('u1', 'vocabulary', 'status', 'known'), ['a', 'b']);
+  assert.deepEqual(await repo.listDocumentIdsWhereFieldEquals('u1', 'vocabulary', 'status', 'known'), ['a', 'b']);
   assert.deepEqual(store.queries.at(-1), ['progress/u1/vocabulary', [['where', 'status', '==', 'known'], ['select']]]);
-  assert.equal(await repo.countWhere('u1', 'vocabulary', 'status', 'known'), 2);
+  assert.equal(await repo.countDocumentsWhereFieldEquals('u1', 'vocabulary', 'status', 'known'), 2);
 });
 
 /** `docs`: path → fields. Records writes `[kind, path, data, options]`, queries `[collectionPath, steps]`, batch sizes. */

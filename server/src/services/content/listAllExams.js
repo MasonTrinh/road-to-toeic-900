@@ -1,13 +1,5 @@
-// Full test papers: all of them, or one by form id.
+// Every full test paper, for the exam room's list.
 
-import { httpError } from '../../utils/httpError.js';
-
-export async function getExams({ contentRepository }) {
-  return contentRepository.listExams();
-}
-
-export async function getExam({ contentRepository }, form) {
-  const exam = await contentRepository.exam(form);
-  if (!exam) throw httpError(404, 'No such test.');
-  return exam;
+export async function listAllExams({ contentRepository }) {
+  return contentRepository.listExamDocuments();
 }

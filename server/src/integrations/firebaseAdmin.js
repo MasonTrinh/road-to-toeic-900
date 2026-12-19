@@ -6,7 +6,7 @@ import { applicationDefault, cert, getApps, initializeApp } from 'firebase-admin
 import { getFirestore } from 'firebase-admin/firestore';
 import { config } from '../config.js';
 
-export function adminDb() {
+export function getAdminFirestore() {
   return getFirestore(adminApp());
 }
 

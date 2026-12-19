@@ -1,11 +1,11 @@
 // /app/v1/me — see openapi.app.yaml.
 
-import { patchMe, readMe } from '../../controllers/meController.js';
-import { authUser } from '../../middleware/authenticateSignedInLearner.js';
-import { updateMeSchema } from '../../schemas/meSchema.js';
+import { handleGetMyProfile, handleUpdateMyPreferences } from '../../controllers/meController.js';
+import { authenticateSignedInLearner } from '../../middleware/authenticateSignedInLearner.js';
+import { updateMyPreferencesSchema } from '../../schemas/meSchema.js';
 
-export async function appMeRoutes(app) {
-  app.addHook('preHandler', authUser);
-  app.get('/me', readMe);
-  app.patch('/me', { schema: updateMeSchema }, patchMe);
+export async function registerAppMeRoutes(app) {
+  app.addHook('preHandler', authenticateSignedInLearner);
+  app.get('/me', handleGetMyProfile);
+  app.patch('/me', { schema: updateMyPreferencesSchema }, handleUpdateMyPreferences);
 }

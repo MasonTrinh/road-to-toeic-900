@@ -5,7 +5,7 @@ import { config } from '../config.js';
 
 const ALLOWED_HEADERS = 'Authorization, Content-Type, X-Extension-Key, If-None-Match';
 
-export async function cors(request, reply) {
+export async function allowWebAppOrigins(request, reply) {
   const origin = request.headers.origin;
   if (!origin || !config.appOrigins.includes(origin)) return;
   reply.header('Access-Control-Allow-Origin', origin);

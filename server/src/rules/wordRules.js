@@ -2,27 +2,32 @@
 
 import { MAX_SENTENCE } from '../../../packages/shared/words.js';
 
-export { cleanEntry, lookupText, wordId } from '../../../packages/shared/words.js';
+// Shared rules, under names that say what they do here.
+export {
+  cleanEntry as cleanSentWordEntry,
+  lookupText as cleanTextToLookUpWord,
+  wordId as savedWordIdForText,
+} from '../../../packages/shared/words.js';
 
 export const WORD_ID_PATTERN = '^my-[a-z0-9-]{1,80}$';
 
 /** The sentence a word is explained in: the one sent, else the word itself, cut to MAX_SENTENCE. */
-export function sentenceOf(sentence, text) {
+export function sentenceToExplainIn(sentence, text) {
   return String(sentence || text).slice(0, MAX_SENTENCE);
 }
 
 /** A word is saved when its document exists and is not a `deleted` tombstone. */
-export function isSavedWord(doc) {
+export function isWordDocumentSaved(doc) {
   return Boolean(doc) && doc.deleted !== true;
 }
 
 /** What a removal writes: a tombstone, the same one the app writes. */
-export function tombstone(now) {
+export function removedWordTombstone(now) {
   return { deleted: true, updatedAt: now };
 }
 
 /** Gemini's flat answer + pronunciation files → the entry shape the app stores and shows. */
-export function entryFromGemini(answer, voice) {
+export function wordEntryFromGeminiAnswer(answer, voice) {
   return {
     word: answer.word,
     pos: answer.pos,
@@ -34,6 +39,6 @@ export function entryFromGemini(answer, voice) {
 }
 
 /** The doc of a newly saved word. */
-export function newSavedWord(entry, context, now) {
+export function newSavedWordDocument(entry, context, now) {
   return { ...entry, context, createdAt: now, deleted: false, updatedAt: now };
 }

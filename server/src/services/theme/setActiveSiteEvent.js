@@ -3,7 +3,7 @@
 import { isEventId } from '../../rules/themeRules.js';
 import { httpError } from '../../utils/httpError.js';
 
-export async function setTheme({ themeRepository, now }, event) {
+export async function setActiveSiteEvent({ themeRepository, now }, event) {
   if (!isEventId(event)) throw httpError(400, 'Unknown event.');
-  await themeRepository.set(event, now());
+  await themeRepository.writeThemeDocument(event, now());
 }

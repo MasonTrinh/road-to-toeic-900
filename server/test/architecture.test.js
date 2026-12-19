@@ -97,7 +97,7 @@ test('file names are camelCase (tests end in .test.js)', () => {
   const offenders = [...files(SRC), ...files(TEST)]
     .map((file) => path.basename(file))
     .filter((name) => !/^[a-z][A-Za-z0-9]*(\.test)?\.js$/.test(name));
-  assert.deepEqual(offenders, [], 'name files like contentController.js or saveWord.js (docs/code-rules.md)');
+  assert.deepEqual(offenders, [], 'name files like contentController.js or saveWordForLearner.js (docs/code-rules.md)');
 });
 
 function files(dir) {

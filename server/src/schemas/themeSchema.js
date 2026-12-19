@@ -2,7 +2,7 @@
 
 import { EVENT_IDS } from '../rules/themeRules.js';
 
-export const changeThemeSchema = {
+export const changeSiteThemeSchema = {
   body: {
     type: 'object',
     required: ['event'],

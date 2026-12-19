@@ -18,14 +18,14 @@ from the contracts, or a contract path is not served.
 
 ```
 server/src/
-  server.js  buildApp.js  config.js  deps.js
+  server.js  buildApp.js  config.js  dependencies.js
   routes/public/ routes/app/   URL → controller, with the request schema
   controllers/                 read the request, call one service, build the answer (its fields and status)
   services/<area>/             one file per user action (saveWord.js, pullChanges.js…)
   rules/                       pure functions and limits; re-exports packages/shared
   repositories/                the only code that touches Firestore; it reads and writes, nothing else
   integrations/                Firebase Admin, Gemini, pronunciation files
-  middleware/                  cors, authUser, authKey, requireCaller, rateLimit, cacheHeaders, errorHandler
+  middleware/                  allowWebAppOrigins, authenticateSignedInLearner, authenticateByExtensionKey, requireIdentifiedLearner, limitWordLookupsPerMinute, addContentCacheHeaders, errorHandler
   schemas/                     request shapes (Fastify refuses unknown fields with 400)
   utils/                       helpers that know nothing about the app
 ```
@@ -37,16 +37,16 @@ What each layer decides (so a rule has one home):
   types (Timestamp, FieldValue) into plain values. They never decide which field to sort by, what "saved" or
   "deleted" means, how a page ends, or what the clock says: the caller passes those in.
 - **services** decide the business: which query to ask for (top by score), what a tombstone is, how a sync pages
-  through collections, which fields leave the server, when "now" is (`deps.now`). They check the request beyond its
+  through collections, which fields leave the server, when "now" is (`dependencies.now`). They check the request beyond its
   schema and throw `httpError` when it is refused; otherwise they return data (a value, a list, or a result with several
   fields such as a save outcome or a sync page), never an HTTP answer.
 - **controllers** read the request, call one service and build the answer: the wrapper field (`{ rows }`, `{ event }`)
   and the status. Errors are not caught there: the error handler gives every one the `{ "error": … }` shape.
-- **rules** are the pure parts of those decisions (patterns, shapes, `splitNulls`, `laterMark`), runnable without Firestore.
+- **rules** are the pure parts of those decisions (patterns, shapes, `splitPatchIntoSetAndRemove`, `laterSyncMark`), runnable without Firestore.
 [`server/test/architecture.test.js`](../server/test/architecture.test.js) enforces this.
 Rules needed by both the web and the server live in [`packages/shared/`](../packages/shared/words.js).
 
-`deps.js` gathers the outside world (repositories, token check, Gemini). Tests pass in-memory fakes
+[`dependencies.js`](../server/src/dependencies.js) gathers the outside world (repositories, token check, Gemini, the clock) as `request.server.dependencies`. Tests pass in-memory fakes
 ([`server/test/fakes.js`](../server/test/fakes.js)), so `npm run test:server` needs no network.
 
 ## Running it

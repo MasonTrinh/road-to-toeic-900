@@ -3,15 +3,17 @@
 
 import { displayNameOf, scoreOfProgress } from '../../../packages/shared/score.js';
 
-export const BOARD_SIZE = 20;
+export const LEADERBOARD_ROW_COUNT = 20;
 
 /** Same score the web used to compute: known lesson words (not `my-…`) + correct answers. */
-export function scoreOf({ knownIds, correctAnswers }) {
-  const vocab = Object.fromEntries(knownIds.map((id) => [id, 'known']));
-  const listen = Object.fromEntries(Array.from({ length: correctAnswers }, (_, i) => [i, { correct: true }]));
-  return scoreOfProgress({ vocab, listen });
+export function scoreFromKnownWordsAndCorrectAnswers({ knownIds, correctAnswers }) {
+  const knownVocabulary = Object.fromEntries(knownIds.map((id) => [id, 'known']));
+  const correctListening = Object.fromEntries(
+    Array.from({ length: correctAnswers }, (_, answerIndex) => [answerIndex, { correct: true }]),
+  );
+  return scoreOfProgress({ vocab: knownVocabulary, listen: correctListening });
 }
 
-export function boardNameOf(caller) {
+export function leaderboardDisplayNameOf(caller) {
   return displayNameOf({ name: caller.name, email: caller.email }).slice(0, 60);
 }

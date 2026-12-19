@@ -10,7 +10,13 @@ const MAX_VALUE_BYTES = 1_000_000;
 const TIMEOUT_MS = 2000;
 
 /** `client` is for tests; production builds the Upstash client from `url` and `token`. */
-export function redisCache({ url, token, client = null, maxValueBytes = MAX_VALUE_BYTES, timeoutMs = TIMEOUT_MS }) {
+export function createRedisSharedCache({
+  url,
+  token,
+  client = null,
+  maxValueBytes = MAX_VALUE_BYTES,
+  timeoutMs = TIMEOUT_MS,
+}) {
   if (!client && (!url || !token)) return null;
   const redis = client || new Redis({ url, token, retry: { retries: 1 } });
 
@@ -18,8 +24,8 @@ export function redisCache({ url, token, client = null, maxValueBytes = MAX_VALU
     async get(key) {
       try {
         return (await withTimeout(redis.get(redisKeyOf(key)), timeoutMs)) ?? null; // the client parses the JSON
-      } catch (e) {
-        console.warn(`[redis] không đọc được ${key}:`, e.message);
+      } catch (error) {
+        console.warn(`[redis] không đọc được ${key}:`, error.message);
         return null;
       }
     },
@@ -33,8 +39,8 @@ export function redisCache({ url, token, client = null, maxValueBytes = MAX_VALU
           return;
         }
         await withTimeout(redis.set(redisKeyOf(key), value, { ex: ttlSeconds }), timeoutMs);
-      } catch (e) {
-        console.warn(`[redis] không ghi được ${key}:`, e.message);
+      } catch (error) {
+        console.warn(`[redis] không ghi được ${key}:`, error.message);
       }
     },
   };

@@ -1,15 +1,19 @@
 // /app/v1/theme: which event the site shows. Read by everyone; changed only by the owner.
 
-import { getTheme } from '../services/theme/getActiveSiteEvent.js';
-import { setTheme } from '../services/theme/setActiveSiteEvent.js';
+import { getActiveSiteEvent } from '../services/theme/getActiveSiteEvent.js';
+import { setActiveSiteEvent } from '../services/theme/setActiveSiteEvent.js';
 
-export async function theme(request) {
-  const event = await getTheme(request.server.deps);
+export async function handleGetSiteTheme(request) {
+  const dependencies = request.server.dependencies;
+
+  const event = await getActiveSiteEvent(dependencies);
   return { event };
 }
 
-export async function changeTheme(request) {
-  const { event } = request.body;
-  await setTheme(request.server.deps, event);
+export async function handleChangeSiteTheme(request) {
+  const dependencies = request.server.dependencies;
+  const event = request.body.event;
+
+  await setActiveSiteEvent(dependencies, event);
   return { event };
 }

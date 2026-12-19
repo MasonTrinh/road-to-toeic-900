@@ -4,12 +4,12 @@ import { VOCABULARY_IDS_MAX } from '../rules/contentRules.js';
 
 const slug = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,100}$' };
 
-export const slugSchema = { params: { type: 'object', required: ['slug'], properties: { slug } } };
-export const formSchema = { params: { type: 'object', required: ['form'], properties: { form: slug } } };
+export const getDayBundleSchema = { params: { type: 'object', required: ['slug'], properties: { slug } } };
+export const getExamSchema = { params: { type: 'object', required: ['form'], properties: { form: slug } } };
 
 const wordId = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,100}$' };
 
-export const vocabularyPageSchema = {
+export const getVocabularyPageSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
@@ -17,7 +17,7 @@ export const vocabularyPageSchema = {
   },
 };
 // `ids=a&ids=b` → an array (a single `ids=a` is wrapped into one by Fastify's query coercion).
-export const vocabularyByIdsSchema = {
+export const getVocabularyWordsByIdsSchema = {
   querystring: {
     type: 'object',
     required: ['ids'],
@@ -25,7 +25,7 @@ export const vocabularyByIdsSchema = {
     properties: { ids: { type: 'array', minItems: 1, maxItems: VOCABULARY_IDS_MAX, items: wordId } },
   },
 };
-export const vocabularyFindSchema = {
+export const findVocabularyWordSchema = {
   querystring: {
     type: 'object',
     required: ['text'],

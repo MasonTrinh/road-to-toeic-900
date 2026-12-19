@@ -1,14 +1,19 @@
-// /app/v1/customers: read the top of the ranking (open), publish my score (signed in).
+// /app/v1/customers: read the leaderboard (open), publish my score (signed in).
 
-import { getTopCustomers } from '../services/customer/getLeaderboardRows.js';
-import { publishMyScore } from '../services/customer/publishLearnerScore.js';
+import { getLeaderboardRows } from '../services/customer/getLeaderboardRows.js';
+import { publishLearnerScore } from '../services/customer/publishLearnerScore.js';
 
-export async function topCustomers(request) {
-  const rows = await getTopCustomers(request.server.deps);
+export async function handleGetLeaderboard(request) {
+  const dependencies = request.server.dependencies;
+
+  const rows = await getLeaderboardRows(dependencies);
   return { rows };
 }
 
-export async function publishMine(request) {
-  const score = await publishMyScore(request.server.deps, request.caller);
+export async function handlePublishMyScore(request) {
+  const dependencies = request.server.dependencies;
+  const signedInLearner = request.caller;
+
+  const score = await publishLearnerScore(dependencies, signedInLearner);
   return { score };
 }

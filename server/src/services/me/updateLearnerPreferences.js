@@ -1,9 +1,9 @@
 // Changes preferences only (the schema has already refused anything else).
 
-import { splitNulls } from '../../rules/customerRules.js';
-import { getMe } from './getLearnerProfile.js';
+import { splitPatchIntoSetAndRemove } from '../../rules/customerRules.js';
+import { getLearnerProfile } from './getLearnerProfile.js';
 
-export async function updateMe(deps, uid, patch) {
-  await deps.customerRepository.save(uid, splitNulls(patch));
-  return getMe(deps, uid);
+export async function updateLearnerPreferences(dependencies, learnerId, preferencesPatch) {
+  await dependencies.customerRepository.mergeCustomerFields(learnerId, splitPatchIntoSetAndRemove(preferencesPatch));
+  return getLearnerProfile(dependencies, learnerId);
 }

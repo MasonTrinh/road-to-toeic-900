@@ -1,26 +1,27 @@
-// Saved words in `progress/{uid}/words/{id}`. Written the way the app's own sync writes them: each write
+// Saved words in `progress/{uid}/words/{wordId}`. Written the way the app's own sync writes them: each write
 // also stamps `syncedAt` with Firestore's server time (other devices pull by it). Whether a word counts as
 // "saved", and what a removal looks like, is decided by the services (see rules/wordRules.js).
 
-import { dataOrNull, progressCollection, withSyncStamp } from './firestore.js';
+import { documentDataOrNull, learnerProgressCollection, withServerSyncTimestamp } from './firestore.js';
 
-export function wordRepository(db) {
-  const ref = (uid, id) => progressCollection(db, uid, 'words').doc(id);
+export function wordRepository(firestoreDatabase) {
+  const savedWordDocumentReference = (learnerId, wordId) =>
+    learnerProgressCollection(firestoreDatabase, learnerId, 'words').doc(wordId);
 
   return {
     /** The stored document, or null when there is none. */
-    async get(uid, id) {
-      return dataOrNull(await ref(uid, id).get());
+    async readSavedWordDocument(learnerId, wordId) {
+      return documentDataOrNull(await savedWordDocumentReference(learnerId, wordId).get());
     },
 
     /** Writes the whole document. */
-    async set(uid, id, data) {
-      await ref(uid, id).set(withSyncStamp(data));
+    async writeSavedWordDocument(learnerId, wordId, data) {
+      await savedWordDocumentReference(learnerId, wordId).set(withServerSyncTimestamp(data));
     },
 
     /** Changes only these fields of an existing document. */
-    async update(uid, id, fields) {
-      await ref(uid, id).update(withSyncStamp(fields));
+    async updateSavedWordFields(learnerId, wordId, fields) {
+      await savedWordDocumentReference(learnerId, wordId).update(withServerSyncTimestamp(fields));
     },
   };
 }

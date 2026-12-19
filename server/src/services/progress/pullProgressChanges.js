@@ -5,40 +5,42 @@
 
 import {
   COLLECTIONS,
-  checkPagingParams,
-  laterMark,
-  readCursor,
-  readPage,
+  refuseInvalidPagingParams,
+  laterSyncMark,
+  syncMarksFromCursor,
+  pagePositionFromToken,
   stateFromDocs,
-  writeCursor,
-  writePage,
+  cursorFromSyncMarks,
+  pageTokenFromPosition,
 } from '../../rules/progressRules.js';
 
-export async function pullChanges({ progressRepository }, uid, { since, limit, page }) {
-  checkPagingParams({ since, limit, page });
+export async function pullProgressChanges({ progressRepository }, learnerId, { since, limit, page }) {
+  refuseInvalidPagingParams({ since, limit, page });
   if (!limit) {
-    const { rows, cursor } = await allChanges(progressRepository, uid, readCursor(since));
+    const { rows, cursor } = await readAllChangesSinceMarks(progressRepository, learnerId, syncMarksFromCursor(since));
     return { state: stateFromDocs(rows), cursor };
   }
-  const after = page ? readPage(page) : null;
-  const { rows, marks, last, more } = await pageOfChanges(progressRepository, uid, {
-    marks: after ? after.marks : readCursor(since),
+  const after = page ? pagePositionFromToken(page) : null;
+  const { rows, marks, last, more } = await readOnePageOfChanges(progressRepository, learnerId, {
+    marks: after ? after.marks : syncMarksFromCursor(since),
     after,
     limit,
   });
   const state = stateFromDocs(rows);
-  return more ? { state, more, page: writePage(last, marks) } : { state, more, cursor: writeCursor(marks) };
+  return more
+    ? { state, more, page: pageTokenFromPosition(last, marks) }
+    : { state, more, cursor: cursorFromSyncMarks(marks) };
 }
 
 /** Every doc written after each collection's mark (all when null), and the newest mark seen as one old-format cursor. */
-async function allChanges(progressRepository, uid, marks) {
-  let newest = Object.values(marks).reduce(laterMark, null);
+async function readAllChangesSinceMarks(progressRepository, learnerId, marks) {
+  let newest = Object.values(marks).reduce(laterSyncMark, null);
   const rows = {};
   await Promise.all(
     COLLECTIONS.map(async (name) => {
-      const docs = await progressRepository.readChanges(uid, name, { since: marks[name] });
+      const docs = await progressRepository.readDocumentsChangedSince(learnerId, name, { since: marks[name] });
       rows[name] = docs.map(({ id, data }) => ({ id, ...data }));
-      for (const doc of docs) newest = laterMark(newest, doc.syncedAt);
+      for (const doc of docs) newest = laterSyncMark(newest, doc.syncedAt);
     }),
   );
   return { rows, cursor: newest };
@@ -50,7 +52,7 @@ async function allChanges(progressRepository, uid, marks) {
  * `after` = last doc of the previous page ({ collection, syncedAt, docId }) or null.
  * Returns the docs, `more`, `last` (the last doc returned) and each collection's newest mark so far.
  */
-async function pageOfChanges(progressRepository, uid, { marks, after, limit }) {
+async function readOnePageOfChanges(progressRepository, learnerId, { marks, after, limit }) {
   const rows = Object.fromEntries(COLLECTIONS.map((name) => [name, []]));
   const newMarks = { ...marks };
   let last = null;
@@ -58,7 +60,7 @@ async function pageOfChanges(progressRepository, uid, { marks, after, limit }) {
   for (const name of COLLECTIONS.slice(after ? COLLECTIONS.indexOf(after.collection) : 0)) {
     const resumed = after && after.collection === name;
     // One more than we can take: if it comes back, this collection has more and the page stops here.
-    const found = await progressRepository.readChanges(uid, name, {
+    const found = await progressRepository.readDocumentsChangedSince(learnerId, name, {
       since: resumed ? null : marks[name],
       after: resumed ? after : null,
       limit: remaining + 1,

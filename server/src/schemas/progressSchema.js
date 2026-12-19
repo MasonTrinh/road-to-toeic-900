@@ -2,12 +2,12 @@ import {
   COLLECTIONS,
   CURSOR_PATTERN,
   ITEM_ID_PATTERN,
-  MAX_WRITES,
+  MAX_WRITES_PER_REQUEST,
   PAGE_LIMIT_MAX,
   TOKEN_PATTERN,
 } from '../rules/progressRules.js';
 
-export const changesSchema = {
+export const pullProgressChangesSchema = {
   querystring: {
     type: 'object',
     properties: {
@@ -18,14 +18,14 @@ export const changesSchema = {
   },
 };
 
-export const batchSchema = {
+export const pushProgressChangesSchema = {
   body: {
     type: 'object',
     required: ['writes'],
     properties: {
       writes: {
         type: 'array',
-        maxItems: MAX_WRITES,
+        maxItems: MAX_WRITES_PER_REQUEST,
         items: {
           type: 'object',
           required: ['collection', 'id', 'data'],

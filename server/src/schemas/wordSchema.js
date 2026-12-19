@@ -2,18 +2,18 @@
 
 import { WORD_ID_PATTERN } from '../rules/wordRules.js';
 
-const sentence = { type: 'string', maxLength: 2000 }; // cut to MAX_SENTENCE by the word services (sentenceOf)
+const sentence = { type: 'string', maxLength: 2000 }; // cut to MAX_SENTENCE by the word services (sentenceToExplainIn)
 const text = { type: 'string', maxLength: 200 };
 
-export const lookupSchema = {
+export const lookUpWordSchema = {
   body: { type: 'object', required: ['text'], properties: { text, sentence } },
 };
 
-export const wordIdSchema = {
+export const savedWordIdSchema = {
   params: { type: 'object', required: ['id'], properties: { id: { type: 'string', pattern: WORD_ID_PATTERN } } },
 };
 
-export const saveSchema = {
-  ...wordIdSchema,
+export const saveWordSchema = {
+  ...savedWordIdSchema,
   body: { type: 'object', required: ['text'], properties: { text, sentence, entry: { type: 'object' } } },
 };

@@ -7,7 +7,7 @@ import { authHeader, fakeProgressRepository, USER } from './fakes.js';
 const setup = async () => {
   const progressRepository = fakeProgressRepository();
   const app = await testApp({ progressRepository });
-  const write = (writes) => progressRepository.write(USER.uid, writes);
+  const write = (writes) => progressRepository.mergeDocuments(USER.learnerId, writes);
   const get = async (query = '') => app.inject({ url: `/app/v1/progress/changes${query}`, headers: authHeader });
   return { app, progressRepository, write, get };
 };

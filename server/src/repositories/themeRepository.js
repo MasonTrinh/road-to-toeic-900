@@ -3,27 +3,27 @@
 // A change writes Firestore first, then REPLACES the cached value, so the next read already sees it.
 
 import { THEME_CACHE_TTL_SECONDS } from '../rules/themeRules.js';
-import { dataOrNull } from './firestore.js';
+import { documentDataOrNull } from './firestore.js';
 
-const CACHE_KEY = 'theme';
+const THEME_CACHE_KEY = 'theme';
 
 /** `cache` is optional (see integrations/redis.js): without it every read goes to Firestore. */
-export function themeRepository(db, { cache = null } = {}) {
+export function themeRepository(firestoreDatabase, { cache = null } = {}) {
   return {
     /** `{ event }` as stored (`event` may be null: "None" was chosen on purpose), or null if nobody has chosen yet. */
-    async get() {
-      const cached = await cache?.get(CACHE_KEY);
-      if (cached) return cached;
-      const saved = dataOrNull(await db().doc('meta/theme').get());
-      if (!saved) return null;
-      const stored = { event: saved.event ?? null };
-      await cache?.set(CACHE_KEY, stored, THEME_CACHE_TTL_SECONDS);
-      return stored;
+    async readThemeDocument() {
+      const cachedTheme = await cache?.get(THEME_CACHE_KEY);
+      if (cachedTheme) return cachedTheme;
+      const themeDocument = documentDataOrNull(await firestoreDatabase().doc('meta/theme').get());
+      if (!themeDocument) return null;
+      const themeForCache = { event: themeDocument.event ?? null };
+      await cache?.set(THEME_CACHE_KEY, themeForCache, THEME_CACHE_TTL_SECONDS);
+      return themeForCache;
     },
 
-    async set(event, updatedAt) {
-      await db().doc('meta/theme').set({ event, updatedAt });
-      await cache?.set(CACHE_KEY, { event }, THEME_CACHE_TTL_SECONDS);
+    async writeThemeDocument(event, updatedAt) {
+      await firestoreDatabase().doc('meta/theme').set({ event, updatedAt });
+      await cache?.set(THEME_CACHE_KEY, { event }, THEME_CACHE_TTL_SECONDS);
     },
   };
 }

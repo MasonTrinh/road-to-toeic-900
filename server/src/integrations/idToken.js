@@ -12,8 +12,8 @@ const GOOGLE_KEYS = createRemoteJWKSet(
   new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'),
 );
 
-/** The signed-in learner `{ uid, email, name, picture }`, or null for a bad, expired or anonymous token. */
-export async function verifyIdToken(idToken) {
+/** The signed-in learner `{ learnerId, email, name, picture }`, or null for a bad, expired or anonymous token. */
+export async function verifyFirebaseIdToken(idToken) {
   let payload;
   try {
     ({ payload } = await jwtVerify(idToken, GOOGLE_KEYS, {
@@ -26,7 +26,7 @@ export async function verifyIdToken(idToken) {
     throw error; // network trouble reaching Google's keys: a 500, not a silent sign-out
   }
   if (!payload.sub || !payload.email) return null; // anonymous guests have no email
-  return { uid: payload.sub, email: payload.email, name: payload.name || '', picture: payload.picture || '' };
+  return { learnerId: payload.sub, email: payload.email, name: payload.name || '', picture: payload.picture || '' };
 }
 
 /** jose's errors for a token that is malformed, expired, wrongly signed or for another project. */

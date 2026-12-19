@@ -3,7 +3,7 @@
 
 import { DEFAULT_EVENT, isEventId } from '../../rules/themeRules.js';
 
-export async function getTheme({ themeRepository }) {
-  const stored = await themeRepository.get();
-  return stored && isEventId(stored.event) ? stored.event : DEFAULT_EVENT;
+export async function getActiveSiteEvent({ themeRepository }) {
+  const themeDocument = await themeRepository.readThemeDocument();
+  return themeDocument && isEventId(themeDocument.event) ? themeDocument.event : DEFAULT_EVENT;
 }

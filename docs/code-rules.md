@@ -29,9 +29,9 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
 | Layer | Decides | Never |
 | --- | --- | --- |
 | `routes`, `controllers` | the URL, reading the request, calling one service, building the answer (wrapper field, status) | business rules, checks that refuse a request (a service throws `httpError`) |
-| `services` | the business: which query (top by score), what a tombstone is, how a sync pages, which fields leave the server, what time it is (`deps.now`); they return data or throw `httpError` | touching Firestore or Redis directly, building the HTTP answer |
+| `services` | the business: which query (top by score), what a tombstone is, how a sync pages, which fields leave the server, what time it is (`dependencies.now`); they return data or throw `httpError` | touching Firestore or Redis directly, building the HTTP answer |
 | `repositories` | nothing: they run the read or write they are given, and turn Firestore types into plain values | choosing a field to sort by, what "saved" or "deleted" means, how a page ends, `new Date()` (**check**) |
-| `rules` | the pure part of those decisions (patterns, shapes, `splitNulls`, `laterMark`) | I/O |
+| `rules` | the pure part of those decisions (patterns, shapes, `splitPatchIntoSetAndRemove`, `laterSyncMark`) | I/O |
 
 - A repository function is a *storage operation* (`get`, `list`, `save`, `readChanges`), not a *use case* (`topScores`,
   `markDeleted`, `scoreInputs`). If its name sounds like the product, the rule is in the wrong layer.
@@ -44,6 +44,16 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
   `contentController.js`, `wordRepository.js`, `keyRules.js`, `routes/app/wordRoutes.js`; a service is named after its
   action (`services/word/saveWord.js`); a test is `<name>.test.js`. Three styles (`content.controller.js`,
   `getDayBundle.js`, `customer-score.test.js`) sat side by side before. **check** `server/test/architecture.test.js`.
+- **Names answer why, what and how** ([Clean Code, ch. 2 "Meaningful Names"](https://github.com/farbod-s/clean-code)):
+  a reader should not need the comment or the body. Long names are fine; abbreviations are not.
+  - Controller handlers: `handle` + action + data, read where Fastify calls them: `handleSaveWord`,
+    `handlePullProgressChanges` (not `save`, `changes`).
+  - Services: verb + data + for whom: `saveWordForLearner`, `getLeaderboardRows`, `isWordSavedByLearner`.
+  - Repository methods: storage verb + document: `readSavedWordDocument`, `mergeCustomerFields`,
+    `listDocumentIdsWhereFieldEquals` (not `get`, `save`).
+  - Variables: whole words: `dependencies` (not `deps`), `learnerId` (not `uid`), `snapshot` (not `d`).
+    `uid` stays only where it is stored data or part of the API answer (`customer/{uid}`, leaderboard rows).
+  - A controller assigns what it reads from the request to named variables, then calls the service with them.
 - Server code passes ESLint ([server/eslint.config.mjs](../server/eslint.config.mjs)) and Prettier: exported functions are
   `export async function name(…) { … }`, never a one-line arrow constant. `npm run lint:server` runs both;
   `npm run test:server` fails on either. **check**

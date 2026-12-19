@@ -5,8 +5,8 @@ import { httpError } from '../utils/httpError.js';
 
 export { COLLECTIONS, stateFromDocs } from '../../../packages/shared/progress/shape.js';
 
-export const BATCH = 400; // Firestore caps a batch at 500 operations
-export const MAX_WRITES = BATCH; // per request
+export const FIRESTORE_BATCH_WRITE_LIMIT = 400; // Firestore caps a batch at 500 operations
+export const MAX_WRITES_PER_REQUEST = FIRESTORE_BATCH_WRITE_LIMIT; // per request
 export const REQUEST_LIMIT_BYTES = 4_500_000; // Vercel Functions refuse request bodies over 4.5 MB
 export const ITEM_ID_PATTERN = '^[^/]{1,300}$';
 export const MARK_PATTERN = '^\\d{1,12}\\.\\d{9}$'; // one syncedAt as "seconds.nanos"
@@ -20,67 +20,68 @@ export const PAGE_LIMIT_MAX = 200;
 const MARK = new RegExp(MARK_PATTERN);
 const DOC_ID = new RegExp(ITEM_ID_PATTERN);
 
-const orderOf = (mark) => {
+const syncMarkOrder = (mark) => {
   const [seconds, nanos] = mark.split('.');
   return BigInt(seconds) * 1_000_000_000n + BigInt(nanos);
 };
 
 /** The later of two sync marks ("seconds.nanos"); either may be null. */
-export function laterMark(a, b) {
+export function laterSyncMark(a, b) {
   if (!a) return b ?? null;
   if (!b) return a;
-  return orderOf(b) > orderOf(a) ? b : a;
+  return syncMarkOrder(b) > syncMarkOrder(a) ? b : a;
 }
 
 /** The mark of each collection ({ vocabulary: "s.n" | null, … }) from a cursor, old or new. */
-export function readCursor(cursor) {
-  if (!cursor) return markEach(null);
-  if (MARK.test(cursor)) return markEach(cursor);
-  const marks = readToken(cursor, 'cursor');
-  if (!isMarks(marks)) throw httpError(400, 'Bad cursor.');
-  return markEach(null, marks);
+export function syncMarksFromCursor(cursor) {
+  if (!cursor) return syncMarkForEachCollection(null);
+  if (MARK.test(cursor)) return syncMarkForEachCollection(cursor);
+  const marks = decodeToken(cursor, 'cursor');
+  if (!isSyncMarksObject(marks)) throw httpError(400, 'Bad cursor.');
+  return syncMarkForEachCollection(null, marks);
 }
 
 /** New cursor text: one mark per collection; null when nothing was ever written. */
-export function writeCursor(marks) {
-  return COLLECTIONS.some((name) => marks[name]) ? writeToken(marks) : null;
+export function cursorFromSyncMarks(marks) {
+  return COLLECTIONS.some((name) => marks[name]) ? encodeToken(marks) : null;
 }
 
 /** The spot in the walk a page token points at: { collection, syncedAt, docId, marks }. */
-export function readPage(page) {
-  const { collection, syncedAt, docId, marks } = readToken(page, 'page') || {};
+export function pagePositionFromToken(page) {
+  const { collection, syncedAt, docId, marks } = decodeToken(page, 'page') || {};
   if (
     !COLLECTIONS.includes(collection) ||
     typeof syncedAt !== 'string' ||
     !MARK.test(syncedAt) ||
     typeof docId !== 'string' ||
     !DOC_ID.test(docId) ||
-    !isMarks(marks)
+    !isSyncMarksObject(marks)
   )
     throw httpError(400, 'Bad page.');
-  return { collection, syncedAt, docId, marks: markEach(null, marks) };
+  return { collection, syncedAt, docId, marks: syncMarkForEachCollection(null, marks) };
 }
 
-export function writePage({ collection, syncedAt, docId }, marks) {
-  return writeToken({ collection, syncedAt, docId, marks });
+export function pageTokenFromPosition({ collection, syncedAt, docId }, marks) {
+  return encodeToken({ collection, syncedAt, docId, marks });
 }
 
 /** Refuses `limit` missing when `page` is sent, and `page` together with `since`. */
-export function checkPagingParams({ since, limit, page }) {
+export function refuseInvalidPagingParams({ since, limit, page }) {
   if (page && !limit) throw httpError(400, 'page needs limit.');
   if (page && since) throw httpError(400, 'page and since cannot be sent together.');
 }
 
-const markEach = (value, marks = {}) => Object.fromEntries(COLLECTIONS.map((name) => [name, marks[name] || value]));
-const isMarks = (marks) =>
+const syncMarkForEachCollection = (value, marks = {}) =>
+  Object.fromEntries(COLLECTIONS.map((name) => [name, marks[name] || value]));
+const isSyncMarksObject = (marks) =>
   Boolean(marks) &&
   typeof marks === 'object' &&
   Object.entries(marks).every(
     ([name, mark]) => COLLECTIONS.includes(name) && (mark === null || (typeof mark === 'string' && MARK.test(mark))),
   );
-const writeToken = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+const encodeToken = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
-function readToken(text, what) {
+function decodeToken(text, what) {
   try {
     return JSON.parse(Buffer.from(text, 'base64url').toString('utf8'));
   } catch {

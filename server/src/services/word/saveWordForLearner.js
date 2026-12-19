@@ -4,31 +4,47 @@
 //   3. Gemini may give the base form ("reluctantly" → "reluctant"): never overwrite a word saved under it.
 //   4. Write.
 
-import { cleanEntry, isSavedWord, lookupText, newSavedWord, sentenceOf, wordId } from '../../rules/wordRules.js';
+import {
+  cleanSentWordEntry,
+  cleanTextToLookUpWord,
+  isWordDocumentSaved,
+  newSavedWordDocument,
+  savedWordIdForText,
+  sentenceToExplainIn,
+} from '../../rules/wordRules.js';
 import { httpError } from '../../utils/httpError.js';
-import { explainWord } from './lookUpWordInSentence.js';
+import { explainWordWithGeminiAndAudio } from './explainWordWithGeminiAndAudio.js';
 
-export async function saveWord(deps, uid, { id, text: sentText, sentence: sentSentence, entry: sentEntry }, log) {
-  const { wordRepository, now } = deps;
-  const isSaved = async (candidateId) => isSavedWord(await wordRepository.get(uid, candidateId));
+export async function saveWordForLearner(
+  dependencies,
+  learnerId,
+  { wordId, text: sentText, sentence: sentSentence, entry: sentEntry },
+  log,
+) {
+  const { wordRepository, now } = dependencies;
+  const isSavedByLearner = async (candidateWordId) =>
+    isWordDocumentSaved(await wordRepository.readSavedWordDocument(learnerId, candidateWordId));
+
   // Step 1
-  const text = lookupText(sentText);
+  const text = cleanTextToLookUpWord(sentText);
   if (!text) throw httpError(400, 'Nothing to look up.');
-  if (wordId(text) !== id) throw httpError(400, 'The id does not match the text.');
-  const givenEntry = sentEntry === undefined ? null : cleanEntry(sentEntry);
-  if (sentEntry !== undefined && !givenEntry) throw httpError(400, 'The entry is not a usable word.');
-  const sentence = sentenceOf(sentSentence, text);
+  if (savedWordIdForText(text) !== wordId) throw httpError(400, 'The id does not match the text.');
+  const sentEntryCleaned = sentEntry === undefined ? null : cleanSentWordEntry(sentEntry);
+  if (sentEntry !== undefined && !sentEntryCleaned) throw httpError(400, 'The entry is not a usable word.');
+  const sentence = sentenceToExplainIn(sentSentence, text);
 
   // Step 2
-  if (!givenEntry && (await isSaved(id))) return { saved: false, already: true, id };
-  const entry = givenEntry || (await explainWord(deps, text, sentence, log));
+  if (!sentEntryCleaned && (await isSavedByLearner(wordId))) return { saved: false, already: true, id: wordId };
+  const entry = sentEntryCleaned || (await explainWordWithGeminiAndAudio(dependencies, text, sentence, log));
 
   // Step 3
-  const finalId = wordId(entry.word);
-  if (finalId !== id && (await isSaved(finalId))) return { saved: false, already: true, id: finalId };
+  const baseFormWordId = savedWordIdForText(entry.word);
+  if (baseFormWordId !== wordId && (await isSavedByLearner(baseFormWordId))) {
+    return { saved: false, already: true, id: baseFormWordId };
+  }
 
   // Step 4
-  const word = newSavedWord(entry, sentence, now());
-  await wordRepository.set(uid, finalId, word);
-  return { saved: true, id: finalId, word };
+  const savedWordDocument = newSavedWordDocument(entry, sentence, now());
+  await wordRepository.writeSavedWordDocument(learnerId, baseFormWordId, savedWordDocument);
+  return { saved: true, id: baseFormWordId, word: savedWordDocument };
 }

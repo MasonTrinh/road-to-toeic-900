@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
-import { authHeader, fakeDeps, USER } from './fakes.js';
+import { authHeader, fakeDependencies, USER } from './fakes.js';
 
 test('GET /app/v1/me is empty for a new learner; PATCH saves preferences and keeps the rest', async () => {
-  const d = fakeDeps();
-  d.customerRepository.docs.set(USER.uid, { name: 'Lan', score: 5 });
-  const app = await testApp(d);
+  const dependencies = fakeDependencies();
+  dependencies.customerRepository.docs.set(USER.learnerId, { name: 'Lan', score: 5 });
+  const app = await testApp(dependencies);
   assert.deepEqual((await app.inject({ url: '/app/v1/me', headers: authHeader })).json(), { name: 'Lan', score: 5 });
   const res = await app.inject({
     method: 'PATCH',

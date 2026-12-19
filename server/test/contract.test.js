@@ -13,7 +13,7 @@ test('the served routes and the two contracts match exactly', async () => {
 
 async function servedRoutes() {
   const routes = [];
-  const app = await buildApp({ deps: {}, logger: false, onRoute: (route) => routes.push(route) });
+  const app = await buildApp({ dependencies: {}, logger: false, onRoute: (route) => routes.push(route) });
   await app.ready();
   return routes
     .flatMap((route) => [].concat(route.method).map((method) => `${method} ${route.url.replace(/:(\w+)/g, '{$1}')}`))

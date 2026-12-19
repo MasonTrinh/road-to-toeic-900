@@ -1,7 +1,8 @@
 // Is this word saved already. Answers before any Gemini call.
 
-import { isSavedWord } from '../../rules/wordRules.js';
+import { isWordDocumentSaved } from '../../rules/wordRules.js';
 
-export async function checkWord({ wordRepository }, uid, id) {
-  return isSavedWord(await wordRepository.get(uid, id));
+export async function isWordSavedByLearner({ wordRepository }, learnerId, wordId) {
+  const savedWordDocument = await wordRepository.readSavedWordDocument(learnerId, wordId);
+  return isWordDocumentSaved(savedWordDocument);
 }

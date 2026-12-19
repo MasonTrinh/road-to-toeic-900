@@ -13,7 +13,7 @@ export {
 export const PUBLIC_FIELDS = ['name', 'photo', 'score', 'updatedAt'];
 
 /** A change sent as `{ field: value | null }` becomes what to write and what to delete: `null` means "delete this field". */
-export function splitNulls(patch) {
+export function splitPatchIntoSetAndRemove(patch) {
   const entries = Object.entries(patch);
   return {
     set: Object.fromEntries(entries.filter(([, value]) => value !== null)),

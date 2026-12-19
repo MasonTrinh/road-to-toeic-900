@@ -1,12 +1,20 @@
 // /app/v1/keys: the signed-in learner's personal key for the extension.
 
-import { getKey } from '../services/key/getOrCreateExtensionKey.js';
-import { resetKey } from '../services/key/replaceExtensionKey.js';
+import { getOrCreateExtensionKey } from '../services/key/getOrCreateExtensionKey.js';
+import { replaceExtensionKey } from '../services/key/replaceExtensionKey.js';
 
-export async function getMyKey(request) {
-  return { key: await getKey(request.server.deps, request.caller.uid) };
+export async function handleGetOrCreateMyExtensionKey(request) {
+  const dependencies = request.server.dependencies;
+  const learnerId = request.caller.learnerId;
+
+  const key = await getOrCreateExtensionKey(dependencies, learnerId);
+  return { key };
 }
 
-export async function resetMyKey(request) {
-  return { key: await resetKey(request.server.deps, request.caller.uid) };
+export async function handleResetMyExtensionKey(request) {
+  const dependencies = request.server.dependencies;
+  const learnerId = request.caller.learnerId;
+
+  const key = await replaceExtensionKey(dependencies, learnerId);
+  return { key };
 }

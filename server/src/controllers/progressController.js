@@ -1,13 +1,21 @@
 // /app/v1/progress: sync of the signed-in learner's progress.
 
-import { pullChanges } from '../services/progress/pullProgressChanges.js';
-import { pushChanges } from '../services/progress/pushProgressChanges.js';
+import { pullProgressChanges } from '../services/progress/pullProgressChanges.js';
+import { pushProgressChanges } from '../services/progress/pushProgressChanges.js';
 
-export async function changes(request) {
-  return pullChanges(request.server.deps, request.caller.uid, request.query);
+export async function handlePullProgressChanges(request) {
+  const dependencies = request.server.dependencies;
+  const learnerId = request.caller.learnerId;
+  const { since, limit, page } = request.query;
+
+  return pullProgressChanges(dependencies, learnerId, { since, limit, page });
 }
 
-export async function batch(request) {
-  const written = await pushChanges(request.server.deps, request.caller.uid, request.body.writes);
+export async function handlePushProgressChanges(request) {
+  const dependencies = request.server.dependencies;
+  const learnerId = request.caller.learnerId;
+  const documentWrites = request.body.writes;
+
+  const written = await pushProgressChanges(dependencies, learnerId, documentWrites);
   return { written };
 }

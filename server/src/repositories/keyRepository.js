@@ -1,23 +1,23 @@
 // Personal keys in `extensionKeys/{uid}` = { key, createdAt }.
 // Browsers have no access to this collection (firestore.rules); only the server reads it.
 
-const COLLECTION = 'extensionKeys';
+const EXTENSION_KEY_COLLECTION = 'extensionKeys';
 
-export function keyRepository(db) {
-  const keys = () => db().collection(COLLECTION);
+export function keyRepository(firestoreDatabase) {
+  const extensionKeyCollection = () => firestoreDatabase().collection(EXTENSION_KEY_COLLECTION);
 
   return {
-    async keyOf(uid) {
-      return (await keys().doc(uid).get()).data()?.key || null;
+    async readKeyOfLearner(learnerId) {
+      return (await extensionKeyCollection().doc(learnerId).get()).data()?.key || null;
     },
 
     /** Replaces the learner's key. `createdAt` is given by the caller (the service owns the clock). */
-    async saveKey(uid, key, createdAt) {
-      await keys().doc(uid).set({ key, createdAt });
+    async writeKeyOfLearner(learnerId, key, createdAt) {
+      await extensionKeyCollection().doc(learnerId).set({ key, createdAt });
     },
 
-    async uidOfKey(key) {
-      const found = await keys().where('key', '==', key).limit(1).get();
+    async findLearnerIdByKey(key) {
+      const found = await extensionKeyCollection().where('key', '==', key).limit(1).get();
       return found.empty ? null : found.docs[0].id;
     },
   };
