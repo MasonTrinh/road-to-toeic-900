@@ -10,5 +10,9 @@ export const dayBundle = async (request) => getDayBundle(request.server.deps, re
 export const listExams = async (request) => ({ exams: await getExams(request.server.deps) });
 export const oneExam = async (request) => getExam(request.server.deps, request.params.form);
 export const vocabularyPage = async (request) => getVocabularyPage(request.server.deps, request.query);
-export const vocabularyByIds = async (request) => ({ words: await getVocabularyByIds(request.server.deps, request.query.ids) });
-export const vocabularyFind = async (request) => ({ word: await findVocabularyWord(request.server.deps, request.query.text) });
+export const vocabularyByIds = async (request) => ({
+  words: await getVocabularyByIds(request.server.deps, request.query.ids),
+});
+export const vocabularyFind = async (request) => ({
+  word: await findVocabularyWord(request.server.deps, request.query.text),
+});

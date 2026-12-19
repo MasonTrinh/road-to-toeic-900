@@ -30,7 +30,8 @@ function contractRoutes(file) {
     const pathLine = line.match(/^ {2}(\/\S*):\s*$/);
     if (pathLine) path = pathLine[1];
     const methodLine = line.match(/^ {4}([a-z]+):/);
-    if (path && methodLine && METHODS.includes(methodLine[1].toUpperCase())) routes.push(`${methodLine[1].toUpperCase()} ${path}`);
+    if (path && methodLine && METHODS.includes(methodLine[1].toUpperCase()))
+      routes.push(`${methodLine[1].toUpperCase()} ${path}`);
   }
   return routes;
 }

@@ -10,8 +10,14 @@ function fakeDb(stored = null) {
   const db = { reads: 0, writes: [], stored };
   db.of = () => ({
     doc: () => ({
-      get: async () => { db.reads += 1; return { exists: db.stored !== null, data: () => db.stored }; },
-      set: async (value) => { db.writes.push(value); db.stored = value; },
+      get: async () => {
+        db.reads += 1;
+        return { exists: db.stored !== null, data: () => db.stored };
+      },
+      set: async (value) => {
+        db.writes.push(value);
+        db.stored = value;
+      },
     }),
   });
   return db;
@@ -38,19 +44,27 @@ test('the theme is read from Firestore once, then from the shared cache', async 
 });
 
 test('"None" chosen on purpose is kept, not replaced by the default', async () => {
-  const res = await (await app(themeRepository(fakeDb({ event: null }).of))).inject({ method: 'GET', url: '/app/v1/theme' });
+  const res = await (
+    await app(themeRepository(fakeDb({ event: null }).of))
+  ).inject({ method: 'GET', url: '/app/v1/theme' });
   assert.deepEqual(res.json(), { event: null });
 });
 
 test('an event the code no longer knows reads as the default', async () => {
-  const res = await (await app(themeRepository(fakeDb({ event: 'removed-event' }).of))).inject({ method: 'GET', url: '/app/v1/theme' });
+  const res = await (
+    await app(themeRepository(fakeDb({ event: 'removed-event' }).of))
+  ).inject({ method: 'GET', url: '/app/v1/theme' });
   assert.deepEqual(res.json(), { event: DEFAULT_EVENT });
 });
 
 test('GET /app/v1/theme carries an ETag, so a repeat read is a 304', async () => {
   const server = await app(themeRepository(fakeDb({ event: 'women-day' }).of));
   const first = await server.inject({ method: 'GET', url: '/app/v1/theme' });
-  const again = await server.inject({ method: 'GET', url: '/app/v1/theme', headers: { 'if-none-match': first.headers.etag } });
+  const again = await server.inject({
+    method: 'GET',
+    url: '/app/v1/theme',
+    headers: { 'if-none-match': first.headers.etag },
+  });
   assert.equal(again.statusCode, 304);
 });
 

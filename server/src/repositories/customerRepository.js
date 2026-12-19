@@ -30,7 +30,9 @@ export function customerRepository(db) {
      */
     async save(uid, { set = {}, remove = [] }) {
       const deletes = Object.fromEntries(remove.map((field) => [field, FieldValue.delete()]));
-      await customers().doc(uid).set({ ...set, ...deletes }, { merge: true });
+      await customers()
+        .doc(uid)
+        .set({ ...set, ...deletes }, { merge: true });
     },
   };
 }

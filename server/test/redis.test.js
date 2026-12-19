@@ -5,11 +5,20 @@ import { redisCache } from '../src/integrations/redis.js';
 /** Stand-in for the Upstash client: records calls, can fail or hang. */
 function fakeClient({ stored = null, fail = false, hang = false } = {}) {
   const calls = [];
-  const act = (call) => { calls.push(call); if (fail) throw new Error('quota'); return hang ? new Promise(() => {}) : null; };
+  const act = (call) => {
+    calls.push(call);
+    if (fail) throw new Error('quota');
+    return hang ? new Promise(() => {}) : null;
+  };
   return {
     calls,
-    async get(key) { act(['get', key]); return stored; },
-    async set(key, value, options) { act(['set', key, value, options]); },
+    async get(key) {
+      act(['get', key]);
+      return stored;
+    },
+    async set(key, value, options) {
+      act(['set', key, value, options]);
+    },
   };
 }
 

@@ -28,5 +28,6 @@ export function allowLookup(caller, address, now = Date.now()) {
 }
 
 function pruneLookups(now) {
-  for (const [bucket, times] of recentLookups) if (!times.some((time) => now - time < WINDOW_MS)) recentLookups.delete(bucket);
+  for (const [bucket, times] of recentLookups)
+    if (!times.some((time) => now - time < WINDOW_MS)) recentLookups.delete(bucket);
 }

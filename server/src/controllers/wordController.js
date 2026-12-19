@@ -17,7 +17,12 @@ export async function check(request) {
 
 export async function save(request) {
   const { text, sentence, entry } = request.body;
-  return saveWord(request.server.deps, request.caller.uid, { id: request.params.id, text, sentence, entry }, request.log);
+  return saveWord(
+    request.server.deps,
+    request.caller.uid,
+    { id: request.params.id, text, sentence, entry },
+    request.log,
+  );
 }
 
 export async function remove(request) {

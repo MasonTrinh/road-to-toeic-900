@@ -34,9 +34,17 @@ test('keys need a valid sign-in token', async () => {
 
 test('the web origin gets CORS headers and a 204 preflight; other origins get none', async () => {
   const app = await testApp();
-  const preflight = await app.inject({ method: 'OPTIONS', url: '/app/v1/keys', headers: { origin: 'http://localhost:3000' } });
+  const preflight = await app.inject({
+    method: 'OPTIONS',
+    url: '/app/v1/keys',
+    headers: { origin: 'http://localhost:3000' },
+  });
   assert.equal(preflight.statusCode, 204);
   assert.equal(preflight.headers['access-control-allow-origin'], 'http://localhost:3000');
-  const stranger = await app.inject({ method: 'POST', url: '/app/v1/keys', headers: { origin: 'https://evil.example', ...authHeader } });
+  const stranger = await app.inject({
+    method: 'POST',
+    url: '/app/v1/keys',
+    headers: { origin: 'https://evil.example', ...authHeader },
+  });
   assert.equal(stranger.headers['access-control-allow-origin'], undefined);
 });

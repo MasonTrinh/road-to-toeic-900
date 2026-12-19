@@ -3,5 +3,10 @@
 import { EVENT_IDS } from '../rules/themeRules.js';
 
 export const changeThemeSchema = {
-  body: { type: 'object', required: ['event'], additionalProperties: false, properties: { event: { enum: EVENT_IDS } } },
+  body: {
+    type: 'object',
+    required: ['event'],
+    additionalProperties: false,
+    properties: { event: { enum: EVENT_IDS } },
+  },
 };

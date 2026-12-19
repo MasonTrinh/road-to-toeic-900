@@ -10,12 +10,12 @@ export function adminDb() {
   return getFirestore(adminApp());
 }
 
-
 function adminApp() {
   return getApps()[0] || initializeApp({ credential: credential(), projectId: config.projectId || undefined });
 }
 
 function credential() {
-  if (config.clientEmail && config.privateKey) return cert({ projectId: config.projectId, clientEmail: config.clientEmail, privateKey: config.privateKey });
+  if (config.clientEmail && config.privateKey)
+    return cert({ projectId: config.projectId, clientEmail: config.clientEmail, privateKey: config.privateKey });
   return applicationDefault();
 }

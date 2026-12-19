@@ -31,7 +31,11 @@ export async function askGemini(text, sentence) {
 
   const raw = (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text;
   let entry = null;
-  try { entry = JSON.parse(raw); } catch { /* Checked on the next line. */ }
+  try {
+    entry = JSON.parse(raw);
+  } catch {
+    /* Checked on the next line. */
+  }
   if (!entry || !GEMINI_FIELDS.every((field) => typeof entry[field] === 'string') || !entry.word || !entry.meaningVi) {
     throw httpError(502, 'Lookup failed.', `Gemini answered in the wrong shape: ${String(raw).slice(0, 200)}`);
   }

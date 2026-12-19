@@ -11,8 +11,13 @@ const setup = async () => {
   const get = async (query = '') => app.inject({ url: `/app/v1/progress/changes${query}`, headers: authHeader });
   return { app, progressRepository, write, get };
 };
-const vocab = (id) => ({ collection: 'vocabulary', id, data: { status: 'known', updatedAt: '2026-12-17T01:00:00.000Z' } });
-const idsOf = (state) => Object.keys(state.vocab).concat(Object.keys(state.listen), Object.keys(state.word), Object.keys(state.dictation));
+const vocab = (id) => ({
+  collection: 'vocabulary',
+  id,
+  data: { status: 'known', updatedAt: '2026-12-17T01:00:00.000Z' },
+});
+const idsOf = (state) =>
+  Object.keys(state.vocab).concat(Object.keys(state.listen), Object.keys(state.word), Object.keys(state.dictation));
 
 /** Follows `page` tokens from the first call; returns every answer. */
 async function walk(get, limit, firstQuery = '') {
@@ -27,7 +32,7 @@ async function walk(get, limit, firstQuery = '') {
   throw new Error('the walk did not end');
 }
 
-test('C1: without limit the answer is today\'s: all docs, one old-format cursor, no paging fields', async () => {
+test("C1: without limit the answer is today's: all docs, one old-format cursor, no paging fields", async () => {
   const { write, get } = await setup();
   await write(['a', 'b', 'c', 'd', 'e'].map(vocab));
   const answer = (await get()).json();
@@ -40,10 +45,22 @@ test('C2: limit=2 over 5 docs gives pages of 2, 2, 1; page token on the first tw
   const { write, get } = await setup();
   for (const id of ['a', 'b', 'c', 'd', 'e']) await write([vocab(id)]);
   const pages = await walk(get, 2);
-  assert.deepEqual(pages.map((p) => Object.keys(p.state.vocab).length), [2, 2, 1]);
-  assert.deepEqual(pages.map((p) => p.more), [true, true, false]);
-  assert.deepEqual(pages.map((p) => 'page' in p), [true, true, false]);
-  assert.deepEqual(pages.map((p) => 'cursor' in p), [false, false, true]);
+  assert.deepEqual(
+    pages.map((p) => Object.keys(p.state.vocab).length),
+    [2, 2, 1],
+  );
+  assert.deepEqual(
+    pages.map((p) => p.more),
+    [true, true, false],
+  );
+  assert.deepEqual(
+    pages.map((p) => 'page' in p),
+    [true, true, false],
+  );
+  assert.deepEqual(
+    pages.map((p) => 'cursor' in p),
+    [false, false, true],
+  );
   assert.deepEqual(pages.flatMap((p) => Object.keys(p.state.vocab)).sort(), ['a', 'b', 'c', 'd', 'e']);
 });
 
@@ -51,7 +68,10 @@ test('C3: 450 docs written at the same server time are all returned once, in pag
   const { write, get } = await setup();
   await write(Array.from({ length: 450 }, (_, i) => vocab(`w${String(i).padStart(3, '0')}`)));
   const pages = await walk(get, 200);
-  assert.deepEqual(pages.map((p) => Object.keys(p.state.vocab).length), [200, 200, 50]);
+  assert.deepEqual(
+    pages.map((p) => Object.keys(p.state.vocab).length),
+    [200, 200, 50],
+  );
   const ids = pages.flatMap((p) => Object.keys(p.state.vocab));
   assert.equal(new Set(ids).size, 450);
 });
@@ -60,8 +80,16 @@ test('C4: one write across all collections is walked in collection order, every 
   const { write, get } = await setup();
   await write([
     ...['v1', 'v2', 'v3'].map(vocab),
-    ...['w1', 'w2', 'w3'].map((id) => ({ collection: 'words', id, data: { word: id, deleted: false, updatedAt: 'x' } })),
-    ...['q1', 'q2', 'q3'].map((id) => ({ collection: 'answers', id, data: { picked: 'A', correct: true, tries: 1, updatedAt: 'x' } })),
+    ...['w1', 'w2', 'w3'].map((id) => ({
+      collection: 'words',
+      id,
+      data: { word: id, deleted: false, updatedAt: 'x' },
+    })),
+    ...['q1', 'q2', 'q3'].map((id) => ({
+      collection: 'answers',
+      id,
+      data: { picked: 'A', correct: true, tries: 1, updatedAt: 'x' },
+    })),
     ...['t1', 't2'].map((id) => ({ collection: 'dictation', id, data: { lines: ['x'], updatedAt: 'x' } })),
     { collection: 'exams', id: 'e1', data: { attempt: { id: 'e1' }, updatedAt: 'x' } },
   ]);
@@ -83,7 +111,10 @@ test('C5: an old-format cursor works as the same mark for every collection', asy
   const { write, get } = await setup();
   await write(['a', 'b', 'c'].map(vocab));
   const { cursor } = (await get()).json();
-  await write([vocab('d'), { collection: 'answers', id: 'q1', data: { picked: 'A', correct: true, tries: 1, updatedAt: 'x' } }]);
+  await write([
+    vocab('d'),
+    { collection: 'answers', id: 'q1', data: { picked: 'A', correct: true, tries: 1, updatedAt: 'x' } },
+  ]);
   const answer = (await get(`?limit=200&since=${cursor}`)).json();
   assert.deepEqual(Object.keys(answer.state.vocab), ['d']);
   assert.deepEqual(Object.keys(answer.state.listen), ['q1']);
@@ -111,7 +142,10 @@ test('C7: malformed cursors are refused with 400', async () => {
   assert.equal((await get('?since=1.2')).statusCode, 400);
   assert.equal((await get(`?limit=2&since=!${cursor}`)).statusCode, 400);
   assert.equal((await get(`?limit=2&since=${cursor.slice(1)}`)).statusCode, 400);
-  assert.equal((await get(`?limit=2&since=${Buffer.from('{"nope":"1.000000000"}').toString('base64url')}`)).statusCode, 400);
+  assert.equal(
+    (await get(`?limit=2&since=${Buffer.from('{"nope":"1.000000000"}').toString('base64url')}`)).statusCode,
+    400,
+  );
   assert.equal((await get('?limit=2&page=abc')).statusCode, 400);
 });
 
@@ -120,7 +154,10 @@ test('C8: docs written between two pages are never lost', async () => {
   for (const id of ['a', 'b', 'c', 'd']) await write([vocab(id)]);
   await write([{ collection: 'answers', id: 'q0', data: { picked: 'A', correct: true, tries: 1, updatedAt: 'x' } }]);
   const first = (await get('?limit=2')).json();
-  await write([vocab('v-late'), { collection: 'answers', id: 'a-late', data: { picked: 'B', correct: false, tries: 1, updatedAt: 'x' } }]);
+  await write([
+    vocab('v-late'),
+    { collection: 'answers', id: 'a-late', data: { picked: 'B', correct: false, tries: 1, updatedAt: 'x' } },
+  ]);
   const seen = [...Object.keys(first.state.vocab)];
   const rest = [];
   let answer = first;
@@ -129,7 +166,10 @@ test('C8: docs written between two pages are never lost', async () => {
     rest.push(answer);
   }
   const all = [first, ...rest];
-  assert.ok(all.flatMap((p) => Object.keys(p.state.listen)).includes('a-late'), 'answers not yet read arrive in this walk');
+  assert.ok(
+    all.flatMap((p) => Object.keys(p.state.listen)).includes('a-late'),
+    'answers not yet read arrive in this walk',
+  );
   const next = (await get(`?limit=2&since=${answer.cursor}`)).json();
   const lateVocab = [...all.flatMap((p) => Object.keys(p.state.vocab)), ...Object.keys(next.state.vocab)];
   assert.ok(lateVocab.includes('v-late'), 'vocabulary written after it was read arrives in the next pull');
@@ -138,7 +178,13 @@ test('C8: docs written between two pages are never lost', async () => {
 
 test('C9: a tombstoned saved word appears once, in the same shape as the unpaged answer', async () => {
   const { write, get } = await setup();
-  await write(['a', 'b', 'c'].map((id) => ({ collection: 'words', id, data: { word: id, deleted: id === 'b', updatedAt: '2026-12-17T01:00:00.000Z' } })));
+  await write(
+    ['a', 'b', 'c'].map((id) => ({
+      collection: 'words',
+      id,
+      data: { word: id, deleted: id === 'b', updatedAt: '2026-12-17T01:00:00.000Z' },
+    })),
+  );
   const unpaged = (await get()).json().state;
   const pages = await walk(get, 2);
   const merged = Object.assign({}, ...pages.map((p) => p.state.word));
@@ -149,7 +195,8 @@ test('C9: a tombstoned saved word appears once, in the same shape as the unpaged
 test('C11: limit 1 and 200 are accepted; 0, -1, abc, 201 and 1.5 are refused', async () => {
   const { get } = await setup();
   for (const ok of ['1', '200']) assert.equal((await get(`?limit=${ok}`)).statusCode, 200);
-  for (const bad of ['0', '-1', 'abc', '201', '1.5']) assert.equal((await get(`?limit=${bad}`)).statusCode, 400, `limit=${bad}`);
+  for (const bad of ['0', '-1', 'abc', '201', '1.5'])
+    assert.equal((await get(`?limit=${bad}`)).statusCode, 400, `limit=${bad}`);
 });
 
 test('page needs limit, and cannot come with since', async () => {

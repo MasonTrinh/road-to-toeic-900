@@ -8,7 +8,9 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { config } from '../config.js';
 
-const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
+const GOOGLE_KEYS = createRemoteJWKSet(
+  new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'),
+);
 
 /** The signed-in learner `{ uid, email, name, picture }`, or null for a bad, expired or anonymous token. */
 export async function verifyIdToken(idToken) {

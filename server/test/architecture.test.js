@@ -27,15 +27,24 @@ test('each layer imports only the layers below it', () => {
     if (!(layer in ALLOWED)) continue;
     for (const target of localImports(file)) {
       const targetLayer = path.relative(SRC, target).split(path.sep)[0];
-      if (targetLayer.startsWith('..') || targetLayer === layer || targetLayer === 'utils' || targetLayer === 'config.js') continue;
-      if (!ALLOWED[layer].includes(targetLayer)) problems.push(`${path.relative(SRC, file)} imports ${path.relative(SRC, target)}`);
+      if (
+        targetLayer.startsWith('..') ||
+        targetLayer === layer ||
+        targetLayer === 'utils' ||
+        targetLayer === 'config.js'
+      )
+        continue;
+      if (!ALLOWED[layer].includes(targetLayer))
+        problems.push(`${path.relative(SRC, file)} imports ${path.relative(SRC, target)}`);
     }
   }
   assert.deepEqual(problems, []);
 });
 
 test('nothing imports firebase-admin/auth (it crashes on Vercel: ERR_REQUIRE_ESM)', () => {
-  const offenders = files(SRC).filter((file) => /from 'firebase-admin\/auth'/.test(readFileSync(file, 'utf8'))).map((file) => path.relative(SRC, file));
+  const offenders = files(SRC)
+    .filter((file) => /from 'firebase-admin\/auth'/.test(readFileSync(file, 'utf8')))
+    .map((file) => path.relative(SRC, file));
   assert.deepEqual(offenders, []);
 });
 
@@ -51,7 +60,9 @@ test('the server imports packages/shared by relative path, never by workspace pa
   // Vercel copies packages/shared into the function but not the workspace link
   // node_modules/@road-to-toeic/shared, so a package-name import crashes the server at start
   // (ERR_MODULE_NOT_FOUND, seen on the first deploy).
-  const offenders = files(SRC).filter((file) => /from '@road-to-toeic\//.test(readFileSync(file, 'utf8'))).map((file) => path.relative(SRC, file));
+  const offenders = files(SRC)
+    .filter((file) => /from '@road-to-toeic\//.test(readFileSync(file, 'utf8')))
+    .map((file) => path.relative(SRC, file));
   assert.deepEqual(offenders, []);
 });
 
@@ -67,10 +78,18 @@ test('repositories do not read the clock', () => {
 test('repository functions are storage operations, not use cases', () => {
   const USE_CASE = /\b(top|best|score|isSaved|markDeleted|publish|leaderboard|ranking)\w*\s*[(:]/i;
   const offenders = files(path.join(SRC, 'repositories'))
-    .flatMap((file) => readFileSync(file, 'utf8').split('\n').map((line, i) => ({ file, line, i })))
+    .flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .map((line, i) => ({ file, line, i })),
+    )
     .filter(({ line }) => /^\s{4}(async\s+)?\w+\s*\(/.test(line) && USE_CASE.test(line.trim().replace(/^async\s+/, '')))
     .map(({ file, line, i }) => `${path.relative(SRC, file)}:${i + 1} ${line.trim()}`);
-  assert.deepEqual(offenders, [], 'name repository functions after the storage operation (get, list, save, readChanges), and put the rule in a service');
+  assert.deepEqual(
+    offenders,
+    [],
+    'name repository functions after the storage operation (get, list, save, readChanges), and put the rule in a service',
+  );
 });
 
 test('file names are camelCase (tests end in .test.js)', () => {
@@ -89,5 +108,7 @@ function files(dir) {
 }
 
 function localImports(file) {
-  return [...readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)'/g)].map(([, spec]) => path.resolve(path.dirname(file), spec));
+  return [...readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)'/g)].map(([, spec]) =>
+    path.resolve(path.dirname(file), spec),
+  );
 }

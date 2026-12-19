@@ -41,13 +41,23 @@ test('a large answer is gzip-compressed when the client accepts it', async () =>
   const plain = await a.inject('/app/v1/exams/ets-1');
   const zipped = await a.inject({ url: '/app/v1/exams/ets-1', headers: { 'accept-encoding': 'gzip' } });
   assert.equal(zipped.headers['content-encoding'], 'gzip');
-  assert.ok(zipped.rawPayload.length < plain.rawPayload.length / 5, `${zipped.rawPayload.length} vs ${plain.rawPayload.length}`);
+  assert.ok(
+    zipped.rawPayload.length < plain.rawPayload.length / 5,
+    `${zipped.rawPayload.length} vs ${plain.rawPayload.length}`,
+  );
 });
 
 test('the content repository keeps a read in memory for the cache time', async () => {
   let reads = 0;
   let now = 0;
-  const db = () => ({ collection: () => ({ get: async () => { reads += 1; return { docs: [{ data: () => ({ slug: 'd' }) }] }; } }) });
+  const db = () => ({
+    collection: () => ({
+      get: async () => {
+        reads += 1;
+        return { docs: [{ data: () => ({ slug: 'd' }) }] };
+      },
+    }),
+  });
   const repo = contentRepository(db, { maxAgeMs: 60_000, now: () => now });
   await repo.listDays();
   await repo.listDays();
@@ -61,7 +71,14 @@ test('the content repository keeps a read in memory for the cache time', async (
 
 function countingDb(docs) {
   const counter = { reads: 0 };
-  const db = () => ({ collection: () => ({ get: async () => { counter.reads += 1; return { docs: docs.map((d) => ({ data: () => d })) }; } }) });
+  const db = () => ({
+    collection: () => ({
+      get: async () => {
+        counter.reads += 1;
+        return { docs: docs.map((d) => ({ data: () => d })) };
+      },
+    }),
+  });
   return { db, counter };
 }
 
@@ -84,7 +101,17 @@ test('ACC2: a miss reads Firestore once and fills the shared cache for the next 
   assert.equal(counter.reads, 1);
 });
 
-const brokenRedis = () => redisCache({ client: { async get() { throw new Error('quota'); }, async set() { throw new Error('quota'); } } });
+const brokenRedis = () =>
+  redisCache({
+    client: {
+      async get() {
+        throw new Error('quota');
+      },
+      async set() {
+        throw new Error('quota');
+      },
+    },
+  });
 
 test('ACC3: Redis failing on read still answers from Firestore', async () => {
   const { db, counter } = countingDb([{ slug: 'd' }]);
@@ -102,7 +129,14 @@ test('ACC4: Redis failing on write still answers, and the next read in memory co
 
 test('ACC5: a missing lesson (404) or an empty answer is never stored in the shared cache', async () => {
   const cache = fakeSharedCache();
-  const missingDoc = () => ({ collection: () => ({ doc: () => ({ get: async () => ({ exists: false, data: () => undefined }), collection: () => ({ get: async () => ({ forEach() {} }) }) }) }) });
+  const missingDoc = () => ({
+    collection: () => ({
+      doc: () => ({
+        get: async () => ({ exists: false, data: () => undefined }),
+        collection: () => ({ get: async () => ({ forEach() {} }) }),
+      }),
+    }),
+  });
   assert.equal(await contentRepository(missingDoc, { cache }).bundle('nope'), null);
   const { db } = countingDb([]);
   assert.deepEqual(await contentRepository(db, { cache }).listDays(), []);
@@ -128,7 +162,12 @@ test('vocabulary pages: `next` is the last id of a full page, null after the las
 });
 
 test('an unexpected failure is a 500 with a generic message; the detail stays in the log', async () => {
-  const contentRepository = { ...fakeContentRepository(), async listDays() { throw new Error('Firestore quota exceeded'); } };
+  const contentRepository = {
+    ...fakeContentRepository(),
+    async listDays() {
+      throw new Error('Firestore quota exceeded');
+    },
+  };
   const res = await (await testApp({ contentRepository })).inject('/app/v1/days');
   assert.equal(res.statusCode, 500);
   assert.deepEqual(res.json(), { error: 'Server error.' });

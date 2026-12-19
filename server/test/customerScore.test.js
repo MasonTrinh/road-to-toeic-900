@@ -13,7 +13,12 @@ test('the score is counted on the server from progress: known lesson words + cor
     { collection: 'answers', id: 'q2', data: { correct: false } },
   ]);
   const app = await testApp(d);
-  const res = await app.inject({ method: 'POST', url: '/app/v1/customers/me/score', headers: authHeader, payload: { score: 99999 } });
+  const res = await app.inject({
+    method: 'POST',
+    url: '/app/v1/customers/me/score',
+    headers: authHeader,
+    payload: { score: 99999 },
+  });
   assert.deepEqual(res.json(), { score: 2 }, 'a score sent by the browser is ignored');
   const doc = d.customerRepository.docs.get(USER.uid);
   assert.equal(doc.name, 'Lan Anh');
@@ -27,6 +32,9 @@ test('GET /app/v1/customers/top is open and sorted', async () => {
   d.customerRepository.docs.set('b', { name: 'B', score: 7 });
   d.customerRepository.docs.set('c', { locale: 'vi' });
   const app = await testApp(d);
-  assert.deepEqual((await app.inject('/app/v1/customers/top')).json().rows.map((r) => r.uid), ['b', 'a']);
+  assert.deepEqual(
+    (await app.inject('/app/v1/customers/top')).json().rows.map((r) => r.uid),
+    ['b', 'a'],
+  );
   assert.equal((await app.inject({ method: 'POST', url: '/app/v1/customers/me/score' })).statusCode, 401);
 });
