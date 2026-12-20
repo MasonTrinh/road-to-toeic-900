@@ -48,7 +48,6 @@ async function setKey(key) {
 
 /** Calls the public API. The key rides along when there is one; the API answers 401 for a key it does not know. */
 async function callApi(method, path, body, { needsKey = false, key } = {}) {
-  if (CONFIG.API_URL.includes('YOUR-API-DOMAIN')) throw new Error('API_URL is not set in extension/config.js');
   const usedKey = key || (await readKey());
   if (needsKey && !usedKey) throw missingKey();
   const res = await fetch(`${CONFIG.API_URL}/public/v1${path}`, {

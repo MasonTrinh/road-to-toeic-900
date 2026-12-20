@@ -53,8 +53,12 @@ Project settings → Service accounts → Generate new private key, saved as
 **Exams** use `npm run import-exam`, `npm run voice-exam -- <form>` and
 `npm run push-assets`. To import an authorized review export instead, run
 `node scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`. Check `npm run push-exam -- --dry` before `npm run push-exam`.
-Both read Firestore. The live command synchronizes **all** local forms and deletes
-remote forms missing locally, plus legacy `exam-papers` documents.
+Both read Firestore. The live command writes each changed paper as its set items, its
+`examManifests/{form}` and its bundle `exam/{form}` ([decision 0011](decisions/0011-exam-sets-as-library-items.md)),
+skips unchanged papers, and deletes remote papers missing locally (with their items), plus legacy `exam-papers`
+documents. It stops before passing `--max-writes` (18,000 by default; Spark allows 20,000 a day): run it again the next
+day. `npm run push-exam -- <form>` pushes one paper and deletes nothing else. Name a new paper `<year>-test-<n>`.
+`node scripts/commands/rename-exam-forms/index.mjs [repo-root] [--apply]` renamed the older papers (local only).
 
 **Backups** use `npm run backup` with the local service account. This copies local
 content and exports Firestore to `.cache/backup-YYYY-MM-DD/`, including learner data.

@@ -17,21 +17,21 @@ lesson exercises (`content/library/exercises/`) — two papers must never share 
 | 2. Audio | `npm run voice-exam -- <form>` (`scripts/voice-exam.mjs`) | `public/assets/exam/<form>/audio/*.mp3`, writes `audio` + `audioSeconds` back into the JSON |
 | 3. Verify | `npm run test:exam` | asserts 200 q, 7 Parts, media available locally or on the CDN, Part 3/4 = 13/10 talks of 3 |
 | 4. Media | `npm run push-assets` | Upload staged files to Hugging Face, rewrite references and remove uploaded copies. Uses `HF_TOKEN` in `.env.local`. |
-| 5. Push | `npm run push-exam -- --dry`, then `npm run push-exam` | Synchronize all of `content/exam/` with Firestore. The app loads papers from `exam/{form}`. |
+| 5. Push | `npm run push-exam -- --dry`, then `npm run push-exam` (or `-- <form>` for one paper) | Each set becomes `listening/{setId}` or `exercises/{setId}` with `exam: <form>`, plus `examManifests/{form}` and the bundle `exam/{form}` the app loads ([decision 0011](../../../docs/decisions/0011-exam-sets-as-library-items.md)). Unchanged papers are skipped; a stop at the write budget is resumed by running it again. |
 
 Re-running step 1 overwrites the JSON and drops `audio` fields → always re-run step 2
 afterwards (it skips mp3 files that already exist locally, only re-measures). `push-assets` deletes the local
 copies, so after step 4 it generates them again.
 
 A second importer, `scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`,
-reads an authorized review export and downloads its original media. An exam set or question carries no `explanation` field: the source's answer explanation is used only to build `script` and is not stored. A paper is identified by its form id (the file name); a rerun may overwrite an existing file only when its year matches.
+reads an authorized review export and downloads its original media. Name the paper `<year>-test-<n>` (`2026-test-11`), never after the course or the source; a set id is `<form>-p<part>-<first question>`. An exam set or question carries no `explanation` field: the source's answer explanation is used only to build `script` and is not stored. A paper is identified by its form id (the file name); a rerun may overwrite an existing file only when its year matches.
 
 ## Step 1 — adapt the importer to the new PDF
 
 `import-exam-ets.mjs` is written for the ETS "A Complete Practice Test" layout. For a
 new test, copy it (e.g. `import-exam-<source>.mjs`) or edit the config block:
 
-- `PDF_URL` / `PDF_PATH`, `FORM_ID` (e.g. `ets-full-2`), `PAPER_NO` (next free number —
+- `PDF_URL` / `PDF_PATH`, `FORM_ID` (e.g. `<year>-test-<n>`), `PAPER_NO` (next free number —
   never renumber an existing paper; learners' scores are keyed by `form` id).
 - Page ranges: `PHOTO_PAGES`, `LISTENING_PAGES`, `READING_PAGES`, `SCRIPT_PAGES`.
   Find them with `pdftotext -layout -f N -l N` per page and a thumbnail sheet.
@@ -97,8 +97,8 @@ What the importer relies on (check these hold for the new PDF):
 ## Step 5 — Firestore
 
 `push-exam` needs `.cache/firebase-admin.json`. Always `--dry` first and read the
-"xoá" lines: it deletes `exam/*` docs that have no file in `content/exam/` and the
-legacy `exam-papers/` collection. After the real run, read `exam/` back with a separate
+"xoá" lines: it deletes `exam/*` papers that have no file in `content/exam/` (with their set items and manifest) and the
+legacy `exam-papers/` collection. It never deletes a lesson item: only ids listed in that paper's own manifest. After the real run, read `exam/` back with a separate
 query to confirm.
 
 ## Rules
