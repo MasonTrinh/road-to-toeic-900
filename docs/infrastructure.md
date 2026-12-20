@@ -31,7 +31,7 @@ The zone at Mắt Bão also holds NS records pointing at Cloudflare; they have n
 Cloudflare account has no zone for this domain.
 
 Domain names also appear in code: `APP_ORIGINS` default in `server/src/config.js`,
-`extension/manifest.json` `host_permissions`, `extension/config.js` `APP_URL`, and Firebase Auth
+`extension/manifest.json` `host_permissions`, `extension/config.js` `APP_URL` and `API_URL`, and Firebase Auth
 authorized domains. Change them together.
 
 ## Environment variables
