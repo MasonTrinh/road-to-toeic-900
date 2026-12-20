@@ -2939,6 +2939,11 @@
     "zh": "点击英文卡片自动播放发音。",
     "ko": "영어 카드를 누르면 발음이 재생돼요."
   },
+  "Breadcrumb": {
+    "vi": "Đường dẫn",
+    "zh": "导航路径",
+    "ko": "경로"
+  },
   "Lessons": {
     "vi": "Buổi học",
     "zh": "课程",
@@ -3898,11 +3903,6 @@
     "vi": "Xem đề: {0}",
     "zh": "查看试卷：{0}",
     "ko": "시험 보기: {0}"
-  },
-  "Back to all tests": {
-    "vi": "Quay lại kho đề",
-    "zh": "返回全部试卷",
-    "ko": "전체 시험으로 돌아가기"
   },
   "No matching tests": {
     "vi": "Không tìm thấy đề phù hợp",

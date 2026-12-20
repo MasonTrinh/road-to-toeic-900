@@ -13,7 +13,6 @@
 .exam-catalog-card p { margin:0; }
 .exam-catalog-card > .btn { display:flex; justify-content:space-between; margin-top:auto; }
 .exam-catalog-card > .caption:last-of-type { margin-bottom:10px; }
-.exam-catalog-back { margin-bottom:16px; }
 .exam-picker h2.paper-title { margin:0; }
 .exam-catalog-empty { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:28px; margin-top:14px; }
 .exam-catalog-empty h2, .exam-catalog-empty p { margin:0; }

@@ -24,9 +24,13 @@ import { clock } from '../rules/clock';
 /** Tests per page: two rows of four. */
 const PAGE_SIZE = 8;
 
-export function ExamPicker({ papers, history, onStart }) {
+/**
+ * Catalog of tests; opening one shows its card. The opened test id lives in the parent so its header can show the way back.
+ * @param {{papers: object[], history: object[], selected: string, onSelect: (id: string) => void, onStart: Function}} props
+ * @returns {JSX.Element} The picker.
+ */
+export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
   const t = useTranslation();
-  const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
@@ -52,9 +56,6 @@ export function ExamPicker({ papers, history, onStart }) {
     <div className="exam-picker">
       {paper ? (
         <>
-          <Button size="sm" className="exam-catalog-back" onClick={() => setSelected('')}>
-            ← {t('Back to all tests')}
-          </Button>
           <PaperCard paper={paper} history={history} onStart={onStart} />
         </>
       ) : (
@@ -109,11 +110,7 @@ export function ExamPicker({ papers, history, onStart }) {
                   </p>
                   <p className="caption">{t('Full test or individual parts')}</p>
                   <LastScore history={history} paperId={item.id} only={null} />
-                  <Button
-                    size="sm"
-                    onClick={() => setSelected(item.id)}
-                    aria-label={t('View test: {0}', [t(item.title)])}
-                  >
+                  <Button size="sm" onClick={() => onSelect(item.id)} aria-label={t('View test: {0}', [t(item.title)])}>
                     {t('View test')} <span aria-hidden="true">→</span>
                   </Button>
                 </Card>

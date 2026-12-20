@@ -10,6 +10,7 @@ import { GameArt } from './components/GameArt';
 import { Select } from '@/shared/ui/atoms/Select';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 
 const loadPractice = () => import('./practice/PracticeSession');
 const loadMatch = () => import('./match/MatchGame');
@@ -106,7 +107,7 @@ export function VocabularyGames({ day, ready, progress, setVocab, setStar, subti
     <div className="arcade arcade-home">
       {exit}
       <PageHeader
-        eyebrow={day.title}
+        crumbs={dayCrumbs(t, slug, day, { label: t('Vocabulary game') })}
         title={t('Vocabulary game')}
         subtitle={subtitle || t('Listen, spell, and match the words in this lesson.')}
       />

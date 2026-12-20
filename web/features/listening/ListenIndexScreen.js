@@ -9,6 +9,7 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { countCorrect, isGradable } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
@@ -28,6 +29,7 @@ function NoAnswersNote({ sets }) {
   );
 }
 
+/** List of listening sets of a Day. */
 export function ListenIndexScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready } = useProgress();
@@ -35,7 +37,7 @@ export function ListenIndexScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        eyebrow={day.title}
+        crumbs={dayCrumbs(t, slug, day, { label: t('Listening practice') })}
         title={t('Listening practice')}
         subtitle={t('{0} sets · {1} questions', [day.listening.length, countQuestions(day)])}
       />
@@ -56,10 +58,10 @@ export function ListenIndexScreen({ slug, day }) {
                     path === 'vocab'
                       ? 'vocab'
                       : path.startsWith('hw')
-                      ? 'headphones'
-                      : isGradable(set)
-                      ? 'headphones'
-                      : 'dictation'
+                        ? 'headphones'
+                        : isGradable(set)
+                          ? 'headphones'
+                          : 'dictation'
                   }
                 />
               }

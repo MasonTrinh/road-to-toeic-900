@@ -8,9 +8,11 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { isRewriteSet } from './exerciseRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
+/** List of grammar or reading sets of a Day. */
 export function ExerciseIndexScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready } = useProgress();
@@ -19,11 +21,16 @@ export function ExerciseIndexScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        eyebrow={day.title}
+        crumbs={dayCrumbs(t, slug, day, { label: reading ? t('Reading practice') : t('Grammar quiz') })}
         title={reading ? t('Reading practice') : t('Grammar quiz')}
-        subtitle={reading
-          ? t('{0} sets · {1} reading questions', [day.exercises.length, countExercises(day)])
-          : t('{0} sets · {1} questions · choose the correct answer to complete each sentence', [day.exercises.length, countExercises(day)])}
+        subtitle={
+          reading
+            ? t('{0} sets · {1} reading questions', [day.exercises.length, countExercises(day)])
+            : t('{0} sets · {1} questions · choose the correct answer to complete each sentence', [
+                day.exercises.length,
+                countExercises(day),
+              ])
+        }
       />
 
       <div className="activity-grid set-collection" data-count={day.exercises.length}>
@@ -41,9 +48,7 @@ export function ExerciseIndexScreen({ slug, day }) {
               title={set.title}
               meta={set.subtitle}
               percent={graded && ready ? (done / total) * 100 : undefined}
-              trailing={
-                graded ? <CountBadge done={done} total={total} /> : <Badge>{t('self-check')}</Badge>
-              }
+              trailing={graded ? <CountBadge done={done} total={total} /> : <Badge>{t('self-check')}</Badge>}
             />
           );
         })}

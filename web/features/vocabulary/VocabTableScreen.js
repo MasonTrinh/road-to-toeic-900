@@ -6,13 +6,19 @@ import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { CopyUnknown } from './components/CopyUnknown';
 import { FILTERS, countStarred, filterVocabulary, isKnown, notKnownYet } from './rules/filters';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { VocabRow } from './components/VocabRow';
 
-export function VocabTableScreen({ day }) {
+/**
+ * Vocabulary list of a Day.
+ * @param {{slug: string, day: object}} props The Day slug and lesson.
+ * @returns {JSX.Element} The screen.
+ */
+export function VocabTableScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready, setVocab, setStar } = useProgress();
   const [query, setQuery] = useState('');
@@ -42,15 +48,12 @@ export function VocabTableScreen({ day }) {
   return (
     <>
       <PageHeader
-        eyebrow={day.title}
+        crumbs={dayCrumbs(t, slug, day, { label: t('Vocabulary list') })}
         title={t('Vocabulary list')}
         subtitle={t('{0} words · search by word, meaning, or IPA', [day.vocabulary.length])}
       >
         <div className="row" style={{ marginTop: 'var(--space-4)' }}>
-          <CopyUnknown
-            words={ready ? notKnownYet(day.vocabulary, state.vocab) : []}
-          />
-
+          <CopyUnknown words={ready ? notKnownYet(day.vocabulary, state.vocab) : []} />
         </div>
       </PageHeader>
 

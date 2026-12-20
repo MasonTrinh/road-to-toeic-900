@@ -10,6 +10,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { CardsScreen } from './CardsScreen';
 import { ownWords } from './rules/savedWords';
 
+/** Flashcards of the learner's saved words. */
 export function SavedCardsScreen() {
   const t = useTranslation();
   const { progress, ready, synced, cloud } = useProgress();
@@ -22,10 +23,15 @@ export function SavedCardsScreen() {
   if (!words.length) {
     return (
       <>
-        <PageHeader eyebrow={t('My words')} title={t('Flashcards')} />
+        <PageHeader
+          crumbs={[{ label: t('Vocabulary'), href: '/vocabulary' }, { label: t('Flashcards') }]}
+          title={t('Flashcards')}
+        />
         <div className="empty-state">
           <h3>{t('No saved words yet')}</h3>
-          <p>{t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}</p>
+          <p>
+            {t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}
+          </p>
         </div>
       </>
     );

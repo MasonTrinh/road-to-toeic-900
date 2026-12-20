@@ -7,6 +7,7 @@ import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { Speak } from '@/shared/ui/molecules/Speak';
 import { TheoryBlock } from './TheoryBlock';
 
@@ -33,6 +34,7 @@ function GrammarCard({ item, index }) {
   );
 }
 
+/** Theory chapters of a Day. */
 export function TheoryScreen({ slug, day }) {
   const t = useTranslation();
   const [chapter, setChapter] = useState(0);
@@ -47,7 +49,11 @@ export function TheoryScreen({ slug, day }) {
   ];
   return (
     <>
-      <PageHeader eyebrow={day.title} title={t('Theory')} subtitle={day.subtitle} />
+      <PageHeader
+        crumbs={dayCrumbs(t, slug, day, { label: t('Theory') })}
+        title={t('Theory')}
+        subtitle={day.subtitle}
+      />
       <div className="theory-workspace">
         <nav className="theory-chapters" aria-label={t('Theory')}>
           {chapters.map((item, i) => (

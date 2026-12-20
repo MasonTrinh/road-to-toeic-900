@@ -17,6 +17,7 @@ import { questionGroups, questionRange } from './groups';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 
 /** Icon size in px for the phone-only Transcript and Previous icon buttons. */
 const ICON_SIZE = 16;
@@ -56,6 +57,10 @@ function Player({ group, hideScript, autoPlay, loop, onPlayingChange, modeSwitch
   );
 }
 
+/** TOEIC Part 7: the reading sets of a Day. */
+const READING_PART = 7;
+
+/** One practice set, a group of questions at a time. */
 export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, renderResponse }) {
   const t = useTranslation();
   const { progress, ready, answer } = useProgress();
@@ -179,12 +184,19 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     </>
   );
 
+  const listLabel = base.endsWith('/listen')
+    ? t('Listening practice')
+    : day.exercises.some((item) => item.part === READING_PART)
+      ? t('Reading practice')
+      : t('Grammar quiz');
+  const crumbs = dayCrumbs(t, base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
+
   return (
     <ScreenLayout
       className="practice-set"
       rootRef={start}
       footer={footer}
-      header={<PageHeader compact eyebrow={day.title} title={set.title} subtitle={set.subtitle} />}
+      header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={set.subtitle} />}
       toolbar={
         <>
           {controls}

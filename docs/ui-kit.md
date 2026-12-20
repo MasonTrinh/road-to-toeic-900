@@ -30,6 +30,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
 | Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `web/styles/` |
 | Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `web/shared/ui/molecules` |
+| Back to the parent screen (every screen below level 1; pass `crumbs` to `PageHeader`, Day trails via `dayCrumbs`) | `Breadcrumbs` | `web/shared/ui/molecules` |
 | Answer choice A–D, 2–4 view switch, question jump bar with map | `AnswerOption`, `SegmentedControl`, `QuestionNav` | `web/shared/ui/molecules` |
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |

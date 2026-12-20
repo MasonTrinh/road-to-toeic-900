@@ -71,6 +71,63 @@
   font-size: var(--text-base);
 }
 
+/* Breadcrumbs: text links above a page title, no underline, no block. */
+.crumbs {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  min-width: 0;
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--text-muted);
+}
+.crumbs li + li::before {
+  content: '›';
+  color: var(--text-subtle);
+}
+.crumbs .crumb-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  color: var(--brand);
+  text-decoration: none;
+  cursor: pointer;
+}
+.crumbs .crumb-link:hover {
+  color: var(--brand-hover);
+}
+.page-head-stack > .crumbs {
+  margin-bottom: var(--space-1);
+}
+@media (max-width: 700px) {
+  /* Phone: only the nearest parent, as "‹ parent". */
+  .crumbs li {
+    display: none;
+  }
+  .crumbs li.crumb-parent {
+    display: inline-flex;
+  }
+  .crumbs li.crumb-parent::before {
+    content: '‹';
+    color: var(--brand);
+  }
+}
+
 /* Compact header of a work screen: one line, title 18/600 + small meta. */
 .page-head.page-head-compact {
   display: flex;

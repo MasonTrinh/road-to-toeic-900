@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
+import { Breadcrumbs } from '@/shared/ui/molecules/Breadcrumbs';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
@@ -109,10 +110,42 @@ export const MOLECULES_ENTRIES = [
     ],
     [
       ['eyebrow', 'string', '', 'Small line above.'],
+      ['crumbs', 'array', '', 'Breadcrumb items; replaces the eyebrow.'],
       ['title', 'string', '', 'Page title.'],
       ['subtitle', 'string', '', 'Line below.'],
       ['compact', 'boolean', '', 'Work screens: one line, title with eyebrow and subtitle as small meta.'],
       ['children', 'node', '', 'Actions or progress.'],
+    ],
+  ),
+  entry(
+    'breadcrumbs',
+    'Breadcrumbs',
+    'Navigation',
+    'molecules',
+    'Trail of parent screens above a title. Phone: only "‹ parent".',
+    [
+      example(
+        'Default',
+        () => (
+          <Breadcrumbs
+            items={[
+              { label: 'Lessons', href: '/' },
+              { label: 'Day 1', href: '/day/day-1' },
+              { label: 'Listening practice' },
+            ]}
+          />
+        ),
+        "<Breadcrumbs items={[{ label: 'Lessons', href: '/' }, { label: 'Day 1', href: '/day/day-1' }, { label: 'Listening practice' }]} />",
+      ),
+    ],
+    [
+      [
+        'items',
+        '{label, href?, onClick?}[]',
+        '',
+        'Trail; the last item is the current page. Use onClick when the parent is a state on the same URL.',
+      ],
+      CLASSNAME,
     ],
   ),
   entry(
