@@ -13,7 +13,9 @@
   z-index:5;
   box-sizing:border-box;
   height:calc(var(--foot-h) + env(safe-area-inset-bottom));
-  padding:8px var(--foot-pad) env(safe-area-inset-bottom);
+  /* Buttons centred with room above and below; the extra bottom space balances their 3px edge. */
+  padding:0 var(--foot-pad) calc(var(--edge) + env(safe-area-inset-bottom));
+  align-content:center;
   background:var(--surface);
   border-top:1px solid var(--border);
 }
