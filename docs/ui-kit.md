@@ -31,6 +31,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Answer choice A–D, 2–4 view switch, question jump bar with map | `AnswerOption`, `SegmentedControl`, `QuestionNav` | `web/shared/ui/molecules` |
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
+| Icon rail on work screens (≥1024px, replaces the pinned drawer) | `NavRail` | `web/features/navigation` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |
 | Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |
 

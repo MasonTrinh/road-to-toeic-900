@@ -12,13 +12,20 @@ import { useActiveEvent } from '@/features/event/EventProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
+import { NavRail } from './NavRail';
+import { isWorkPath } from './currentRoute';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
 
-/** Shared workspace: persistent navigation on desktop, an overlay on mobile. */
+/** True at the widths where the drawer is pinned. */
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
 
+/**
+ * Shared workspace: persistent navigation on desktop (a 56px rail on work screens), an overlay on mobile.
+ * @param {{children: React.ReactNode, initialPalette: string}} props - Page content and the saved palette.
+ * @returns {JSX.Element} The shell.
+ */
 export function AppShell({ children, initialPalette }) {
   const t = useTranslation();
   const event = useActiveEvent();
@@ -26,23 +33,48 @@ export function AppShell({ children, initialPalette }) {
   const inLesson = pathname.startsWith('/day/');
 
   const [open, setOpen] = useState(false);
+  const [examRunning, setExamRunning] = useState(false);
+  // Work screens: a 56px rail replaces the pinned drawer; the drawer opens as an overlay.
+  const isWork = isWorkPath(pathname) || examRunning;
+
+  // The running exam is the same URL as the exam list, so it is found in the DOM.
+  useEffect(() => {
+    const main = document.querySelector('.shell-main');
+    /**
+     * Mirrors whether the running exam is in the DOM.
+     * @returns {void}
+     */
+    const sync = () => setExamRunning(!!main.querySelector('.exam-run'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const viewport = window.matchMedia('(min-width: 1024px)');
-    const syncDrawer = () => setOpen(viewport.matches);
+    /**
+     * Pins the drawer on wide non-work screens, closes it otherwise.
+     * @returns {void}
+     */
+    const syncDrawer = () => setOpen(viewport.matches && !isWork);
     syncDrawer();
     viewport.addEventListener('change', syncDrawer);
     return () => viewport.removeEventListener('change', syncDrawer);
-  }, []);
+  }, [isWork]);
 
   // Tapping a drawer item: close it on narrow screens to show the content, KEEP it
   // on wide screens, where it is for jumping around.
+  /**
+   * Closes the drawer after a tap where it is an overlay.
+   * @returns {void}
+   */
   const closeIfNarrow = () => {
-    if (!isWide()) setOpen(false);
+    if (!isWide() || isWork) setOpen(false);
   };
 
   return (
-    <div className={`shell ${open ? 'drawer-open' : ''}`}>
+    <div className={`shell ${open ? 'drawer-open' : ''} ${isWork ? 'is-work' : ''}`}>
       {/* The festive effects are chosen by the operator in Dev zone (/dev), not a
           switch for learners. */}
       {event === 'mid-autumn' && <MidAutumnScene />}
@@ -51,6 +83,7 @@ export function AppShell({ children, initialPalette }) {
       {event === 'christmas' && <ChristmasScene />}
       {event === 'tet' && <TetScene />}
 
+      {isWork && <NavRail currentPath={pathname} />}
       <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
 
       <div className="shell-main">
@@ -72,10 +105,10 @@ export function AppShell({ children, initialPalette }) {
               inLesson
                 ? 'Lesson navigation'
                 : pathname.startsWith('/exam')
-                ? 'Exam room'
-                : pathname.startsWith('/vocabulary')
-                ? 'Vocabulary'
-                : 'Choose a lesson to get started',
+                  ? 'Exam room'
+                  : pathname.startsWith('/vocabulary')
+                    ? 'Vocabulary'
+                    : 'Choose a lesson to get started',
             )}
           </span>
           <AccountMenu />
