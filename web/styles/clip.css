@@ -83,7 +83,7 @@
 .document-figure button { border:0; background:transparent; color:var(--brand); font-weight:600; padding:0; }
 .document-tabs { display:flex; flex-wrap:wrap; gap:5px; }
 .document-tabs .seg { max-width:100%; overflow-x:auto; scrollbar-width:none; }
-.exam-run { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; gap:10px; }
+.exam-run { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; gap:10px; padding-bottom:calc(var(--foot-h) + env(safe-area-inset-bottom)); }
 .exam-run .exam-side { display:contents; }
 .exam-run .qnav { grid-row:2; }
 .exam-run .palette { grid-row:2; max-height:none; overflow:hidden; padding:6px; }
