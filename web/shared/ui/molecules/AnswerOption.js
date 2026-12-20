@@ -16,7 +16,7 @@ export function AnswerOption({ letter, state = 'default', disabled, onClick, cla
       onClick={onClick}
       {...props}
     >
-      <span className="answer-option-key" aria-hidden="true">
+      <span className="answer-option-key">
         {letter}
       </span>
       <span className="answer-option-text">{children}</span>

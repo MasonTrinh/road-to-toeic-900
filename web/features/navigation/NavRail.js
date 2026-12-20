@@ -18,7 +18,7 @@ const ITEMS = [
 export function NavRail({ currentPath }) {
   const t = useTranslation();
   return (
-    <nav className="nav-rail" aria-label={t('Lesson navigation')}>
+    <nav className="nav-rail" aria-label={t('Quick navigation')}>
       {ITEMS.map((item) => {
         const active = item.exact ? currentPath === item.href : currentPath.startsWith(item.href);
         return (
