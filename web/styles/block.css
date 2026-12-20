@@ -1,0 +1,46 @@
+/* Block buttons: the app's 3D look (2px border + a solid bottom edge), scaled to the
+   smaller kit sizes. Loaded last so it wins over each control's own file.
+   --edge is the edge depth: 3px for md controls, 2px for sm and small chips. */
+:root { --edge: 3px; }
+.btn-sm, .icon-btn, .qnav-chip, .step, .palette-cell, .select-sm { --edge: 2px; }
+
+:is(.btn, .select-trigger, .icon-btn, .answer-option, .option, .exam-option, .arcade-primary, .arcade-secondary,
+  .arcade-exit, .arcade-meaning-option, .step, .palette-cell, .home-phase, .palette-choice, .qnav-chip) {
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: 0 var(--edge) 0 var(--quiet-edge);
+  transition: background-color 120ms var(--ease), border-color 120ms var(--ease), box-shadow 120ms var(--ease),
+    transform 120ms var(--ease);
+}
+:is(.btn-primary, .arcade-primary, .step.is-current, .palette-cell.is-current, .qnav-chip.on) {
+  box-shadow: 0 var(--edge) 0 var(--control-edge);
+}
+.btn-success { box-shadow: 0 var(--edge) 0 color-mix(in srgb, var(--success) 55%, var(--border)); }
+.btn-danger { box-shadow: 0 var(--edge) 0 color-mix(in srgb, var(--danger) 50%, var(--border)); }
+/* Chosen, right and wrong states keep their colour on the edge too. */
+:is(.answer-option[data-state='selected'], .home-phase.is-active, .palette-choice.is-selected, .exam-option.is-picked) {
+  box-shadow: 0 var(--edge) 0 var(--brand-border);
+}
+:is(.answer-option[data-state='correct'], .option.is-correct, .qnav-chip.ok) {
+  box-shadow: 0 var(--edge) 0 color-mix(in srgb, var(--success) 50%, var(--border));
+}
+:is(.answer-option[data-state='wrong'], .option.is-wrong) {
+  box-shadow: 0 var(--edge) 0 color-mix(in srgb, var(--danger) 50%, var(--border));
+}
+/* Ghost buttons and the rail icons sit on other surfaces (player, rail) and stay flat. */
+.btn-ghost, .nav-rail-btn { border-color: transparent; box-shadow: none; }
+
+:is(.btn, .select-trigger, .icon-btn, .answer-option, .option, .exam-option, .arcade-primary, .arcade-secondary,
+  .arcade-exit, .arcade-meaning-option, .step, .palette-cell, .home-phase, .palette-choice, .qnav-chip):active:not(:disabled) {
+  transform: translateY(var(--edge));
+  box-shadow: none;
+}
+:is(.btn, .select-trigger, .icon-btn, .answer-option, .option, .exam-option, .arcade-primary, .arcade-secondary,
+  .arcade-exit, .arcade-meaning-option, .step, .palette-cell, .home-phase, .palette-choice, .qnav-chip):disabled {
+  transform: none;
+}
+:is(.btn, .icon-btn):disabled { box-shadow: 0 2px 0 var(--border); }
+.answer-option:disabled { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .select-trigger, .icon-btn, .answer-option, .option, .exam-option, .home-phase, .qnav-chip):active { transform: none; }
+}
