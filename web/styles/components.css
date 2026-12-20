@@ -159,11 +159,9 @@
   color: var(--text-subtle);
   line-height: var(--leading-snug);
 }
-/* A link inside muted text is underlined already: color alone sinks in and
-   nobody sees that it is clickable. */
+/* A link inside muted text: brand colour and weight (no underline) so it still reads as clickable. */
 .caption a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- button */
@@ -1184,7 +1182,7 @@ th {
   font-size: var(--text-base);
 }
 
-/* Input with per-word underlines.
+/* Input with per-word highlights.
    A <textarea> cannot style single words, so its text is transparent and a "mirror"
    layer underneath redraws it. Both layers MUST share font, padding, border and
    wrapping: any mismatch and the text drifts from the caret.
@@ -1235,10 +1233,10 @@ th {
   border-color: color-mix(in srgb, var(--success) 45%, transparent);
   background: var(--success-surface);
 }
-/* Underline, not red text: the text must stay readable to compare with the answer. */
+/* A warning highlight, not red text: the text must stay readable to compare with the answer. */
 .dictation-bad {
-  text-decoration: underline wavy var(--warning);
-  text-underline-offset: 3px;
+  background: var(--warning-surface);
+  border-radius: 2px;
 }
 
 .dictation-line {

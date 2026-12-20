@@ -9,13 +9,13 @@ import { checkLine, fullLine } from './dictation';
 /**
  * A graded dictation box.
  *
- * Wrong words are underlined INSIDE THE INPUT, not in a message below: the place to fix
+ * Wrong words are highlighted INSIDE THE INPUT, not in a message below: the place to fix
  * and the place you type must be the same, otherwise you read and search back and forth.
  * A <textarea> cannot style single words, so its text is transparent and a "mirror"
- * layer underneath redraws the same content with underlines. The mirror is in the normal
+ * layer underneath redraws the same content with highlights. The mirror is in the normal
  * flow, so it sets the height: the box grows as you type.
  *
- * Typing on removes the underlines (they describe the checked text, not the current one),
+ * Typing on removes the highlights (they describe the checked text, not the current one),
  * but a revealed answer stays: it is needed to finish typing.
  */
 export function DictationField({ answer, value, onChange, minHeight }) {
