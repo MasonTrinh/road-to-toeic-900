@@ -5,7 +5,7 @@ const content = process.argv.includes('--content');
 const codeTests = [
   'docs', 'architecture', 'ui-kit', 'dev-zone', 'merge', 'progress-shape', 'progress-engine',
   'score', 'words', 'dictation', 'question-groups', 'block-puzzle', 'blast-motion', 'toeic-types', 'i18n',
-  'server', 'saved-cards', 'vocabulary-numbers', 'exam-paper-identity', 'set-path', 'set-modes', 'content-cache',
+  'server', 'saved-cards', 'vocabulary-numbers', 'exam-paper-identity', 'exam-form-rename', 'exam-items', 'set-path', 'set-modes', 'content-cache',
   'clean-code',
 ];
 const contentTests = [

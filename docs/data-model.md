@@ -16,13 +16,27 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 | `days/{slug}/collections/{name}` | Per-part data in the older format | App, when the bundle is missing |
 | `meta/theme` | The event currently active site-wide | Server reads over REST, Dev zone writes with the Admin SDK |
 | `customer/{uid}` | Name, photo, score, Phase, language, palette and `dayPercent` (percent done per lesson, `{"day-21": 8}`) | Anyone can read it, preferences included. The owner updates it |
-| `exam/{form}` | One document per 200-question exam paper | App |
+| `exam/{form}` | One document per 200-question exam paper: the bundle, built from the items below | App |
+| `listening/{setId}` `exercises/{setId}` with `exam` | One document per question set of an exam paper (Parts 1-4 in `listening`, 5-7 in `exercises`), `exam: <form>`, no day | For queries only, the app does not read them |
+| `examManifests/{form}` | Ordered set ids of one paper + `sourceHash` | Scripts (`push-exam`) |
 
 A vocabulary word stores no `no` and no `group`: its number (the # column) is its 1-based position in the Day's list, computed by `numberByPosition` in `packages/shared/vocabularyNumbers.js` when the web assembles a Day. The All tab of the Vocabulary page has no number: it lists `vocabulary/{id}` in id order.
 
 `dayPercent` is display-only: the open lesson recomputes its own percent from the merged progress and saves it (`PATCH /me`, batched), so the home page draws its bars without loading any lesson. A lesson nobody has opened since this field existed shows 0, and a day keeps its old number until it is opened again.
 
 A bundle is **derived data**: after changing items or lists, `npm run push-content` rebuilds it. Never edit it by hand.
+
+### Exam papers
+
+A paper's source is `content/exam/<form>.json`; `push-exam` splits it into one item per question set, a manifest and the
+bundle `exam/{form}` ([decision 0011](decisions/0011-exam-sets-as-library-items.md)). Paper ids are `<year>-test-<n>`
+(`2023-test-3`), `actual-test-<n>`, `allnew-test-<n>`, or `ets-full-1`; a set id is `<form>-p<part>-<first question>`
+(`2023-test-3-p3-32`), a question id `<form>-q<number>`. Saved attempts keep these ids, so they never change once published.
+
+- **`exam` marks an exam item.** Lessons never list one (`buildDayFiles` refuses it), so exam questions never reach
+  practice. To query exam questions use `where('exam', '>', '')` or `where('exam', '==', form)`; lesson items have no
+  `exam` field, and Firestore cannot match a missing field, so "lesson items only" is filtered in code.
+- A paper stores no `source`, `note`, `sourceUrl`, `sourceExamId`; a set or question no `sourceId` or `explanation`.
 
 ### Session list and content
 
