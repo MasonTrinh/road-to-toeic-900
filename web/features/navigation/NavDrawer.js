@@ -26,6 +26,12 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
     if (activeSlug) setExpanded(activeSlug);
   }, [activeSlug]);
 
+  // Bring the current lesson to the top of the drawer list when the drawer opens or the lesson changes.
+  useEffect(() => {
+    if (!open || loading || !activeSlug) return;
+    document.querySelector('.drawer .nav-day.is-current')?.scrollIntoView({ block: 'start' });
+  }, [open, loading, activeSlug]);
+
   return (
     <Drawer open={open} onClose={onClose} label={t('Lesson navigation')}>
       <div className="drawer-head">
