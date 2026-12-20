@@ -3,6 +3,7 @@
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { IconButton } from '@/shared/ui/atoms/IconButton';
 
 /**
  * A dialog over the page. It does not know what is inside.
@@ -35,22 +36,16 @@ export function Modal({ open, onClose, title, children }) {
   return createPortal(
     <div className="modal-scrim" onClick={onClose}>
       {/* A click inside the dialog is not a click outside. */}
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t(title)}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="modal" role="dialog" aria-modal="true" aria-label={t(title)} onClick={(e) => e.stopPropagation()}>
         <header className="modal-head">
           <strong>{t(title)}</strong>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Close')}>
+          <IconButton onClick={onClose} aria-label={t('Close')}>
             ✕
-          </button>
+          </IconButton>
         </header>
         <div className="modal-body">{children}</div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

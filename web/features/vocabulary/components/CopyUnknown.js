@@ -10,7 +10,10 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 // meaningVi), which shared/ui must not.
 
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { Button } from '@/shared/ui/atoms/Button';
 import { useState } from 'react';
+
+const ICON_SIZE = 16;
 
 export function CopyUnknown({ words }) {
   const t = useTranslation();
@@ -30,8 +33,9 @@ export function CopyUnknown({ words }) {
   };
 
   return (
-    <button className="btn btn-quiet btn-sm" onClick={copy} type="button">
-      <Icon name="list" size={16} />{copied ? t('✓ Copied') : t('Copy {0} words to learn', [words.length])}
-    </button>
+    <Button variant="quiet" size="sm" onClick={copy}>
+      <Icon name="list" size={ICON_SIZE} />
+      {copied ? t('✓ Copied') : t('Copy {0} words to learn', [words.length])}
+    </Button>
   );
 }
