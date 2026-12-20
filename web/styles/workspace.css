@@ -76,7 +76,7 @@ button { touch-action: manipulation; }
 .pagination-position { min-width: 48px; text-align: center; font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .pagination .row { gap: 6px; }
 .steps { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; max-width: 100%; padding: 3px 2px 8px; scrollbar-width: thin; position: relative; }
-.step { min-width: 44px; height: 44px; flex: none; border-radius: 9px; font-size: 13px; }
+.step { min-width: 44px; height: 44px; flex: none; border-radius: var(--radius-control); font-size: 13px; }
 .step.is-current { background: var(--brand); color: var(--text-on-brand); }
 /* Collection pages: enough information to choose, without a wall of rows. */
 .hero.home-intro { text-align: left; padding: 24px 28px; border: 1px solid var(--border); border-radius: 20px; display: flex; justify-content: space-between; gap: 24px; align-items: center; background: var(--surface); margin-bottom: 16px; }
@@ -93,7 +93,7 @@ button { touch-action: manipulation; }
 .stat span { font-size: 12px; margin-top: 4px; }
 .home-phase-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .home-phases { display: flex; gap: 8px; margin: 0; }
-.home-phase { border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; min-height: 52px; background: transparent; text-align: left; cursor: pointer; }
+.home-phase { border: 1px solid var(--border); border-radius: var(--radius-control); padding: 8px 14px; min-height: 52px; background: transparent; text-align: left; cursor: pointer; }
 .home-phase b { font-size: 13px; }
 .home-phase .caption { font-size: 11px; }
 .home-phase.is-active { background: var(--surface); color: var(--brand); border-color: var(--brand); box-shadow: none; }
@@ -157,7 +157,7 @@ button { touch-action: manipulation; }
 .listening-workspace > .stack { min-width: 0; }
 .track { padding: 12px; border-radius: 14px; }
 .track-play { width: 44px; height: 44px; }
-.option { border-radius: 11px; padding: 12px; min-height: 48px; font-size: 15px; }
+.option { border-radius: var(--radius-control); padding: 12px; min-height: 48px; font-size: 15px; }
 .option .key { min-width: 28px; width: 28px; height: 28px; border-radius: 7px; font-size: 13px; }
 .options { gap: 8px; }
 .feedback { border-radius: 10px; padding: 12px; font-size: 14px; }
@@ -184,7 +184,7 @@ button { touch-action: manipulation; }
 .exam-bar { border-radius: 12px; }
 .exam-q { padding: 20px; }
 .exam-photo { max-height: 280px; }
-.exam-option { min-height: 48px; border-radius: 10px; }
+.exam-option { min-height: 48px; border-radius: var(--radius-control); }
 .exam-score { text-align: left; padding: 20px; }
 .exam-score-big { font-size: 42px; }
 .exam-result { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: start; }
@@ -220,8 +220,8 @@ button { touch-action: manipulation; }
 .arcade-card-copy p { font-size: 12px; line-height: 1.6; margin: 5px 0 8px; min-height: 36px; }
 .arcade-card-meta { font-size: 11px; }
 .arcade-tone-forest { --game-ink: #205c4c; --game-tint: #e3eee7; }
-.arcade-primary { min-height: 44px; border-radius: 10px; background: var(--brand); color: var(--text-on-brand); padding: 12px 18px; font-size: 14px; }
-.arcade-secondary, .arcade-exit { border-radius: 10px; }
+.arcade-primary { min-height: 44px; border-radius: var(--radius-control); background: var(--brand); color: var(--text-on-brand); padding: 12px 18px; font-size: 14px; }
+.arcade-secondary, .arcade-exit { border-radius: var(--radius-control); }
 .arcade-session-top h1 { font-size: 22px; }
 .arcade-progress { margin: 16px 0; background: var(--border); }
 .arcade-exercise { border-radius: 18px; min-height: 360px; }
@@ -409,7 +409,7 @@ button { touch-action: manipulation; }
 .arcade-match-instructions { margin: 14px 0; }
 .seek { min-height: 44px; }
 .palette-grid { grid-template-columns: repeat(auto-fill,44px); gap: 6px; }
-.palette-cell { width: 44px; height: 44px; border-radius: 9px; font-size: 13px; }
+.palette-cell { width: 44px; height: 44px; border-radius: var(--radius-control); font-size: 13px; }
 .arcade-result { max-width: 760px; padding: 16px 0; }
 .arcade-result-art { width: 80px; height: 72px; margin: 0 auto 12px; }
 .arcade-result-art .arcade-art { width: 80px; height: 72px; }

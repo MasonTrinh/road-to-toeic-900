@@ -12,7 +12,7 @@
 .dev-field input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .dev-options { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dev-options legend { margin-bottom: 10px; font-size: 14px; font-weight: 600; }
-.dev-option { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 2px solid var(--border); border-radius: 14px; box-shadow: 0 3px 0 var(--border); cursor: pointer; }
+.dev-option { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-control); cursor: pointer; }
 .dev-option.is-selected { border-color: var(--brand); background: var(--brand-surface); }
 .dev-option:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 3px; }
 .dev-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
