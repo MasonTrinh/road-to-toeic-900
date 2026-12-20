@@ -27,3 +27,7 @@
  .exam-run { height:calc(100dvh - 102px); }
 }
 .exam-run .exam-photo { height:clamp(160px,34dvh,280px); object-fit:contain; }
+
+.exam-run .exam-bar { flex-wrap:nowrap; min-width:0; }
+.exam-run .exam-bar-label { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.exam-run .exam-bar .caption { min-width:0; text-align:right; }

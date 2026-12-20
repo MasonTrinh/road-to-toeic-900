@@ -1,6 +1,6 @@
 /**
- * One answer choice: a letter badge and content. Same semantics as `.clip-option`
- * (button with `aria-pressed`), so a screen can swap it in without behaviour change.
+ * One answer choice: a letter badge and content. Toggle button with `aria-pressed`;
+ * `state` drives the selected/correct/wrong look.
  * @param {{letter: string, state?: "default" | "selected" | "correct" | "wrong", disabled?: boolean, onClick?: Function, className?: string, children?: any}} props - The rest goes to <button>.
  * @returns {JSX.Element} The button row.
  */
