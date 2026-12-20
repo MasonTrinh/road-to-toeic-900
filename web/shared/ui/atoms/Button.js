@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 /**
  * Button. Each screen should have exactly ONE variant="primary".
+ * `size`: "md" (40px, default) or "sm" (32px). `variant`: default, primary, quiet, ghost, success, danger.
  * With `href` it renders a <Link>, otherwise a <button>.
  */
 export function Button({ variant = 'default', size, as, href, className = '', children, ...props }) {

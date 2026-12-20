@@ -3,12 +3,21 @@
 import { Children, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+/** Menu row height in px per size; matches --control-md / --control-sm. */
+const ROW_HEIGHT = { md: 40, sm: 32 };
+/** Gap in px kept between the menu and the screen edge. */
+const EDGE_GAP = 12;
+/** Menu height in px under which it opens upwards if there is more room above. */
+const FLIP_HEIGHT = 220;
+
 /**
  * Custom menu positioned from the trigger so cards do not clip it and it does not
  * run off screen. Inside a <dialog> it is portalled into that dialog: in body it
- * would sit under the dialog's layer.
+ * would sit under the dialog's layer. `size`: "md" (40px rows, default) or "sm" (32px).
+ * @param {object} props - children <option>s, value, onChange, disabled, name, size, className; the rest goes to the trigger.
+ * @returns {JSX.Element} The select.
  */
-export function Select({ children, className = '', value, onChange, disabled, name, ...props }) {
+export function Select({ children, className = '', size = 'md', value, onChange, disabled, name, ...props }) {
   const options = Children.toArray(children).map((option) => ({
     value: String(option.props.value),
     label: option.props.children,
@@ -37,9 +46,9 @@ export function Select({ children, className = '', value, onChange, disabled, na
     if (!open) return;
     const place = () => {
       const rect = trigger.current.getBoundingClientRect();
-      const below = window.innerHeight - rect.bottom - 12;
-      const above = rect.top - 12;
-      const upwards = below < Math.min(options.length * 44 + 12, 220) && above > below;
+      const below = window.innerHeight - rect.bottom - EDGE_GAP;
+      const above = rect.top - EDGE_GAP;
+      const upwards = below < Math.min(options.length * ROW_HEIGHT[size] + EDGE_GAP, FLIP_HEIGHT) && above > below;
       const longestLabel = Math.max(...options.map((option) => Children.toArray(option.label).join('').length));
       const width = Math.min(Math.max(rect.width, longestLabel > 12 ? 192 : 144), window.innerWidth - 24);
       const left = rect.left + width > window.innerWidth - 12 ? rect.right - width : rect.left;
@@ -62,7 +71,7 @@ export function Select({ children, className = '', value, onChange, disabled, na
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [open, options.length]);
+  }, [open, options.length, size]);
 
   useEffect(() => {
     if (!open || !menu.current) return;
@@ -112,7 +121,7 @@ export function Select({ children, className = '', value, onChange, disabled, na
   };
 
   return (
-    <span className={`select-field ${className}`}>
+    <span className={`select-field ${size === 'sm' ? 'select-sm' : ''} ${className}`}>
       {name && <input type="hidden" name={name} value={value} />}
       <button
         {...props}
@@ -153,7 +162,7 @@ export function Select({ children, className = '', value, onChange, disabled, na
             id={id}
             role="listbox"
             aria-label={props['aria-label']}
-            className="select-popover"
+            className={`select-popover ${size === 'sm' ? 'select-sm' : ''}`}
             style={position}
             onMouseDown={(event) => event.preventDefault()}
           >

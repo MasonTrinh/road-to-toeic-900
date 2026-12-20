@@ -1,6 +1,7 @@
 'use client';
 
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -127,14 +128,13 @@ export function Speak({ text, lang = 'en-US', src, label }) {
 
   const tenGoi = label || t('Pronounce "{0}"', [text]);
   return (
-    <button
-      className={`icon-btn ${error ? 'is-error' : ''}`}
+    <IconButton
+      className={error ? 'is-error' : ''}
       onClick={phat}
-      type="button"
       aria-label={error ? `${tenGoi} — ${t(error)}` : tenGoi}
       title={error ? t(error) : tenGoi}
     >
       {error ? <span aria-hidden="true">!</span> : <Icon name="speaker" size={18} />}
-    </button>
+    </IconButton>
   );
 }

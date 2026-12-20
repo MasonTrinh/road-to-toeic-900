@@ -28,7 +28,7 @@ const mask = (w) => '*'.repeat(w.length);
  *
  * Returns:
  *   status  'empty' nothing typed (or no answer) | 'correct' whole line | 'wrong'
- *   typed   each typed word with an ok flag, to underline wrong words in the box
+ *   typed   each typed word with an ok flag, to highlight wrong words in the box
  *   reveal  the answer so far: correct words + the first wrong one in clear,
  *           the rest masked
  *   firstWrong  index of the first wrong word, -1 if none

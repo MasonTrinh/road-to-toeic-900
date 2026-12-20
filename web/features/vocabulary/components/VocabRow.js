@@ -2,6 +2,7 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { StarToggle } from '@/shared/ui/atoms/StarToggle';
 import { Speak } from '@/shared/ui/molecules/Speak';
@@ -46,9 +47,9 @@ export function VocabRow({ word, showNo = true, known, starred, onToggleKnown, o
         <div className="vocab-actions">
           <Speak text={word.word} src={word.voice?.us} />
           {onRemove && (
-            <button type="button" className="icon-btn" onClick={onRemove} aria-label={t('Remove {0}', [word.word])} title={t('Remove')}>
+            <IconButton onClick={onRemove} aria-label={t('Remove {0}', [word.word])} title={t('Remove')}>
               <Icon name="close" size={16} />
-            </button>
+            </IconButton>
           )}
         </div>
       </td>

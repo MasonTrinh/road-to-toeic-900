@@ -1,6 +1,6 @@
 # UI kit
 
-Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to the file of its layer in `web/features/kit/entries/` (`atoms.js`, `molecules.js`, `organisms.js`, `templates.js`); `registry.js` only joins them and lists the groups.
+Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to the file of its layer in `web/features/kit/entries/` (`atoms.js`, `molecules.js`, `organisms.js`, `templates.js`; `practice.js` when `molecules.js` is full); `registry.js` only joins them and lists the groups.
 
 ## Rules
 
@@ -8,18 +8,21 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 2. Colors, spacing and radii come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
 3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
 4. Choosing one of many uses `Select`, not a plain `<select>`.
-5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` (`web/adapters/hooks/`; a paged list loads one page per request, see `useVocabularyBook`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
-6. Deleting offers undo (`.undo-bar`), not a confirm dialog.
-7. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
-8. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
-9. Check at 390px and 1280px widths.
+5. Sizes: controls are `md` (40px, default) or `sm` (32px) through the `size` prop of `Button`, `IconButton` (default `sm`) and `Select`. On a phone they keep a 44px tap target. Variant `ghost` is a borderless muted button; `quiet` keeps its surface. Buttons, selects, answer options and question chips keep the 3D block look (2px border, solid bottom edge of 3px for md, 2px for sm), set in `web/styles/block.css`; ghost buttons stay flat.
+6. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` (`web/adapters/hooks/`; a paged list loads one page per request, see `useVocabularyBook`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
+7. Deleting offers undo (`.undo-bar`), not a confirm dialog.
+8. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
+9. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
+10. Check at 390px and 1280px widths.
 
 ## What you need → what to use
 
 | Need | Use | Folder |
 | --- | --- | --- |
-| Button, button-style link | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
-| Icon-only button, star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
+| Button, button-style link (`size` md/sm, `variant` ghost) | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
+| Icon-only button (`size` sm/md), star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
+| Icon rail shown on wide screens while the drawer is closed | `NavRail` | `web/features/navigation` |
+| Previous · "Q101 · n / N" · next stepper in one block | `Pager` | `web/shared/ui/atoms` |
 | Input | `Input`, `Textarea`, `Select`, `Switch` | `web/shared/ui/atoms` |
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
 | Container, message | `Card`, `Section`, `Callout`, `Notice` | `web/shared/ui/atoms` |
@@ -27,6 +30,8 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
 | Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `web/styles/` |
 | Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `web/shared/ui/molecules` |
+| Back to the parent screen (every screen below level 1; pass `crumbs` to `PageHeader`, Day trails via `dayCrumbs`) | `Breadcrumbs` | `web/shared/ui/molecules` |
+| Answer choice A–D, 2–4 view switch, question jump bar with map | `AnswerOption`, `SegmentedControl`, `QuestionNav` | `web/shared/ui/molecules` |
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |

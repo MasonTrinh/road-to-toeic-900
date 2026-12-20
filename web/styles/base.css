@@ -56,9 +56,9 @@ a {
   color: var(--brand);
   text-decoration: none;
 }
-a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* No underline anywhere (owner): a plain text link only darkens on hover; styled links keep their own hover. */
+a:not([class]):hover {
+  color: var(--brand-hover);
 }
 
 /* --- headings: size from the type scale, tight lines, slightly tight letters --- */

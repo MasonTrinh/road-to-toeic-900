@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
+import { Breadcrumbs } from '@/shared/ui/molecules/Breadcrumbs';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
@@ -101,12 +102,50 @@ export const MOLECULES_ENTRIES = [
         () => <PageHeader eyebrow="Day 1" title="Listening practice" subtitle="4 sets · 100 questions" />,
         '<PageHeader eyebrow="Day 1" title="Listening practice" subtitle="4 sets · 100 questions" />',
       ),
+      example(
+        'Compact (work screens)',
+        () => <PageHeader compact eyebrow="Day 1" title="Listening practice" subtitle="4 sets · 100 questions" />,
+        '<PageHeader compact eyebrow="Day 1" title="Listening practice" subtitle="4 sets · 100 questions" />',
+      ),
     ],
     [
       ['eyebrow', 'string', '', 'Small line above.'],
+      ['crumbs', 'array', '', 'Breadcrumb items; replaces the eyebrow.'],
       ['title', 'string', '', 'Page title.'],
       ['subtitle', 'string', '', 'Line below.'],
+      ['compact', 'boolean', '', 'Work screens: one line, title with eyebrow and subtitle as small meta.'],
       ['children', 'node', '', 'Actions or progress.'],
+    ],
+  ),
+  entry(
+    'breadcrumbs',
+    'Breadcrumbs',
+    'Navigation',
+    'molecules',
+    'Trail of parent screens above a title. Phone: only "‹ parent".',
+    [
+      example(
+        'Default',
+        () => (
+          <Breadcrumbs
+            items={[
+              { label: 'Lessons', href: '/' },
+              { label: 'Day 1', href: '/day/day-1' },
+              { label: 'Listening practice' },
+            ]}
+          />
+        ),
+        "<Breadcrumbs items={[{ label: 'Lessons', href: '/' }, { label: 'Day 1', href: '/day/day-1' }, { label: 'Listening practice' }]} />",
+      ),
+    ],
+    [
+      [
+        'items',
+        '{label, href?, onClick?}[]',
+        '',
+        'Trail; the last item is the current page. Use onClick when the parent is a state on the same URL.',
+      ],
+      CLASSNAME,
     ],
   ),
   entry(
@@ -198,6 +237,7 @@ export const MOLECULES_ENTRIES = [
       ['loop', 'boolean', '', 'Replay at the end.'],
       ['shortcuts', 'boolean', '', 'Keyboard control.'],
       ['onEnded', '() => void', '', 'Finished.'],
+      ['children', 'node', '', 'Extra controls at the end of the row (Transcript, mode switch).'],
       ['onPlayingChange', '(playing) => void', '', 'Play / pause.'],
     ],
   ),

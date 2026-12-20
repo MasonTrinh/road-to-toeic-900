@@ -14,6 +14,7 @@ import { countExercises, countQuestions } from './rules/stats';
 
 const percentOf = (done, total) => (total ? (done / total) * 100 : 0);
 
+/** Overview of one Day: its activities and progress. */
 export function DayOverviewScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready } = useProgress();
@@ -26,7 +27,11 @@ export function DayOverviewScreen({ slug, day }) {
 
   return (
     <>
-      <PageHeader eyebrow={t('Lesson {0}', [day.no])} title={day.title} subtitle={day.subtitle}>
+      <PageHeader
+        crumbs={[{ label: t('Lessons'), href: '/' }, { label: t('Lesson {0}', [day.no]) }]}
+        title={day.title}
+        subtitle={day.subtitle}
+      >
         <div style={{ marginTop: 'var(--space-5)' }}>
           <Progress percent={ready ? s.percent : 0} label={t('Progress')} />
         </div>

@@ -10,6 +10,7 @@ import { GameArt } from './components/GameArt';
 import { Select } from '@/shared/ui/atoms/Select';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 
 const loadPractice = () => import('./practice/PracticeSession');
 const loadMatch = () => import('./match/MatchGame');
@@ -29,15 +30,19 @@ function warmGame(id) {
 /** Games for ONE lesson: progress is looked up in the shared store by word ID. */
 export function GameScreen({ slug, day }) {
   const { ready, progress, setVocab, setStar } = useProgress();
-  return <VocabularyGames day={day} ready={ready} progress={progress} setVocab={setVocab} setStar={setStar} />;
+  return <VocabularyGames slug={slug} day={day} ready={ready} progress={progress} setVocab={setVocab} setStar={setStar} />;
 }
 
 /**
  * The vocabulary games for any word list (`day.vocabulary`): one lesson's, or across
  * lessons (see features/vocabulary/VocabularyBookScreen). The caller passes progress and
- * the two write functions; both modes use the same word IDs.
+ * the two write functions; both modes use the same word IDs. `slug` is set for one lesson
+ * (breadcrumb Lessons › Lesson N › …); without it the trail starts at Vocabulary.
+ * @param {{slug?: string, day: object, ready: boolean, progress: object, setVocab: Function, setStar: Function, subtitle?: string, onExit?: Function}} props -
+ *   Lesson slug, word list, progress and its writers, optional subtitle and exit.
+ * @returns {JSX.Element} The games home or the running game.
  */
-export function VocabularyGames({ day, ready, progress, setVocab, setStar, subtitle, onExit }) {
+export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar, subtitle, onExit }) {
   const t = useTranslation();
   const [filter, setFilter] = useState('all');
   const [accent, setAccent] = useState('us');
@@ -106,7 +111,11 @@ export function VocabularyGames({ day, ready, progress, setVocab, setStar, subti
     <div className="arcade arcade-home">
       {exit}
       <PageHeader
-        eyebrow={day.title}
+        crumbs={
+          slug
+            ? dayCrumbs(t, slug, day, { label: t('Vocabulary game') })
+            : [{ label: t('Vocabulary'), onClick: onExit }, { label: t('Vocabulary game') }]
+        }
         title={t('Vocabulary game')}
         subtitle={subtitle || t('Listen, spell, and match the words in this lesson.')}
       />

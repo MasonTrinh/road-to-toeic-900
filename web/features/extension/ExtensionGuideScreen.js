@@ -11,14 +11,14 @@ import { DownloadUnzipArt, KeyArt, LoadExtensionArt, UseArt } from './GuideArt';
 
 export const EXTENSION_ZIP = '/extension/road-to-toeic-extension.zip';
 
+/** Guide to the browser extension. */
 export function ExtensionGuideScreen() {
   const { t } = useLanguage();
   const steps = [
     {
       Art: DownloadUnzipArt,
       title: 'Download and unzip',
-      text:
-        'Download the file below, then open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.',
+      text: 'Download the file below, then open the .zip so you get a folder. Keep that folder: Chrome reads the extension from it.',
       extra: (
         <Button variant="primary" href={EXTENSION_ZIP} download prefetch={false}>
           Download extension
@@ -56,7 +56,7 @@ export function ExtensionGuideScreen() {
   return (
     <>
       <PageHeader
-        eyebrow="Browser extension"
+        crumbs={[{ label: t('Lessons'), href: '/' }, { label: t('Look up and save words on any website') }]}
         title="Look up and save words on any website"
         subtitle="Works in Chrome on a computer. Setup takes about two minutes."
       />
@@ -72,7 +72,9 @@ export function ExtensionGuideScreen() {
           </li>
         ))}
       </ol>
-      <p className="guide-note">{t('You can look words up without an API key. The API key is only needed to save them.')}</p>
+      <p className="guide-note">
+        {t('You can look words up without an API key. The API key is only needed to save them.')}
+      </p>
     </>
   );
 }

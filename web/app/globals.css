@@ -28,6 +28,7 @@
 
 @import '../styles/appearance.css';
 @import '../styles/words.css';
+@import '../styles/practice-kit.css';
 @import '../styles/extension-guide.css';
 @import '../styles/kit.css';
 
@@ -40,3 +41,4 @@
 @import '../styles/exam-catalog.css';
 @import '../styles/layouts.css';
 @import '../styles/clip.css';
+@import '../styles/block.css';

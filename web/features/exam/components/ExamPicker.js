@@ -21,9 +21,16 @@ import { Card } from '@/shared/ui/atoms/Card';
 import { SECTIONS } from '../rules/parts';
 import { clock } from '../rules/clock';
 
-export function ExamPicker({ papers, history, onStart }) {
+/** Tests per page: two rows of four. */
+const PAGE_SIZE = 8;
+
+/**
+ * Catalog of tests; opening one shows its card. The opened test id lives in the parent so its header can show the way back.
+ * @param {{papers: object[], history: object[], selected: string, onSelect: (id: string) => void, onStart: Function}} props
+ * @returns {JSX.Element} The picker.
+ */
+export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
   const t = useTranslation();
-  const [selected, setSelected] = useState('');
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
@@ -40,8 +47,7 @@ export function ExamPicker({ papers, history, onStart }) {
       (!year || String(item.year) === year) &&
       normalize(`${t(item.title)} ${item.year || ''}`).includes(normalize(query.trim())),
   );
-  const pageSize = 9;
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
   if (!papers?.length) {
     return <p className="caption">{t('No tests available yet.')}</p>;
   }
@@ -50,9 +56,6 @@ export function ExamPicker({ papers, history, onStart }) {
     <div className="exam-picker">
       {paper ? (
         <>
-          <Button size="sm" className="exam-catalog-back" onClick={() => setSelected('')}>
-            ← {t('Back to all tests')}
-          </Button>
           <PaperCard paper={paper} history={history} onStart={onStart} />
         </>
       ) : (
@@ -96,7 +99,7 @@ export function ExamPicker({ papers, history, onStart }) {
           </p>
           {filtered.length ? (
             <div className="exam-catalog-grid">
-              {filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((item) => (
+              {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((item) => (
                 <Card key={item.id} className="exam-catalog-card">
                   <div className="exam-catalog-card-top">
                     <h2>{t(item.title)}</h2>
@@ -107,11 +110,7 @@ export function ExamPicker({ papers, history, onStart }) {
                   </p>
                   <p className="caption">{t('Full test or individual parts')}</p>
                   <LastScore history={history} paperId={item.id} only={null} />
-                  <Button
-                    size="sm"
-                    onClick={() => setSelected(item.id)}
-                    aria-label={t('View test: {0}', [t(item.title)])}
-                  >
+                  <Button size="sm" onClick={() => onSelect(item.id)} aria-label={t('View test: {0}', [t(item.title)])}>
                     {t('View test')} <span aria-hidden="true">→</span>
                   </Button>
                 </Card>
@@ -133,8 +132,8 @@ export function ExamPicker({ papers, history, onStart }) {
               </Button>
             </Card>
           )}
-          {filtered.length > pageSize && (
-            <Pagination page={currentPage} total={filtered.length} pageSize={pageSize} onChange={setPage} />
+          {filtered.length > PAGE_SIZE && (
+            <Pagination page={currentPage} total={filtered.length} pageSize={PAGE_SIZE} onChange={setPage} />
           )}
         </>
       )}

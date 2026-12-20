@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useGameAudio } from '../useGameAudio';
+import { IconButton } from '@/shared/ui/atoms/IconButton';
 
 export function BlockQuiz({ question, phase, picked, attempts, accent, onAnswer, onContinue, onExit }) {
   const t = useTranslation(),
@@ -33,9 +34,9 @@ export function BlockQuiz({ question, phase, picked, attempts, accent, onAnswer,
         <>
           <div className="block-quiz-word">
             <strong lang="en">{question.word.word}</strong>
-            <button className="icon-btn" type="button" onClick={() => audio.play()} aria-label={t('Play word audio')}>
+            <IconButton onClick={() => audio.play()} aria-label={t('Play word audio')}>
               ♫
-            </button>
+            </IconButton>
           </div>
           {audio.error && (
             <p className="arcade-audio-error" role="status">

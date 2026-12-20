@@ -5,6 +5,7 @@
 
 import { useRef, useState } from 'react';
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { useLanguage } from '@/features/language/LanguageProvider';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { GeneralTab } from './tabs/GeneralTab';
@@ -34,9 +35,8 @@ export function SettingsDialog({ initialPalette }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="icon-btn settings-trigger"
+      <IconButton
+        className="settings-trigger"
         aria-label={t('Settings')}
         aria-haspopup="dialog"
         onClick={() => {
@@ -45,7 +45,7 @@ export function SettingsDialog({ initialPalette }) {
         }}
       >
         <Icon name="settings" />
-      </button>
+      </IconButton>
       <dialog
         ref={dialog}
         className="settings-dialog"
@@ -64,9 +64,9 @@ export function SettingsDialog({ initialPalette }) {
       >
         <div className="settings-heading">
           <h2 id="settings-title">{t('Settings')}</h2>
-          <button type="button" className="icon-btn" aria-label={t('Close')} onClick={() => dialog.current.close()}>
+          <IconButton aria-label={t('Close')} onClick={() => dialog.current.close()}>
             <Icon name="close" />
-          </button>
+          </IconButton>
         </div>
 
         <div className="settings-tabs" role="tablist" aria-label={t('Settings')}>

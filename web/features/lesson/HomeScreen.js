@@ -4,7 +4,6 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
 import { errorDetails, errorKind } from '@/adapters/errors';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
-import { EventGreeting } from '@/features/event/EventGreeting';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
@@ -59,8 +58,6 @@ export function HomeScreen() {
           <Stat value={totalAudio} label={t('Listening')} loading={loading} />
         </div>
       </div><StudyArt /><RoadArt /></div>
-
-      <EventGreeting />
 
       </aside>
       <div className="home-catalog">

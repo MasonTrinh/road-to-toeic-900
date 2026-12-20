@@ -774,6 +774,11 @@
     "zh": "待学习 ·",
     "ko": "학습 필요 ·"
   },
+  "Dictation": {
+    "vi": "Chép chính tả",
+    "zh": "听写",
+    "ko": "받아쓰기"
+  },
   "Transcript": {
     "vi": "Lời thoại",
     "zh": "录音文本",
@@ -1084,11 +1089,6 @@
     "zh": "{0} — 反义词配对",
     "ko": "{0} — 반의어 짝"
   },
-  "{0} — your results are saved to your account across devices.": {
-    "vi": "{0} — kết quả lưu theo tài khoản trên các thiết bị.",
-    "zh": "{0} — 结果通过账户跨设备保存。",
-    "ko": "{0} — 결과는 계정에 저장되어 기기 간 유지됩니다."
-  },
   "· Correct answer": {
     "vi": "· Đáp án đúng",
     "zh": "· 正确答案",
@@ -1213,7 +1213,7 @@
     "vi": "Tất cả",
     "zh": "全部",
     "ko": "전체"
-  },
+  },
   "★ Starred": {
     "vi": "★ Gắn sao",
     "zh": "★ 已加星",
@@ -2019,56 +2019,6 @@
     "zh": "无法播放发音（{0}）。",
     "ko": "발음을 재생할 수 없습니다 ({0})."
   },
-  "Happy Vietnamese Women’s Day · October 20": {
-    "vi": "Chúc mừng Ngày Phụ nữ Việt Nam · 20 tháng 10",
-    "zh": "越南妇女节快乐 · 10月20日",
-    "ko": "베트남 여성의 날을 축하합니다 · 10월 20일"
-  },
-  "Wishing all women a wonderful day. A little studying is enough for today.": {
-    "vi": "Chúc các chị em một ngày thật đẹp. Hôm nay học một chút là đủ rồi.",
-    "zh": "祝所有女性度过美好的一天。今天学习一点就够了。",
-    "ko": "모든 여성분의 멋진 하루를 기원합니다. 오늘은 조금만 공부해도 충분해요."
-  },
-  "Merry Christmas · December 25": {
-    "vi": "Giáng sinh an lành · 25/12",
-    "zh": "圣诞快乐 · 12月25日",
-    "ko": "메리 크리스마스 · 12월 25일"
-  },
-  "Wishing you a calm, bright holiday. A little studying is enough for today.": {
-    "vi": "Chúc bạn một kỳ nghỉ lễ bình yên và rực rỡ. Hôm nay học một chút là đủ rồi.",
-    "zh": "祝你度过一个安宁明亮的假日。今天学习一点就够了。",
-    "ko": "평온하고 환한 휴일 보내세요. 오늘은 조금만 공부해도 충분해요."
-  },
-  "Happy Lunar New Year · Year of the Goat 2027": {
-    "vi": "Chúc mừng năm mới · Xuân Đinh Mùi 2027",
-    "zh": "新年快乐 · 2027羊年",
-    "ko": "새해 복 많이 받으세요 · 2027년 양의 해"
-  },
-  "Wishing you a bright start to the year. A little studying is enough for today.": {
-    "vi": "Chúc bạn một năm mới khởi đầu thật rạng rỡ. Hôm nay học một chút là đủ rồi.",
-    "zh": "祝你新的一年开个好头。今天学习一点就够了。",
-    "ko": "새해를 환하게 시작하시길 바랍니다. 오늘은 조금만 공부해도 충분해요."
-  },
-  "Happy Mid-Autumn Festival": {
-    "vi": "Trung thu vui vẻ",
-    "zh": "中秋节快乐",
-    "ko": "즐거운 추석 보내세요"
-  },
-  "Enjoy the full moon with your family. A little studying is enough for tonight.": {
-    "vi": "Cùng gia đình ngắm trăng rằm nhé. Tối nay học một chút là đủ rồi.",
-    "zh": "和家人一起赏满月吧。今晚学习一点就够了。",
-    "ko": "가족과 함께 보름달을 즐기세요. 오늘 밤은 조금만 공부해도 충분해요."
-  },
-  "Hello from Hà Giang": {
-    "vi": "Chào từ Hà Giang",
-    "zh": "来自河江的问候",
-    "ko": "하장에서 인사드려요"
-  },
-  "Mountains, buckwheat flowers and new words. A little studying is enough for today.": {
-    "vi": "Núi non, hoa tam giác mạch và những từ mới. Hôm nay học một chút là đủ rồi.",
-    "zh": "群山、荞麦花和新单词。今天学习一点就够了。",
-    "ko": "산과 메밀꽃, 그리고 새로운 단어들. 오늘은 조금만 공부해도 충분해요."
-  },
   "Practice {0}": {
     "vi": "Luyện tập {0}",
     "zh": "练习{0}",
@@ -2303,6 +2253,16 @@
     "vi": "Luyện đọc",
     "zh": "阅读练习",
     "ko": "독해 연습"
+  },
+  "Passage": {
+    "vi": "Bài đọc",
+    "zh": "文章",
+    "ko": "지문"
+  },
+  "Questions · {0}": {
+    "vi": "Câu hỏi · {0}",
+    "zh": "题目 · {0}",
+    "ko": "문제 · {0}"
   },
   "Reading passage": {
     "vi": "Bài đọc",
@@ -2978,6 +2938,11 @@
     "vi": "Chọn thẻ tiếng Anh để tự nghe phát âm.",
     "zh": "点击英文卡片自动播放发音。",
     "ko": "영어 카드를 누르면 발음이 재생돼요."
+  },
+  "Breadcrumb": {
+    "vi": "Đường dẫn",
+    "zh": "导航路径",
+    "ko": "경로"
   },
   "Lessons": {
     "vi": "Buổi học",
@@ -3938,11 +3903,6 @@
     "vi": "Xem đề: {0}",
     "zh": "查看试卷：{0}",
     "ko": "시험 보기: {0}"
-  },
-  "Back to all tests": {
-    "vi": "Quay lại kho đề",
-    "zh": "返回全部试卷",
-    "ko": "전체 시험으로 돌아가기"
   },
   "No matching tests": {
     "vi": "Không tìm thấy đề phù hợp",
@@ -6093,10 +6053,45 @@
     "vi": "Đã có lỗi xảy ra.",
     "zh": "出错了。",
     "ko": "문제가 발생했습니다."
-  },
+  },
   "Could not load the tests.": {
     "vi": "Không tải được các đề thi.",
     "zh": "无法加载试卷。",
     "ko": "시험을 불러오지 못했습니다."
+  },
+  "All questions": {
+    "vi": "Tất cả câu hỏi",
+    "zh": "所有题目",
+    "ko": "전체 문제"
+  },
+  "{0} answered": {
+    "vi": "Đã làm {0}",
+    "zh": "已答 {0}",
+    "ko": "{0} 답변함"
+  },
+  "Current": {
+    "vi": "Đang làm",
+    "zh": "当前",
+    "ko": "현재"
+  },
+  "Answered": {
+    "vi": "Đã làm",
+    "zh": "已答",
+    "ko": "답변함"
+  },
+  "Not yet": {
+    "vi": "Chưa làm",
+    "zh": "未答",
+    "ko": "아직"
+  },
+  "Question {0}": {
+    "vi": "Câu {0}",
+    "zh": "第 {0} 题",
+    "ko": "{0}번 문제"
+  },
+  "Quick navigation": {
+    "vi": "Điều hướng nhanh",
+    "zh": "快速导航",
+    "ko": "빠른 탐색"
   }
 }

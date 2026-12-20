@@ -11,14 +11,11 @@
  .exam-controls .exam-actions { grid-row:auto; }
  .exam-controls > .btn { max-width:120px; font-size:13px; }
  .exam-controls .exam-actions .btn { font-size:13px; }
- .exam-run .palette { max-height:none; overflow:hidden; gap:5px; padding:10px; }
- .exam-run .palette-grid { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; padding:3px 2px; scrollbar-width:thin; }
- .exam-run .palette-cell { flex:0 0 44px; }
  .exam-run .exam-photo { max-height:min(30dvh,220px); }
  .exam-run .exam-q { gap:12px; padding:12px; }
- .exam-run .exam-audio { padding:8px 10px; margin-bottom:6px; }
- .exam-bar-label { font-size:13px; }
- .exam-bar .caption { font-size:12px; }
+ .exam-run .exam-audio { padding:0 10px; margin-bottom:6px; }
+ .exam-bar-label { font-size:var(--fs-title); }
+ .exam-bar .caption { font-size:var(--fs-meta); }
 }
 @media(max-width:900px) {
  .exam-run { min-height:0; }
@@ -27,3 +24,7 @@
  .exam-run { height:calc(100dvh - 102px); }
 }
 .exam-run .exam-photo { height:clamp(160px,34dvh,280px); object-fit:contain; }
+
+.exam-run .exam-bar { flex-wrap:nowrap; min-width:0; }
+.exam-run .exam-bar-label { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.exam-run .exam-bar .caption { min-width:0; text-align:right; }

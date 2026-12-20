@@ -26,6 +26,7 @@ import { useExamContent } from './state/useExamContent';
 
 // Each submitted attempt is saved in progress.exams under attempt.id.
 
+/** Exam room: pick a test, take it, see the result. */
 export function ExamScreen() {
   const t = useTranslation();
   const { progress, ready, saveAttempt } = useProgress();
@@ -33,12 +34,15 @@ export function ExamScreen() {
   const { forms, error: formsError, reload: reloadForms } = useExamContent();
 
   const [paper, setPaper] = useState(null); // paper being taken
+  const [selected, setSelected] = useState(''); // test opened in the picker
   const [attempt, setAttempt] = useState(null); // attempt just submitted
   const [reviewQuestions, setReviewQuestions] = useState([]);
 
   // Each paper is one fixed, complete file, so "Test 1" is the same for every
   // learner and new papers do not change it, which keeps scores comparable.
   const papers = useMemo(() => forms.map(paperSummary), [forms]);
+
+  const selectedPaper = papers.find((item) => item.id === selected);
 
   const history = useMemo(() => Object.values(progress.exams || {}), [progress.exams]);
 
@@ -47,6 +51,7 @@ export function ExamScreen() {
     const form = forms.find((f) => f.form === paperId);
     const built = form ? buildPaper(form, only) : null;
     if (built) {
+      setSelected('');
       setAttempt(null);
       setPaper(built);
     }
@@ -81,7 +86,10 @@ export function ExamScreen() {
   if (attempt) {
     return (
       <>
-        <PageHeader eyebrow={t('Exam room')} title={t('Results')} />
+        <PageHeader
+          crumbs={[{ label: t('Exam room'), onClick: () => setAttempt(null) }, { label: t('Results') }]}
+          title={t('Results')}
+        />
         <ExamResult
           attempt={attempt}
           questions={reviewQuestions}
@@ -95,18 +103,29 @@ export function ExamScreen() {
   return (
     <>
       <PageHeader
+        crumbs={
+          selectedPaper
+            ? [{ label: t('Exam room'), onClick: () => setSelected('') }, { label: t(selectedPaper.title) }]
+            : undefined
+        }
         eyebrow={t('Exam room')}
         title={t('Practice test')}
         subtitle={
           learner
-            ? t('{0} — your results are saved to your account across devices.', [learner])
-            : t('A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.')
+            ? undefined
+            : t(
+                'A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.',
+              )
         }
       />
-      {formsError && <InlineError what="Could not load the tests." kind={errorKind(formsError)} onRetry={reloadForms} />}
-      <ExamPicker papers={papers} history={history} onStart={start} />
+      {formsError && (
+        <InlineError what="Could not load the tests." kind={errorKind(formsError)} onRetry={reloadForms} />
+      )}
+      <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       <Callout style={{ marginTop: 'var(--space-5)' }}>
-        {t('Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.')}
+        {t(
+          'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.',
+        )}
       </Callout>
     </>
   );

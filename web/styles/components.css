@@ -71,6 +71,110 @@
   font-size: var(--text-base);
 }
 
+/* Breadcrumbs: text links above a page title, no underline, no block. */
+.crumbs {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  min-width: 0;
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--text-muted);
+}
+.crumbs li + li::before {
+  content: '›';
+  color: var(--text-subtle);
+}
+.crumbs .crumb-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  color: var(--brand);
+  text-decoration: none;
+  cursor: pointer;
+}
+.crumbs .crumb-link:hover {
+  color: var(--brand-hover);
+}
+.page-head-stack > .crumbs {
+  margin-bottom: var(--space-1);
+}
+@media (max-width: 700px) {
+  /* Phone: only the nearest parent, as "‹ parent". */
+  .crumbs li {
+    display: none;
+  }
+  .crumbs li.crumb-parent {
+    display: inline-flex;
+  }
+  .crumbs li.crumb-parent::before {
+    content: '‹';
+    color: var(--brand);
+  }
+}
+
+/* Compact header of a work screen: one line, title 18/600 + small meta. */
+.page-head.page-head-compact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0;
+}
+.page-head.page-head-compact h1 {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-head-meta {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 700px) {
+  /* Same specificity as the base rule above, or its align-items:baseline wins and a long meta widens the page. */
+  .page-head.page-head-compact {
+    max-width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+  .page-head-meta {
+    flex: none;
+  }
+  .page-head.page-head-compact h1 {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
 /* ------------------------------------------------------------------ card */
 .card {
   background: var(--surface);
@@ -97,43 +201,6 @@
   border-left-color: var(--warning);
   background: var(--warning-surface);
 }
-/* Event greeting banner. Reads tokens only, so the Appearance palette handles
-   the colors: no hex here, and a new event needs no new CSS.
-   A full border, not a left one like .callout: it is a standalone greeting,
-   not a note attached to some paragraph. */
-.event-greeting {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  border: 1px solid var(--brand-border);
-  /* Opaque: the scene's snow/petals sit behind the page and must not show through the text. */
-  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-.event-greeting-mascot {
-  flex: 0 0 auto;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.event-greeting-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.event-greeting b {
-  color: var(--brand);
-  font-size: var(--text-lg);
-}
-.event-greeting span {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-}
 .notice {
   display: flex;
   gap: var(--space-2);
@@ -149,11 +216,9 @@
   color: var(--text-subtle);
   line-height: var(--leading-snug);
 }
-/* A link inside muted text is underlined already: color alone sinks in and
-   nobody sees that it is clickable. */
+/* A link inside muted text: brand colour and weight (no underline) so it still reads as clickable. */
 .caption a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- button */
@@ -163,13 +228,13 @@
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  min-height: 40px; /* minimum touch target */
-  border-radius: var(--radius-md);
+  min-height: var(--control-md);
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -191,7 +256,7 @@
   background: var(--brand);
   border-color: var(--brand);
   color: var(--text-on-brand);
-  font-weight: var(--weight-bold);
+  font-weight: 600;
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--brand-hover);
@@ -217,9 +282,19 @@
   color: var(--danger);
 }
 .btn-sm {
-  min-height: 32px;
+  min-height: var(--control-sm);
   padding: var(--space-1) var(--space-3);
-  font-size: var(--text-xs);
+}
+/* Ghost: no surface, no border, muted text. Like quiet but never gets a border back. */
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: transparent;
+  color: var(--text);
 }
 
 /* Button cluster. Gap smaller than a normal row's --space-3: buttons in a cluster
@@ -235,12 +310,12 @@
 }
 
 .icon-btn {
-  width: 32px;
-  height: 32px;
+  width: var(--control-sm);
+  height: var(--control-sm);
   min-height: 0;
   padding: 0;
   flex: 0 0 auto;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
@@ -267,6 +342,30 @@
   color: var(--warning);
   border-color: transparent;
   background: var(--warning-surface);
+}
+.icon-btn-md {
+  width: var(--control-md);
+  height: var(--control-md);
+}
+/* Phone: keep a 44px tap target. md grows; sm and icon buttons keep their visible
+   size and get an invisible hit area instead. */
+@media (max-width: 700px) {
+  .btn {
+    min-height: 44px;
+  }
+  .btn-sm {
+    min-height: var(--control-sm);
+    position: relative;
+  }
+  .btn-sm::after,
+  .icon-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .icon-btn {
+    position: relative;
+  }
 }
 .icon-btn:hover {
   color: var(--brand);
@@ -941,27 +1040,6 @@
   color: var(--text-muted);
   font-weight: var(--weight-medium);
 }
-/* Speed picker. A real native <select>: phones open their familiar wheel and
-   keyboard users get arrow keys. */
-.rate-select {
-  flex: 0 0 auto;
-  min-height: 32px;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  font-family: inherit;
-  cursor: pointer;
-}
-.rate-select:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-
 /* ------------------------------------------------------------ switch/tog */
 .switch {
   display: inline-flex;
@@ -1161,7 +1239,7 @@ th {
   font-size: var(--text-base);
 }
 
-/* Input with per-word underlines.
+/* Input with per-word highlights.
    A <textarea> cannot style single words, so its text is transparent and a "mirror"
    layer underneath redraws it. Both layers MUST share font, padding, border and
    wrapping: any mismatch and the text drifts from the caret.
@@ -1212,10 +1290,10 @@ th {
   border-color: color-mix(in srgb, var(--success) 45%, transparent);
   background: var(--success-surface);
 }
-/* Underline, not red text: the text must stay readable to compare with the answer. */
+/* A warning highlight, not red text: the text must stay readable to compare with the answer. */
 .dictation-bad {
-  text-decoration: underline wavy var(--warning);
-  text-underline-offset: 3px;
+  background: var(--warning-surface);
+  border-radius: 2px;
 }
 
 .dictation-line {
@@ -1455,6 +1533,11 @@ th {
 }
 
 
+/* The icon rail exists only on wide screens (below). */
+.nav-rail {
+  display: none;
+}
+
 /* Wide screens: the drawer gets its own column, not an overlay. */
 @media (min-width: 1024px) {
   .drawer-scrim {
@@ -1466,6 +1549,35 @@ th {
   .shell.drawer-open .shell-main {
     padding-left: var(--drawer-w);
   }
+  /* Drawer closed: a 56px icon rail (Lessons, Exam room, Vocabulary) on every page. */
+  .nav-rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: var(--rail-w);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+  .shell.drawer-open .nav-rail {
+    display: none;
+  }
+  .nav-rail .nav-rail-btn {
+    border-color: transparent;
+    background: transparent;
+  }
+  .nav-rail .nav-rail-btn.is-current {
+    background: var(--brand-surface);
+    color: var(--brand);
+  }
+  .shell:not(.drawer-open) .shell-main {
+    padding-left: var(--rail-w);
+  }
+
 }
 
 /* Drawer close button, in the drawer head. The workspace bar button opens the drawer;
@@ -1815,7 +1927,8 @@ th {
   background: var(--bg);
 }
 .exam-bar-label {
-  font-weight: var(--weight-medium);
+  font-size: var(--fs-title);
+  font-weight: var(--weight-bold);
 }
 .exam-clock {
   font-size: var(--text-2xl);
@@ -1864,7 +1977,9 @@ th {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-md);
 }
@@ -2040,12 +2155,6 @@ th {
   .exam-side {
     display: contents;
   }
-  .palette {
-    grid-row: 2;
-    /* Overridden in exam-workspace.css, which makes the picker a one-row sideways
-       strip so it does not crowd out the question. */
-    max-height: 128px;
-  }
   .exam-main {
     grid-row: 3;
     padding-right: 0;
@@ -2116,66 +2225,6 @@ th {
 .paper-note {
   padding-top: var(--space-3);
   border-top: 1px dashed var(--border);
-}
-
-/* --- question picker --- */
-.palette {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  /* The left column is screen height; the 100 cells of a full section scroll inside
-     this box instead of pushing the buttons off the bottom. */
-  min-height: 0;
-  overflow: auto;
-}
-.palette-head {
-  display: flex;
-  gap: var(--space-3);
-  align-items: baseline;
-  justify-content: space-between;
-}
-.palette-grid {
-  display: grid;
-  /* Fixed cells, not flexible: a number grid with uneven cells is tiring to count,
-     and narrow cells are easy to miss. 40px is the repo's minimum tap target
-     (workspace.css raises the cells to 44px). */
-  grid-template-columns: repeat(auto-fill, 40px);
-  gap: var(--space-2);
-  justify-content: start;
-}
-.palette-cell {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-muted);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.palette-cell:hover:not(:disabled) {
-  border-color: var(--border-strong);
-}
-/* Answered: filled. Different from "current question": one is progress, the other
-   position, and the test taker must read both at once. */
-.palette-cell.is-picked {
-  background: var(--brand-surface);
-  border-color: var(--brand-border);
-  color: var(--brand);
-  font-weight: var(--weight-medium);
-}
-.palette-cell.is-current {
-  outline: 2px solid var(--brand);
-  outline-offset: 1px;
-}
-.palette-cell:disabled {
-  cursor: default;
-  opacity: 0.75;
 }
 
 /* --- result by section --- */

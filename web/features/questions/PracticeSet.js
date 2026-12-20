@@ -5,9 +5,11 @@ import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { useAutoNext, useAutoReplay } from '@/features/settings/listeningSettings';
 import { Button } from '@/shared/ui/atoms/Button';
+import { Icon } from '@/shared/ui/atoms/Icon';
+import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { StepList } from '@/shared/ui/molecules/StepList';
+import { QuestionNav } from '@/shared/ui/molecules/QuestionNav';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { ScreenLayout } from '@/shared/ui/templates/ScreenLayout';
 import { transcriptText } from '@/features/questions/transcript';
@@ -15,28 +17,50 @@ import { questionGroups, questionRange } from './groups';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 
-function Player({ group, hideScript, autoPlay, loop, onPlayingChange }) {
+/** Icon size in px for the phone-only Transcript and Previous icon buttons. */
+const ICON_SIZE = 16;
+/** Most groups shown as chips; more than this switches to pager + map + strip. */
+const INLINE_LIMIT = 12;
+
+/**
+ * One 48px row: the audio player, Transcript (icon on phones) and the mode switch.
+ * @param {{group: object, hideScript: boolean, autoPlay: boolean, loop: boolean, onPlayingChange: Function, modeSwitch?: any}} props
+ * @returns {JSX.Element} The player row.
+ */
+function Player({ group, hideScript, autoPlay, loop, onPlayingChange, modeSwitch }) {
   const t = useTranslation();
   const [open, setOpen] = useState(false);
   const transcript = transcriptText(group.questions.find((q) => q.transcript)?.transcript);
   return (
     <div className="clip-player">
-      <AudioPlayer src={group.src} shortcuts autoPlay={autoPlay} loop={loop} onPlayingChange={onPlayingChange} />
+      <AudioPlayer src={group.src} shortcuts autoPlay={autoPlay} loop={loop} onPlayingChange={onPlayingChange}>
+        {!hideScript && transcript && (
+          <>
+            <Button size="sm" variant="ghost" className="player-text-btn" onClick={() => setOpen(true)}>
+              {t('Transcript')}
+            </Button>
+            <IconButton className="player-icon-btn" aria-label={t('Transcript')} onClick={() => setOpen(true)}>
+              <Icon name="list" size={ICON_SIZE} />
+            </IconButton>
+          </>
+        )}
+        {modeSwitch}
+      </AudioPlayer>
       {!hideScript && transcript && (
-        <>
-          <Button size="sm" onClick={() => setOpen(true)}>
-            {t('Transcript')}
-          </Button>
-          <Modal open={open} onClose={() => setOpen(false)} title={t('Transcript')}>
-            <p style={{ whiteSpace: 'pre-line' }}>{transcript}</p>
-          </Modal>
-        </>
+        <Modal open={open} onClose={() => setOpen(false)} title={t('Transcript')}>
+          <p style={{ whiteSpace: 'pre-line' }}>{transcript}</p>
+        </Modal>
       )}
     </div>
   );
 }
 
+/** TOEIC Part 7: the reading sets of a Day. */
+const READING_PART = 7;
+
+/** One practice set, a group of questions at a time. */
 export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, renderResponse }) {
   const t = useTranslation();
   const { progress, ready, answer } = useProgress();
@@ -56,6 +80,20 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   const resultOf = (q) => retry?.[q.id] ?? saved(q);
   const graded = questions.filter((q) => q.answer);
   const correct = graded.filter((q) => resultOf(q)?.correct).length;
+
+  /** Navigator items: current, then wrong, then correct (all answered right), else todo. */
+  const navItems = groups.map((entry, i) => ({
+    key: entry.id,
+    label: questionRange(entry),
+    status:
+      i === index
+        ? 'current'
+        : entry.questions.some((question) => saved(question)?.correct === false)
+          ? 'wrong'
+          : entry.questions.every((question) => saved(question)?.correct)
+            ? 'correct'
+            : 'todo',
+  }));
 
   const movingNext = solvedNow && delay > 0 && index < groups.length - 1;
 
@@ -85,7 +123,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     if (correct && group.src && graded.every((other) => other === q || resultOf(other)?.correct)) setSolvedNow(true);
   }
 
-  // Nothing for the left column: drop it (QuestionStage then uses one column).
+  // Player row spans the full work width above the stage (not inside the left column).
   const controls =
     group.src || modeSwitch || set.fullAudio ? (
       <>
@@ -96,18 +134,28 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
             autoPlay={autoPlay}
             loop={replay && !movingNext}
             onPlayingChange={setPlaying}
+            modeSwitch={modeSwitch}
           />
         )}
-        {modeSwitch}
+        {!group.src && modeSwitch}
         {set.fullAudio && <p className="caption">{t('A full-length audio track is also available for this set.')}</p>}
       </>
     ) : null;
 
   const footer = (
     <>
-      <Button disabled={!index} onClick={() => go(index - 1)}>
+      <Button className="foot-text-btn" disabled={!index} onClick={() => go(index - 1)}>
         {t('Previous')}
       </Button>
+      <IconButton
+        size="md"
+        className="foot-icon-btn"
+        aria-label={t('Previous')}
+        disabled={!index}
+        onClick={() => go(index - 1)}
+      >
+        <Icon name="chevron" size={ICON_SIZE} style={{ transform: 'rotate(180deg)' }} />
+      </IconButton>
       {!renderResponse && graded.length > 0 && <span>{t('{0} correct', [correct + '/' + graded.length])}</span>}
       {!renderResponse && (
         <Button
@@ -136,31 +184,41 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     </>
   );
 
+  const listLabel = base.endsWith('/listen')
+    ? t('Listening practice')
+    : day.exercises.some((item) => item.part === READING_PART)
+      ? t('Reading practice')
+      : t('Grammar quiz');
+  const crumbs = dayCrumbs(t, base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
+
   return (
     <ScreenLayout
       className="practice-set"
       rootRef={start}
       footer={footer}
-      header={<PageHeader eyebrow={day.title} title={set.title} subtitle={set.subtitle} />}
+      header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={set.subtitle} />}
       toolbar={
-        groups.length > 1 && (
-          <StepList
-            items={groups}
-            currentIndex={index}
-            onPick={go}
-            labelOf={questionRange}
-            isDone={(g) => g.questions.every((q) => saved(q)?.correct)}
-            isWrong={(g) => g.questions.some((q) => saved(q)?.correct === false)}
-          />
-        )
+        <>
+          {controls}
+          {groups.length > 1 && (
+            <QuestionNav
+              items={navItems}
+              current={index}
+              onSelect={go}
+              strip={groups.length > INLINE_LIMIT}
+              prefix={groups.length > INLINE_LIMIT ? `Q${questionRange(group)}` : ''}
+            />
+          )}
+        </>
       }
     >
-      <QuestionStage questions={questions} controls={controls}>
+      <QuestionStage questions={questions} part={set.part}>
         {renderResponse ? (
           renderResponse(questions[0])
         ) : (
           <QuestionCards
             questions={questions}
+            part={set.part}
             letters={letters}
             practice
             disabled={!ready}

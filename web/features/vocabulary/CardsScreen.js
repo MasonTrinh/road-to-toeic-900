@@ -8,12 +8,14 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
 import { Flashcard } from './components/Flashcard';
 import { SwipeFlashcard } from './components/SwipeFlashcard';
 import { notKnownYet } from './rules/filters';
 
 // `slug` is the Day being studied; without it the deck is the learner's saved words (no Day page, no images).
+/** Flashcards of a Day, or of the learner's saved words without `slug`. */
 export function CardsScreen({ slug, day }) {
   const t = useTranslation();
   const { progress: state, ready, setVocab, setStar, resetVocab } = useProgress();
@@ -67,7 +69,11 @@ export function CardsScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        eyebrow={day.title}
+        crumbs={
+          slug
+            ? dayCrumbs(t, slug, day, { label: t('Flashcards') })
+            : [{ label: t('Vocabulary'), href: '/vocabulary' }, { label: t('Flashcards') }]
+        }
         title={t('Flashcards')}
         subtitle={
           slug
