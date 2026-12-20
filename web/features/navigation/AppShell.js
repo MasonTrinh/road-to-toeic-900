@@ -14,6 +14,7 @@ import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
 import { NavRail } from './NavRail';
 import { isWorkPath } from './currentRoute';
+import { WorkScreenContext } from './workScreen';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
@@ -37,20 +38,6 @@ export function AppShell({ children, initialPalette }) {
   const [examRunning, setExamRunning] = useState(false);
   // Work screens (a lesson activity, the running exam) start with the drawer closed; the menu button reopens it.
   const isWork = isWorkPath(pathname) || examRunning;
-
-  // The running exam is the same URL as the exam list, so it is found in the DOM.
-  useEffect(() => {
-    const main = document.querySelector('.shell-main');
-    /**
-     * Mirrors whether the running exam is in the DOM.
-     * @returns {void}
-     */
-    const sync = () => setExamRunning(!!main.querySelector('.exam-run'));
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(main, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const viewport = window.matchMedia('(min-width: 1024px)');
@@ -115,7 +102,10 @@ export function AppShell({ children, initialPalette }) {
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />
         </div>
-        <main className="app-shell">{children}</main>
+        <main className="app-shell">
+          {/* The running exam shares /exam with the list, so it reports itself (useWorkScreen). */}
+          <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
+        </main>
         <SelectionLookup />
       </div>
     </div>

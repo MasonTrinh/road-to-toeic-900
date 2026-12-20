@@ -11,6 +11,7 @@ import { clock } from '../rules/clock';
 import { partTitle } from '../rules/parts';
 import { useExamRun } from '../state/useExamRun';
 import { Tape } from './ExamQuestion';
+import { useWorkScreen } from '@/features/navigation/workScreen';
 
 /**
  * The test-taking stage of the exam room. Separate from ExamScreen so the clock hook only lives during the exam.
@@ -19,6 +20,7 @@ import { Tape } from './ExamQuestion';
  * area.
  */
 export function ExamRunning({ paper, onDone }) {
+  useWorkScreen();
   const t = useTranslation();
   const run = useExamRun(paper, onDone);
   const [confirming, setConfirming] = useState(false);
