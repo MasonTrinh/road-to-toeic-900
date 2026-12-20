@@ -8,18 +8,19 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 2. Colors, spacing and radii come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
 3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
 4. Choosing one of many uses `Select`, not a plain `<select>`.
-5. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` (`web/adapters/hooks/`; a paged list loads one page per request, see `useVocabularyBook`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
-6. Deleting offers undo (`.undo-bar`), not a confirm dialog.
-7. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
-8. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
-9. Check at 390px and 1280px widths.
+5. Sizes: controls are `md` (40px, default) or `sm` (32px) through the `size` prop of `Button`, `IconButton` (default `sm`) and `Select`. On a phone they keep a 44px tap target. Variant `ghost` is a borderless muted button; `quiet` keeps its surface. Only primary has a 2px edge.
+6. A screen that loads data needs all of: a skeleton as tall as the real content, an empty state that says the next step, an error with a retry button. Load with `useResource` (`web/adapters/hooks/`; a paged list loads one page per request, see `useVocabularyBook`) and show the error with `ErrorScreen` (whole screen) or `InlineError` (one part), using `errorKind(error)`. Never write your own `alive` / `loading` / `error` state for a request.
+7. Deleting offers undo (`.undo-bar`), not a confirm dialog.
+8. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
+9. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
+10. Check at 390px and 1280px widths.
 
 ## What you need → what to use
 
 | Need | Use | Folder |
 | --- | --- | --- |
-| Button, button-style link | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
-| Icon-only button, star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
+| Button, button-style link (`size` md/sm, `variant` ghost) | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
+| Icon-only button (`size` sm/md), star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
 | Input | `Input`, `Textarea`, `Select`, `Switch` | `web/shared/ui/atoms` |
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
 | Container, message | `Card`, `Section`, `Callout`, `Notice` | `web/shared/ui/atoms` |

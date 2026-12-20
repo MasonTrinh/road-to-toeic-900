@@ -40,6 +40,10 @@
   --tracking-wide: 0.06em;
 
   /* --- corner radius --- */
+  /* Control heights: md is the default button/select, sm the compact one. */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --radius-control: 8px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;

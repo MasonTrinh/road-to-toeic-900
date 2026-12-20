@@ -5,7 +5,7 @@
   --press-depth:4px;
 }
 h1,h2,h3 { font-weight:700; letter-spacing:-.025em; }
-.btn,.arcade-primary,.arcade-secondary,.arcade-exit,.select-trigger,.icon-btn,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell {
+.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell {
   border-width:2px;
   border-style:solid;
   border-radius:14px;
@@ -13,24 +13,23 @@ h1,h2,h3 { font-weight:700; letter-spacing:-.025em; }
   font-weight:600;
   transition:background-color 120ms var(--ease),border-color 120ms var(--ease),box-shadow 120ms var(--ease),transform 120ms var(--ease);
 }
-.btn { min-width:44px; padding:9px 15px; }
-.btn-sm { padding:7px 11px; }
-.btn-primary,.arcade-primary { background:var(--brand); border-color:var(--brand); color:var(--text-on-brand); box-shadow:0 var(--press-depth) 0 var(--control-edge); }
-.btn-success { box-shadow:0 var(--press-depth) 0 color-mix(in srgb,var(--success) 55%,var(--border)); }
-.btn-danger { box-shadow:0 var(--press-depth) 0 color-mix(in srgb,var(--danger) 50%,var(--border)); }
+/* Buttons, selects and icon buttons are flat; only primary keeps a small 2px edge. */
+.btn,.select-trigger,.icon-btn { transition:background-color 120ms var(--ease),border-color 120ms var(--ease),color 120ms var(--ease),box-shadow 120ms var(--ease); }
+.btn-primary { box-shadow:0 2px 0 var(--control-edge); }
+.btn-primary:active:not(:disabled) { transform:translateY(1px); box-shadow:none; }
+:is(.btn,.select-trigger,.icon-btn):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.arcade-primary { background:var(--brand); border-color:var(--brand); color:var(--text-on-brand); box-shadow:0 var(--press-depth) 0 var(--control-edge); }
 .arcade-primary { padding:11px 17px; }
 .arcade-secondary { border-color:var(--border); padding:9px 15px; }
-.select-trigger { padding:9px 11px; }
-.icon-btn { border-color:var(--border); background:var(--surface); }
 .option { padding:11px; }
 .exam-option { padding:11px 15px; }
 .exam-controls .btn { padding:9px 7px; }
 .step,.palette-cell { --press-depth:3px; }
 .step.is-current,.palette-cell.is-current { border-color:var(--brand); background:var(--brand); color:var(--text-on-brand); box-shadow:0 3px 0 var(--control-edge); outline:none; }
-:is(.btn,.arcade-primary,.arcade-secondary,.arcade-exit,.select-trigger,.icon-btn,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):hover:not(:disabled) { transform:translateY(-1px); }
-:is(.btn,.arcade-primary,.arcade-secondary,.arcade-exit,.select-trigger,.icon-btn,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 var(--quiet-edge); }
-:is(.btn,.arcade-primary,.arcade-secondary,.arcade-exit,.select-trigger,.icon-btn,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):focus-visible { outline:2px solid var(--brand); outline-offset:5px; }
-:is(.btn,.arcade-primary,.arcade-secondary,.arcade-exit,.select-trigger,.icon-btn,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):disabled { box-shadow:0 2px 0 var(--border); transform:none; }
+:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):hover:not(:disabled) { transform:translateY(-1px); }
+:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 var(--quiet-edge); }
+:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):focus-visible { outline:2px solid var(--brand); outline-offset:5px; }
+:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):disabled { box-shadow:0 2px 0 var(--border); transform:none; }
 .card,.hero.home-intro,.table-wrap,.theory-workspace,.modal { border:2px solid var(--border); border-radius:20px; box-shadow:0 3px 0 var(--border); }
 .card { padding:19px; }
 .home-summary .hero.home-intro { padding:21px; }
@@ -83,5 +82,5 @@ h1,h2,h3 { font-weight:700; letter-spacing:-.025em; }
  .exam-controls .btn { padding:9px 7px; }
 }
 @media(prefers-reduced-motion:reduce) {
- :is(.btn,.arcade-primary,.arcade-secondary,.icon-btn,.select-trigger,.option,.exam-option,.nav-card,.arcade-game-card):hover { transform:none; }
+ :is(.arcade-primary,.arcade-secondary,.option,.exam-option,.nav-card,.arcade-game-card):hover { transform:none; }
 }

@@ -30,10 +30,15 @@ function SwitchDemo() {
   );
 }
 
-function SelectDemo() {
+/**
+ * Demo of the Select.
+ * @param {{size?: string}} props - `size` is passed through.
+ * @returns {JSX.Element} A small stateful Select.
+ */
+function SelectDemo({ size }) {
   const [value, setValue] = useState('3');
   return (
-    <Select value={value} onChange={(e) => setValue(e.target.value)} aria-label="Delay">
+    <Select size={size} value={value} onChange={(e) => setValue(e.target.value)} aria-label="Delay">
       <option value="2">2 seconds</option>
       <option value="3">3 seconds</option>
       <option value="5">5 seconds</option>
@@ -97,19 +102,21 @@ export const ATOMS_ENTRIES = [
             <Button variant="primary">Primary</Button>
             <Button>Default</Button>
             <Button variant="quiet">Quiet</Button>
+            <Button variant="ghost">Ghost</Button>
           </>
         ),
-        '<Button variant="primary">Primary</Button>\n<Button>Default</Button>\n<Button variant="quiet">Quiet</Button>',
+        '<Button variant="primary">Primary</Button>\n<Button>Default</Button>\n<Button variant="quiet">Quiet</Button>\n<Button variant="ghost">Ghost</Button>',
       ),
       example(
         'Size and state',
         () => (
           <>
-            <Button size="sm">Small</Button>
+            <Button>Medium 40px</Button>
+            <Button size="sm">Small 32px</Button>
             <Button disabled>Disabled</Button>
           </>
         ),
-        '<Button size="sm">Small</Button>\n<Button disabled>Disabled</Button>',
+        '<Button>Medium 40px</Button>\n<Button size="sm">Small 32px</Button>\n<Button disabled>Disabled</Button>',
       ),
       example(
         'As a link',
@@ -118,8 +125,8 @@ export const ATOMS_ENTRIES = [
       ),
     ],
     [
-      ['variant', "'default' | 'primary' | 'quiet'", "'default'", 'Visual weight.'],
-      ['size', "'sm'", '', 'Smaller button.'],
+      ['variant', "'default' | 'primary' | 'quiet' | 'ghost'", "'default'", 'Visual weight.'],
+      ['size', "'md' | 'sm'", "'md'", 'md is 40px, sm is 32px.'],
       ['href', 'string', '', 'Renders a Next link.'],
       ['as', 'element type', "'button'", 'Another tag.'],
       CLASSNAME,
@@ -154,21 +161,26 @@ export const ATOMS_ENTRIES = [
     'Icon-only action. Always give an aria-label.',
     [
       example(
-        'Default',
+        'Sizes: sm, md',
         () => (
           <>
             <IconButton aria-label="Close">
               <Icon name="close" />
             </IconButton>
-            <IconButton aria-label="Settings">
+            <IconButton size="md" aria-label="Settings">
               <Icon name="settings" />
             </IconButton>
           </>
         ),
-        '<IconButton aria-label="Close">\n  <Icon name="close" />\n</IconButton>',
+        '<IconButton aria-label="Close">\n  <Icon name="close" />\n</IconButton>\n<IconButton size="md" aria-label="Settings">…</IconButton>',
       ),
     ],
-    [['aria-label', 'string', '', 'Required: the accessible name.'], CLASSNAME, CHILDREN],
+    [
+      ['size', "'sm' | 'md'", "'sm'", 'sm is 32px, md is 40px.'],
+      ['aria-label', 'string', '', 'Required: the accessible name.'],
+      CLASSNAME,
+      CHILDREN,
+    ],
   ),
   entry(
     'star-toggle',
@@ -221,8 +233,14 @@ export const ATOMS_ENTRIES = [
         SelectDemo,
         '<Select value={delay} onChange={(e) => setDelay(e.target.value)} aria-label="Delay">\n  <option value="2">2 seconds</option>\n  <option value="3">3 seconds</option>\n</Select>',
       ),
+      example(
+        'Small',
+        () => <SelectDemo size="sm" />,
+        '<Select size="sm" value={delay} onChange={onChange} aria-label="Delay">…</Select>',
+      ),
     ],
     [
+      ['size', "'md' | 'sm'", "'md'", 'md is a 40px trigger, sm a 32px trigger with 32px rows.'],
       ['value', 'string', '', 'Selected value.'],
       ['onChange', '(event) => void', '', 'Read event.target.value.'],
       ['disabled', 'boolean', '', 'Not clickable.'],

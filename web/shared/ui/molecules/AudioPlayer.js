@@ -194,6 +194,7 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
 
       <Select
         className="rate-select"
+        size="sm"
         value={rate}
         onChange={(e) => changeRate(Number(e.target.value))}
         aria-label={t('Playback speed')}

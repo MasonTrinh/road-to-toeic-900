@@ -19,7 +19,7 @@
 .question-label { padding:16px; }
 .clip-player .track { flex:1; min-width:0; padding:0; gap:7px; border:0; background:transparent; }
 .clip-player .play { width:36px; height:36px; }
-.clip-player .select-trigger, .clip-player .btn, .clip-player .rewind {
+.clip-player .btn, .clip-player .rewind {
   min-height:36px;
   padding:6px 8px;
   font-size:12px;
@@ -32,7 +32,6 @@
 .clip-player .track-time { padding:0; gap:3px; white-space:nowrap; font-size:11px; }
 .clip-player .track-time::before { content:'/'; }
 .clip-player .track-now { order:-1; }
-.clip-player .rate-select .select-trigger { min-width:60px; gap:3px; }
 @container (max-width:440px) {
   .clip-player .track-main { display:block; }
   .clip-player .seek { min-height:26px; }
