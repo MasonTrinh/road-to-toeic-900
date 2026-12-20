@@ -128,6 +128,9 @@ export function useExamRun(paper, onDone) {
       current: i >= from && i <= to,
     })),
     goInSection: (i) => go(firstOf[sectionIndex] + i),
+    /** Clip groups of the section, for a pager that steps a whole clip at a time. */
+    groupIndex,
+    groupStarts: groups.map((group) => group.from),
     atSectionStart: from === 0,
     sectionIndex,
     isLastSection: last,

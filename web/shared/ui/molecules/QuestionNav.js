@@ -112,6 +112,8 @@ function QuestionMap({ items, groups, anchor, onSelect, onClose }) {
  * @property {number} [inlineLimit] - Most items shown as chips.
  * @property {boolean} [strip] - Thin progress bar below.
  * @property {string} [prefix] - Before "n / N" in the pager.
+ * @property {{current: number, count: number, onChange: (index: number) => void}} [steps] - Pager steps when
+ *   one step is a group of items (exam clips): its own position, total and handler instead of item by item.
  */
 
 /**
@@ -129,6 +131,7 @@ export function QuestionNav({
   inlineLimit = DEFAULT_INLINE_LIMIT,
   strip = false,
   prefix = '',
+  steps,
 }) {
   const t = useTranslation();
   const trigger = useRef(null);
@@ -165,7 +168,12 @@ export function QuestionNav({
   return (
     <div className="qnav">
       <div className="qnav-bar">
-        <Pager current={current} count={items.length} onChange={onSelect} label={prefix} />
+        <Pager
+          current={steps ? steps.current : current}
+          count={steps ? steps.count : items.length}
+          onChange={steps ? steps.onChange : onSelect}
+          label={prefix}
+        />
         <Button
           size="sm"
           ref={trigger}

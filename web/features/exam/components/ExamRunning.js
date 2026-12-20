@@ -49,6 +49,9 @@ export function ExamRunning({ paper, onDone }) {
     status: mark.current ? 'current' : mark.picked ? 'answered' : 'todo',
   }));
   const navGroups = partGroups(run.section.questions, t);
+  // Printed numbers of the clip on screen, e.g. "32–34" or "101".
+  const shown = run.clipQuestions;
+  const clipRange = shown.length > 1 ? `${shown[0].no}–${shown.at(-1).no}` : `${shown[0].no}`;
   const blank = run.marks.filter((m) => !m.picked).length;
   const endLabel = run.isLastSection ? t('Submit test') : t('Finish {0}', [t(run.section.label)]);
 
@@ -76,6 +79,12 @@ export function ExamRunning({ paper, onDone }) {
           onSelect={run.goInSection}
           groups={navGroups}
           strip
+          prefix={`Q${clipRange}`}
+          steps={{
+            current: run.groupIndex,
+            count: run.groupStarts.length,
+            onChange: (i) => run.goInSection(run.groupStarts[i]),
+          }}
         />
 
         {/* Previous / Next ONLY move between questions and never end a section.

@@ -227,6 +227,7 @@ export const PRACTICE_ENTRIES = [
       ['inlineLimit', 'number', '12', 'Most items shown as chips.'],
       ['strip', 'boolean', 'false', 'Thin progress bar below.'],
       ['prefix', 'string', "''", 'Pager label before "n / N", e.g. "Q101".'],
+      ['steps', '{current, count, onChange}', '', 'Pager steps when one step is a group of items (exam clips).'],
     ],
   ),
 ];
