@@ -12,7 +12,6 @@ import { useActiveEvent } from '@/features/event/EventProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
-import { NavRail } from './NavRail';
 import { isWorkPath } from './currentRoute';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
@@ -22,7 +21,7 @@ import { SelectionLookup } from '@/features/words/SelectionLookup';
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
 
 /**
- * Shared workspace: persistent navigation on desktop (a 56px rail on work screens), an overlay on mobile.
+ * Shared workspace: persistent navigation on desktop, an overlay on mobile. Work screens open with the drawer closed.
  * @param {{children: React.ReactNode, initialPalette: string}} props - Page content and the saved palette.
  * @returns {JSX.Element} The shell.
  */
@@ -34,7 +33,7 @@ export function AppShell({ children, initialPalette }) {
 
   const [open, setOpen] = useState(false);
   const [examRunning, setExamRunning] = useState(false);
-  // Work screens: a 56px rail replaces the pinned drawer; the drawer opens as an overlay.
+  // Work screens (a lesson activity, the running exam) start with the drawer closed; the menu button reopens it.
   const isWork = isWorkPath(pathname) || examRunning;
 
   // The running exam is the same URL as the exam list, so it is found in the DOM.
@@ -54,14 +53,14 @@ export function AppShell({ children, initialPalette }) {
   useEffect(() => {
     const viewport = window.matchMedia('(min-width: 1024px)');
     /**
-     * Pins the drawer on wide non-work screens, closes it otherwise.
+     * Pins the drawer on wide screens except on a work screen; closes it otherwise.
      * @returns {void}
      */
     const syncDrawer = () => setOpen(viewport.matches && !isWork);
     syncDrawer();
     viewport.addEventListener('change', syncDrawer);
     return () => viewport.removeEventListener('change', syncDrawer);
-  }, [isWork]);
+  }, [isWork, pathname]);
 
   // Tapping a drawer item: close it on narrow screens to show the content, KEEP it
   // on wide screens, where it is for jumping around.
@@ -70,11 +69,11 @@ export function AppShell({ children, initialPalette }) {
    * @returns {void}
    */
   const closeIfNarrow = () => {
-    if (!isWide() || isWork) setOpen(false);
+    if (!isWide()) setOpen(false);
   };
 
   return (
-    <div className={`shell ${open ? 'drawer-open' : ''} ${isWork ? 'is-work' : ''}`}>
+    <div className={`shell ${open ? 'drawer-open' : ''}`}>
       {/* The festive effects are chosen by the operator in Dev zone (/dev), not a
           switch for learners. */}
       {event === 'mid-autumn' && <MidAutumnScene />}
@@ -83,7 +82,6 @@ export function AppShell({ children, initialPalette }) {
       {event === 'christmas' && <ChristmasScene />}
       {event === 'tet' && <TetScene />}
 
-      {isWork && <NavRail currentPath={pathname} />}
       <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
 
       <div className="shell-main">

@@ -2,7 +2,7 @@
    The bottom bar is pinned to the viewport and spans the content area edge to edge;
    its buttons line up with the page content (same inline padding as .app-shell). */
 .shell { --foot-left:0px; --foot-pad:max(28px,calc((100% - var(--container)) / 2 + 28px)); }
-@media(min-width:1024px) { .shell.is-work { --foot-left:var(--rail-w); } }
+@media(min-width:1024px) { .shell.drawer-open { --foot-left:var(--drawer-w); } }
 @media(max-width:700px) { .shell { --foot-pad:16px; } }
 .screen-layout { display:flex; flex-direction:column; gap:14px; min-width:0; scroll-margin-top:72px; padding-bottom:calc(var(--foot-h) + env(safe-area-inset-bottom)); }
 .screen-layout > .page-head { padding:0; }
