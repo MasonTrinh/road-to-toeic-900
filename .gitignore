@@ -45,8 +45,5 @@ content/
 # Importer intermediate files: original Drive links and raw text, not needed by the app
 content/*.raw.json
 
-# Browser extension local settings
-extension/config.js
-
 # Built from extension/ by scripts/build-extension-zip.mjs
 web/public/extension/

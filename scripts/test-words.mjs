@@ -125,7 +125,7 @@ assert.ok(
   'người dùng app (đã đăng nhập) không bị giới hạn',
 );
 
-// The in-app download: a zip of extension/ with a generated config.js and nothing secret or developer-only.
+// The in-app download: a zip of extension/ (config.js included) without the README.
 import { buildExtensionZip } from './build-extension-zip.mjs';
 const zip = buildExtensionZip();
 const names = [...zip.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([^\x00-\x1f]{3,120}?)(?=PK)/g)].map(
@@ -134,7 +134,7 @@ const names = [...zip.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([^\x00-\
 for (const file of ['manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'ui.css', 'config.js']) {
   assert.ok(names.includes(`road-to-toeic-extension/${file}`), `zip thiếu ${file}`);
 }
-assert.ok(!names.some((name) => /README|config\.example/.test(name)), 'zip không chứa README/config.example');
+assert.ok(!names.some((name) => /README/.test(name)), 'zip không chứa README');
 const zipText = zip.toString('utf8');
 assert.ok(
   zipText.includes("APP_URL: 'https://road-to-toiec-900.meanhoang.io.vn'"),
