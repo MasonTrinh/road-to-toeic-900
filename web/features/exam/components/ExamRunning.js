@@ -98,15 +98,13 @@ export function ExamRunning({ paper, onDone }) {
       </aside>
 
       <div className="exam-main" ref={panel}>
+        {/* The tape sits here, outside QuestionStage: the stage redraws its columns for every
+            question group, and a remounted tape would replay its clip from the start. */}
+        {run.tape && <Tape key={run.tape.key} src={run.tape.src} onEnded={run.tapeEnded} />}
         <QuestionStage
           questions={run.clipQuestions}
-          controls={
-            run.tape ? (
-              <Tape key={run.tape.key} src={run.tape.src} onEnded={run.tapeEnded} />
-            ) : (
-              <div className="question-label">{t(partTitle(run.question.part))}</div>
-            )
-          }
+          part={run.question.part}
+          controls={run.tape ? null : <div className="question-label">{t(partTitle(run.question.part))}</div>}
         >
           <QuestionCards
             questions={run.clipQuestions}
