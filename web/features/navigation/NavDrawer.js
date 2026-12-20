@@ -32,14 +32,15 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
   // the expanded lesson is already drawn.
   const body = useRef(null);
   useEffect(() => {
-    if (!open || loading) return undefined;
-    const frame = requestAnimationFrame(() => {
-      const list = body.current;
-      if (!list) return;
-      const row = activeSlug && list.querySelector('.nav-day.is-current');
-      list.scrollTop = row ? list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top : 0;
-    });
-    return () => cancelAnimationFrame(frame);
+    if (open && !loading) {
+      const frame = requestAnimationFrame(() => {
+        const list = body.current;
+        if (!list) return;
+        const row = activeSlug && list.querySelector('.nav-day.is-current');
+        list.scrollTop = row ? list.scrollTop + row.getBoundingClientRect().top - list.getBoundingClientRect().top : 0;
+      });
+      return () => cancelAnimationFrame(frame);
+    }
   }, [open, loading, activeSlug]);
 
   return (

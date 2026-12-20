@@ -62,7 +62,7 @@ export function AppShell({ children, initialPalette }) {
     syncDrawer();
     viewport.addEventListener('change', syncDrawer);
     return () => viewport.removeEventListener('change', syncDrawer);
-  }, [isWork, pathname]);
+  }, [isWork]);
 
   // Tapping a drawer item: close it on narrow screens to show the content, KEEP it
   // on wide screens, where it is for jumping around.
