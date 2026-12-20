@@ -100,7 +100,8 @@
   text-overflow: ellipsis;
 }
 @media (max-width: 700px) {
-  .page-head-compact {
+  /* Same specificity as the base rule above, or its align-items:baseline wins and a long meta widens the page. */
+  .page-head.page-head-compact {
     max-width: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -109,7 +110,7 @@
   .page-head-meta {
     flex: none;
   }
-  .page-head-compact h1 {
+  .page-head.page-head-compact h1 {
     white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;

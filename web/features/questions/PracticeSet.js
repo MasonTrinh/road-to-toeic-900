@@ -9,7 +9,7 @@ import { Icon } from '@/shared/ui/atoms/Icon';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { StepList } from '@/shared/ui/molecules/StepList';
+import { QuestionNav } from '@/shared/ui/molecules/QuestionNav';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { ScreenLayout } from '@/shared/ui/templates/ScreenLayout';
 import { transcriptText } from '@/features/questions/transcript';
@@ -20,6 +20,8 @@ import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 /** Icon size in px for the phone-only Transcript and Previous icon buttons. */
 const ICON_SIZE = 16;
+/** Most groups shown as chips; more than this switches to pager + map + strip. */
+const INLINE_LIMIT = 12;
 
 /**
  * One 48px row: the audio player, Transcript (icon on phones) and the mode switch.
@@ -73,6 +75,20 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   const resultOf = (q) => retry?.[q.id] ?? saved(q);
   const graded = questions.filter((q) => q.answer);
   const correct = graded.filter((q) => resultOf(q)?.correct).length;
+
+  /** Navigator items: current, then wrong, then correct (all answered right), else todo. */
+  const navItems = groups.map((entry, i) => ({
+    key: entry.id,
+    label: questionRange(entry),
+    status:
+      i === index
+        ? 'current'
+        : entry.questions.some((question) => saved(question)?.correct === false)
+          ? 'wrong'
+          : entry.questions.every((question) => saved(question)?.correct)
+            ? 'correct'
+            : 'todo',
+  }));
 
   const movingNext = solvedNow && delay > 0 && index < groups.length - 1;
 
@@ -173,13 +189,12 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
         <>
           {controls}
           {groups.length > 1 && (
-            <StepList
-              items={groups}
-              currentIndex={index}
-              onPick={go}
-              labelOf={questionRange}
-              isDone={(g) => g.questions.every((question) => saved(question)?.correct)}
-              isWrong={(g) => g.questions.some((question) => saved(question)?.correct === false)}
+            <QuestionNav
+              items={navItems}
+              current={index}
+              onSelect={go}
+              strip={groups.length > INLINE_LIMIT}
+              prefix={groups.length > INLINE_LIMIT && group.questions.length > 1 ? `Q${questionRange(group)} · ` : ''}
             />
           )}
         </>
