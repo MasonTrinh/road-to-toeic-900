@@ -16,9 +16,9 @@
  .exam-run .palette-cell { flex:0 0 44px; }
  .exam-run .exam-photo { max-height:min(30dvh,220px); }
  .exam-run .exam-q { gap:12px; padding:12px; }
- .exam-run .exam-audio { padding:8px 10px; margin-bottom:6px; }
- .exam-bar-label { font-size:13px; }
- .exam-bar .caption { font-size:12px; }
+ .exam-run .exam-audio { padding:0 10px; margin-bottom:6px; }
+ .exam-bar-label { font-size:var(--fs-title); }
+ .exam-bar .caption { font-size:var(--fs-meta); }
 }
 @media(max-width:900px) {
  .exam-run { min-height:0; }

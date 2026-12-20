@@ -21,8 +21,9 @@ export function ListenSetScreen({ slug, setId, day }) {
 
   const letters = choicesOf(set);
   const modeSwitch = isGradable(set) && ![3, 4].includes(set.part) && (
-    <Switch checked={writing} onChange={() => setWriting(w => !w)}>
-      {t('Dictation mode — transcribe the audio instead of choosing')} {letters[0]}–{letters.at(-1)}
+    <Switch checked={writing} onChange={() => setWriting(on => !on)}
+      title={`${t('Dictation mode — transcribe the audio instead of choosing')} ${letters[0]}–${letters.at(-1)}`}>
+      <span className="switch-label">{t('Dictation')}</span>
     </Switch>
   );
 

@@ -47,7 +47,7 @@ export function ExamRunning({ paper, onDone }) {
       <div className="exam-bar">
         {/* For a single Part the paper label already contains the Part name;
             appending it again would repeat it. */}
-        <span className="exam-bar-label">
+        <span className="exam-bar-label" title={t(paper.only ? paper.label : `${paper.label} · ${run.section.label}`)}>
           {t(paper.only ? paper.label : `${paper.label} · ${run.section.label}`)}
         </span>
         <b className={`exam-clock ${run.left <= 30 ? 'is-low' : ''}`}>{clock(run.left)}</b>

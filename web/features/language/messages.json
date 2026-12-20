@@ -774,6 +774,11 @@
     "zh": "待学习 ·",
     "ko": "학습 필요 ·"
   },
+  "Dictation": {
+    "vi": "Chép chính tả",
+    "zh": "听写",
+    "ko": "받아쓰기"
+  },
   "Transcript": {
     "vi": "Lời thoại",
     "zh": "录音文本",

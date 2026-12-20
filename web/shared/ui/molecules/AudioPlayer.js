@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/shared/ui/atoms/Button';
 import { Select } from '@/shared/ui/atoms/Select';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,6 +13,7 @@ const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 // about one phrase: enough to re-hear a missed spot without leaving the sentence.
 const BUOC = 2;
 const BUOC_LON = 10;
+const REWIND_SECONDS = 5;
 
 const phut = (s) => {
   if (!Number.isFinite(s)) return '–:––';
@@ -28,8 +30,12 @@ const phut = (s) => {
  *
  * And it shows time, because without it "that bit earlier" is vague: the learner
  * cannot tell themselves where to go back to.
+ *
+ * `children` sit at the end of the same row (e.g. a Transcript button).
+ * @param {{src?: string, onEnded?: Function, shortcuts?: boolean, autoPlay?: boolean, loop?: boolean, onPlayingChange?: Function, children?: any}} props
+ * @returns {JSX.Element} The player.
  */
-export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlayingChange }) {
+export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlayingChange, children }) {
   const t = useTranslation();
   const ref = useRef(null);
   const seekRef = useRef(null);
@@ -51,7 +57,9 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only play on track change
   }, [src]);
 
-  useEffect(() => { onPlayingChange?.(playing); }, [playing, onPlayingChange]);
+  useEffect(() => {
+    onPlayingChange?.(playing);
+  }, [playing, onPlayingChange]);
 
   const toggle = () => {
     const el = ref.current;
@@ -72,16 +80,13 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
   };
 
   /** Jump to a time, clamped to [0, dur]. */
-  const toi = useCallback(
-    (giay) => {
-      const el = ref.current;
-      if (!el || !Number.isFinite(el.duration)) return;
-      const t = Math.max(0, Math.min(giay, el.duration));
-      el.currentTime = t;
-      setCur(t);
-    },
-    [],
-  );
+  const toi = useCallback((giay) => {
+    const audio = ref.current;
+    if (!audio || !Number.isFinite(audio.duration)) return;
+    const t = Math.max(0, Math.min(giay, audio.duration));
+    audio.currentTime = t;
+    setCur(t);
+  }, []);
 
   /**
    * Turn a pointer x position into a time.
@@ -147,17 +152,19 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
 
   return (
     <div className="track">
-      <button
-        className="play"
-        onClick={toggle}
-        type="button"
-        aria-label={playing ? t('Pause') : t('Play')}
-      >
+      <button className="play" onClick={toggle} type="button" aria-label={playing ? t('Pause') : t('Play')}>
         {playing ? '❚❚' : '▶'}
       </button>
 
       {shortcuts && (
-        <button type="button" className="rewind" onClick={() => toi(ref.current.currentTime - 5)}>↶ 5s</button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="rewind"
+          onClick={() => toi(ref.current.currentTime - REWIND_SECONDS)}
+        >
+          ↶ 5s
+        </Button>
       )}
       <div className="track-main">
         {/* role="slider" + tabIndex: a plain clickable <span> is unreachable by
@@ -206,6 +213,7 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
           </option>
         ))}
       </Select>
+      {children}
 
       {/* preload="metadata", not "none": the length is needed to show time and to
           allow dragging BEFORE play. Only the start of the file is fetched. */}

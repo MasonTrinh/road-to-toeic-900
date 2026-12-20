@@ -27,6 +27,12 @@
   --text-4xl: 36px;
   --text-5xl: 48px;
 
+  /* --- work-screen type scale (header meta, controls, body, title) --- */
+  --fs-meta: 12px;
+  --fs-ui: 13px;
+  --fs-body: 15px;
+  --fs-title: 18px;
+
   /* --- only 3 weights. More and the hierarchy gets out of hand --- */
   --weight-normal: 400;
   --weight-medium: 500;
