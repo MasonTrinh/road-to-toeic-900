@@ -1,6 +1,7 @@
 // Renaming an exam paper (scripts/commands/rename-exam-forms/rename.mjs): new ids, set ids, media folder, no source fields.
 //   node scripts/test-exam-form-rename.mjs
 import assert from 'node:assert/strict';
+import { migratedAttempt } from './commands/migrate-exam-attempts/attempt.mjs';
 import { newFormIdFor, renamedExamForm } from './commands/rename-exam-forms/rename.mjs';
 
 assert.equal(newFormIdFor('thaylong-2023-3'), '2023-test-3', 'local id: year and test number');
@@ -118,3 +119,33 @@ assert.throws(
   /không thuộc đề/,
 );
 console.log('✓ bộ gộp cả Part có số câu đầu; chạy lại không đổi gì; câu lạc đề bị từ chối');
+
+const oldAttempt = {
+  id: '2026-12-01T10:00:00.000Z',
+  paperId: 'thaylong-2023-test-3',
+  only: 5,
+  label: 'Test 2 · Part 5',
+  answers: [{ id: 'thaylong-2023-test-3-q101', no: 101, part: 5, answer: 'B', picked: 'B' }],
+};
+assert.deepEqual(
+  migratedAttempt(oldAttempt),
+  {
+    ...oldAttempt,
+    paperId: '2023-test-3',
+    answers: [{ id: '2023-test-3-q101', no: 101, part: 5, answer: 'B', picked: 'B' }],
+  },
+  'production attempt moves to the new paper and question ids, everything else kept',
+);
+assert.equal(oldAttempt.paperId, 'thaylong-2023-test-3', 'the input attempt is not changed');
+assert.equal(
+  migratedAttempt({ ...oldAttempt, paperId: 'ets-full-1' }),
+  null,
+  'a paper that was not renamed: nothing to write',
+);
+assert.equal(
+  migratedAttempt({ ...oldAttempt, paperId: '2023-test-3' }),
+  null,
+  'an attempt already moved: nothing to write',
+);
+assert.equal(migratedAttempt(undefined), null, 'a doc without an attempt is skipped');
+console.log('✓ lượt thi cũ chuyển sang id đề và id câu mới; đề không đổi tên thì bỏ qua');

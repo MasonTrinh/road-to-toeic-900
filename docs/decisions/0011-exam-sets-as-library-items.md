@@ -44,4 +44,5 @@ the owner wants only the year (or series) and the test number.
 - A future query for exam questions uses `where('exam', '>', '')` (or `== '<form>'`) with `part`. "Lesson items only"
   cannot be a Firestore query (a missing field matches nothing): filter in code.
 - Attempts saved under the old production ids (`thaylong-2023-test-3`, `thaylong-2026-test-3`, `thaylong-2026-test-8`)
-  no longer match a paper after the first push; migrating them is a separate command with the owner's word.
+  are moved by `node scripts/commands/migrate-exam-attempts/index.mjs [--apply]`. On 2026-12-20 Firestore held no saved
+  attempt, so nothing was moved; an attempt still only in a browser keeps the old ids until the command runs again.
