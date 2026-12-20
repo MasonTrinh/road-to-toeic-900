@@ -5,7 +5,7 @@
   --press-depth:4px;
 }
 h1,h2,h3 { font-weight:700; letter-spacing:-.025em; }
-.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell {
+.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step {
   border-width:1px;
   border-style:solid;
   border-radius:var(--radius-control);
@@ -24,11 +24,11 @@ h1,h2,h3 { font-weight:700; letter-spacing:-.025em; }
 .option { padding:11px; }
 .exam-option { padding:11px 15px; }
 .exam-controls .btn { padding:9px 7px; }
-.step.is-current,.palette-cell.is-current { border-color:var(--brand); background:var(--brand); color:var(--text-on-brand); box-shadow:none; outline:none; }
-:is(.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):hover:not(:disabled):not(.is-current) { border-color:var(--border-strong); }
+.step.is-current { border-color:var(--brand); background:var(--brand); color:var(--text-on-brand); box-shadow:none; outline:none; }
+:is(.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step):hover:not(:disabled):not(.is-current) { border-color:var(--border-strong); }
 .arcade-primary:active:not(:disabled) { transform:translateY(1px); box-shadow:none; }
-:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step,.palette-cell):disabled { box-shadow:none; transform:none; }
+:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step):focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+:is(.arcade-primary,.arcade-secondary,.arcade-exit,.option,.exam-option,.arcade-meaning-option,.step):disabled { box-shadow:none; transform:none; }
 .arcade-primary:disabled { box-shadow:0 2px 0 var(--border); }
 .card,.hero.home-intro,.table-wrap,.theory-workspace,.modal { border:2px solid var(--border); border-radius:20px; box-shadow:0 3px 0 var(--border); }
 .card { padding:19px; }

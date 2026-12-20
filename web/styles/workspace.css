@@ -408,8 +408,6 @@ button { touch-action: manipulation; }
 }
 .arcade-match-instructions { margin: 14px 0; }
 .seek { min-height: 44px; }
-.palette-grid { grid-template-columns: repeat(auto-fill,44px); gap: 6px; }
-.palette-cell { width: 44px; height: 44px; border-radius: var(--radius-control); font-size: 13px; }
 .arcade-result { max-width: 760px; padding: 16px 0; }
 .arcade-result-art { width: 80px; height: 72px; margin: 0 auto 12px; }
 .arcade-result-art .arcade-art { width: 80px; height: 72px; }
@@ -419,9 +417,6 @@ button { touch-action: manipulation; }
 .arcade-review-list { max-height: 240px; overflow-y: auto; border-radius: 14px; margin: 16px 0; }
 .arcade-review-list h2 { font-size: 16px; }
 .arcade-result-actions { margin-top: 16px; }
-@media(max-width:700px) {
- .palette-grid { grid-template-columns: none; grid-auto-columns: 44px; }
-}
 .steps { margin: 0 0 6px; }
 .exercise-stage { margin-top: 12px !important; }
 .reading-question .exercise-passage, .reading-question .reading-answer { max-height: calc(100dvh - 390px); overflow-y: auto; scrollbar-width: thin; }

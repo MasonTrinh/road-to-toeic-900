@@ -89,10 +89,6 @@
 .exam-run { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; gap:10px; padding-bottom:calc(var(--foot-h) + env(safe-area-inset-bottom)); }
 .exam-run .exam-side { display:contents; }
 .exam-run .qnav { grid-row:2; }
-.exam-run .palette { grid-row:2; max-height:none; overflow:hidden; padding:6px; }
-.exam-run .palette-head { display:none; }
-.exam-run .palette-grid { display:flex; overflow-x:auto; gap:6px; padding:3px 2px; scrollbar-width:thin; }
-.exam-run .palette-cell { flex:0 0 44px; }
 .exam-run .exam-main { grid-row:3; padding:3px 4px 8px; }
 .exam-run .exam-controls { grid-row:4; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; }
 .exam-run .exam-controls .exam-actions { grid-row:auto; }
