@@ -8,6 +8,9 @@ import { SplitPane } from '@/shared/ui/templates/SplitPane';
 import { Figure, Passage } from '@/features/questions/Passage';
 import { groupFigures } from './groups';
 
+const TRIO = 3;
+const LISTENING_GROUP_PARTS = [3, 4];
+
 function Material({ questions }) {
   const t = useTranslation();
   const [open, setOpen] = useState(false);
@@ -19,32 +22,54 @@ function Material({ questions }) {
   const content = (
     <>
       {passage && <Passage passage={passage} />}
-      {figures.map(figure => <Figure key={figure.src} {...figure} alt={title} />)}
+      {figures.map((figure) => (
+        <Figure key={figure.src} {...figure} alt={title} />
+      ))}
     </>
   );
   return (
     <>
-      <div className="question-material card" role="region" aria-label={title} tabIndex={0}>{content}</div>
-      <Button className="open-material" size="sm" onClick={() => setOpen(true)}>{title} ↗</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title={title}>{content}</Modal>
+      <div className="question-material card" role="region" aria-label={title} tabIndex={0}>
+        {content}
+      </div>
+      <Button className="open-material" size="sm" onClick={() => setOpen(true)}>
+        {title} ↗
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} title={title}>
+        {content}
+      </Modal>
     </>
   );
 }
 
-export function QuestionStage({ questions, controls, children }) {
+/**
+ * Lays one question group out by its content: material (passage, photo, graphic) gets a left column;
+ * without material the questions sit in one centered column, and a 3-question Part 3/4 group
+ * goes side by side on wide screens. The controls (player, part label) sit above the questions then.
+ * @param {{questions: object[], part?: number, controls?: any, children?: any}} props - The group and its cards.
+ * @returns {JSX.Element} The split pane.
+ */
+export function QuestionStage({ questions, part, controls, children }) {
   const first = questions[0];
-  const hasFigure = questions.some(q => q.image || q.graphic);
-  // With nothing for the left column, SplitPane lays out a single column.
-  const aside = controls || first.passage || hasFigure ? (
+  const hasMaterial = Boolean(first.passage) || questions.some((question) => question.image || question.graphic);
+  const three = !hasMaterial && questions.length === TRIO && LISTENING_GROUP_PARTS.includes(first.part ?? part);
+  const aside = hasMaterial ? (
     <>
       {controls}
       <Material key={first.id} questions={questions} />
     </>
   ) : null;
   return (
-    <SplitPane aside={aside} ratio={first.passage ? 'wide' : hasFigure ? 'half' : 'narrow'} contentKey={first.id}
-      className="question-stage" asideClassName="question-context" mainClassName="question-list">
-      {children}
+    <SplitPane
+      aside={aside}
+      ratio="half"
+      contentKey={first.id}
+      className={three ? 'question-stage question-stage-three' : 'question-stage'}
+      asideClassName="question-context"
+      mainClassName="question-list"
+    >
+      {!hasMaterial && controls}
+      <div className="question-cards">{children}</div>
     </SplitPane>
   );
 }
