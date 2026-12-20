@@ -1,6 +1,6 @@
 .passage-docs { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:14px; min-width:0; }
 .practice-set .step { width:auto; padding:0 11px; white-space:nowrap; }
-.question-context .open-material { display:none; }
+.question-context .material-tabs { display:none; }
 .question-material.card { max-height:calc(100dvh - 260px); overflow:auto; scrollbar-width:thin; padding:16px; }
 .question-material .document-figure { padding:0; border:0; }
 .question-material .document-figure img { max-height:44dvh; }
@@ -82,6 +82,7 @@
 
 .document-figure button { border:0; background:transparent; color:var(--brand); font-weight:600; padding:0; }
 .document-tabs { display:flex; flex-wrap:wrap; gap:5px; }
+.document-tabs .seg { max-width:100%; overflow-x:auto; scrollbar-width:none; }
 .exam-run { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; gap:10px; }
 .exam-run .exam-side { display:contents; }
 .exam-run .qnav { grid-row:2; }
@@ -95,8 +96,12 @@
 .exam-main .question-context { top:0; }
 .exam-main .question-material { max-height:calc(100dvh - 430px); min-height:150px; }
 @media(max-width:1080px) {
-  .question-context { gap:7px; }
-  .question-context .open-material { display:block; justify-self:end; }
-  .question-material { display:none; }
+  .question-stage .question-context { position:static; gap:7px; }
+  .question-context .material-tabs { display:flex; }
+  .material-tabs .seg-item { flex:1; }
+  .question-stage .question-material.card { max-height:none; overflow:visible; }
+  .question-stage .question-material .document-figure img { max-height:220px; }
+  .question-stage.tab-passage .question-cards { display:none; }
+  .question-stage.tab-questions .question-material { display:none; }
   .exam-main .question-context { position:static; }
 }
