@@ -21,6 +21,9 @@ import { Card } from '@/shared/ui/atoms/Card';
 import { SECTIONS } from '../rules/parts';
 import { clock } from '../rules/clock';
 
+/** Tests per page: two rows of four. */
+const PAGE_SIZE = 8;
+
 export function ExamPicker({ papers, history, onStart }) {
   const t = useTranslation();
   const [selected, setSelected] = useState('');
@@ -40,8 +43,7 @@ export function ExamPicker({ papers, history, onStart }) {
       (!year || String(item.year) === year) &&
       normalize(`${t(item.title)} ${item.year || ''}`).includes(normalize(query.trim())),
   );
-  const pageSize = 9;
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
   if (!papers?.length) {
     return <p className="caption">{t('No tests available yet.')}</p>;
   }
@@ -96,7 +98,7 @@ export function ExamPicker({ papers, history, onStart }) {
           </p>
           {filtered.length ? (
             <div className="exam-catalog-grid">
-              {filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((item) => (
+              {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((item) => (
                 <Card key={item.id} className="exam-catalog-card">
                   <div className="exam-catalog-card-top">
                     <h2>{t(item.title)}</h2>
@@ -133,8 +135,8 @@ export function ExamPicker({ papers, history, onStart }) {
               </Button>
             </Card>
           )}
-          {filtered.length > pageSize && (
-            <Pagination page={currentPage} total={filtered.length} pageSize={pageSize} onChange={setPage} />
+          {filtered.length > PAGE_SIZE && (
+            <Pagination page={currentPage} total={filtered.length} pageSize={PAGE_SIZE} onChange={setPage} />
           )}
         </>
       )}

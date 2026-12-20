@@ -78,6 +78,6 @@ for (const locale of LANGUAGES.map((language) => language.code)) {
   assert.equal(translate(locale, 'constructor'), 'constructor');
   assert.equal(translate(locale, null), null);
   // Interpolation must preserve personal names and learning text even if they match a UI key.
-  assert.ok(translate(locale, '{0} — your results are saved to your account across devices.', ['Known']).startsWith('Known'));
+  assert.ok(translate(locale, '{0} — opposite pairs', ['Known']).startsWith('Known'));
 }
 console.log(`✓ ${Object.keys(messages).length} messages in 4 languages; placeholders, UI coverage, numeric labels, and learning text verified`);

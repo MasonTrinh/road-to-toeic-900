@@ -99,7 +99,7 @@ export function ExamScreen() {
         title={t('Practice test')}
         subtitle={
           learner
-            ? t('{0} — your results are saved to your account across devices.', [learner])
+            ? undefined
             : t('A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.')
         }
       />
