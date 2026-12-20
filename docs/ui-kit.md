@@ -1,6 +1,6 @@
 # UI kit
 
-Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to the file of its layer in `web/features/kit/entries/` (`atoms.js`, `molecules.js`, `organisms.js`, `templates.js`); `registry.js` only joins them and lists the groups.
+Read this before adding or changing UI. Live examples are at `http://localhost:3000/kit` (not available in production builds). One page per component: preview, code, props. When you add a component, add an entry to the file of its layer in `web/features/kit/entries/` (`atoms.js`, `molecules.js`, `organisms.js`, `templates.js`; `practice.js` when `molecules.js` is full); `registry.js` only joins them and lists the groups.
 
 ## Rules
 
@@ -28,6 +28,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
 | Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `web/styles/` |
 | Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `web/shared/ui/molecules` |
+| Answer choice A–D, 2–4 view switch, question jump bar with map | `AnswerOption`, `SegmentedControl`, `QuestionNav` | `web/shared/ui/molecules` |
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |

@@ -5,6 +5,7 @@
 import { FOUNDATIONS_ENTRIES } from './entries/foundations';
 import { ATOMS_ENTRIES } from './entries/atoms';
 import { MOLECULES_ENTRIES } from './entries/molecules';
+import { PRACTICE_ENTRIES } from './entries/practice';
 import { ORGANISMS_ENTRIES } from './entries/organisms';
 import { TEMPLATES_ENTRIES } from './entries/templates';
 
@@ -25,6 +26,7 @@ export const ENTRIES = [
   ...FOUNDATIONS_ENTRIES,
   ...ATOMS_ENTRIES,
   ...MOLECULES_ENTRIES,
+  ...PRACTICE_ENTRIES,
   ...ORGANISMS_ENTRIES,
   ...TEMPLATES_ENTRIES,
 ];
