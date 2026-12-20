@@ -91,6 +91,7 @@
   --slow: 420ms;
 
   --container: 1280px;
+  --rail-w: 56px;
   --drawer-w: 236px;
   --foot-h: 56px;
 }

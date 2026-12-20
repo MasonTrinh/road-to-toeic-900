@@ -12,6 +12,7 @@ import { useActiveEvent } from '@/features/event/EventProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
+import { NavRail } from './NavRail';
 import { isWorkPath } from './currentRoute';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
@@ -21,7 +22,8 @@ import { SelectionLookup } from '@/features/words/SelectionLookup';
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
 
 /**
- * Shared workspace: persistent navigation on desktop, an overlay on mobile. Work screens open with the drawer closed.
+ * Shared workspace: on desktop a pinned drawer, or a 56px icon rail when it is closed; an overlay on mobile.
+ * Work screens open with the drawer closed.
  * @param {{children: React.ReactNode, initialPalette: string}} props - Page content and the saved palette.
  * @returns {JSX.Element} The shell.
  */
@@ -82,6 +84,7 @@ export function AppShell({ children, initialPalette }) {
       {event === 'christmas' && <ChristmasScene />}
       {event === 'tet' && <TetScene />}
 
+      <NavRail currentPath={pathname} />
       <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
 
       <div className="shell-main">

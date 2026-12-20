@@ -1515,6 +1515,11 @@ th {
 }
 
 
+/* The icon rail exists only on wide screens (below). */
+.nav-rail {
+  display: none;
+}
+
 /* Wide screens: the drawer gets its own column, not an overlay. */
 @media (min-width: 1024px) {
   .drawer-scrim {
@@ -1525,6 +1530,34 @@ th {
   }
   .shell.drawer-open .shell-main {
     padding-left: var(--drawer-w);
+  }
+  /* Drawer closed: a 56px icon rail (Lessons, Exam room, Vocabulary) on every page. */
+  .nav-rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: var(--rail-w);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+  .shell.drawer-open .nav-rail {
+    display: none;
+  }
+  .nav-rail .nav-rail-btn {
+    border-color: transparent;
+    background: transparent;
+  }
+  .nav-rail .nav-rail-btn.is-current {
+    background: var(--brand-surface);
+    color: var(--brand);
+  }
+  .shell:not(.drawer-open) .shell-main {
+    padding-left: var(--rail-w);
   }
 
 }

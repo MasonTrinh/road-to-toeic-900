@@ -28,7 +28,7 @@
   box-shadow: 0 var(--edge) 0 color-mix(in srgb, var(--danger) 50%, var(--border));
 }
 /* Ghost buttons sit on other surfaces (player, pager) and stay flat. */
-.btn-ghost { border-color: transparent; box-shadow: none; }
+.btn-ghost, .nav-rail-btn { border-color: transparent; box-shadow: none; }
 
 :is(.btn, .select-trigger, .icon-btn, .answer-option, .option, .exam-option, .arcade-primary, .arcade-secondary,
   .arcade-exit, .arcade-meaning-option, .step, .palette-cell, .home-phase, .palette-choice, .qnav-chip):active:not(:disabled) {
