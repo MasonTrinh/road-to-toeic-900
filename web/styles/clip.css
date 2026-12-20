@@ -9,7 +9,10 @@
 .question-stage[data-ratio="single"] .split-main { width:100%; max-width:760px; margin-inline:auto; }
 @media(min-width:1081px) {
   .question-stage-three[data-ratio="single"] .split-main { max-width:none; }
-  .question-stage-three .question-cards { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }
+  /* Three cards share one row grid (stem, 4 answers, status) so stems, answers and card bottoms line up. */
+  .question-stage-three .question-cards { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(6,auto); row-gap:8px; align-items:stretch; }
+  .question-stage-three .clip-question.card { grid-row:span 6; grid-template-rows:subgrid; }
+  .question-stage-three .clip-question .clip-options { display:contents; }
 }
 @media(min-width:1081px) and (min-height:600px) {
   .question-stage .question-material.card { max-height:none; overflow:visible; }
