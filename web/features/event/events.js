@@ -41,43 +41,13 @@ export function themeColorOf(eventId) {
   return THEME_COLOR[eventId] || THEME_COLOR.base;
 }
 
-// Greeting at the top of the home page. Every event has one; with no event nothing shows.
-const GREETING = {
-  christmas: {
-    title: 'Merry Christmas · December 25',
-    body: 'Wishing you a calm, bright holiday. A little studying is enough for today.',
-  },
-  tet: {
-    title: 'Happy Lunar New Year · Year of the Goat 2027',
-    body: 'Wishing you a bright start to the year. A little studying is enough for today.',
-  },
-  'mid-autumn': {
-    title: 'Happy Mid-Autumn Festival',
-    body: 'Enjoy the full moon with your family. A little studying is enough for tonight.',
-  },
-  'ha-giang': {
-    title: 'Hello from Hà Giang',
-    body: 'Mountains, buckwheat flowers and new words. A little studying is enough for today.',
-  },
-  'women-day': {
-    title: 'Happy Vietnamese Women’s Day · October 20',
-    body: 'Wishing all women a wonderful day. A little studying is enough for today.',
-  },
-};
+const ORIGINAL_MASCOT = { mark: '/brand/chicken-mark.webp' };
 
-/** Returns `null`, not `undefined`, when the event has no greeting. */
-export function greetingOf(eventId) {
-  return GREETING[eventId] || null;
-}
-
-const ORIGINAL_MASCOT = { mark: '/brand/chicken-mark.webp', avatar: '/brand/chicken-mark.webp' };
-
-/** Mascot images of the event: `mark` (96px, drawer logo) and `avatar` (192px, greeting). */
+/** Mascot image of the event: `mark` (96px, drawer logo). */
 export function mascotOf(eventId) {
   const isRunningEvent = eventId !== null && EVENTS.some((event) => event.id === eventId);
   if (!isRunningEvent) return ORIGINAL_MASCOT;
   return {
     mark: `/brand/events/${eventId}-mark.webp`,
-    avatar: `/brand/events/${eventId}-192.webp`,
   };
 }

@@ -144,43 +144,6 @@
   border-left-color: var(--warning);
   background: var(--warning-surface);
 }
-/* Event greeting banner. Reads tokens only, so the Appearance palette handles
-   the colors: no hex here, and a new event needs no new CSS.
-   A full border, not a left one like .callout: it is a standalone greeting,
-   not a note attached to some paragraph. */
-.event-greeting {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  border: 1px solid var(--brand-border);
-  /* Opaque: the scene's snow/petals sit behind the page and must not show through the text. */
-  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-.event-greeting-mascot {
-  flex: 0 0 auto;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.event-greeting-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.event-greeting b {
-  color: var(--brand);
-  font-size: var(--text-lg);
-}
-.event-greeting span {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-snug);
-}
 .notice {
   display: flex;
   gap: var(--space-2);

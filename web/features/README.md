@@ -19,7 +19,7 @@ for reusable UI and TOEIC classifications.
 | `words/` | Select text to look up a word and save it to the learner's own list |
 | `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
 | `navigation/` | Navigation and site event controls |
-| `event/` | The site-wide event (theme): its list, colours and greeting, and the provider that hands the running event to the page |
+| `event/` | The site-wide event (theme): its list, colours and mascot, and the provider that hands the running event to the page |
 | `theory/` | Theory blocks, one renderer per block type |
 | `kit/` | The local-only `/kit` UI catalogue |
 
