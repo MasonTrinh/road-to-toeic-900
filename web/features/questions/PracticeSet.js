@@ -194,7 +194,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
               current={index}
               onSelect={go}
               strip={groups.length > INLINE_LIMIT}
-              prefix={groups.length > INLINE_LIMIT ? `Q${questionRange(group)} · ` : ''}
+              prefix={groups.length > INLINE_LIMIT ? `Q${questionRange(group)}` : ''}
             />
           )}
         </>

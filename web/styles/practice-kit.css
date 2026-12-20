@@ -44,13 +44,24 @@
 .qnav-chip.bad { background: var(--danger-surface); border-color: color-mix(in srgb, var(--danger) 35%, var(--surface)); color: var(--danger); }
 .qnav-chip.ans { background: var(--brand-surface); border-color: var(--brand-border); color: var(--brand); }
 .qnav-bar { display: flex; align-items: center; gap: 8px; }
-.qnav-pager {
-  display: inline-flex; align-items: center; gap: 2px; height: var(--control-sm); padding: 0 2px;
-  border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface);
+/* Pager atom: one block, three cells (previous · label · next). */
+.pager {
+  display: inline-flex; align-items: stretch; height: var(--control-sm); overflow: hidden;
+  border: 2px solid var(--border); border-radius: var(--radius-control); background: var(--surface);
+  box-shadow: 0 2px 0 var(--quiet-edge);
 }
-.qnav-pager .icon-btn { width: 28px; height: 28px; }
-.qnav-pager b { padding: 0 6px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.qnav-pager small { color: var(--text-subtle); font-size: 13px; font-weight: 500; }
+.pager-step {
+  width: 30px; display: inline-grid; place-items: center; padding: 0; border: 0; background: transparent;
+  color: var(--text-muted); cursor: pointer;
+}
+.pager-step:hover:enabled { color: var(--brand); background: var(--brand-surface); }
+.pager-step:disabled { opacity: 0.4; cursor: default; }
+.pager-step:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.pager-label {
+  display: flex; align-items: center; gap: 4px; padding: 0 10px; border-inline: 2px solid var(--border);
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.pager-label small { color: var(--text-subtle); font-size: 13px; font-weight: 500; }
 .qnav-strip { display: flex; gap: 2px; height: 4px; }
 .qnav-strip i { flex: 1; border-radius: 2px; background: var(--border); }
 .qnav-strip i.ok { background: color-mix(in srgb, var(--success) 60%, var(--surface)); }

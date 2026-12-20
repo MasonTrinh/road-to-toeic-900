@@ -1,8 +1,9 @@
 'use client';
 
-// Kit entries: practice molecules (AnswerOption, SegmentedControl, QuestionNav).
+// Kit entries: practice controls (Pager, AnswerOption, SegmentedControl, QuestionNav).
 
 import { useState } from 'react';
+import { Pager } from '@/shared/ui/atoms/Pager';
 import { AnswerOption } from '@/shared/ui/molecules/AnswerOption';
 import { QuestionNav } from '@/shared/ui/molecules/QuestionNav';
 import { SegmentedControl } from '@/shared/ui/molecules/SegmentedControl';
@@ -57,6 +58,16 @@ function QuestionNavDemo({ count, groups, strip }) {
 }
 
 /**
+ * Interactive Pager for the kit page.
+ * @param {{label?: string}} props - Optional label before the count.
+ * @returns {JSX.Element} The demo.
+ */
+function PagerDemo({ label }) {
+  const [current, setCurrent] = useState(0);
+  return <Pager current={current} count={PAGER_COUNT} onChange={setCurrent} label={label} />;
+}
+
+/**
  * Two-view SegmentedControl for the kit page.
  * @returns {JSX.Element} The demo.
  */
@@ -98,6 +109,28 @@ function AnswerOptionDemo() {
 }
 
 export const PRACTICE_ENTRIES = [
+  entry(
+    'pager',
+    'Pager',
+    'Display',
+    'atoms',
+    'One block with three cells: previous, "label · n / N", next. Used by QuestionNav above inlineLimit.',
+    [
+      example(
+        'With a label',
+        () => <PagerDemo label="Q101" />,
+        '<Pager current={i} count={15} onChange={setI} label="Q101" />',
+      ),
+      example('Count only', () => <PagerDemo />, '<Pager current={i} count={15} onChange={setI} />'),
+    ],
+    [
+      ['current', 'number', '', '0-based index.'],
+      ['count', 'number', '', 'Total.'],
+      ['onChange', '(index) => void', '', 'Called with the new index.'],
+      ['label', 'string', "''", 'Before the count, e.g. "Q101" or "Q32–34".'],
+      CLASSNAME,
+    ],
+  ),
   entry(
     'answer-option',
     'AnswerOption',
@@ -193,7 +226,7 @@ export const PRACTICE_ENTRIES = [
       ['groups', '{title, from, to}[]', '', 'Sections of the map; from/to are 0-based inclusive item indexes.'],
       ['inlineLimit', 'number', '12', 'Most items shown as chips.'],
       ['strip', 'boolean', 'false', 'Thin progress bar below.'],
-      ['prefix', 'string', "''", 'Before "n / N" in the pager.'],
+      ['prefix', 'string', "''", 'Pager label before "n / N", e.g. "Q101".'],
     ],
   ),
 ];

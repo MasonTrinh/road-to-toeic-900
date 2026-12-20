@@ -4,14 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { Button } from '@/shared/ui/atoms/Button';
-import { Icon } from '@/shared/ui/atoms/Icon';
-import { IconButton } from '@/shared/ui/atoms/IconButton';
+import { Pager } from '@/shared/ui/atoms/Pager';
 
 const STATUS_CLASS = { current: 'on', correct: 'ok', wrong: 'bad', answered: 'ans', todo: '' };
 const POPOVER_WIDTH = 420;
 const VIEWPORT_MARGIN = 8;
 const DEFAULT_INLINE_LIMIT = 12;
-const CHEVRON_SIZE = 16;
 
 /**
  * Question chip: a numbered button coloured by status.
@@ -167,22 +165,7 @@ export function QuestionNav({
   return (
     <div className="qnav">
       <div className="qnav-bar">
-        <span className="qnav-pager">
-          <IconButton disabled={current <= 0} onClick={() => onSelect(current - 1)} aria-label={t('Previous question')}>
-            <Icon name="chevron" size={CHEVRON_SIZE} style={{ transform: 'scaleX(-1)' }} />
-          </IconButton>
-          <b aria-live="polite">
-            {prefix}
-            {current + 1} <small>/ {items.length}</small>
-          </b>
-          <IconButton
-            disabled={current >= items.length - 1}
-            onClick={() => onSelect(current + 1)}
-            aria-label={t('Next question')}
-          >
-            <Icon name="chevron" size={CHEVRON_SIZE} />
-          </IconButton>
-        </span>
+        <Pager current={current} count={items.length} onChange={onSelect} label={prefix} />
         <Button
           size="sm"
           ref={trigger}

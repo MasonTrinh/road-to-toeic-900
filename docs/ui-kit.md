@@ -21,6 +21,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | --- | --- | --- |
 | Button, button-style link (`size` md/sm, `variant` ghost) | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
 | Icon-only button (`size` sm/md), star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
+| Previous · "Q101 · n / N" · next stepper in one block | `Pager` | `web/shared/ui/atoms` |
 | Input | `Input`, `Textarea`, `Select`, `Switch` | `web/shared/ui/atoms` |
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
 | Container, message | `Card`, `Section`, `Callout`, `Notice` | `web/shared/ui/atoms` |
