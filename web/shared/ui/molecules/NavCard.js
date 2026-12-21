@@ -3,7 +3,6 @@
 import { useTranslation } from '@/features/language/LanguageProvider';
 
 import Link, { useLinkStatus } from 'next/link';
-import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { Progress } from '@/shared/ui/atoms/Progress';
 
@@ -30,9 +29,6 @@ function NavigationContent({ children }) {
       {pending && (
         <span className="nav-card-pending" role="status" aria-busy="true">
           <span className="visually-hidden">{t('Opening activity')}</span>
-          <Skeleton width="65%" height={20} />
-          <Skeleton width="90%" height={14} />
-          <Skeleton width="45%" height={14} />
         </span>
       )}
     </>
@@ -89,8 +85,9 @@ export function NavCard({
 
   const className = `nav-card ${art ? `nav-illustrated nav-art-${artLayout} learning-tone-${tone}` : ''}`;
   if (empty || !href) return <div className={`${className} nav-card-empty`}>{body}</div>;
+  // prefetch: fetch the whole page while the card is on screen, so a tap opens it with no route loading screen.
   return (
-    <Link className={className} href={href}>
+    <Link className={className} href={href} prefetch>
       <NavigationContent>{body}</NavigationContent>
     </Link>
   );

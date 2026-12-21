@@ -21,7 +21,7 @@ export function Breadcrumbs({ items, className = '' }) {
             {i === last ? (
               <span aria-current="page">{item.label}</span>
             ) : item.href ? (
-              <Link href={item.href} className="crumb-link">
+              <Link href={item.href} className="crumb-link" prefetch>
                 {item.label}
               </Link>
             ) : (
