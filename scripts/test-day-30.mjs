@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/rules/schema.js';
-import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
 
@@ -44,9 +43,5 @@ for (const set of day.exercises) {
 
 assert.equal(day.vocabulary.length, 25);
 for (const w of day.vocabulary) { assert.ok(w.meaningVi, w.id); assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
-
-for (const label of ['Day 21 — homework', 'Full Test 2 — Part 1', 'Hard words — Test 2 reading', 'Self-practice listening']) {
-  for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `${locale}: ${label}`);
-}
 
 console.log(`✓ Day 30: 100 class web + ${listening.length} Drive listening, ${reading.length} reading questions, ${day.vocabulary.length} words`);

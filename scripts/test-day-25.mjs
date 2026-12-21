@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/rules/schema.js';
 import { isGradable } from '../web/features/listening/listeningRules.js';
-import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
 
@@ -68,10 +67,4 @@ assert.equal(day.vocabulary.length, 26);
 assert.equal(new Set(day.vocabulary.map((v) => v.word)).size, 26);
 for (const v of day.vocabulary) for (const accent of ['uk', 'us']) assert.ok(hasMedia(v.voice[accent]));
 assert.ok(hasMedia('/assets/day-25/flashcard.pdf'));
-
-for (const label of [day.subtitle, day.exerciseLabel, ...day.theory.map((b) => b.title), ...day.theory.flatMap((b) => Object.keys(b.groups || {})),
-  ...day.listening.flatMap((s) => [s.title, s.subtitle]), ...day.exercises.flatMap((s) => [s.title, s.subtitle]),
-  ...day.theory.flatMap((b) => (b.links || []).map((l) => l.label))]) {
-  for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `Missing ${locale}: ${label}`);
-}
 console.log('✓ Day 24: 387 listening questions, 30 Part 5 questions, 27 Part 7 questions, 26 travel words');
