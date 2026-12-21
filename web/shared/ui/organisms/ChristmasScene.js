@@ -1,24 +1,13 @@
 'use client';
 
-// Christmas scene: snow, a fairy-light garland and two fir trees, all inline SVG / CSS.
+// Christmas scene: snow and two fir trees, all inline SVG / CSS.
 //
 // Flat decoration, so no Lottie: nothing here needs an artist-made file. ONE layer at
-// z-index -1, BEHIND all content, like the Ha Giang scene. The garland sits in this
-// layer too (just below the header) so it can never cover a text or a control.
+// z-index -1, BEHIND all content, like the Ha Giang scene.
 // Pure decoration: reads no progress, knows nothing about TOEIC, so it is in `shared/`.
 //
 // Everything is computed from constants, no Math.random: server and browser render
 // the same markup, so hydration matches.
-
-// Garland: one 64px tile of sagging wire with three bulbs, repeated across 4000px.
-const GARLAND_W = 4000;
-const TILE = 64;
-const BULB_COLORS = ['#f2b705', '#e0364a', '#6cc4ee', '#fff3c4'];
-const BULBS = [
-  [0.2, 9.1],
-  [0.5, 12],
-  [0.8, 9.1],
-];
 
 // Fir tiers, top to bottom: [top y, bottom y, half width] in viewBox 120 × 210.
 const TIERS = [
@@ -45,9 +34,8 @@ export function ChristmasScene() {
       <div className="ev-xm-sky" />
       <div className="ev-xm-snow is-a" />
       <div className="ev-xm-snow is-b" />
-      <Garland />
 
-      {/* The veil comes BEFORE the trees: it fades snow and garland behind the text,
+      {/* The veil comes BEFORE the trees: it fades snow behind the text,
           while the trees drawn after keep their colour. */}
       <div className="ev-veil" />
 
@@ -58,30 +46,6 @@ export function ChristmasScene() {
 }
 
 const f = (n) => n.toFixed(1);
-
-function Garland() {
-  const parts = [];
-  for (let i = 0; i < GARLAND_W / TILE; i++) {
-    const x0 = i * TILE;
-    parts.push(<path key={`w${i}`} className="ev-xm-wire" d={`M${x0} 4 Q${x0 + 32} 20 ${x0 + 64} 4`} />);
-    BULBS.forEach(([t, y], k) => {
-      const x = x0 + TILE * t;
-      parts.push(
-        <g key={`b${i}-${k}`} className="ev-xm-bulb" style={{ animationDelay: `${((i * 3 + k) % 5) * -0.6}s` }}>
-          <line x1={x} y1={y} x2={x} y2={y + 2} />
-          <ellipse cx={x} cy={y + 6} rx="3" ry="4" fill={BULB_COLORS[(i * 3 + k) % 4]} />
-        </g>,
-      );
-    });
-  }
-  return (
-    <div className="ev-xm-garland">
-      <svg preserveAspectRatio="xMinYMin slice" viewBox={`0 0 ${GARLAND_W} 26`} width={GARLAND_W} height="26">
-        {parts}
-      </svg>
-    </div>
-  );
-}
 
 /**
  * Fir drawn as 5 overlapping tiers. Concave sides and rounded, drooping scallops on
