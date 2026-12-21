@@ -25,7 +25,7 @@ Without a key you can still look words up (limited per minute); the Save button 
 - No Google sign-in. The learner's API key (`rt_…`, random, from `POST /app/v1/keys`) is kept in `chrome.storage.local`
   and sent as `X-Api-Key`. The API server maps it to the learner (`apiKeys/{uid}`) and writes with the Admin SDK.
 - `background.js`: keeps the key and calls the public API. `popup.js`: add or remove the key (the app must accept it first).
-- `ui.css`: tokens copied from `web/styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches `messages.json` where the app has the same text.
+- `ui.css`: tokens copied from `web/styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches the app's text where the app has the same words.
 - `content.js`: the selection card (shadow DOM). Its word pattern must match `lookupText`; `node scripts/test-words.mjs` checks it.
 - API (`/public/v1`, contract in [openapi.public.yaml](../server/openapi.public.yaml)): `POST /words/lookup` (meaning), `GET /words/{id}` (is it saved), `PUT /words/{id}` (save, with the looked-up `entry`), `DELETE /words/{id}` (undo). `{id}` is `my-` plus the word (`wordId` in `background.js`).
 - People who installed an earlier version must install this one: the old version calls routes that no longer exist.

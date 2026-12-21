@@ -24,11 +24,11 @@ const SKIPPED_FILE = /(^|\/)(node_modules|\.next[^/]*)\/|\.min\.js$|^scripts\/te
 const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024; // a whole branch diff fits
 const ESCAPE = /\/\/\s*clean-code-ok:\s*\S/;
 const ALLOWED_NUMBERS = new Set(['0', '1', '2']);
-// `t` is the translation function (`const t = useTranslation()`), `i`/`j` are loop counters, `_` an unused slot.
+// `i`/`j` are loop counters, `_` an unused slot.
 const BANNED_NAMES = new Set([
   'deps', 'dep', 'uid', 'repo', 'res', 'req', 'tmp', 'val', 'obj', 'arr', 'cb', 'fn', 'idx', 'cnt', 'msg', 'err',
   'doc', 'str', 'num', 'el', 'evt', 'ctx', 'cfg', 'opts',
-  ...'abcdefghklmnopqrsuvwxyz'.split(''),
+  ...'abcdefghklmnopqrstuvwxyz'.split(''),
 ]);
 const FUNCTION_START = [
   /^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\w*\s*\((.*)$/,

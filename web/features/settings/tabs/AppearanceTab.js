@@ -3,12 +3,10 @@
 // Settings → Appearance: the colour palette.
 
 import { useState } from 'react';
-import { useLanguage } from '@/features/language/LanguageProvider';
 import { PALETTES, applyPalette, currentPalette } from '@/features/appearance/palettes';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 
 export function AppearanceTab({ initialPalette }) {
-  const { t } = useLanguage();
   const { savePreference } = useCustomer();
   const [selected, setSelected] = useState(() => currentPalette() || initialPalette);
 
@@ -20,9 +18,9 @@ export function AppearanceTab({ initialPalette }) {
 
   return (
     <>
-      <p>{t('Choose your colors. Changes are saved on this device.')}</p>
+      <p>Choose your colors. Changes are saved on this device.</p>
       <fieldset className="palette-options">
-        <legend>{t('Color palette')}</legend>
+        <legend>Color palette</legend>
         {PALETTES.map((palette) => (
           <label
             key={palette.id}
@@ -41,7 +39,7 @@ export function AppearanceTab({ initialPalette }) {
               <span />
               <span />
             </span>
-            <span className="palette-name">{t(palette.label)}</span>
+            <span className="palette-name">{palette.label}</span>
             <span className="palette-check" aria-hidden="true">
               {selected === palette.id ? '✓' : ''}
             </span>

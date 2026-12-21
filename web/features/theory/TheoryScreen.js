@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Select } from '@/shared/ui/atoms/Select';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -12,11 +11,10 @@ import { Speak } from '@/shared/ui/molecules/Speak';
 import { TheoryBlock } from './TheoryBlock';
 
 function GrammarCard({ item, index }) {
-  const t = useTranslation();
   return (
     <Card>
       <Badge tone={item.voice === 'active' ? 'brand' : 'accent'} eyebrow>
-        {item.voice === 'active' ? t('Active voice') : t('Passive voice')} {index + 1}
+        {item.voice === 'active' ? 'Active voice' : 'Passive voice'} {index + 1}
       </Badge>
       <p className="section-lead" style={{ margin: 'var(--space-2) 0 0' }}>
         {item.name} ({item.nameVi})
@@ -36,7 +34,6 @@ function GrammarCard({ item, index }) {
 
 /** Theory chapters of a Day. */
 export function TheoryScreen({ slug, day }) {
-  const t = useTranslation();
   const [chapter, setChapter] = useState(0);
   useEffect(() => setChapter(0), [slug]);
   const chapters = [
@@ -45,17 +42,17 @@ export function TheoryScreen({ slug, day }) {
       title: `${item.name} · ${item.nameVi}`,
       content: <GrammarCard item={item} index={index} />,
     })),
-    ...day.theory.map((block) => ({ id: block.id, title: t(block.title), content: <TheoryBlock block={block} /> })),
+    ...day.theory.map((block) => ({ id: block.id, title: block.title, content: <TheoryBlock block={block} /> })),
   ];
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: t('Theory') })}
-        title={t('Theory')}
+        crumbs={dayCrumbs(slug, day, { label: 'Theory' })}
+        title="Theory"
         subtitle={day.subtitle}
       />
       <div className="theory-workspace">
-        <nav className="theory-chapters" aria-label={t('Theory')}>
+        <nav className="theory-chapters" aria-label="Theory">
           {chapters.map((item, i) => (
             <button
               type="button"
@@ -69,7 +66,7 @@ export function TheoryScreen({ slug, day }) {
           ))}
         </nav>
         <div className="theory-mobile-select">
-          <Select value={chapter} onChange={(event) => setChapter(Number(event.target.value))} aria-label={t('Theory')}>
+          <Select value={chapter} onChange={(event) => setChapter(Number(event.target.value))} aria-label="Theory">
             {chapters.map((item, i) => (
               <option key={item.id} value={i}>
                 {i + 1}. {item.title}
@@ -77,26 +74,26 @@ export function TheoryScreen({ slug, day }) {
             ))}
           </Select>
         </div>
-        <div className="theory-reading" key={chapter} role="region" tabIndex={0} aria-label={t('Theory')}>
+        <div className="theory-reading" key={chapter} role="region" tabIndex={0} aria-label="Theory">
           {chapters[chapter]?.content}
         </div>
       </div>
       <div className="pagination">
         <Button size="sm" disabled={chapter === 0} onClick={() => setChapter(chapter - 1)}>
-          {t('Previous page')}
+          Previous page
         </Button>
         <span className="caption">
           {chapter + 1} / {chapters.length}
         </span>
         {chapter + 1 < chapters.length ? (
           <Button size="sm" onClick={() => setChapter(chapter + 1)}>
-            {t('Next page')}
+            Next page
           </Button>
         ) : day.has('translation') ? (
-          <Button href={`/day/${slug}/grammar`}>{t('Start exercises →')}</Button>
+          <Button href={`/day/${slug}/grammar`}>Start exercises →</Button>
         ) : (
           <Button size="sm" disabled>
-            {t('Next page')}
+            Next page
           </Button>
         )}
       </div>

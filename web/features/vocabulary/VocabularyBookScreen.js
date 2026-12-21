@@ -8,7 +8,6 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { errorKind } from '@/adapters/errors';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { VocabularyGames } from '@/features/game/GameScreen';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
@@ -23,7 +22,6 @@ import { VocabRow } from './components/VocabRow';
 import { VocabTableSkeleton } from './components/VocabTableSkeleton';
 
 export function VocabularyBookScreen() {
-  const t = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const sourceParam = useSearchParams().get('source');
@@ -65,11 +63,11 @@ export function VocabularyBookScreen() {
   const currentPage = Math.min(page, Math.max(0, Math.ceil(rowCount / pageSize) - 1));
   const rowsOnPage = serverPages ? rows : rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const sources = [
-    [STARRED, t('★ Starred')],
-    [ALL, t('All')],
-    [MINE, t('My words')],
+    [STARRED, '★ Starred'],
+    [ALL, 'All'],
+    [MINE, 'My words'],
   ];
-  const day = useMemo(() => ({ title: t('Vocabulary'), vocabulary: words }), [words, t]);
+  const day = useMemo(() => ({ title: 'Vocabulary', vocabulary: words }), [words]);
 
   if (playing && ready) {
     return (
@@ -79,7 +77,7 @@ export function VocabularyBookScreen() {
         progress={progress}
         setVocab={setVocab}
         setStar={setStar}
-        subtitle={t('Listen, spell, and match the words from all your lessons.')}
+        subtitle="Listen, spell, and match the words from all your lessons."
         onExit={() => setPlaying(false)}
       />
     );
@@ -88,16 +86,16 @@ export function VocabularyBookScreen() {
   return (
     <>
       <PageHeader
-        eyebrow={t('All lessons')}
-        title={t('Vocabulary')}
-        subtitle={t('Review starred words, or play games across every lesson.')}
+        eyebrow="All lessons"
+        title="Vocabulary"
+        subtitle="Review starred words, or play games across every lesson."
       >
         <div className="row" style={{ marginTop: 'var(--space-4)' }}>
           <Button variant="primary" disabled={!ready || total < 1 || playing} onClick={() => setPlaying(true)}>
-            {t('Play games')} {ready && total ? `(${total})` : ''}
+            Play games {ready && total ? `(${total})` : ''}
           </Button>
           {ready && source === MINE && words.length > 0 && (
-            <Button href="/vocabulary/cards">{t('Study as flashcards ({0})', [words.length])}</Button>
+            <Button href="/vocabulary/cards">{`Study as flashcards (${words.length})`}</Button>
           )}
         </div>
       </PageHeader>
@@ -105,9 +103,9 @@ export function VocabularyBookScreen() {
       <div className="row vocab-toolbar" style={{ marginBottom: 'var(--space-4)' }}>
         <Input
           type="search"
-          placeholder={t('Search words, meanings, or IPA…')}
+          placeholder="Search words, meanings, or IPA…"
           value={query}
-          aria-label={t('Search words, meanings, or IPA…')}
+          aria-label="Search words, meanings, or IPA…"
           onChange={(e) => setQuery(e.target.value)}
           style={{ flex: 1, minWidth: 200 }}
         />
@@ -126,7 +124,7 @@ export function VocabularyBookScreen() {
 
       {removed && (
         <div className="undo-bar" role="status">
-          <span>{t('Removed “{0}”.', [removed.entry.word])}</span>
+          <span>{`Removed “${removed.entry.word}”.`}</span>
           <Button
             size="sm"
             onClick={() => {
@@ -134,7 +132,7 @@ export function VocabularyBookScreen() {
               setRemoved(null);
             }}
           >
-            {t('Undo')}
+            Undo
           </Button>
         </div>
       )}
@@ -143,9 +141,9 @@ export function VocabularyBookScreen() {
 
       {ready && !error && source === MINE && !words.length && (
         <div className="empty-state">
-          <h3>{t('No saved words yet')}</h3>
+          <h3>No saved words yet</h3>
           <p>
-            {t('Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.')}
+            Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.
           </p>
         </div>
       )}
@@ -157,15 +155,15 @@ export function VocabularyBookScreen() {
               <thead>
                 <tr>
                   <th className="col-star">
-                    <span aria-label={t('Star')} title={t('Star')}>
+                    <span aria-label="Star" title="Star">
                       ★
                     </span>
                   </th>
-                  <th>{t('Word')}</th>
+                  <th>Word</th>
                   <th>UK</th>
                   <th>US</th>
-                  <th>{t('Meaning')}</th>
-                  <th>{t('Status')}</th>
+                  <th>Meaning</th>
+                  <th>Status</th>
                   <th />
                 </tr>
               </thead>
@@ -191,11 +189,9 @@ export function VocabularyBookScreen() {
           </div>
           {rows.length === 0 && (
             <p className="section-lead" style={{ marginTop: 'var(--space-4)' }}>
-              {t(
-                source === STARRED
+              {source === STARRED
                   ? 'No starred words yet. Click ★ here or press S while studying flashcards.'
-                  : 'No matching words.',
-              )}
+                  : 'No matching words.'}
             </p>
           )}
           <Pagination page={currentPage} total={rowCount} pageSize={pageSize} onChange={setPage} />

@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { countQuestions } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
@@ -16,15 +15,14 @@ import { setTaskLabel } from '@/features/questions/setKind';
 
 /** Tells the learner which sets have no answers: they are dictation only. */
 function NoAnswersNote({ sets }) {
-  const t = useTranslation();
   const noKey = sets.filter((s) => !isGradable(s));
   if (!noKey.length) return null;
 
   return (
     <Callout style={{ marginTop: 'var(--space-6)' }}>
       <p>
-        <strong>{t('No answer key')}</strong>
-        {t('. Listen and transcribe, then compare with the audio transcript:')} {noKey.map((s) => s.title).join(', ')}.
+        <strong>No answer key</strong>
+        . Listen and transcribe, then compare with the audio transcript: {noKey.map((set) => set.title).join(', ')}.
       </p>
     </Callout>
   );
@@ -32,15 +30,14 @@ function NoAnswersNote({ sets }) {
 
 /** List of listening sets of a Day. */
 export function ListenIndexScreen({ slug, day }) {
-  const t = useTranslation();
   const { progress: state, ready } = useProgress();
 
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: t('Listening practice') })}
-        title={t('Listening practice')}
-        subtitle={t('{0} sets · {1} questions', [day.listening.length, countQuestions(day)])}
+        crumbs={dayCrumbs(slug, day, { label: 'Listening practice' })}
+        title="Listening practice"
+        subtitle={`${day.listening.length} sets · ${countQuestions(day)} questions`}
       />
 
       <div className="activity-grid set-collection" data-count={day.listening.length}>
@@ -68,13 +65,13 @@ export function ListenIndexScreen({ slug, day }) {
               }
               tone={path === 'vocab' ? 'mint' : path.startsWith('hw') ? 'lilac' : 'sky'}
               title={set.title}
-              meta={t(setTaskLabel(set, { listening: true, dictation: !isGradable(set) }))}
+              meta={setTaskLabel(set, { listening: true, dictation: !isGradable(set) })}
               percent={isGradable(set) && ready ? (done / total) * 100 : undefined}
               trailing={
                 isGradable(set) ? (
                   <CountBadge done={done} total={total} />
                 ) : (
-                  <Badge tone="warning">{t('no answer key')}</Badge>
+                  <Badge tone="warning">no answer key</Badge>
                 )
               }
             />

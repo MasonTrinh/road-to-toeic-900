@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { countExercises } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
@@ -15,22 +14,18 @@ import { setTaskLabel } from '@/features/questions/setKind';
 
 /** List of grammar or reading sets of a Day. */
 export function ExerciseIndexScreen({ slug, day }) {
-  const t = useTranslation();
   const { progress: state, ready } = useProgress();
   const reading = day.exercises.some((set) => set.part === 7);
 
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: reading ? t('Reading practice') : t('Grammar quiz') })}
-        title={reading ? t('Reading practice') : t('Grammar quiz')}
+        crumbs={dayCrumbs(slug, day, { label: reading ? 'Reading practice' : 'Grammar quiz' })}
+        title={reading ? 'Reading practice' : 'Grammar quiz'}
         subtitle={
           reading
-            ? t('{0} sets · {1} reading questions', [day.exercises.length, countExercises(day)])
-            : t('{0} sets · {1} questions · choose the correct answer to complete each sentence', [
-                day.exercises.length,
-                countExercises(day),
-              ])
+            ? `${day.exercises.length} sets · ${countExercises(day)} reading questions`
+            : `${day.exercises.length} sets · ${countExercises(day)} questions · choose the correct answer to complete each sentence`
         }
       />
 
@@ -47,9 +42,9 @@ export function ExerciseIndexScreen({ slug, day }) {
               art={<LearningArt kind={set.part === 7 ? 'book' : 'quiz'} />}
               tone={set.part === 7 ? 'peach' : 'sky'}
               title={set.title}
-              meta={setTaskLabel(set, { listening: false }) && t(setTaskLabel(set, { listening: false }))}
+              meta={setTaskLabel(set, { listening: false })}
               percent={graded && ready ? (done / total) * 100 : undefined}
-              trailing={graded ? <CountBadge done={done} total={total} /> : <Badge>{t('self-check')}</Badge>}
+              trailing={graded ? <CountBadge done={done} total={total} /> : <Badge>self-check</Badge>}
             />
           );
         })}

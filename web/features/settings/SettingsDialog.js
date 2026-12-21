@@ -1,25 +1,20 @@
 'use client';
 
-// One Settings dialog for what used to be two separate top-bar controls:
-// Appearance (palette) and Language. One tab each, plus General for other settings.
+// One Settings dialog: a General tab for listening settings and an Appearance tab for the palette.
 
 import { useRef, useState } from 'react';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
-import { useLanguage } from '@/features/language/LanguageProvider';
 import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { GeneralTab } from './tabs/GeneralTab';
-import { LanguageTab } from './tabs/LanguageTab';
 
 const TABS = [
   { id: 'general', label: 'General' },
   { id: 'appearance', label: 'Appearance' },
-  { id: 'language', label: 'Language' },
 ];
 
 export function SettingsDialog({ initialPalette }) {
-  const { t } = useLanguage();
   const dialog = useRef(null);
   const tabs = useRef([]);
   const [tab, setTab] = useState('general');
@@ -39,7 +34,7 @@ export function SettingsDialog({ initialPalette }) {
     <>
       <IconButton
         className="settings-trigger"
-        aria-label={t('Settings')}
+        aria-label="Settings"
         aria-haspopup="dialog"
         onClick={() => {
           setOpened((n) => n + 1);
@@ -66,13 +61,13 @@ export function SettingsDialog({ initialPalette }) {
         }}
       >
         <div className="settings-heading" {...drag}>
-          <h2 id="settings-title">{t('Settings')}</h2>
-          <IconButton aria-label={t('Close')} onClick={() => dialog.current.close()}>
+          <h2 id="settings-title">Settings</h2>
+          <IconButton aria-label="Close" onClick={() => dialog.current.close()}>
             <Icon name="close" />
           </IconButton>
         </div>
 
-        <div className="settings-tabs" role="tablist" aria-label={t('Settings')}>
+        <div className="settings-tabs" role="tablist" aria-label="Settings">
           {TABS.map((item, index) => (
             <button
               key={item.id}
@@ -89,7 +84,7 @@ export function SettingsDialog({ initialPalette }) {
               onClick={() => setTab(item.id)}
               onKeyDown={(event) => onTabKeyDown(event, index)}
             >
-              {t(item.label)}
+              {item.label}
             </button>
           ))}
         </div>
@@ -97,7 +92,6 @@ export function SettingsDialog({ initialPalette }) {
         <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
           {tab === 'general' && <GeneralTab onNavigate={() => dialog.current.close()} />}
           {tab === 'appearance' && <AppearanceTab key={opened} initialPalette={initialPalette} />}
-          {tab === 'language' && <LanguageTab />}
         </div>
       </dialog>
     </>

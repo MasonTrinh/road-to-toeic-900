@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 /**
  * Row of question numbers, shared by listening sets and exercise sets.
  * `isWrong` keeps answered-but-wrong questions from showing green like correct ones.
@@ -9,7 +8,6 @@ import { useTranslation } from '@/features/language/LanguageProvider';
  * Presentation only: what is right or wrong comes from the calling screen.
  */
 export function StepList({ items, currentIndex, isDone, isWrong, onPick, labelOf }) {
-  const t = useTranslation();
   const root = useRef(null);
   useEffect(() => {
     const list = root.current;
@@ -33,10 +31,7 @@ export function StepList({ items, currentIndex, isDone, isWrong, onPick, labelOf
             className={`step ${state}`}
             onClick={() => onPick(i)}
             aria-current={i === currentIndex ? 'step' : undefined}
-            aria-label={t('Question {0}{1}', [
-              labelOf ? labelOf(it) : i + 1,
-              wrong ? t(' — answered incorrectly') : isDone(it) ? t(' — answered correctly') : '',
-            ])}
+            aria-label={`Question ${labelOf ? labelOf(it) : i + 1}${wrong ? ' — answered incorrectly' : isDone(it) ? ' — answered correctly' : ''}`}
           >
             {labelOf ? labelOf(it) : i + 1}
           </button>

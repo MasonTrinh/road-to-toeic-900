@@ -1,13 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { makeRound, fillMask, normalizeAnswer, spellingDiff } from '../rules/practice';
 import { ListenButton } from '../components/ListenButton';
 import { PracticeResult } from './PracticeResult';
 
 export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
-  const t = useTranslation();
   const [round, setRound] = useState(() => makeRound(words, mode.id));
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState('');
@@ -140,9 +138,9 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
   if (!question)
     return (
       <div className="arcade-empty">
-        <h2>{t('No words available yet')}</h2>
+        <h2>No words available yet</h2>
         <button className="arcade-secondary" onClick={onHome}>
-          {t('Back to games')}
+          Back to games
         </button>
       </div>
     );
@@ -152,12 +150,12 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
   return (
     <section className="arcade-session">
       <header className="arcade-session-top">
-        <button type="button" className="arcade-exit" onClick={onHome} aria-label={t('Back to games')}>
+        <button type="button" className="arcade-exit" onClick={onHome} aria-label="Back to games">
           ←
         </button>
         <div>
-          <span className="arcade-eyebrow">{t(mode.tag)}</span>
-          <h1>{t(mode.title)}</h1>
+          <span className="arcade-eyebrow">{mode.tag}</span>
+          <h1>{mode.title}</h1>
         </div>
         <span className={`arcade-counter ${sprint && remaining <= 10 ? 'is-urgent' : ''}`}>
           {sprint ? `${remaining}s` : `${index + 1} / ${round.length}`}
@@ -166,7 +164,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
       <div
         className="arcade-progress"
         role="progressbar"
-        aria-label={t('Session progress')}
+        aria-label="Session progress"
         aria-valuemin={0}
         aria-valuemax={sprint ? 60 : round.length}
         aria-valuenow={sprint ? 60 - remaining : index}
@@ -175,7 +173,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
       </div>
       <div className="arcade-exercise">
         <div className="arcade-listening-prompt">
-          <span className="arcade-eyebrow">{t('TUNE IN. YOU HAVE GOT THIS.')}</span>
+          <span className="arcade-eyebrow">TUNE IN. YOU HAVE GOT THIS.</span>
           <ListenButton
             word={question.word}
             accent={accent}
@@ -189,28 +187,24 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
             }}
           />
           <h2>
-            {t(
-              meaning
+            {meaning
                 ? 'What does it mean?'
                 : gaps
                 ? 'Fill in the missing letters.'
                 : mode.id === 'phrases'
                 ? 'Which phrase did you hear?'
-                : 'What word did you hear?',
-            )}
+                : 'What word did you hear?'}
           </h2>
           <p>
-            {t(
-              sprint
+            {sprint
                 ? 'The clock starts when your first audio plays.'
-                : 'Audio plays automatically. Replay whenever you need.',
-            )}
+                : 'Audio plays automatically. Replay whenever you need.'}
           </p>
         </div>
 
         <div className="arcade-response">
           {gaps && (
-            <div className="arcade-letter-slots" aria-label={t('Word with missing letters')}>
+            <div className="arcade-letter-slots" aria-label="Word with missing letters">
               {[...question.mask].map((letter, i) => (
                 <span className={letter === ' ' ? 'is-space' : letter === '_' ? 'is-blank' : ''} key={i}>
                   {letter === '_' ? '·' : letter}
@@ -247,7 +241,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
               }}
             >
               <label className="arcade-input-label" htmlFor="practice-answer">
-                {t(gaps ? 'Type only the missing letters, in order' : 'Write your answer')}
+                {gaps ? 'Type only the missing letters, in order' : 'Write your answer'}
               </label>
               <input
                 ref={input}
@@ -255,7 +249,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
                 className={`arcade-answer ${feedback ? (feedback.correct ? 'is-correct' : 'is-wrong') : ''}`}
                 value={typed}
                 onChange={(event) => setTyped(gaps ? event.target.value.replace(/\s/g, '') : event.target.value)}
-                placeholder={gaps ? t('{0} missing letters', [missingCount]) : t('Type what you hear…')}
+                placeholder={gaps ? `${missingCount} missing letters` : 'Type what you hear…'}
                 readOnly={Boolean(feedback)}
                 aria-describedby={feedback ? 'practice-feedback' : undefined}
                 autoCapitalize="none"
@@ -272,20 +266,20 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
               {!feedback && (
                 <div className="arcade-hint-row">
                   <button type="button" onClick={() => setHint(!hint)}>
-                    {t(hint ? 'Hide meaning hint' : 'Need a meaning hint?')}
+                    {hint ? 'Hide meaning hint' : 'Need a meaning hint?'}
                   </button>
                   {hint && <span>{question.word.meaningVi}</span>}
                 </div>
               )}
               {!feedback && (
                 <button className="arcade-primary arcade-check" type="submit" disabled={!typed.trim() || !heard}>
-                  {t('Check answer')} <span aria-hidden="true">→</span>
+                  Check answer <span aria-hidden="true">→</span>
                 </button>
               )}
             </form>
           )}
 
-          {!heard && !feedback && <p className="arcade-start-hint">{t('Tap play to listen first.')}</p>}
+          {!heard && !feedback && <p className="arcade-start-hint">Tap play to listen first.</p>}
           {feedback && (
             <div
               className={`arcade-feedback ${feedback.correct ? 'is-correct' : 'is-wrong'}`}
@@ -293,16 +287,14 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
               role="status"
             >
               <strong>
-                {t(
-                  feedback.correct
+                {feedback.correct
                     ? hint
                       ? 'Correct with a hint. Keep going!'
                       : 'That is it. Nicely done!'
-                    : 'Almost. Let us look a little closer.',
-                )}
+                    : 'Almost. Let us look a little closer.'}
               </strong>
               {!feedback.correct && !meaning && (
-                <div className="arcade-spelling-diff" aria-label={t('Spelling correction')}>
+                <div className="arcade-spelling-diff" aria-label="Spelling correction">
                   {diff.map((part, i) => (
                     <span key={i} className={`diff-${part.kind}`}>
                       {part.kind === 'extra' ? <del>{part.typed}</del> : part.answer}
@@ -314,40 +306,40 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
                 <b>{question.word.word}</b>
                 <span>{question.word.meaningVi}</span>
               </p>
-              {!feedback.correct && <small>{t('Saved for another practice. You will get there.')}</small>}
+              {!feedback.correct && <small>Saved for another practice. You will get there.</small>}
             </div>
           )}
           {feedback && (feedback.correct || sprint) && !autoPaused && (
             <div className="arcade-auto-next" role="status">
-              <span>{t('Moving to the next word…')}</span>
+              <span>Moving to the next word…</span>
               <button type="button" onClick={() => setAutoPaused(true)}>
-                {t('Stay on this word')}
+                Stay on this word
               </button>
             </div>
           )}
           {feedback && (
             <button type="button" className="arcade-primary arcade-check" onClick={next}>
-              {t(index + 1 >= round.length ? 'See results' : 'Next word')} <span aria-hidden="true">→</span>
+              {index + 1 >= round.length ? 'See results' : 'Next word'} <span aria-hidden="true">→</span>
             </button>
           )}
         </div>
       </div>
       <footer className="arcade-session-footer">
         <span>
-          {t('Correct answers')}: {correctCount}
+          Correct answers: {correctCount}
         </span>
         <span>
           {(question.word.voice?.[accent] ? accent : question.word.voice?.us ? 'us' : 'uk') === 'uk'
-            ? t('British audio')
-            : t('American audio')}
+            ? 'British audio'
+            : 'American audio'}
         </span>
       </footer>
       <p className="arcade-keyboard-hints">
-        <kbd>Alt R</kbd> {t('Replay audio')} <span>·</span> <kbd>Enter</kbd> {t('Check or continue')}{' '}
+        <kbd>Alt R</kbd> Replay audio <span>·</span> <kbd>Enter</kbd> Check or continue{' '}
         {meaning && (
           <>
             <span>·</span>
-            <kbd>1–4</kbd> {t('Choose an answer')}
+            <kbd>{'1–4'}</kbd> Choose an answer
           </>
         )}
       </p>

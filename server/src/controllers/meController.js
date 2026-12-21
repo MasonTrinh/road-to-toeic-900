@@ -17,7 +17,7 @@ export async function handleGetMyProfile(request) {
 
 /**
  * PATCH /app/v1/me: changes some preferences; a field sent as null is deleted.
- * @param {import('fastify').FastifyRequest} request - `caller.learnerId`; `body` is `{ lastPhase?, locale?, palette?, dayPercent? }`
+ * @param {import('fastify').FastifyRequest} request - `caller.learnerId`; `body` is `{ lastPhase?, palette?, dayPercent? }`
  * @returns {Promise<object>} the profile after the change, as GET /me answers it
  */
 export async function handleUpdateMyPreferences(request) {

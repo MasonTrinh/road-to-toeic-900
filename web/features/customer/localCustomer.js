@@ -1,7 +1,7 @@
 // What this DEVICE remembers about the learner: the current Phase and the percent done of each lesson.
 // A guest's only copy (nothing goes to the cloud for a guest); for a signed-in learner it is a copy that lets the
-// home page draw at once, before the cloud answers, and the cloud wins when it does. Language and palette are
-// kept elsewhere (features/language, features/appearance) because the server needs them as cookies.
+// home page draw at once, before the cloud answers, and the cloud wins when it does. The palette is
+// kept elsewhere (features/appearance) because the server needs it as a cookie.
 
 import { cleanDayPercent, validPhase } from '@road-to-toeic/shared/customer.js';
 import { loadJson, removeKey, saveJson } from '@/shared/lib/storage/browserStorage';

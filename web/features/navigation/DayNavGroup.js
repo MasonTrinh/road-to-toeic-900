@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
 import { lessonActivities } from '@/features/lesson/rules/activities';
 import { daySlugOf } from './currentRoute';
@@ -24,7 +23,6 @@ function isUnder(path, href) {
  * open you would have to scroll to find the one you need.
  */
 export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }) {
-  const t = useTranslation();
   const activities = lessonActivities(day);
   const overview = `/day/${day.slug}`;
   // The links stay until the list has folded away, then leave the DOM.
@@ -40,7 +38,7 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
         aria-expanded={expanded}
       >
         <span className="nav-day-no">{String(day.no).padStart(2, '0')}</span>
-        <span className="nav-day-title">{t(day.title)}</span>
+        <span className="nav-day-title">{day.title}</span>
         <span className={`nav-caret ${expanded ? 'is-open' : ''}`} aria-hidden="true">
           ›
         </span>
@@ -60,7 +58,7 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
                 onClick={onNavigate}
                 prefetch
               >
-                {t('Lesson overview')}
+                Lesson overview
               </Link>
             </li>
             {activities.map((activity) => (
@@ -71,7 +69,7 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
                   onClick={onNavigate}
                   prefetch
                 >
-                  {t(activity.label)}
+                  {activity.label}
                 </Link>
               </li>
             ))}

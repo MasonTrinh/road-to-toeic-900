@@ -1,5 +1,5 @@
 // `customer/{uid}`: the public ranking profile (name, photo, score, updatedAt) and preferences
-// (lastPhase, locale, palette, dayPercent) in one document. This file only reads and writes it; which fields
+// (lastPhase, palette, dayPercent) in one document. This file only reads and writes it; which fields
 // mean what, and what "delete" means for a field, is decided by the services and rules.
 
 import { FieldValue } from 'firebase-admin/firestore';

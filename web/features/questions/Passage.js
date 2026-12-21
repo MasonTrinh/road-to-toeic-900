@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { SegmentedControl } from '@/shared/ui/molecules/SegmentedControl';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { passageDocuments } from '../exercises/documents';
@@ -38,15 +37,14 @@ function DataTable({ table }) {
 }
 
 export function Figure({ src, table, alt }) {
-  const t = useTranslation();
   const [open, setOpen] = useState(false);
-  const title = alt || t('Illustration for the listening passage');
+  const title = alt || 'Illustration for the listening passage';
   return (
     <div className="document-figure">
       {table && <DataTable table={table} />}
-      <button type="button" onClick={() => setOpen(true)} aria-label={t('Enlarge original')}>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Enlarge original">
         {!table && <img src={src} alt={title} />}
-        {table && <span>⤢ {t('Enlarge original')}</span>}
+        {table && <span>⤢ Enlarge original</span>}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title={title}>
         <div className="document-zoom">
@@ -58,22 +56,21 @@ export function Figure({ src, table, alt }) {
 }
 
 export function Passage({ passage }) {
-  const t = useTranslation();
   const [index, setIndex] = useState(0);
   const docs = passageDocuments(passage);
   const doc = docs[index] || docs[0];
   const images = passage.images || (passage.image ? [passage.image] : []);
-  const alt = passage.imageAlt || t('Reading passage');
+  const alt = passage.imageAlt || 'Reading passage';
   return (
     <div className="passage-docs">
       {passage.kind && <span className="eyebrow">{passage.kind}</span>}
       {docs.length > 1 && (
         <div className="document-tabs">
           <SegmentedControl
-            aria-label={t('Reading passage')}
+            aria-label="Reading passage"
             value={String(docs.indexOf(doc))}
             onChange={(value) => setIndex(Number(value))}
-            items={docs.map((entry, i) => ({ value: String(i), label: entry.title || t('Document {0}', [i + 1]) }))}
+            items={docs.map((entry, i) => ({ value: String(i), label: entry.title || `Document ${i + 1}` }))}
           />
         </div>
       )}

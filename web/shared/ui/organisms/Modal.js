@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
@@ -13,7 +12,6 @@ import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
  * since the thumb is down there and the close button must be within reach.
  */
 export function Modal({ open, onClose, title, children }) {
-  const t = useTranslation();
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   // What was last on screen: the caller often clears its data in the same click that closes the dialog.
@@ -59,12 +57,12 @@ export function Modal({ open, onClose, title, children }) {
         ref={panel}
         role="dialog"
         aria-modal="true"
-        aria-label={t(shown.current.title)}
+        aria-label={shown.current.title}
         onClick={(e) => e.stopPropagation()}
       >
         <header className="modal-head" {...drag}>
-          <strong>{t(shown.current.title)}</strong>
-          <IconButton onClick={onClose} aria-label={t('Close')}>
+          <strong>{shown.current.title}</strong>
+          <IconButton onClick={onClose} aria-label="Close">
             ✕
           </IconButton>
         </header>

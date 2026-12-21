@@ -18,7 +18,7 @@ for reusable UI and TOEIC classifications.
 | `customer/`, `leaderboard/` | The learner's saved preferences and per-day percent (device copy, cloud merge, batched save); score calculation and rankings |
 | `extension/` | The browser extension guide and the learner's API key |
 | `words/` | Select text to look up a word and save it to the learner's own list |
-| `language/`, `appearance/`, `settings/` | Localization, palettes and settings |
+| `appearance/`, `settings/` | Palettes and settings |
 | `navigation/` | Navigation and site event controls |
 | `event/` | The site-wide event (theme): its list, colours and mascot, and the provider that hands the running event to the page |
 | `theory/` | Theory blocks, one renderer per block type |

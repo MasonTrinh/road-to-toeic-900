@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 
@@ -11,10 +10,9 @@ import { Skeleton } from '@/shared/ui/atoms/Skeleton';
  * skeleton is purely visual and silent to them.
  */
 export function LoadingBlock({ label, children }) {
-  const t = useTranslation();
   return (
     <div role="status" aria-busy="true" aria-live="polite" className="stack">
-      <span className="visually-hidden">{t(label)}</span>
+      <span className="visually-hidden">{label}</span>
       {children}
     </div>
   );

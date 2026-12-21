@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Pager } from '@/shared/ui/atoms/Pager';
 
@@ -17,13 +16,12 @@ const DEFAULT_INLINE_LIMIT = 12;
  * @returns {JSX.Element} The chip.
  */
 function Chip({ item, index, onSelect }) {
-  const t = useTranslation();
   return (
     <button
       type="button"
       className={`qnav-chip ${STATUS_CLASS[item.status] || ''}`}
       aria-current={item.status === 'current' ? 'step' : undefined}
-      aria-label={t('Question {0}', [item.label ?? index + 1])}
+      aria-label={`Question ${item.label ?? index + 1}`}
       onClick={() => onSelect(index)}
     >
       {item.label ?? index + 1}
@@ -38,7 +36,6 @@ function Chip({ item, index, onSelect }) {
  * @returns {JSX.Element} The overlay.
  */
 function QuestionMap({ items, groups, anchor, onSelect, onClose }) {
-  const t = useTranslation();
   const panel = useRef(null);
   const answered = items.filter((it) => it.status !== 'todo').length;
   const sections = groups?.length ? groups : [{ title: '', from: 0, to: items.length - 1 }];
@@ -63,28 +60,28 @@ function QuestionMap({ items, groups, anchor, onSelect, onClose }) {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={t('All questions')}
+        aria-label="All questions"
         className="qnav-map"
         style={{ '--qnav-top': `${anchor.bottom + 6}px`, '--qnav-left': `${left}px` }}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="qnav-grab" aria-hidden="true" />
         <h3 className="qnav-map-head">
-          {t('All questions')}
-          <span className="qnav-count">{t('{0} answered', [`${answered} / ${items.length}`])}</span>
+          All questions
+          <span className="qnav-count">{`${answered} / ${items.length} answered`}</span>
         </h3>
         <div className="qnav-legend">
           <span>
             <i className="on" />
-            {t('Current')}
+            Current
           </span>
           <span>
             <i className="ans" />
-            {t('Answered')}
+            Answered
           </span>
           <span>
             <i />
-            {t('Not yet')}
+            Not yet
           </span>
         </div>
         {sections.map((group) => (
@@ -133,7 +130,6 @@ export function QuestionNav({
   prefix = '',
   steps,
 }) {
-  const t = useTranslation();
   const trigger = useRef(null);
   const [anchor, setAnchor] = useState(null);
   /**
@@ -181,7 +177,7 @@ export function QuestionNav({
           aria-expanded={!!anchor}
           onClick={(event) => setAnchor(event.currentTarget.getBoundingClientRect())}
         >
-          {t('All')}
+          All
         </Button>
       </div>
       {stripBar}

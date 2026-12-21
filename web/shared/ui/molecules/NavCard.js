@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 
 import Link, { useLinkStatus } from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -22,13 +21,12 @@ const leadIcons = {
 /** Link status also covers the first visit while its route code is downloading. */
 function NavigationContent({ children }) {
   const { pending } = useLinkStatus();
-  const t = useTranslation();
   return (
     <>
       {children}
       {pending && (
         <span className="nav-card-pending" role="status" aria-busy="true">
-          <span className="visually-hidden">{t('Opening activity')}</span>
+          <span className="visually-hidden">Opening activity</span>
         </span>
       )}
     </>
@@ -52,7 +50,6 @@ export function NavCard({
   tone = 'mint',
   artLayout = 'banner',
 }) {
-  const t = useTranslation();
   const body = (
     <>
       {art ? (
@@ -69,8 +66,8 @@ export function NavCard({
         </span>
       )}
       <span className="body">
-        <span className="title">{t(title)}</span>
-        <span className="meta">{t(meta)}</span>
+        <span className="title">{title}</span>
+        <span className="meta">{meta}</span>
         {percent != null && <Progress percent={percent} size="sm" />}
       </span>
       {!art &&

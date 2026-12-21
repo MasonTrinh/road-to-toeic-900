@@ -102,7 +102,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 
 | To change | Files | Check to run |
 | --- | --- | --- |
-| Home layout or cards | `web/features/lesson/HomeScreen.js`, `components/DayRow.js` | `npm run test:ui-kit`, `npm run test:i18n` |
+| Home layout or cards | `web/features/lesson/HomeScreen.js`, `components/DayRow.js` | `npm run test:ui-kit` |
 | Phase grouping | `web/features/lesson/rules/phases.js` | `npm run test:lesson-phases` (needs private content) |
 | Activities of a lesson | `rules/activities.js` and `DayOverviewScreen.js` | `npm run build` |
 | Percent formula | `rules/summarize.js`, `state/DayProvider.js` | `npm test` |

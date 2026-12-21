@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/rules/schema.js';
-import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
 
@@ -70,10 +69,6 @@ assert.ok(day.exercises.filter((s) => s.part === 7).flatMap((s) => s.questions).
 assert.equal(day.vocabulary.length, 24);
 assert.ok(day.vocabulary.every((w) => w.voice?.us && w.voice?.uk && w.meaningVi));
 for (const w of day.vocabulary) { assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
-
-for (const label of ['Day 17 — homework', '2023 Test 9 — Part 4', 'Topic 09 — Real Estate & Banking']) {
-  for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `${locale}: ${label}`);
-}
 
 console.log(`✓ Day 26: ${ids.length} listening questions (69 web homework, 91 Drive homework, 24 lecture with the class key), ` +
   `${day.exercises.reduce((n, s) => n + s.questions.length, 0)} reading questions (Part 5–6 web, 40 grammar, 37 Part 7 with the class key), ` +

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { PracticeSet } from '@/features/questions/PracticeSet';
 import { Notice } from '@/shared/ui/atoms/Notice';
@@ -11,19 +10,18 @@ import { choicesOf, isGradable, usesDictation } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 
 export function ListenSetScreen({ slug, setId, day }) {
-  const t = useTranslation();
   const at = day.listening.findIndex(s => setPathFromId(s.id) === setId);
   const set = day.listening[at];
   const { progress, ready, setDictation } = useProgress();
   const [writing, setWriting] = useState(false);
 
-  if (!set) return <Notice>{t('Listening set not found: “')}{setId}&rdquo;.</Notice>;
+  if (!set) return <Notice>Listening set not found: “{setId}&rdquo;.</Notice>;
 
   const letters = choicesOf(set);
   const modeSwitch = isGradable(set) && ![3, 4].includes(set.part) && (
     <Switch checked={writing} onChange={() => setWriting(on => !on)}
-      title={`${t('Dictation mode — transcribe the audio instead of choosing')} ${letters[0]}–${letters.at(-1)}`}>
-      <span className="switch-label">{t('Dictation')}</span>
+      title={`Dictation mode — transcribe the audio instead of choosing ${letters[0]}–${letters.at(-1)}`}>
+      <span className="switch-label">Dictation</span>
     </Switch>
   );
 

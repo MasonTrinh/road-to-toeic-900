@@ -1,6 +1,5 @@
 'use client';
 
-import { useLanguage, useTranslation } from '@/features/language/LanguageProvider';
 // Pick a TEST, then take all of it or a single Part.
 //
 // A TOEIC test is 200 questions in one sitting: Listening (Parts 1-4) then straight
@@ -30,7 +29,6 @@ const PAGE_SIZE = 8;
  * @returns {JSX.Element} The picker.
  */
 export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
-  const t = useTranslation();
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
@@ -45,11 +43,11 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
   const filtered = (papers || []).filter(
     (item) =>
       (!year || String(item.year) === year) &&
-      normalize(`${t(item.title)} ${item.year || ''}`).includes(normalize(query.trim())),
+      normalize(`${item.title} ${item.year || ''}`).includes(normalize(query.trim())),
   );
   const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
   if (!papers?.length) {
-    return <p className="caption">{t('No tests available yet.')}</p>;
+    return <p className="caption">No tests available yet.</p>;
   }
 
   return (
@@ -62,11 +60,11 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
         <>
           <div className="exam-catalog-toolbar">
             <label className="exam-catalog-search">
-              <span className="caption">{t('Find a test')}</span>
+              <span className="caption">Find a test</span>
               <Input
                 type="search"
                 value={query}
-                placeholder={t('Search by test number or year…')}
+                placeholder="Search by test number or year…"
                 onChange={(event) => {
                   setQuery(event.target.value);
                   setPage(0);
@@ -75,16 +73,16 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
             </label>
             {years.length > 0 && (
               <label>
-                <span className="caption">{t('Year')}</span>
+                <span className="caption">Year</span>
                 <Select
                   value={year}
-                  aria-label={t('Year')}
+                  aria-label="Year"
                   onChange={(event) => {
                     setYear(event.target.value);
                     setPage(0);
                   }}
                 >
-                  <option value="">{t('All years')}</option>
+                  <option value="">All years</option>
                   {years.map((value) => (
                     <option key={value} value={value}>
                       {value}
@@ -95,31 +93,31 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
             )}
           </div>
           <p className="caption" role="status">
-            {filtered.length === 1 ? t('1 test') : t('{0} tests', [filtered.length])}
+            {filtered.length === 1 ? '1 test' : `${filtered.length} tests`}
           </p>
           {filtered.length ? (
             <div className="exam-catalog-grid">
               {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((item) => (
                 <Card key={item.id} className="exam-catalog-card">
                   <div className="exam-catalog-card-top">
-                    <h2>{t(item.title)}</h2>
+                    <h2>{item.title}</h2>
                     {item.year && <Badge>{item.year}</Badge>}
                   </div>
                   <p className="caption">
-                    {item.total} {t('questions')} · {clock(item.seconds)}
+                    {item.total} questions · {clock(item.seconds)}
                   </p>
-                  <p className="caption">{t('Full test or individual parts')}</p>
+                  <p className="caption">Full test or individual parts</p>
                   <LastScore history={history} paperId={item.id} only={null} />
-                  <Button size="sm" onClick={() => onSelect(item.id)} aria-label={t('View test: {0}', [t(item.title)])}>
-                    {t('View test')} <span aria-hidden="true">→</span>
+                  <Button size="sm" onClick={() => onSelect(item.id)} aria-label={`View test: ${item.title}`}>
+                    View test <span aria-hidden="true">→</span>
                   </Button>
                 </Card>
               ))}
             </div>
           ) : (
             <Card className="exam-catalog-empty">
-              <h2>{t('No matching tests')}</h2>
-              <p className="caption">{t('Try another name or clear the filters.')}</p>
+              <h2>No matching tests</h2>
+              <p className="caption">Try another name or clear the filters.</p>
               <Button
                 size="sm"
                 onClick={() => {
@@ -128,7 +126,7 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
                   setPage(0);
                 }}
               >
-                {t('Clear filters')}
+                Clear filters
               </Button>
             </Card>
           )}
@@ -143,7 +141,6 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
 
 /** One test: take it all, or one Part at a time. */
 function PaperCard({ paper, history, onStart }) {
-  const t = useTranslation();
   const title = useRef(null);
   useEffect(() => {
     title.current?.focus();
@@ -153,15 +150,15 @@ function PaperCard({ paper, history, onStart }) {
       <div className="paper-head">
         <div>
           <h2 className="paper-title" ref={title} tabIndex={-1}>
-            {t(paper.title)}
+            {paper.title}
           </h2>
           {paper.year && <Badge>{paper.year}</Badge>}
           <p className="caption">
-            {paper.total} {t('questions ·')} {clock(paper.seconds)}
+            {paper.total} questions · {clock(paper.seconds)}
           </p>
         </div>
         <Button variant="primary" size="sm" onClick={() => onStart(paper.id, null)}>
-          {t('Take full test')}
+          Take full test
         </Button>
       </div>
 
@@ -176,7 +173,7 @@ function PaperCard({ paper, history, onStart }) {
             <div className={`exam-group-art learning-tone-${s.kind === 'listening' ? 'lilac' : 'peach'}`}>
               <LearningArt kind={s.kind === 'listening' ? 'headphones' : 'book'} />
               <span className="exam-group-title">
-                {t(s.label)} · {count} {t('questions')}
+                {s.label} · {count} questions
               </span>
             </div>
             {parts.map((p) => (
@@ -191,20 +188,19 @@ function PaperCard({ paper, history, onStart }) {
 
 /** One Part of a test, can be taken on its own. */
 function PartRow({ part, history, paperId, onStart }) {
-  const t = useTranslation();
   return (
     <div className="paper-section">
       <div className="paper-section-main">
         <div className="exam-row-head">
-          <b>{t('Part {0} · {1}', [part.part, t(part.label)])}</b>
+          <b>{`Part ${part.part} · ${part.label}`}</b>
           <Badge>
-            {part.count} {t('questions ·')} {clock(part.seconds)}
+            {part.count} questions · {clock(part.seconds)}
           </Badge>
         </div>
         <LastScore history={history} paperId={paperId} only={part.part} />
       </div>
       <Button size="sm" onClick={() => onStart(paperId, part.part)}>
-        {t('Take this part')}
+        Take this part
       </Button>
     </div>
   );
@@ -212,8 +208,6 @@ function PartRow({ part, history, paperId, onStart }) {
 
 /** Score of the latest attempt at exactly this item. Renders nothing if there is none. */
 function LastScore({ history, paperId, only }) {
-  const t = useTranslation();
-  const { dateLocale } = useLanguage();
   const last = (history || [])
     .filter((a) => a.paperId === paperId && (a.only ?? null) === only)
     .sort((a, b) => b.id.localeCompare(a.id))[0];
@@ -222,11 +216,11 @@ function LastScore({ history, paperId, only }) {
   const when = new Date(last.id);
   return (
     <p className="caption">
-      {t('Last attempt:')}{' '}
+      Last attempt:{' '}
       <b>
-        {last.correct}/{last.total} {t('correct')}
+        {last.correct}/{last.total} correct
       </b>{' '}
-      · {when.toLocaleDateString(dateLocale)} {when.toLocaleTimeString(dateLocale, { timeStyle: 'short' })}
+      · {when.toLocaleDateString('en-GB')} {when.toLocaleTimeString('en-GB', { timeStyle: 'short' })}
     </p>
   );
 }

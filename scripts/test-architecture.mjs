@@ -47,10 +47,10 @@ for (const { file, text } of read('web/shared')) {
   if (/from\s+['"]@\/adapters\//.test(text)) problems.push(`${file}: import @/adapters — shared/ui không gọi API`);
 }
 
-// 5) shared/ knows no feature (it is reused by all of them), except the translation hook that every control uses.
+// 5) shared/ knows no feature (it is reused by all of them).
 for (const { file, text } of read('web/shared')) {
   for (const m of text.matchAll(/from\s+['"]@\/features\/([^'"/]+)/g)) {
-    if (m[1] !== 'language') problems.push(`${file}: import @/features/${m[1]} — shared/ không biết feature nào (trừ language). Việc này thuộc về features/${m[1]}/`);
+    problems.push(`${file}: import @/features/${m[1]} — shared/ không biết feature nào. Việc này thuộc về features/${m[1]}/`);
   }
 }
 

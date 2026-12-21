@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState, useRef } from 'react';
 import { errorDetails, errorKind } from '@/adapters/errors';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
@@ -35,7 +34,6 @@ function Stat({ value, label, loading }) {
 }
 
 export function HomeScreen() {
-  const t = useTranslation();
   // Light list of ALL lessons (name and counts only): it feeds the Phase tabs, the header numbers
   // and the lesson cards. No lesson content is loaded here; a lesson loads when it is opened.
   const { days: index, loading: indexLoading, error: indexError, reload: reloadIndex } = useDayIndex();
@@ -59,11 +57,11 @@ export function HomeScreen() {
         <div className="hero home-intro">
           <div className="home-intro-copy">
             <span className="eyebrow">Road to TOEIC 900</span> {/* // clean-code-ok: product name */}
-            <h1>{t('Choose a lesson to get started')}</h1>
+            <h1>Choose a lesson to get started</h1>
             <div className="stat-row">
-              <Stat value={index.length} label={t('lessons')} loading={loading} />
-              <Stat value={totalVocab} label={t('words')} loading={loading} />
-              <Stat value={totalAudio} label={t('Listening')} loading={loading} />
+              <Stat value={index.length} label="lessons" loading={loading} />
+              <Stat value={totalVocab} label="words" loading={loading} />
+              <Stat value={totalAudio} label="Listening" loading={loading} />
             </div>
           </div>
           <StudyArt />
@@ -72,7 +70,7 @@ export function HomeScreen() {
       </aside>
       <div className="home-catalog">
         {loading ? (
-          <LoadingBlock label={t('Loading lessons')}>
+          <LoadingBlock label="Loading lessons">
             {/* As many placeholders as one Phase has cards, so the page does not jump when they arrive. */}
             <div className="lesson-grid">
               {Array.from({ length: CARDS_PER_PHASE }, (_, index) => (
@@ -90,7 +88,7 @@ export function HomeScreen() {
         ) : (
           <div className="stack">
             <div className="home-phase-bar">
-              <div className="home-phases" role="group" aria-label={t('Study phases')} ref={phaseRow}>
+              <div className="home-phases" role="group" aria-label="Study phases" ref={phaseRow}>
                 {highlight && <span className="sliding-highlight" aria-hidden="true" style={highlight} />}
                 {phases.map((group) => (
                   <button
@@ -103,11 +101,11 @@ export function HomeScreen() {
                       setLastPhase(group.phase);
                     }}
                   >
-                    <b>{t('Phase {0}', [group.phase])}</b>
+                    <b>{`Phase ${group.phase}`}</b>
                     <span className="caption">
                       {group.days.length === 1
-                        ? t('Lesson {0}', [group.days[0].no])
-                        : t('Lessons {0}–{1}', [group.days[0].no, group.days.at(-1).no])}
+                        ? `Lesson ${group.days[0].no}`
+                        : `Lessons ${group.days[0].no}–${group.days.at(-1).no}`}
                     </span>
                   </button>
                 ))}
@@ -128,8 +126,8 @@ export function HomeScreen() {
                   art={<LessonNumberArt no={Math.max(...index.map((day) => day.no)) + 1} />}
                   artLayout="side"
                   tone="mint"
-                  title={t('Next lesson')}
-                  meta={t('Material not available yet')}
+                  title="Next lesson"
+                  meta="Material not available yet"
                 />
               )}
             </div>

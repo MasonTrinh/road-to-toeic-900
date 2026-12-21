@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { DictationField } from './DictationField';
 import { canGrade, spokenText } from './dictation';
@@ -20,12 +19,11 @@ import { CHOICES } from './listeningRules';
  * boxes would do that part for them.
  */
 export function DictationPanel({ item, slug, value, onChange }) {
-  const t = useTranslation();
   if (!canGrade(item)) {
     return (
       <Notice>
-        {t('This question cannot be checked because its transcript is unavailable. Run')}{' '}
-        <code>npm run transcribe {slug}</code> {t('locally to generate it.')}
+        This question cannot be checked because its transcript is unavailable. Run{' '}
+        <code>npm run transcribe {slug}</code> locally to generate it.
       </Notice>
     );
   }
@@ -39,17 +37,17 @@ export function DictationPanel({ item, slug, value, onChange }) {
       <p className="section-lead" style={{ margin: 0 }}>
         {nhieuPhuongAn ? (
           <>
-            {t('Listen and')}{' '}
+            Listen and{' '}
             <strong>
-              {t('transcribe')} {coCauHoi ? t('the question and ') : ''}
-              {t('all')} {soPhuongAn} {t('answer choices in one go')}
+              transcribe {coCauHoi ? 'the question and ' : ''}
+              all {soPhuongAn} answer choices in one go
             </strong>
-            {t('. Skip the test instructions and answer labels such as A, B, and C.')}
+            . Skip the test instructions and answer labels such as A, B, and C.
           </>
         ) : (
           <>
-            {t('Listen and')} <strong>{t('transcribe everything you hear')}</strong>
-            {t('. Click')} <strong>{t('Check')}</strong> {t('to review your answer. Each check reveals one more word.')}
+            Listen and <strong>transcribe everything you hear</strong>
+            . Click <strong>Check</strong> to review your answer. Each check reveals one more word.
           </>
         )}
       </p>
