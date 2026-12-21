@@ -40,7 +40,6 @@
     "test:dictation": "node scripts/test-dictation.mjs",
     "test:exam": "node scripts/test-exam.mjs",
     "test:ui-language": "node scripts/test-ui-language.mjs",
-    "test:i18n": "node scripts/test-i18n.mjs",
     "test:lesson-phases": "node scripts/test-lesson-phases.mjs",
     "transcribe": "node scripts/transcribe.mjs",
     "build-content": "node scripts/build-content.mjs",

@@ -5,23 +5,16 @@
 
 import { validPhase } from '@road-to-toeic/shared/customer.js';
 import { isPalette } from '../appearance/palettes.js';
-import { validLanguage } from '../language/translate.js';
 
 /**
  * @param {object|null} doc the learner's `customer/{uid}` doc, or null if there is none
- * @param {{ locale: string, palette: string, phase: number|null, phaseTouched: boolean }} here this device right now
- * @returns {{ apply: { locale?: string, palette?: string, lastPhase?: number }, seed: { locale?: string, palette?: string, lastPhase?: number } }}
+ * @param {{ palette: string, phase: number|null, phaseTouched: boolean }} here this device right now
+ * @returns {{ apply: { palette?: string, lastPhase?: number }, seed: { palette?: string, lastPhase?: number } }}
  *   `apply` is what to switch on this device, `seed` is what to write to the cloud.
  */
 export function preferencesFromCloud(doc, here) {
   const apply = {};
   const seed = {};
-
-  if (doc && validLanguage(doc.locale)) {
-    if (doc.locale !== here.locale) apply.locale = doc.locale;
-  } else {
-    seed.locale = here.locale;
-  }
 
   if (doc && isPalette(doc.palette)) apply.palette = doc.palette;
   else seed.palette = here.palette;
