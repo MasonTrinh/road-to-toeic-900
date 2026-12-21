@@ -6093,5 +6093,45 @@
     "vi": "Điều hướng nhanh",
     "zh": "快速导航",
     "ko": "빠른 탐색"
+  },
+  "Look at the photo, listen and choose": {
+    "vi": "Nhìn tranh, nghe và chọn đáp án",
+    "zh": "看图听录音选择答案",
+    "ko": "사진을 보고 듣고 답 고르기"
+  },
+  "Listen to the question and choose the response": {
+    "vi": "Nghe câu hỏi, chọn câu đáp",
+    "zh": "听问题，选择回答",
+    "ko": "질문을 듣고 응답 고르기"
+  },
+  "Listen to the conversation and choose": {
+    "vi": "Nghe hội thoại, chọn đáp án",
+    "zh": "听对话选择答案",
+    "ko": "대화를 듣고 답 고르기"
+  },
+  "Listen to the talk and choose": {
+    "vi": "Nghe bài nói, chọn đáp án",
+    "zh": "听短文选择答案",
+    "ko": "담화를 듣고 답 고르기"
+  },
+  "Choose the word to complete the sentence": {
+    "vi": "Chọn từ hoàn thành câu",
+    "zh": "选词完成句子",
+    "ko": "문장을 완성할 단어 고르기"
+  },
+  "Complete the passage": {
+    "vi": "Điền vào đoạn văn",
+    "zh": "完成短文",
+    "ko": "지문 빈칸 채우기"
+  },
+  "Read the passage and choose": {
+    "vi": "Đọc đoạn văn, chọn đáp án",
+    "zh": "阅读短文选择答案",
+    "ko": "지문을 읽고 답 고르기"
+  },
+  "Listen and write what you hear": {
+    "vi": "Nghe và chép lại",
+    "zh": "听写",
+    "ko": "듣고 받아쓰기"
   }
 }

@@ -12,6 +12,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { countCorrect, isGradable } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setTaskLabel } from '@/features/questions/setKind';
 
 /** Tells the learner which sets have no answers: they are dictation only. */
 function NoAnswersNote({ sets }) {
@@ -67,7 +68,7 @@ export function ListenIndexScreen({ slug, day }) {
               }
               tone={path === 'vocab' ? 'mint' : path.startsWith('hw') ? 'lilac' : 'sky'}
               title={set.title}
-              meta={set.subtitle}
+              meta={t(setTaskLabel(set, { listening: true, dictation: !isGradable(set) }))}
               percent={isGradable(set) && ready ? (done / total) * 100 : undefined}
               trailing={
                 isGradable(set) ? (
