@@ -1,7 +1,6 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { GameSkeleton } from '@/features/game/components/GameSkeleton';
 import { VocabTableSkeleton } from '@/features/vocabulary/components/VocabTableSkeleton';
 import { Section } from '@/shared/ui/atoms/Section';
@@ -34,14 +33,13 @@ const PROGRESS_BAR = { height: 20, radius: 'var(--radius-full)' };
  */
 export function DayScreenSkeleton() {
   const [, , , section, setId] = usePathname().split('/');
-  const t = useTranslation();
   const tableRows = usePageSize(TABLE_ROWS, PHONE_TABLE_ROWS);
 
   if (section === 'game') return <GameSkeleton />;
 
   const isSetList = (section === 'listen' || section === 'exercises') && !setId;
   return (
-    <LoadingBlock label={t('Loading lesson content')}>
+    <LoadingBlock label="Loading lesson content">
       <div className="page-head">
         <Skeleton {...EYEBROW} />
         <Skeleton {...TITLE} style={{ margin: 'var(--space-3) 0' }} />
@@ -55,8 +53,8 @@ export function DayScreenSkeleton() {
       {!section && (
         // The heading is fixed text, so it is the real one: the cards below start where they will stay.
         <Section
-          title={t('Lesson activities')}
-          lead={t('Work from top to bottom: start with theory and finish with listening practice.')}
+          title="Lesson activities"
+          lead="Work from top to bottom: start with theory and finish with listening practice."
         >
           <CardGridSkeleton className="lesson-activity-grid" count={OVERVIEW_CARDS} />
         </Section>

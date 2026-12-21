@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { AnswerOption } from '@/shared/ui/molecules/AnswerOption';
 import { choiceText, spokenQuestion } from '@/features/questions/transcript';
 
@@ -12,7 +11,6 @@ const GRID_PARTS = [5, 6];
  * @returns {JSX.Element[]} One section per question.
  */
 export function QuestionCards({ questions, part, letters, resultOf, onPick, practice = false, disabled }) {
-  const t = useTranslation();
   return questions.map((q, i) => {
     const result = resultOf(q, i);
     const solved = practice && result?.correct;
@@ -29,7 +27,7 @@ export function QuestionCards({ questions, part, letters, resultOf, onPick, prac
             q.question ||
             q.text ||
             (solved && spokenQuestion(q.transcript)) ||
-            (q.image ? t('Choose the sentence that describes the photograph.') : t('Choose the best response.'))}
+            (q.image ? 'Choose the sentence that describes the photograph.' : 'Choose the best response.')}
         </h3>
         <div className={GRID_PARTS.includes(section) ? 'clip-options clip-options-grid' : 'clip-options'}>
           {choices.map((letter) => (
@@ -42,7 +40,7 @@ export function QuestionCards({ questions, part, letters, resultOf, onPick, prac
               disabled={disabled || solved}
               onClick={() => onPick(q, i, letter)}
             >
-              {q.options?.[letter] || (solved && choiceText(q.transcript, letter)) || t('Option {0}', [letter])}
+              {q.options?.[letter] || (solved && choiceText(q.transcript, letter)) || `Option ${letter}`}
               {graded && picked === letter && <strong className="clip-option-mark">{solved ? '✓' : '×'}</strong>}
             </AnswerOption>
           ))}
@@ -51,12 +49,12 @@ export function QuestionCards({ questions, part, letters, resultOf, onPick, prac
           <small role="status" data-tone={tone}>
             {!q.answer
               ? picked
-                ? t('Answer {0} saved. Not graded: the official answer key is unavailable.', [picked])
-                : t('No answer key')
+                ? `Answer ${picked} saved. Not graded: the official answer key is unavailable.`
+                : 'No answer key'
               : graded
                 ? solved
-                  ? t('Correct on try {0}', [result.tries])
-                  : t('Incorrect. Try again.')
+                  ? `Correct on try ${result.tries}`
+                  : 'Incorrect. Try again.'
                 : null}
           </small>
         )}
