@@ -25,13 +25,13 @@ of every screen matters more than scale.
 
 | Area | Screens | Owner folder |
 | --- | --- | --- |
-| Lessons | Home list of days, a day in phases: theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
-| Vocabulary | Flashcards, lookup table, games (listen and type, matching, blocks, blast, sprint) | `web/features/vocabulary/`, `game/` |
+| Lessons | Home list of days grouped in Phases; a day has theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
+| Vocabulary | Flashcards, lookup table, games (listen and type, matching, meaning choice, blocks, blast, sprint) | `web/features/vocabulary/`, `game/` |
 | Listening | Multiple-choice sets with audio, dictation | `web/features/listening/` |
 | Exam room | Full 200-question tests (Parts 1-7) or single Parts, timed, graded, reviewable | `web/features/exam/` |
 | Words | Select text in the app or on any website (browser extension) to look a word up with Gemini and save it | `web/features/words/`, `extension/` |
 | Leaderboard | Score from progress, ranked | `web/features/leaderboard/`, `packages/shared/score.js` |
-| Settings | Language (UI in English, Vietnamese, Chinese, Korean: `messages.json`), palettes, sign-in | `web/features/settings/`, `language/`, `appearance/` |
+| Settings | Language (UI in English, Vietnamese, Chinese, Korean: `messages.json`), palettes (sign-in is in the top bar) | `web/features/settings/`, `language/`, `appearance/` |
 
 Lessons are numbered by `no` but identified by `slug` (`day-25` shows as Day 24): see the
 [data model](data-model.md).
@@ -41,8 +41,7 @@ Lessons are numbered by `no` but identified by `slug` (`day-25` shows as Day 24)
 What is decided (December 2026):
 
 1. **One API for every client.** The web, the extension and any later app (mobile, a landing/docs
-   site under `site/`) get data only from the API server. Status and next steps are in the
-   [API guide](../server/README.md#what-is-switched-over).
+   site under `site/`) get data only from the API server. How it is built: [server guide](../server/README.md).
 2. **Free hosting.** Vercel Hobby for web and API, Firebase free tier. Paid services (Cloud Run,
    billing on Google Cloud) were refused by the owner; a change that needs money is a question for the owner.
 3. **Fast over clever.** Plain JavaScript, Fastify, layered folders, no GraphQL, no DDD
@@ -67,7 +66,7 @@ What is decided (December 2026):
 | Term | Meaning |
 | --- | --- |
 | Day / lesson | One class session; `days/{slug}` in Firestore |
-| Phase | A step inside a day (theory, vocabulary, listening…), see `web/features/lesson/rules/phases.js` |
+| Phase | A group of 10 lessons by number (1-10 is Phase 1), see `web/features/lesson/rules/phases.js` |
 | Paper / form | One full test in the exam room; `exam/{form}` |
 | Part 1-7 | The seven TOEIC sections; 1-4 Listening, 5-7 Reading |
 | API key | `rt_…` key the extension sends instead of a Google sign-in |

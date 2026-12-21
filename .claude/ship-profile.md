@@ -52,7 +52,7 @@ findings are must-fix. Then `/code-review` on the branch diff, then `arch-review
 ## §9 Ship
 - Pre-push: `npm test` (all must pass), `npm run build` for web changes, `npm run test:server` for API changes, `npm run test:docs` when docs or scripts changed.
 - Commit and push the task branch automatically once an item has evidence. Merging into `main` and deploying wait for the owner's word.
-- Deploy = merging the task branch's pull request into `main` (every commit on `main` deploys the projects whose folder changed; branches never build). Merging waits for the owner's word. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).
+- Merging into `main` deploys nothing; pushing a version tag `v*` deploys the API, then the web. Merging, tagging and deploying wait for the owner's word. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).
 - Never stage: `.env*`, `.cache/`, `content/`, `ext-key.pem`, `.playwright-cli/`, `scripts/test-day-24.mjs` (owner's file).
 
 ## §10 Auto-run: extra PARK items

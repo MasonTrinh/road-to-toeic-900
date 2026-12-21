@@ -1,6 +1,6 @@
 # Development guide
 
-After [setup](../README.md), run `npm test` to check the code on a new machine.
+After [setup](how-to/run-locally.md), run `npm test` to check the code on a new machine.
 Pick the row closest to your change to find where to start and what to check next.
 
 Production site: https://road-to-toiec-900.meanhoang.io.vn/ (the browser extension's `APP_URL` and `host_permissions` point here).
@@ -11,6 +11,10 @@ API: https://api.road-to-toiec-900.meanhoang.io.vn/
 | Question | Read |
 | --- | --- |
 | What is the app for, who uses it, where is it going? | [Product](product.md) |
+| How does a feature work, and why that way? | [Features](features/README.md) |
+| How do I run it on a new machine? | [Run it locally](how-to/run-locally.md) |
+| Which script or data command does what? | [Scripts](../scripts/README.md) |
+| How does the API server work? | [Server guide](../server/README.md) |
 | What are the pieces and who may call whom? | [Architecture](architecture.md) |
 | Where does it run, which domains, which env variables? | [Infrastructure](infrastructure.md) |
 | What does each hosted service allow for free, what do paid plans add, what runs out first? | [Services and limits](services-and-limits.md) |
@@ -53,15 +57,11 @@ Register a new test in the [runner](../scripts/check.mjs) according to the data 
 | JSON edits disappeared | Check that the edit was made in `content/library/` or `content/days/` before running the builder again. See the [audio steps](how-to/publishing.md) if you just generated voices. |
 | Progress differs between devices | Follow one ID from the [local store](../web/features/progress/localStore.js) through the [document shape](../packages/shared/progress/shape.js) to [sync](../web/adapters/resources/progress.js). Compare UID, edit time, cursor and pending writes. |
 
-## Documents by purpose
-
-- The [API guide](../server/README.md) describes the server, its two groups of routes and what is not switched over yet.
-- The [data model](data-model.md) describes documents, access and merge rules.
-- [Import and publishing](how-to/publishing.md) describes the steps that change data. See also the skills for [importing a session](../.claude/skills/toeic-import/SKILL.md) and [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).
-
 ## Adding a document
 
 One topic per file, named after what it holds. Product and hosting facts go in the files above;
-a how-to task goes in `how-to/`; a choice between options goes in `decisions/`. Link every new file
+how a feature works goes in `features/`; a how-to task goes in `how-to/`; a choice between options goes in `decisions/`. Link every new file
 from this page or its folder's `README.md`: `npm run test:docs` fails on a page nobody links.
 Never write a secret value; name the variable and where it is set.
+
+Skills for content work: [importing a session](../.claude/skills/toeic-import/SKILL.md), [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).

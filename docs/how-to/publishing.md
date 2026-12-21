@@ -74,7 +74,8 @@ python3 -m venv .cache/voice-env
 npm run voice-vocab -- day-10
 ```
 
-Recordings are staged in `web/public/assets/<slug>/voice-neural/`. Generation is
+The default (neural) generator writes recordings to `public/assets/<slug>/voice-neural/` at the repo root, but
+`push-assets` uploads from `web/public/assets/`: move them there first (known bug, see [vocabulary](../features/vocabulary.md)). Generation is
 cached and resumable. Use `--force` to regenerate. The `Speak` component plays
 the recorded file when provided and falls back to browser speech synthesis
 when a word has no audio source.

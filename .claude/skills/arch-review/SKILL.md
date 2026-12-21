@@ -19,8 +19,8 @@ Routes, layouts and API handlers live in `web/app/`. Screens and domain state li
 in `web/shared/`. Firebase sign-in belongs in `web/features/auth/` and API calls in `web/adapters/`. The private
 `content/` tree supplies the publishing scripts.
 
-Source of truth for the layout: the **Project structure** section of `README.md`, plus
-`web/shared/README.md` and `web/features/README.md`. If a rule here contradicts those, the READMEs win —
+Source of truth for the layout: the **Repository layout** section of `docs/architecture.md`, plus
+`web/shared/README.md` and `web/features/README.md`. If a rule here contradicts those, those files win —
 say so in the report instead of silently following this file.
 
 ## Scope
@@ -42,7 +42,7 @@ diff does not touch are **not** findings — mention them at most as one closing
 Run the repository checks and inspect the changed imports.
 
 ```bash
-npm test            # 22 checks, includes test:architecture, test:ui-kit and the server tests
+npm test            # includes test:architecture, test:ui-kit and the server tests
 npm run build
 ```
 

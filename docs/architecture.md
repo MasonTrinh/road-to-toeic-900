@@ -19,7 +19,7 @@ Example: a signed-in learner opens the home page.
 
 1. The browser loads the page from the web project (`road-to-toiec-900.meanhoang.io.vn`).
 2. `web/adapters/resources/content.js` calls `GET /app/v1/days` through `web/adapters/client.js` (the screen reads it with `useResource`),
-   which adds the Firebase ID token when the learner is signed in.
+   Content is open, so no ID token is sent (calls made with `signedIn: true` add it).
 3. Fastify route → controller → service → `server/src/repositories/` reads Firestore.
 4. The answer carries an `ETag`; the next visit gets `304` when nothing changed.
 5. Lesson media (audio, images) load straight from the Hugging Face dataset, not through the API.
@@ -36,12 +36,30 @@ Example: a signed-in learner opens the home page.
 4. **A rule used by two sides lives in `packages/shared/`.** The web imports it as `@road-to-toeic/shared/…`;
    the server imports it by relative path, because Vercel does not copy the workspace link
    ([decision 0004](decisions/0004-server-imports-shared-by-relative-path.md)).
-5. **Progress merges by item ID** on both devices and the server; see the [data model](data-model.md).
+5. **Progress merges by item ID** on the device; the server merges fields per document without comparing edit times. See [progress and sync](features/progress-sync.md).
 
 ## Repository layout
 
+```text
+web/               Next.js app (Vercel Root Directory = web)
+  app/             routes, layouts, error pages, /dev handlers
+  adapters/        every call to the API server
+  features/        screens, domain logic, state providers
+  shared/          UI components, helpers, TOEIC constants
+  styles/          tokens, feature styles, event themes
+  public/          static files; public/assets is local media staging (gitignored)
+server/            API server (Fastify)
+packages/shared/   pure rules used by web, server and scripts
+extension/         Chrome extension
+scripts/           import, build, publishing, migrations, checks
+docs/              product, architecture, data, features, how-to, decisions
+```
+
 One npm workspace (`web`, `server`, `packages/shared`); run every command from the root.
 `.env.local` sits at the root and is read by the web, the server and the scripts.
-The top-level tree is in the [README](../README.md#project-structure).
-
 A future landing or docs site goes in a new top-level folder `site/` with its own Vercel project.
+
+## Known access gaps
+
+- `firestore.rules` still allow signed-in browsers to write their own progress and profile, although the web now goes through the API.
+- `PUT /app/v1/theme` has no authentication ([decision 0009](decisions/0009-theme-served-by-the-api.md)).
