@@ -8,7 +8,7 @@ The learner marks words as known or starred and hears them in US and UK English.
 | Route | Screen | What is on it |
 | --- | --- | --- |
 | `/day/<slug>/cards` | [CardsScreen](../../web/features/vocabulary/CardsScreen.js) | Flashcards of one Day: word and IPA in front; meaning, image and example behind |
-| `/day/<slug>/vocab` | [VocabTableScreen](../../web/features/vocabulary/VocabTableScreen.js) | Table of the Day's words: search, filters, "copy words to learn" |
+| `/day/<slug>/vocab` | [VocabTableScreen](../../web/features/vocabulary/VocabTableScreen.js) | Table of the Day's words: search, filters |
 | `/vocabulary?source=starred\|all\|mine` | [VocabularyBookScreen](../../web/features/vocabulary/VocabularyBookScreen.js) | Cross-lesson book with three tabs, search and "Play games" |
 | `/vocabulary/cards` | [SavedCardsScreen](../../web/features/vocabulary/SavedCardsScreen.js) | The Day flashcards over the learner's saved words |
 
@@ -55,7 +55,6 @@ A Day's cards and table make no vocabulary request. Their words come with the Da
 
 - Day filters: All, To learn, Known, ★ Starred. A starred word can also be known.
 - Search is a trimmed, case-insensitive substring of word, Vietnamese meaning, UK IPA or US IPA.
-- "Copy words to learn" copies `word — meaning` for every word not known, whatever the filter or search.
 - Page size is `usePageSize(6, 3)`: 3 at `max-width: 700px`. A new search or filter goes back to page 1.
 
 **The book**
