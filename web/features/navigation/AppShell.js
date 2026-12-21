@@ -2,7 +2,8 @@
 
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSlideIn } from '@/shared/ui/hooks/useSlideIn';
 import { MidAutumnScene } from '@/shared/ui/organisms/MidAutumnScene';
 import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
@@ -19,6 +20,9 @@ import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
 
+/** How far in px and how long in ms a new page slides in from the right. */
+const PAGE_SLIDE = { distance: 48, duration: 420 };
+
 /** True at the widths where the drawer is pinned. */
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
 
@@ -33,6 +37,8 @@ export function AppShell({ children, initialPalette }) {
   const event = useActiveEvent();
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
+  const page = useRef(null);
+  useSlideIn({ targets: () => [page.current], key: pathname, holdsFixed: true, ...PAGE_SLIDE });
 
   const [open, setOpen] = useState(false);
   const [examRunning, setExamRunning] = useState(false);
@@ -102,7 +108,7 @@ export function AppShell({ children, initialPalette }) {
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />
         </div>
-        <main className="app-shell">
+        <main className="app-shell" ref={page}>
           {/* The running exam shares /exam with the list, so it reports itself (useWorkScreen). */}
           <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
         </main>

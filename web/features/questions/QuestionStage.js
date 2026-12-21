@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useSlideIn } from '@/shared/ui/hooks/useSlideIn';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { SegmentedControl } from '@/shared/ui/molecules/SegmentedControl';
 import { SplitPane } from '@/shared/ui/templates/SplitPane';
@@ -8,6 +9,8 @@ import { Figure, Passage } from '@/features/questions/Passage';
 import { groupFigures } from './groups';
 
 const TRIO = 3;
+/** How far in px and how long in ms the next question group slides in. */
+const QUESTION_SLIDE = { distance: 24, duration: 300 };
 const LISTENING_GROUP_PARTS = [3, 4];
 
 /**
@@ -43,6 +46,13 @@ function Material({ questions }) {
 export function QuestionStage({ questions, part, controls, children }) {
   const t = useTranslation();
   const first = questions[0];
+  const stage = useRef(null);
+  useSlideIn({
+    targets: () => [...stage.current.children],
+    key: first.id,
+    order: first.no,
+    ...QUESTION_SLIDE,
+  });
   const hasMaterial = Boolean(first.passage) || questions.some((question) => question.image || question.graphic);
   const [picked, setPicked] = useState({ id: first.id, tab: 'passage' });
   const tab = picked.id === first.id ? picked.tab : 'passage';
@@ -67,6 +77,7 @@ export function QuestionStage({ questions, part, controls, children }) {
   ) : null;
   return (
     <SplitPane
+      rootRef={stage}
       aside={aside}
       ratio="half"
       contentKey={first.id}

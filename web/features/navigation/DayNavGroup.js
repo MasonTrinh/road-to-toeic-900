@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
 import { lessonActivities } from '@/features/lesson/rules/activities';
@@ -25,6 +27,9 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
   const t = useTranslation();
   const activities = lessonActivities(day);
   const overview = `/day/${day.slug}`;
+  // The links stay until the list has folded away, then leave the DOM.
+  const [listed, setListed] = useState(expanded);
+  if (expanded && !listed) setListed(true);
 
   return (
     <li className="nav-group">
@@ -41,30 +46,36 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
         </span>
       </button>
 
-      {expanded && (
-        <ul className="nav-activities">
-          <li>
-            <Link
-              href={overview}
-              className={`nav-link ${currentPath === overview ? 'is-current' : ''}`}
-              onClick={onNavigate}
-            >
-              {t('Lesson overview')}
-            </Link>
-          </li>
-          {activities.map((a) => (
-            <li key={a.key}>
+      <div
+        className={`nav-fold ${expanded ? 'is-open' : ''}`}
+        inert={!expanded}
+        onTransitionEnd={(event) => !expanded && event.target === event.currentTarget && setListed(false)}
+      >
+        {listed && (
+          <ul className="nav-activities">
+            <li>
               <Link
-                href={a.href}
-                className={`nav-link ${isUnder(currentPath, a.href) ? 'is-current' : ''}`}
+                href={overview}
+                className={`nav-link ${currentPath === overview ? 'is-current' : ''}`}
                 onClick={onNavigate}
               >
-                {t(a.label)}
+                {t('Lesson overview')}
               </Link>
             </li>
-          ))}
-        </ul>
-      )}
+            {activities.map((activity) => (
+              <li key={activity.key}>
+                <Link
+                  href={activity.href}
+                  className={`nav-link ${isUnder(currentPath, activity.href) ? 'is-current' : ''}`}
+                  onClick={onNavigate}
+                >
+                  {t(activity.label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </li>
   );
 }

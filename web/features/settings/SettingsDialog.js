@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { useLanguage } from '@/features/language/LanguageProvider';
+import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { GeneralTab } from './tabs/GeneralTab';
 import { LanguageTab } from './tabs/LanguageTab';
@@ -24,6 +25,7 @@ export function SettingsDialog({ initialPalette }) {
   const [tab, setTab] = useState('general');
   // Remount the palette tab on each open so it reads the applied palette (cloud may have changed it).
   const [opened, setOpened] = useState(0);
+  const drag = useSheetDrag(() => dialog.current.close());
 
   function onTabKeyDown(event, index) {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
@@ -41,6 +43,7 @@ export function SettingsDialog({ initialPalette }) {
         aria-haspopup="dialog"
         onClick={() => {
           setOpened((n) => n + 1);
+          dialog.current.style.removeProperty('--drag');
           dialog.current.showModal();
         }}
       >
@@ -62,7 +65,7 @@ export function SettingsDialog({ initialPalette }) {
             dialog.current.close();
         }}
       >
-        <div className="settings-heading">
+        <div className="settings-heading" {...drag}>
           <h2 id="settings-title">{t('Settings')}</h2>
           <IconButton aria-label={t('Close')} onClick={() => dialog.current.close()}>
             <Icon name="close" />

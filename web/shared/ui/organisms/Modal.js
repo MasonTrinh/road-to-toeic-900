@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslation } from '@/features/language/LanguageProvider';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
+import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
 
 /**
  * A dialog over the page. It does not know what is inside.
@@ -13,6 +14,13 @@ import { IconButton } from '@/shared/ui/atoms/IconButton';
  */
 export function Modal({ open, onClose, title, children }) {
   const t = useTranslation();
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  // What was last on screen: the caller often clears its data in the same click that closes the dialog.
+  const shown = useRef({ title, children });
+  if (open) shown.current = { title, children };
+  const drag = useSheetDrag(onClose);
+
   useEffect(() => {
     if (!open) return undefined;
 
@@ -29,21 +37,31 @@ export function Modal({ open, onClose, title, children }) {
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   // Portal into <body>: rendered from the top bar (a stacking context), the dialog
   // would be covered by the left drawer.
   return createPortal(
-    <div className="modal-scrim" onClick={onClose}>
+    <div
+      className={open ? 'modal-scrim' : 'modal-scrim is-closing'}
+      onClick={onClose}
+      onAnimationEnd={(e) => !open && e.target === e.currentTarget && setMounted(false)}
+    >
       {/* A click inside the dialog is not a click outside. */}
-      <div className="modal" role="dialog" aria-modal="true" aria-label={t(title)} onClick={(e) => e.stopPropagation()}>
-        <header className="modal-head">
-          <strong>{t(title)}</strong>
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t(shown.current.title)}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className="modal-head" {...drag}>
+          <strong>{t(shown.current.title)}</strong>
           <IconButton onClick={onClose} aria-label={t('Close')}>
             ✕
           </IconButton>
         </header>
-        <div className="modal-body">{children}</div>
+        <div className="modal-body">{shown.current.children}</div>
       </div>
     </div>,
     document.body,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { useSlidingHighlight } from '@/shared/ui/hooks/useSlidingHighlight';
 
 /**
  * A small tab switcher in a padded track. Arrow keys move between segments.
@@ -9,6 +10,7 @@ import { useRef } from 'react';
  */
 export function SegmentedControl({ items, value, onChange, className = '', ...props }) {
   const root = useRef(null);
+  const highlight = useSlidingHighlight(root, '[aria-selected="true"]', value);
 
   /**
    * Moves selection and focus to the neighbouring (or first/last) segment.
@@ -35,6 +37,7 @@ export function SegmentedControl({ items, value, onChange, className = '', ...pr
       onKeyDown={onKeyDown}
       {...props}
     >
+      {highlight && <span className="sliding-highlight" aria-hidden="true" style={highlight} />}
       {items.map((it) => (
         <button
           type="button"
