@@ -2,7 +2,6 @@
 
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
@@ -47,7 +46,6 @@ function chonGiong(lang) {
 }
 
 export function Speak({ text, lang = 'en-US', src, label }) {
-  const t = useTranslation();
   const [supported, setSupported] = useState(true);
   const [error, setError] = useState(null);
 
@@ -126,13 +124,13 @@ export function Speak({ text, lang = 'en-US', src, label }) {
 
   if (!src && !supported) return null;
 
-  const tenGoi = label || t('Pronounce "{0}"', [text]);
+  const tenGoi = label || `Pronounce "${text}"`;
   return (
     <IconButton
       className={error ? 'is-error' : ''}
       onClick={phat}
-      aria-label={error ? `${tenGoi} — ${t(error)}` : tenGoi}
-      title={error ? t(error) : tenGoi}
+      aria-label={error ? `${tenGoi} — ${error}` : tenGoi}
+      title={error ? error : tenGoi}
     >
       {error ? <span aria-hidden="true">!</span> : <Icon name="speaker" size={18} />}
     </IconButton>

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/rules/schema.js';
 import { isGradable } from '../web/features/listening/listeningRules.js';
-import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
 
@@ -60,11 +59,6 @@ for (const q of day.exercises.flatMap((s) => s.questions)) {
 assert.equal(day.vocabulary.length, 26);
 assert.ok(day.vocabulary.every((w) => w.voice?.us && w.voice?.uk && w.meaningVi));
 for (const w of day.vocabulary) { assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
-
-for (const label of ['Day 19 — homework', '2022 Test 10 — Part 3', 'Full Test 10 — Part 1', 'Class listening — Chapter 5 talks',
-  'Topic 10 — Cuisine & Leisure', 'Self-practice listening']) {
-  for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `${locale}: ${label}`);
-}
 
 console.log(`✓ Day 28: ${ids.length} listening questions (100 web full test, 130 Drive homework, 8 lecture talks), ` +
   `${day.exercises.reduce((n, s) => n + s.questions.length, 0)} Part 7 reading questions, ` +

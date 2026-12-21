@@ -12,9 +12,9 @@ test('GET /app/v1/me is empty for a new learner; PATCH saves preferences and kee
     method: 'PATCH',
     url: '/app/v1/me',
     headers: authHeader,
-    payload: { locale: 'vi', lastPhase: 2 },
+    payload: { palette: 'blue', lastPhase: 2 },
   });
-  assert.deepEqual(res.json(), { name: 'Lan', score: 5, lastPhase: 2, locale: 'vi' });
+  assert.deepEqual(res.json(), { name: 'Lan', score: 5, lastPhase: 2, palette: 'blue' });
 });
 
 test('PATCH /app/v1/me refuses the score, unknown fields and out-of-range values', async () => {
@@ -23,7 +23,7 @@ test('PATCH /app/v1/me refuses the score, unknown fields and out-of-range values
     { score: 9999 },
     { name: 'x' },
     { lastPhase: 100 },
-    { locale: 'fr' },
+    { locale: 'vi' }, // the language preference was removed: an unknown field
     { palette: 'black' },
     { dayPercent: {} },
     { dayPercent: { 'day-1': 101 } },

@@ -1,11 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 
 /** File-backed playback only. Accessible labels never contain the hidden answer. */
 export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
-  const t = useTranslation();
   const audio = useRef(null);
   const callbacks = useRef({ onPlaying, onStop });
   callbacks.current = { onPlaying, onStop };
@@ -77,7 +75,7 @@ export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
         type="button"
         className={`arcade-play ${playing ? 'is-playing' : ''}`}
         onClick={() => play()}
-        aria-label={t('Play word audio')}
+        aria-label="Play word audio"
         aria-keyshortcuts="Alt+R Space"
       >
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -90,16 +88,16 @@ export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
       </button>
       <div className="arcade-audio-actions">
         <button type="button" onClick={() => play()}>
-          {t('Listen again')}
+          Listen again
         </button>
         <span aria-hidden="true">·</span>
         <button type="button" onClick={() => play(true)}>
-          {t('Slow audio')} <span>0.8×</span>
+          Slow audio <span>{'0.8×'}</span>
         </button>
       </div>
       {error && (
         <p className="arcade-audio-error" role="alert">
-          {t('Audio could not play. Check your connection and tap play again.')}
+          Audio could not play. Check your connection and tap play again.
         </p>
       )}
     </div>

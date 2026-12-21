@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 import { useSlideIn } from '@/shared/ui/hooks/useSlideIn';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { SegmentedControl } from '@/shared/ui/molecules/SegmentedControl';
 import { SplitPane } from '@/shared/ui/templates/SplitPane';
 import { Figure, Passage } from '@/features/questions/Passage';
@@ -19,12 +18,11 @@ const LISTENING_GROUP_PARTS = [3, 4];
  * @returns {JSX.Element|null} The card, or nothing when the group has no material.
  */
 function Material({ questions }) {
-  const t = useTranslation();
   const { passage } = questions[0];
   const figures = groupFigures(questions);
   if (!passage && !figures.length) return null;
 
-  const title = passage ? t('Reading passage') : t('Graphic');
+  const title = passage ? 'Reading passage' : 'Graphic';
   return (
     <div className="question-material card" role="region" aria-label={title} tabIndex={0}>
       {passage && <Passage passage={passage} />}
@@ -44,7 +42,6 @@ function Material({ questions }) {
  * @returns {JSX.Element} The split pane.
  */
 export function QuestionStage({ questions, part, controls, children }) {
-  const t = useTranslation();
   const first = questions[0];
   const stage = useRef(null);
   useSlideIn({
@@ -63,12 +60,12 @@ export function QuestionStage({ questions, part, controls, children }) {
       {first.passage && (
         <SegmentedControl
           className="material-tabs"
-          aria-label={t('Reading passage')}
+          aria-label="Reading passage"
           value={tab}
           onChange={(value) => setPicked({ id: first.id, tab: value })}
           items={[
-            { value: 'passage', label: t('Passage') },
-            { value: 'questions', label: t('Questions · {0}', [questions.length]) },
+            { value: 'passage', label: 'Passage' },
+            { value: 'questions', label: `Questions · ${questions.length}` },
           ]}
         />
       )}

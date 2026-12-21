@@ -1,6 +1,6 @@
 'use client';
 
-// Preferences tied to the LEARNER, not the browser: current Phase, language, palette and the percent done of
+// Preferences tied to the LEARNER, not the browser: current Phase, palette and the percent done of
 // each lesson. A signed-in learner keeps them in `customer/{uid}`, so they follow them to another machine; the
 // cloud is the source of truth and wins when the doc arrives (rules: cloudPreferences.js, useDayPercent.js).
 //
@@ -10,13 +10,12 @@
 //
 // Writes are RARE: where the learner makes a choice, plus a one-time seed when the doc lacks a value.
 //   · Phase: `setLastPhase`, on a Phase tab click, only if the value changes
-//   · language, palette: `savePreference`, from the Settings dialog
+//   · palette: `savePreference`, from the Settings dialog
 //   · percent done per lesson: `setDayPercent`, from the open lesson (batched by useDayPercent)
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { validPhase } from '@road-to-toeic/shared/customer.js';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useLanguage } from '@/features/language/LanguageProvider';
 import { applyPalette, currentPalette, paletteOf } from '@/features/appearance/palettes';
 import { getCustomer, saveCustomer } from '@/adapters/resources/customer';
 import { preferencesFromCloud } from './cloudPreferences';
@@ -27,7 +26,6 @@ const CustomerContext = createContext(null);
 
 export function CustomerProvider({ children }) {
   const { uid, anonymous, ready: authReady, cloud } = useAuth();
-  const { locale, setLocale } = useLanguage();
   const signedIn = Boolean(cloud && uid && !anonymous); // only then does anything go to the cloud
 
   const [lastPhase, setLastPhaseState] = useState(null);
@@ -37,8 +35,6 @@ export function CustomerProvider({ children }) {
 
   // Latest values for async closures, without re-running the effects.
   const phaseRef = useRef(null);
-  const localeRef = useRef(locale);
-  localeRef.current = locale;
   const phaseTouched = useRef(false); // the learner picked a Phase this visit: a late cloud doc must not override it
   const lastUid = useRef(null);
 
@@ -81,12 +77,10 @@ export function CustomerProvider({ children }) {
       .then((doc) => {
         if (!alive) return;
         const { apply, seed } = preferencesFromCloud(doc, {
-          locale: localeRef.current,
           palette: paletteOf(currentPalette()),
           phase: phaseRef.current,
           phaseTouched: phaseTouched.current,
         });
-        if (apply.locale) setLocale(apply.locale);
         if (apply.palette) applyPalette(apply.palette);
         if (apply.lastPhase) {
           phaseRef.current = apply.lastPhase;
@@ -108,7 +102,7 @@ export function CustomerProvider({ children }) {
     return () => {
       alive = false;
     };
-  }, [cloud, authReady, uid, anonymous, setLocale, forgetLearner, mergeCloud, markSaved]);
+  }, [cloud, authReady, uid, anonymous, forgetLearner, mergeCloud, markSaved]);
 
   const savePreference = useCallback((patch) => {
     if (!signedIn) return; // not signed in: this device only

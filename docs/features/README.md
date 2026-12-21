@@ -16,5 +16,5 @@ the page in the same change.
 | Progress and sync | [progress-sync](progress-sync.md) |
 | Sign-in, profile, preferences | [accounts](accounts.md) |
 | Leaderboard | [leaderboard](leaderboard.md) |
-| Language and appearance | [language-appearance](language-appearance.md) |
+| Appearance | [appearance](appearance.md) |
 | Site events and Dev zone | [site-events](site-events.md) |

@@ -3,7 +3,7 @@
 // The learner's profile through the API (`customer/{uid}` on the server):
 //
 //   · the public ranking profile: name, photo, score, updatedAt
-//   · preferences: lastPhase (current Phase), locale, palette, dayPercent
+//   · preferences: lastPhase (current Phase), palette, dayPercent
 //
 // The browser does not write its score: the server counts it from the learner's progress
 // (POST /customers/me/score), so it cannot be faked. The API knows who is calling from the sign-in
@@ -17,7 +17,7 @@ export async function getCustomer() {
   return Object.keys(doc).length ? doc : null;
 }
 
-/** Saves preferences (lastPhase, locale, palette, dayPercent). */
+/** Saves preferences (lastPhase, palette, dayPercent). */
 export async function saveCustomer(patch) {
   await api('/me', { method: 'PATCH', body: patch, signedIn: true });
 }

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { GameSkeleton } from './components/GameSkeleton';
 import { MODES, practiceWords, selectWords } from './rules/practice';
@@ -43,7 +42,6 @@ export function GameScreen({ slug, day }) {
  * @returns {JSX.Element} The games home or the running game.
  */
 export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar, subtitle, onExit }) {
-  const t = useTranslation();
   const [filter, setFilter] = useState('all');
   const [accent, setAccent] = useState('us');
   const [mode, setMode] = useState(null);
@@ -63,7 +61,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
   }
   const exit = onExit ? (
     <button type="button" className="arcade-secondary" onClick={onExit}>
-      ← {t('Back to the word list')}
+      ← Back to the word list
     </button>
   ) : null;
 
@@ -113,43 +111,41 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
       <PageHeader
         crumbs={
           slug
-            ? dayCrumbs(t, slug, day, { label: t('Vocabulary game') })
-            : [{ label: t('Vocabulary'), onClick: onExit }, { label: t('Vocabulary game') }]
+            ? dayCrumbs(slug, day, { label: 'Vocabulary game' })
+            : [{ label: 'Vocabulary', onClick: onExit }, { label: 'Vocabulary game' }]
         }
-        title={t('Vocabulary game')}
-        subtitle={subtitle || t('Listen, spell, and match the words in this lesson.')}
+        title="Vocabulary game"
+        subtitle={subtitle || 'Listen, spell, and match the words in this lesson.'}
       />
       <div className="arcade-settings">
-        <div className="arcade-filters" role="group" aria-label={t('Choose your words')}>
+        <div className="arcade-filters" role="group" aria-label="Choose your words">
           {[
             ['all', 'All words'],
             ['starred', 'Starred'],
             ['review', 'To review'],
           ].map(([id, label]) => (
             <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>
-              {t(label)}
+              {label}
             </button>
           ))}
         </div>
         <label className="arcade-accent">
           <Icon name="headphones" size={18} />
-          <span>{t('Audio')}</span>
-          <Select value={accent} onChange={(event) => setAccent(event.target.value)} aria-label={t('Audio accent')}>
-            <option value="us">{t('American audio')}</option>
-            <option value="uk">{t('British audio')}</option>
+          <span>Audio</span>
+          <Select value={accent} onChange={(event) => setAccent(event.target.value)} aria-label="Audio accent">
+            <option value="us">American audio</option>
+            <option value="uk">British audio</option>
           </Select>
         </label>
       </div>
 
       {available('spell') === 0 && (
         <div className="arcade-empty" role="status">
-          <h3>{t('No words available yet')}</h3>
+          <h3>No words available yet</h3>
           <p>
-            {t(
-              filter === 'all'
+            {filter === 'all'
                 ? 'These words need audio before the games are ready.'
-                : 'Try all words, or add words to this list from your flashcards.',
-            )}
+                : 'Try all words, or add words to this list from your flashcards.'}
           </p>
         </div>
       )}
@@ -170,18 +166,18 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
               disabled={disabled}
             >
               <div className="arcade-card-art">
-                <span className="arcade-game-tag">{t(game.tag)}</span>
+                <span className="arcade-game-tag">{game.tag}</span>
                 <GameArt kind={game.id} />
                 <span className="arcade-card-arrow" aria-hidden="true">
                   ↗
                 </span>
               </div>
               <div className="arcade-card-copy">
-                <h3>{t(game.title)}</h3>
-                <p>{t(game.description)}</p>
+                <h3>{game.title}</h3>
+                <p>{game.description}</p>
                 <span className="arcade-card-meta">
-                  {count ? t('{0} words', [count]) : t('No matching words')} <span aria-hidden="true">·</span>{' '}
-                  {t(game.id === 'sprint' ? '60 seconds' : 'Your pace')}
+                  {count ? `${count} words` : 'No matching words'} <span aria-hidden="true">·</span>{' '}
+                  {game.id === 'sprint' ? '60 seconds' : 'Your pace'}
                 </span>
               </div>
             </button>

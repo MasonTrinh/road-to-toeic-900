@@ -1,13 +1,11 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 
 export function GameSkeleton({ session = false }) {
-  const t = useTranslation();
   return (
-    <LoadingBlock label={t('Loading games')}>
+    <LoadingBlock label="Loading games">
       <div className="page-head">
         <Skeleton width={80} height={13} />
         <Skeleton width="55%" height={34} style={{ marginBlock: 12 }} />

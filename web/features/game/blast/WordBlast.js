@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { makeRound } from '../rules/practice';
 import { useGameAudio } from '../useGameAudio';
 import { useBlastMotion } from './useBlastMotion';
@@ -37,7 +36,6 @@ function Ship() {
   );
 }
 export function WordBlast({ words, accent, onHome, onMiss }) {
-  const t = useTranslation();
   const [round, setRound] = useState(() => makeRound(words, 'meaning', 10)),
     [index, setIndex] = useState(0),
     [score, setScore] = useState(0),
@@ -149,15 +147,15 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
       }}
     >
       <header className="blast-topbar">
-        <button type="button" className="arcade-exit" onClick={onHome} aria-label={t('Back to games')}>
+        <button type="button" className="arcade-exit" onClick={onHome} aria-label="Back to games">
           ←
         </button>
         <div>
-          <span className="arcade-eyebrow">{t('Ready, aim, remember.')}</span>
-          <h1 id="blast-title">{t('Word blast')}</h1>
+          <span className="arcade-eyebrow">Ready, aim, remember.</span>
+          <h1 id="blast-title">Word blast</h1>
         </div>
         <span className="arcade-counter">
-          {score} <small>{t('points')}</small>
+          {score} <small>points</small>
         </span>
       </header>
       <div ref={scene} className={`blast-scene ${shot && !shot.correct ? 'is-shaken' : ''}`}>
@@ -175,19 +173,19 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
             <span className="blast-medal" aria-hidden="true">
               ✦
             </span>
-            <h2>{t('Mission complete!')}</h2>
+            <h2>Mission complete!</h2>
             <p>
-              {t('Your score')}: <b>{score}</b>
+              Your score: <b>{score}</b>
             </p>
             <p>
-              {t('Words to revisit')}: {missed.length}
+              Words to revisit: {missed.length}
             </p>
             <div className="arcade-result-actions">
               <button className="arcade-primary" type="button" onClick={restart}>
-                {t('Play again')}
+                Play again
               </button>
               <button className="arcade-secondary" type="button" onClick={onHome}>
-                {t('Back to games')}
+                Back to games
               </button>
             </div>
           </div>
@@ -202,13 +200,13 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
                 <button
                   className="blast-audio"
                   type="button"
-                  aria-label={t('Play word audio')}
+                  aria-label="Play word audio"
                   onClick={() => audio.play()}
                 >
                   ♫
                 </button>
               </div>
-              <p id="blast-instructions">{t('Shoot the matching meaning.')}</p>
+              <p id="blast-instructions">Shoot the matching meaning.</p>
             </div>
             <div className="blast-targets" ref={motion.field}>
               {question.options.map((option, n) => (
@@ -276,14 +274,14 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
             )}
             <div className="blast-flight">
               <span className="blast-combo">
-                {t('Streak')}
+                Streak
                 <b>×{combo}</b>
               </span>
               <span className="blast-ship-anchor" ref={ship}>
                 <Ship />
               </span>
               <span className="blast-level">
-                {t('Level {0}', [1 + Math.floor(index / 5)])}
+                {`Level ${1 + Math.floor(index / 5)}`}
                 <b>
                   {Math.min(index + 1, round.length)}/{round.length}
                 </b>
@@ -291,10 +289,10 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
             </div>
             <div className="blast-status" role="status">
               {shot
-                ? t(shot.correct ? 'Direct hit!' : 'Not this one. Try another bubble.')
+                ? (shot.correct ? 'Direct hit!' : 'Not this one. Try another bubble.')
                 : audio.error
-                ? t('Audio could not play. Tap the note to try again.')
-                : t('No timer. Take your shot when you are ready.')}
+                ? 'Audio could not play. Tap the note to try again.'
+                : 'No timer. Take your shot when you are ready.'}
             </div>
           </>
         )}

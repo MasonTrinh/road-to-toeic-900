@@ -2,7 +2,6 @@
 
 import { Button } from '@/shared/ui/atoms/Button';
 import { Select } from '@/shared/ui/atoms/Select';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // 0.75× is very useful for TOEIC listening, and for a stubborn sentence 0.5× or 0.25×
@@ -36,7 +35,6 @@ const phut = (s) => {
  * @returns {JSX.Element} The player.
  */
 export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlayingChange, children }) {
-  const t = useTranslation();
   const ref = useRef(null);
   const seekRef = useRef(null);
 
@@ -152,7 +150,7 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
 
   return (
     <div className="track">
-      <button className="play" onClick={toggle} type="button" aria-label={playing ? t('Pause') : t('Play')}>
+      <button className="play" onClick={toggle} type="button" aria-label={playing ? 'Pause' : 'Play'}>
         {playing ? '❚❚' : '▶'}
       </button>
 
@@ -173,11 +171,11 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
           className={`seek ${keo ? 'is-dragging' : ''}`}
           role="slider"
           tabIndex={0}
-          aria-label={t('Playback position')}
+          aria-label="Playback position"
           aria-valuemin={0}
           aria-valuemax={Number.isFinite(dur) ? Math.round(dur) : 0}
           aria-valuenow={Math.round(cur)}
-          aria-valuetext={t('{0} of {1}', [phut(cur), phut(dur)])}
+          aria-valuetext={`${phut(cur)} of ${phut(dur)}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={ketThucKeo}
@@ -204,8 +202,8 @@ export function AudioPlayer({ src, onEnded, shortcuts, autoPlay, loop, onPlaying
         size="sm"
         value={rate}
         onChange={(e) => changeRate(Number(e.target.value))}
-        aria-label={t('Playback speed')}
-        title={t('Playback speed')}
+        aria-label="Playback speed"
+        title="Playback speed"
       >
         {RATES.map((r) => (
           <option key={r} value={r}>

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assemble } from '../web/features/lesson/rules/schema.js';
 import { isGradable } from '../web/features/listening/listeningRules.js';
-import { translate } from '../web/features/language/translate.js';
 import { mediaChecker } from './lib/media.mjs';
 import { setPathFromId } from '../packages/shared/setPath.js';
 
@@ -55,10 +54,6 @@ assert.ok(web6.every((q) => q.passage.text.includes(`(${q.no})`)), 'Part 6 passa
 assert.equal(day.vocabulary.length, 26);
 assert.ok(day.vocabulary.every((w) => w.voice?.us && w.voice?.uk && w.meaningVi));
 for (const w of day.vocabulary) { assert.ok(hasMedia(w.voice.us), w.id); assert.ok(hasMedia(w.voice.uk), w.id); }
-
-for (const label of ['Day 18 — homework', '2020 Test 2 — Part 3', '2020 Test 2 — Part 6', 'Grammar']) {
-  for (const locale of ['vi', 'zh', 'ko']) assert.notEqual(translate(locale, label), label, `${locale}: ${label}`);
-}
 
 console.log(`✓ Day 27: ${ids.length} listening questions (69 web homework, 50 dictation words, 160 Drive homework), ` +
   `${day.exercises.reduce((n, s) => n + s.questions.length, 0)} reading questions (16 Part 6 web, 37 Part 7), ` +

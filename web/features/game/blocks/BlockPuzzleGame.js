@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 import { BOARD_SIZE as N, emptyBoard, makeTray, hasMove, canPlace, placeBlock } from '../rules/blockRules';
@@ -24,7 +23,6 @@ const fresh = () => {
   };
 };
 export function BlockPuzzle({ words, accent, onHome, onMiss }) {
-  const t = useTranslation();
   const [game, setGame] = useState(fresh),
     live = useRef(game),
     boardRef = useRef(null),
@@ -210,15 +208,15 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
   return (
     <section className="block-game">
       <header className="arcade-session-top">
-        <button type="button" className="arcade-exit" onClick={onHome} aria-label={t('Back to games')}>
+        <button type="button" className="arcade-exit" onClick={onHome} aria-label="Back to games">
           ←
         </button>
         <div>
-          <span className="arcade-eyebrow">{t('Build. Clear. Discover.')}</span>
-          <h1>{t('Word blocks')}</h1>
+          <span className="arcade-eyebrow">Build. Clear. Discover.</span>
+          <h1>Word blocks</h1>
         </div>
         <button type="button" className="arcade-secondary block-reset" onClick={reset}>
-          {t('Restart')}
+          Restart
         </button>
       </header>
       <div className="block-layout">
@@ -226,18 +224,18 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
           <div className="block-scorebar">
             <strong>
               {game.score}
-              <small>{t('Score')}</small>
+              <small>Score</small>
             </strong>
             <span>
               ♛ {best}
-              <small>{t('Personal best')}</small>
+              <small>Personal best</small>
             </span>
           </div>
           <div
             className={`block-board ${game.phase === 'clearing' ? 'is-clearing' : ''}`}
             ref={boardRef}
             role="group"
-            aria-label={t('Block puzzle board')}
+            aria-label="Block puzzle board"
             aria-busy={game.phase === 'clearing'}
             onPointerLeave={() => !drag.current && setHover(null)}
           >
@@ -250,10 +248,7 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
                   type="button"
                   key={index}
                   tabIndex={cursor === index ? 0 : -1}
-                  aria-label={t(color ? 'Row {0}, column {1}, occupied' : 'Row {0}, column {1}, empty', [
-                    row + 1,
-                    column + 1,
-                  ])}
+                  aria-label={color ? `Row ${row + 1}, column ${column + 1}, occupied` : `Row ${row + 1}, column ${column + 1}, empty`}
                   aria-disabled={game.phase !== 'playing'}
                   className={`block-cell block-color-${color} ${game.cleared.includes(index) ? 'will-clear' : ''} ${
                     inPreview ? (valid ? 'is-preview' : 'is-invalid') : ''
@@ -280,7 +275,7 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
               );
             })}
           </div>
-          <div className="block-tray" aria-label={t('Choose a block')}>
+          <div className="block-tray" aria-label="Choose a block">
             {game.tray.map((p, index) => (
               <div className="block-tray-slot" key={index}>
                 {p && (
@@ -290,7 +285,7 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
                       dragging === p.id ? 'is-dragging' : ''
                     }`}
                     disabled={game.phase !== 'playing'}
-                    aria-label={t('Block {0}, {1} squares', [index + 1, p.cells.length])}
+                    aria-label={`Block ${index + 1}, ${p.cells.length} squares`}
                     aria-pressed={selected === p.id}
                     onPointerDown={(event) => begin(event, p)}
                     onPointerMove={move}
@@ -324,35 +319,33 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
           </div>
         </div>
         <aside className="block-guide">
-          <span className="arcade-eyebrow">{t('No rush. Find your fit.')}</span>
-          <h2>{t('A little space for every word.')}</h2>
-          <p>{t('Drag a block, or tap a block and then the board. Fill a row or column to clear it.')}</p>
+          <span className="arcade-eyebrow">No rush. Find your fit.</span>
+          <h2>A little space for every word.</h2>
+          <p>Drag a block, or tap a block and then the board. Fill a row or column to clear it.</p>
           <div className="block-mini-stats">
             <span>
               <b>{game.lines}</b>
-              {t('Lines cleared')}
+              Lines cleared
             </span>
             <span>
               <b>{game.questions}</b>
-              {t('Words unlocked')}
+              Words unlocked
             </span>
           </div>
           <p>
-            {t(
-              'Each clear brings one short vocabulary question. Get it right and keep building. No timer, no penalty for a wrong answer.',
-            )}
+            Each clear brings one short vocabulary question. Get it right and keep building. No timer, no penalty for a wrong answer.
           </p>
           <p className="block-notice" role="status">
-            {t(notice || 'Pick a block to begin.')}
+            {notice || 'Pick a block to begin.'}
           </p>
           {game.phase === 'over' && (
             <div className="block-game-over" role="status">
-              <h3>{t('No more space. Nice building!')}</h3>
+              <h3>No more space. Nice building!</h3>
               <p>
-                {t('Your score')}: {game.score}
+                Your score: {game.score}
               </p>
               <button type="button" className="arcade-primary" onClick={reset}>
-                {t('Play again')}
+                Play again
               </button>
             </div>
           )}

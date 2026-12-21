@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Icon } from '@/shared/ui/atoms/Icon';
 
 const ITEMS = [
@@ -16,9 +15,8 @@ const ITEMS = [
  * @returns {JSX.Element} The rail.
  */
 export function NavRail({ currentPath }) {
-  const t = useTranslation();
   return (
-    <nav className="nav-rail" aria-label={t('Quick navigation')}>
+    <nav className="nav-rail" aria-label="Quick navigation">
       {ITEMS.map((item) => {
         const active = item.exact ? currentPath === item.href : currentPath.startsWith(item.href);
         return (
@@ -26,8 +24,8 @@ export function NavRail({ currentPath }) {
             key={item.href}
             href={item.href}
             className={`icon-btn icon-btn-md nav-rail-btn ${active ? 'is-current' : ''}`}
-            aria-label={t(item.label)}
-            title={t(item.label)}
+            aria-label={item.label}
+            title={item.label}
             aria-current={active ? 'page' : undefined}
           >
             <Icon name={item.icon} />

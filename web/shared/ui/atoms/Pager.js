@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Icon } from '@/shared/ui/atoms/Icon';
 
 const CHEVRON_SIZE = 16;
@@ -12,7 +11,6 @@ const CHEVRON_SIZE = 16;
  * @returns {JSX.Element} The pager.
  */
 export function Pager({ current, count, onChange, label = '', className = '' }) {
-  const t = useTranslation();
   return (
     <span className={['pager', className].filter(Boolean).join(' ')}>
       <button
@@ -20,7 +18,7 @@ export function Pager({ current, count, onChange, label = '', className = '' }) 
         className="pager-step"
         disabled={current <= 0}
         onClick={() => onChange(current - 1)}
-        aria-label={t('Previous question')}
+        aria-label="Previous question"
       >
         <Icon name="chevron" size={CHEVRON_SIZE} style={{ transform: 'scaleX(-1)' }} />
       </button>
@@ -36,7 +34,7 @@ export function Pager({ current, count, onChange, label = '', className = '' }) 
         className="pager-step"
         disabled={current >= count - 1}
         onClick={() => onChange(current + 1)}
-        aria-label={t('Next question')}
+        aria-label="Next question"
       >
         <Icon name="chevron" size={CHEVRON_SIZE} />
       </button>

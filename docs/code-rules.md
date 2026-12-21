@@ -7,7 +7,7 @@ Short on purpose. Each rule exists because the opposite was written once and had
 
 | Rule | Why | Enforced by |
 | --- | --- | --- |
-| `shared/` knows no feature except `language`. If it reads learner state, the running event, or a TOEIC data shape, it is a feature. | `EventProvider` and `englishLabels` sat in `shared/lib` and had to move out. | **check** `test:architecture` |
+| `shared/` knows no feature. If it reads learner state, the running event, or a TOEIC data shape, it is a feature. | `EventProvider` and `englishLabels` sat in `shared/lib` and had to move out. | **check** `test:architecture` |
 | Only `features/auth` imports `firebase/*`; nobody imports `firebase/firestore`; `web/adapters` imports nothing from `features` (except the sign-in client). | The browser reads data through the API only ([0005](decisions/0005-web-has-no-firestore-access.md)). | **check** |
 | Never create a top-level `web/api/` folder (or `web/pages/`): Vercel makes each file in `api/` a Serverless Function and the Hobby plan allows 12 per deployment. Calls to the API server live in `web/adapters/`. | `web/api` with 15 files made the web deploy fail ([0010](decisions/0010-no-api-folder-in-the-web-root.md)). | **check** `test:architecture` |
 | Browser storage goes through `shared/lib/storage/browserStorage.js`, and every key is listed in `storageKeys.js`. | Six files each had their own try/catch around `localStorage`. | **check** |
@@ -15,7 +15,7 @@ Short on purpose. Each rule exists because the opposite was written once and had
 | A file does one job. A provider holds state and wiring; the pieces it needs (a clock, a sync schedule, a reducer of actions) are their own hook or file. No file over 400 lines, no line over 220 characters. | `CustomerProvider`, `ProgressProvider`, `ExamScreen` and `SettingsDialog` each mixed 3 to 5 jobs. | **check** (size) + review |
 | In a file, the main function comes first and its helpers below it. | The reader meets the point of the file before its details. | review |
 | Format with `npm run format -- <files>` before you commit (Prettier, `.prettierrc.json`). | Whole screens had been written with many statements per line. | **check** (line length) |
-| UI text is translated through `t()` and `messages.json`. A string that exists in one language only (`tips`, `labelVi`) is not added to shared constants: add it together with its translations, or leave it out. Fields nothing reads are deleted, not kept "for later". | Seven unread Vietnamese-only fields had to be removed. | review |
+| UI text is plain English written in the component: no `t()`, no message catalogue ([0012](decisions/0012-english-only-ui.md)). Fields nothing reads are deleted, not kept "for later". | The language feature (568 `t()` calls in 72 files) was removed; Vietnamese-only fields had been left unread before it. | review |
 | `'use client'` only where a hook, a browser API or an event handler needs it. | Pure files stay renderable on the server. | review |
 | After moving a file, fix the paths written in comments too. | Imports break loudly; comments rot silently. | **check** (a path in a comment must exist) |
 

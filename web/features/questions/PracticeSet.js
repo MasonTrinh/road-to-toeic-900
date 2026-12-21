@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { useAutoNext, useAutoReplay } from '@/features/settings/listeningSettings';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -31,7 +30,6 @@ const INLINE_LIMIT = 12;
  * @returns {JSX.Element} The player row.
  */
 function Player({ group, hideScript, autoPlay, loop, onPlayingChange, modeSwitch }) {
-  const t = useTranslation();
   const [open, setOpen] = useState(false);
   const transcript = transcriptText(group.questions.find((q) => q.transcript)?.transcript);
   return (
@@ -40,9 +38,9 @@ function Player({ group, hideScript, autoPlay, loop, onPlayingChange, modeSwitch
         {!hideScript && transcript && (
           <>
             <Button size="sm" variant="ghost" className="player-text-btn" onClick={() => setOpen(true)}>
-              {t('Transcript')}
+              Transcript
             </Button>
-            <IconButton className="player-icon-btn" aria-label={t('Transcript')} onClick={() => setOpen(true)}>
+            <IconButton className="player-icon-btn" aria-label="Transcript" onClick={() => setOpen(true)}>
               <Icon name="list" size={ICON_SIZE} />
             </IconButton>
           </>
@@ -50,7 +48,7 @@ function Player({ group, hideScript, autoPlay, loop, onPlayingChange, modeSwitch
         {modeSwitch}
       </AudioPlayer>
       {!hideScript && transcript && (
-        <Modal open={open} onClose={() => setOpen(false)} title={t('Transcript')}>
+        <Modal open={open} onClose={() => setOpen(false)} title="Transcript">
           <p style={{ whiteSpace: 'pre-line' }}>{transcript}</p>
         </Modal>
       )}
@@ -63,7 +61,6 @@ const READING_PART = 7;
 
 /** One practice set, a group of questions at a time. */
 export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, renderResponse }) {
-  const t = useTranslation();
   const { progress, ready, answer } = useProgress();
   const [index, setIndex] = useState(0);
   const [retry, setRetry] = useState(null);
@@ -139,25 +136,25 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
           />
         )}
         {!group.src && modeSwitch}
-        {set.fullAudio && <p className="caption">{t('A full-length audio track is also available for this set.')}</p>}
+        {set.fullAudio && <p className="caption">A full-length audio track is also available for this set.</p>}
       </>
     ) : null;
 
   const footer = (
     <>
       <Button className="foot-text-btn" disabled={!index} onClick={() => go(index - 1)}>
-        {t('Previous')}
+        Previous
       </Button>
       <IconButton
         size="md"
         className="foot-icon-btn"
-        aria-label={t('Previous')}
+        aria-label="Previous"
         disabled={!index}
         onClick={() => go(index - 1)}
       >
         <Icon name="chevron" size={ICON_SIZE} style={{ transform: 'rotate(180deg)' }} />
       </IconButton>
-      {!renderResponse && graded.length > 0 && <span>{t('{0} correct', [correct + '/' + graded.length])}</span>}
+      {!renderResponse && graded.length > 0 && <span>{`${correct + '/' + graded.length} correct`}</span>}
       {!renderResponse && (
         <Button
           variant="quiet"
@@ -166,31 +163,31 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
             setRetry(Object.fromEntries(questions.map((q) => [q.id, { tries: 0 }])));
           }}
         >
-          {t('Retry')}
+          Retry
         </Button>
       )}
       {index < groups.length - 1 ? (
         <Button variant="primary" onClick={() => go(index + 1)}>
-          {t('Next')}
+          Next
         </Button>
       ) : (
         <Button
           variant="primary"
           href={nextSet ? base + '/' + setPathFromId(nextSet.id) : base}
-          title={nextSet ? t(nextSet.title) : t('All sets complete — back to list →')}
+          title={nextSet ? nextSet.title : 'All sets complete — back to list →'}
         >
-          {nextSet ? t('Next set') : t('Back to list')}
+          {nextSet ? 'Next set' : 'Back to list'}
         </Button>
       )}
     </>
   );
 
   const listLabel = base.endsWith('/listen')
-    ? t('Listening practice')
+    ? 'Listening practice'
     : day.exercises.some((item) => item.part === READING_PART)
-      ? t('Reading practice')
-      : t('Grammar quiz');
-  const crumbs = dayCrumbs(t, base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
+      ? 'Reading practice'
+      : 'Grammar quiz';
+  const crumbs = dayCrumbs(base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
 
   const taskLabel = setTaskLabel(set, {
     listening: base.endsWith('/listen'),
@@ -202,7 +199,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
       className="practice-set"
       rootRef={start}
       footer={footer}
-      header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={taskLabel && t(taskLabel)} />}
+      header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={taskLabel} />}
       toolbar={
         <>
           {controls}

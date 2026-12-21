@@ -257,3 +257,11 @@
   .arcade-game-card[data-mode='match'] .arcade-card-art { height: 118px; }
   .arcade-game-card[data-mode='match'] .arcade-card-art .arcade-art { width: 122px; height: 106px; }
 }
+/* Before the answer the box is a quiet placeholder for the word, so the left side never looks empty. */
+.arcade-reveal.is-idle { border: 2px dashed var(--border-strong); background: transparent; }
+.arcade-reveal-mark { font-size: 44px; font-weight: var(--weight-bold); line-height: 1; color: var(--text-subtle); }
+/* Typing games have little on the right: keep the field, hint and button together instead of pinning the button to the bottom. */
+.arcade-response.is-typing .arcade-next-slot { margin-top: 12px; }
+@media (min-width: 1024px) {
+  .arcade-response.is-typing { justify-content: center; }
+}

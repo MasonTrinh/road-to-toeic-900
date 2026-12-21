@@ -1,8 +1,8 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PERCENT_MAX } from '@road-to-toeic/shared/customer.js';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -17,7 +17,6 @@ import { notKnownYet } from './rules/filters';
 // `slug` is the Day being studied; without it the deck is the learner's saved words (no Day page, no images).
 /** Flashcards of a Day, or of the learner's saved words without `slug`. */
 export function CardsScreen({ slug, day }) {
-  const t = useTranslation();
   const { progress: state, ready, setVocab, setStar, resetVocab } = useProgress();
   const restart = () => resetVocab(day.vocabulary.map((w) => w.id));
   const [flipped, setFlipped] = useState(false);
@@ -71,22 +70,22 @@ export function CardsScreen({ slug, day }) {
       <PageHeader
         crumbs={
           slug
-            ? dayCrumbs(t, slug, day, { label: t('Flashcards') })
-            : [{ label: t('Vocabulary'), href: '/vocabulary' }, { label: t('Flashcards') }]
+            ? dayCrumbs(slug, day, { label: 'Flashcards' })
+            : [{ label: 'Vocabulary', href: '/vocabulary' }, { label: 'Flashcards' }]
         }
-        title={t('Flashcards')}
+        title="Flashcards"
         subtitle={
           slug
-            ? t('Recall the meaning from the word and IPA on the front. Flip to see the meaning and image.')
-            : t('Recall the meaning from the word and IPA on the front. Flip to see the meaning.')
+            ? 'Recall the meaning from the word and IPA on the front. Flip to see the meaning and image.'
+            : 'Recall the meaning from the word and IPA on the front. Flip to see the meaning.'
         }
       >
         <div style={{ marginTop: 'var(--space-5)' }}>
-          <Progress percent={(known / total) * 100} label={t('{0} / {1} Known', [known, total])} />
+          <Progress percent={(known / total) * PERCENT_MAX} label={`${known} / ${total} Known`} />
         </div>
         <p className="caption flashcard-keyboard-hint" style={{ marginTop: 'var(--space-3)' }}>
-          <kbd>Space</kbd> {t('flip ·')} <kbd>←</kbd> {t('To learn ·')} <kbd>→</kbd> {t('Known ·')} <kbd>S</kbd>{' '}
-          {t('star')}
+          <kbd>Space</kbd> flip · <kbd>←</kbd> To learn · <kbd>→</kbd> Known · <kbd>S</kbd>{' '}
+          star
         </p>
       </PageHeader>
 
@@ -94,20 +93,20 @@ export function CardsScreen({ slug, day }) {
         <Card className="stack" style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
           <div style={{ fontSize: 'var(--text-4xl)' }}>🎉</div>
           <h3>
-            {t('You have reviewed all')} {total} {t('words')}
+            You have reviewed all {total} words
           </h3>
           <p className="section-lead" style={{ margin: '0 auto' }}>
-            {t('Known cards are hidden, so you can bring them back for review later.')}
+            Known cards are hidden, so you can bring them back for review later.
           </p>
           <div className="row" style={{ justifyContent: 'center' }}>
             <Button variant="primary" onClick={restart}>
-              {t('↺ Review all words')}
+              ↺ Review all words
             </Button>
           </div>
         </Card>
       ) : (
         <div className="flashcard-stage">
-          <p className="caption flashcard-touch-hint">{t('Swipe left to keep learning · right for known')}</p>
+          <p className="caption flashcard-touch-hint">Swipe left to keep learning · right for known</p>
           <SwipeFlashcard cardId={card.id} onMark={mark}>
             <Flashcard
               card={card}
@@ -120,25 +119,25 @@ export function CardsScreen({ slug, day }) {
 
           <div className="row" style={{ justifyContent: 'center' }}>
             <Button variant="danger" onClick={() => mark('unknown')}>
-              {t('← Still learning')}
+              ← Still learning
             </Button>
             <Button variant="success" onClick={() => mark('known')}>
-              {t('Known →')}
+              Known →
             </Button>
           </div>
 
           <div className="row" style={{ justifyContent: 'center' }}>
             <Button variant="quiet" size="sm" onClick={restart}>
-              {t('↺ Review all words')}
+              ↺ Review all words
             </Button>
             <span className="caption">
               {slug ? (
                 <>
-                  {t('Known cards are hidden. Star words you want to review, then find them in the')}{' '}
-                  <Link href={`/day/${slug}/vocab`}>{t('vocabulary list')}</Link>.
+                  Known cards are hidden. Star words you want to review, then find them in the{' '}
+                  <Link href={`/day/${slug}/vocab`}>vocabulary list</Link>.
                 </>
               ) : (
-                t('Known cards are hidden. Star words you want to review.')
+                'Known cards are hidden. Star words you want to review.'
               )}
             </span>
           </div>

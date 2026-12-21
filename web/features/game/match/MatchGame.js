@@ -1,12 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { makeMatchBoard, matchPair } from '../rules/practice';
 import { GameArt } from '../components/GameArt';
 
 export function MatchGame({ words, accent, onHome, onMiss }) {
-  const t = useTranslation();
   const [board, setBoard] = useState(() => makeMatchBoard(words));
   const [selected, setSelected] = useState(null);
   const [matched, setMatched] = useState([]);
@@ -111,32 +109,32 @@ export function MatchGame({ words, accent, onHome, onMiss }) {
         <div className="arcade-result-art arcade-tone-sky">
           <GameArt kind="match" />
         </div>
-        <span className="arcade-eyebrow">{t('BOARD CLEARED')}</span>
-        <h1>{t('A perfect pair. Again and again.')}</h1>
-        <p>{t('Every match makes these words a little more familiar.')}</p>
+        <span className="arcade-eyebrow">BOARD CLEARED</span>
+        <h1>A perfect pair. Again and again.</h1>
+        <p>Every match makes these words a little more familiar.</p>
         <div className="arcade-result-stats">
           <div>
             <strong>
               {elapsed.toFixed(1)}
               <small>s</small>
             </strong>
-            <span>{t('Your time')}</span>
+            <span>Your time</span>
           </div>
           <div>
             <strong>{board.length / 2}</strong>
-            <span>{t('Pairs matched')}</span>
+            <span>Pairs matched</span>
           </div>
           <div>
             <strong>{mistakes}</strong>
-            <span>{t('Mismatches')}</span>
+            <span>Mismatches</span>
           </div>
         </div>
         <div className="arcade-result-actions">
           <button type="button" className="arcade-primary" onClick={startAgain}>
-            {t('Shuffle and play again')} <span aria-hidden="true">→</span>
+            Shuffle and play again <span aria-hidden="true">→</span>
           </button>
           <button type="button" className="arcade-secondary" onClick={onHome}>
-            {t('Back to games')}
+            Back to games
           </button>
         </div>
       </section>
@@ -145,24 +143,24 @@ export function MatchGame({ words, accent, onHome, onMiss }) {
   return (
     <section className="arcade-match">
       <header className="arcade-session-top">
-        <button type="button" className="arcade-exit" onClick={onHome} aria-label={t('Back to games')}>
+        <button type="button" className="arcade-exit" onClick={onHome} aria-label="Back to games">
           ←
         </button>
         <div>
-          <span className="arcade-eyebrow">{t('A LITTLE MEMORY WORKOUT')}</span>
-          <h1>{t('Match the cards')}</h1>
+          <span className="arcade-eyebrow">A LITTLE MEMORY WORKOUT</span>
+          <h1>Match the cards</h1>
         </div>
-        <span className="arcade-counter" role="timer" aria-label={t('Elapsed time')}>
+        <span className="arcade-counter" role="timer" aria-label="Elapsed time">
           {elapsed.toFixed(1)}s
         </span>
       </header>
       <div className="arcade-match-instructions">
-        <p>{t('Pick a word and its meaning. Make every pair disappear.')}</p>
+        <p>Pick a word and its meaning. Make every pair disappear.</p>
         <span>
-          {matched.length / 2} / {board.length / 2} {t('pairs')}
+          {matched.length / 2} / {board.length / 2} pairs
         </span>
       </div>
-      <div className="arcade-match-board" aria-label={t('Word and meaning cards')}>
+      <div className="arcade-match-board" aria-label="Word and meaning cards">
         {board.map((card) => {
           const gone = matched.includes(card.id);
           const active = feedback?.ids.includes(card.id);
@@ -194,19 +192,19 @@ export function MatchGame({ words, accent, onHome, onMiss }) {
       <div className="arcade-match-footer">
         <span role="status">
           {feedback
-            ? t(feedback.correct ? 'A match! Keep going.' : 'Not this pair. Try another.')
-            : t(running ? 'Find your next pair.' : 'The timer starts with your first card.')}
+            ? (feedback.correct ? 'A match! Keep going.' : 'Not this pair. Try another.')
+            : (running ? 'Find your next pair.' : 'The timer starts with your first card.')}
         </span>
         <span>
-          {t('Mismatches')}: {mistakes}
+          Mismatches: {mistakes}
         </span>
       </div>
       {audioError && (
         <p className="arcade-audio-error" role="alert">
-          {t('Audio could not play. Tap the English card to try again.')}
+          Audio could not play. Tap the English card to try again.
         </p>
       )}
-      <p className="arcade-footnote">{t('English cards speak when you tap them.')}</p>
+      <p className="arcade-footnote">English cards speak when you tap them.</p>
     </section>
   );
 }

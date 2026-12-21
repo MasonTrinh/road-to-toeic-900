@@ -63,7 +63,7 @@ Top list:
 [Firestore rules](../../firestore.rules) for direct client access, which the web no longer uses:
 
 - `customer/{uid}`: anyone reads, preferences included. A signed-in owner with an email can create, update and delete it.
-- Allowed keys: `name`, `photo`, `score`, `updatedAt`, `lastPhase`, `locale`, `palette`, `dayPercent`.
+- Allowed keys: `name`, `photo`, `score`, `updatedAt`, `lastPhase`, `palette`, `dayPercent`.
 - If the resulting doc has a `score`: `name` is a 1 to 60 character string and `score` is an integer from 0 to 100000.
 - So an owner can still write any score in that range straight to Firestore.
 - The old `leaderboard/{uid}` block is still there for [migrate-customer.mjs](../../scripts/migrate-customer.mjs).
@@ -101,7 +101,7 @@ Top list:
 | Fields in a row | `getLeaderboardRows.js`, `LeaderboardButton.js`, `server/openapi.app.yaml` | `npm run test:server`, `npm run build` |
 | When the score is published | `web/features/leaderboard/useLeaderboard.js` | `npm run build`, then check signed in and as a guest |
 | Modal look | `LeaderboardButton.js`, `web/styles/components.css` (`.board-*`) | `npm run build`, `npm run test:ui-kit` |
-| Texts | `web/features/language/messages.json` | `npm run test:i18n` |
+| Texts | the components in `web/features/leaderboard/` | `npm run build` |
 | Direct client access | `firestore.rules` (published separately from the web build) | No npm script covers rules |
 
 Related: [progress sync](progress-sync.md), [accounts](accounts.md), [data model](../data-model.md).

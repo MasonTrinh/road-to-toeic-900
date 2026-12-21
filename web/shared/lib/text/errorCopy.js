@@ -1,5 +1,4 @@
 // The words for each kind of failure (kinds come from `errorKind` in web/adapters/errors.js).
-// Every string is a key in features/language/messages.json.
 
 export const ERROR_COPY = {
   '404': {

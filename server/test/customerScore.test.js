@@ -30,7 +30,7 @@ test('GET /app/v1/customers/top is open and sorted', async () => {
   const dependencies = fakeDependencies();
   dependencies.customerRepository.docs.set('a', { name: 'A', score: 3 });
   dependencies.customerRepository.docs.set('b', { name: 'B', score: 7 });
-  dependencies.customerRepository.docs.set('c', { locale: 'vi' });
+  dependencies.customerRepository.docs.set('c', { palette: 'blue' });
   const app = await testApp(dependencies);
   assert.deepEqual(
     (await app.inject('/app/v1/customers/top')).json().rows.map((r) => r.uid),
