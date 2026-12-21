@@ -4,13 +4,17 @@ import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { GameSkeleton } from '@/features/game/components/GameSkeleton';
 import { VocabTableSkeleton } from '@/features/vocabulary/components/VocabTableSkeleton';
+import { Progress } from '@/shared/ui/atoms/Progress';
+import { Section } from '@/shared/ui/atoms/Section';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
+import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 
 /** How many placeholders each screen shape draws: about what a lesson has, so the page barely moves. */
 const OVERVIEW_CARDS = 6;
 const SET_CARDS = 3;
 const TABLE_ROWS = 6;
+const PHONE_TABLE_ROWS = 3;
 
 /** Sizes of the grey blocks, matching the text they stand for. */
 const EYEBROW = { width: 90, height: 13 };
@@ -19,6 +23,7 @@ const SUBTITLE = { width: '42%', height: 15 };
 const CARD_TITLE = { width: '65%', height: 18 };
 const CARD_META = { width: '90%', height: 13 };
 const PANEL = { height: 360, radius: 14 };
+const SEARCH_BAR = { height: 44, radius: 12 };
 
 /**
  * Placeholder shaped like the lesson screen at the current address: overview, set list, word
@@ -29,6 +34,7 @@ const PANEL = { height: 360, radius: 14 };
 export function DayScreenSkeleton() {
   const [, , , section, setId] = usePathname().split('/');
   const t = useTranslation();
+  const tableRows = usePageSize(TABLE_ROWS, PHONE_TABLE_ROWS);
 
   if (section === 'game') return <GameSkeleton />;
 
@@ -39,10 +45,28 @@ export function DayScreenSkeleton() {
         <Skeleton {...EYEBROW} />
         <Skeleton {...TITLE} style={{ margin: 'var(--space-3) 0' }} />
         <Skeleton {...SUBTITLE} />
+        {!section && (
+          <div style={{ marginTop: 'var(--space-5)' }}>
+            <Progress percent={0} label={t('Progress')} />
+          </div>
+        )}
       </div>
-      {!section && <CardGridSkeleton className="lesson-activity-grid" count={OVERVIEW_CARDS} />}
+      {!section && (
+        // The heading is fixed text, so it is the real one: the cards below start where they will stay.
+        <Section
+          title={t('Lesson activities')}
+          lead={t('Work from top to bottom: start with theory and finish with listening practice.')}
+        >
+          <CardGridSkeleton className="lesson-activity-grid" count={OVERVIEW_CARDS} />
+        </Section>
+      )}
       {isSetList && <CardGridSkeleton className="set-collection" count={SET_CARDS} />}
-      {section === 'vocab' && <VocabTableSkeleton rows={TABLE_ROWS} />}
+      {section === 'vocab' && (
+        <>
+          <Skeleton {...SEARCH_BAR} />
+          <VocabTableSkeleton rows={tableRows} />
+        </>
+      )}
       {section && section !== 'vocab' && !isSetList && <Skeleton {...PANEL} />}
     </LoadingBlock>
   );

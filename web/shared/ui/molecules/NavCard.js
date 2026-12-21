@@ -85,7 +85,7 @@ export function NavCard({
 
   const className = `nav-card ${art ? `nav-illustrated nav-art-${artLayout} learning-tone-${tone}` : ''}`;
   if (empty || !href) return <div className={`${className} nav-card-empty`}>{body}</div>;
-  // prefetch: fetch the whole page while the card is on screen, so a tap opens it with no loading screen.
+  // prefetch: fetch the whole page while the card is on screen, so a tap opens it with no route loading screen.
   return (
     <Link className={className} href={href} prefetch>
       <NavigationContent>{body}</NavigationContent>
