@@ -31,7 +31,7 @@ API: https://api.road-to-toiec-900.meanhoang.io.vn/
 | Change lesson loading or Phases | [Lesson API](../web/features/lesson/state/loadLesson.js), [content API calls](../web/adapters/resources/content.js), [Phases](../web/features/lesson/rules/phases.js) | `npm run test:content-library` checks the source, `npm run test:lesson-phases` checks the built views |
 | Change the exam | [Paper assembly](../web/features/exam/rules/buildExam.js), [rules](../web/features/exam/rules/parts.js) | `npm run test:exam` needs the private papers. Try one Part, submit and review |
 | Change the content cache (Redis) | [Redis content cache](redis-content-cache.md), [decision 0006](decisions/0006-redis-content-cache.md), [repository](../server/src/repositories/contentRepository.js) | `npm run test:server`, `npm run test:content-cache` |
-| Change the API server | [API guide](api-server.md), [public contract](../server/openapi.public.yaml), [app contract](../server/openapi.app.yaml), [app setup](../server/src/buildApp.js) | `npm run test:server` (routes, contracts, layer rules). Start it with `npm run dev:api` |
+| Change the API server | [API guide](../server/README.md), [public contract](../server/openapi.public.yaml), [app contract](../server/openapi.app.yaml), [app setup](../server/src/buildApp.js) | `npm run test:server` (routes, contracts, layer rules). Start it with `npm run dev:api` |
 | Change site-wide events | [Theme service](../web/adapters/resources/theme.js), [event list](../web/features/event/events.js), [API route](../server/src/routes/app/themeRoutes.js) | `npm run test:dev-zone`, `npm test` in `server/` |
 
 ## Choosing a test suite
@@ -50,14 +50,14 @@ Register a new test in the [runner](../scripts/check.mjs) according to the data 
 | --- | --- |
 | Home page is empty | Open the browser console and network tab: the web needs `NEXT_PUBLIC_API_URL` at build time and `GET /app/v1/days` must answer 200. See the [deploy runbook](how-to/deploy.md#known-failures-and-their-causes). The local JSON files only feed the lesson scripts. |
 | Two cards with the same day number | Compare `slug` and `no` in the manifests. If the library test passes, also check the published `days/{slug}` documents. Local tests only see local data. |
-| JSON edits disappeared | Check that the edit was made in `content/library/` or `content/days/` before running the builder again. See the [audio steps](publishing.md) if you just generated voices. |
+| JSON edits disappeared | Check that the edit was made in `content/library/` or `content/days/` before running the builder again. See the [audio steps](how-to/publishing.md) if you just generated voices. |
 | Progress differs between devices | Follow one ID from the [local store](../web/features/progress/localStore.js) through the [document shape](../packages/shared/progress/shape.js) to [sync](../web/adapters/resources/progress.js). Compare UID, edit time, cursor and pending writes. |
 
 ## Documents by purpose
 
-- The [API guide](api-server.md) describes the server, its two groups of routes and what is not switched over yet.
+- The [API guide](../server/README.md) describes the server, its two groups of routes and what is not switched over yet.
 - The [data model](data-model.md) describes documents, access and merge rules.
-- [Import and publishing](publishing.md) describes the steps that change data. See also the skills for [importing a session](../.claude/skills/toeic-import/SKILL.md) and [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).
+- [Import and publishing](how-to/publishing.md) describes the steps that change data. See also the skills for [importing a session](../.claude/skills/toeic-import/SKILL.md) and [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).
 
 ## Adding a document
 

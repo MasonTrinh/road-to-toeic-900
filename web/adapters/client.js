@@ -1,6 +1,6 @@
 'use client';
 
-// Calls the API server (server/, see docs/api-server.md). The browser never reads or writes Firestore:
+// Calls the API server (see server/README.md). The browser never reads or writes Firestore:
 // every piece of data goes through here. Signed-in calls carry the Firebase ID token.
 // Failures are always an ApiError (see errors.js).
 

@@ -1,6 +1,6 @@
 # Publishing lessons and exams
 
-Use the [development guide](README.md) for local checks and the [data model](data-model.md)
+Use the [development guide](../README.md) for local checks and the [data model](../data-model.md)
 for Firestore paths. The examples use `day-31` as a placeholder. Choose the slug
 and display number independently. Keep existing word and question IDs when merging.
 
@@ -44,7 +44,7 @@ Project settings → Service accounts → Generate new private key, saved as
    `npm run push-content -- day-31`. The preview writes local views. Omit the slug
    to publish all indexed lessons after changing shared items or moving words across phases.
    The command then clears the lesson's keys in the Redis content cache; if it prints
-   `KHÔNG xóa được cache Redis`, run it again ([decision 0006](decisions/0006-redis-content-cache.md)).
+   `KHÔNG xóa được cache Redis`, run it again ([decision 0006](../decisions/0006-redis-content-cache.md)).
 
    **Before any push, compare the library with Firestore.** A push from an older local copy
    replaces what is published with the older content (words, recordings, sets). Run it only
@@ -54,7 +54,7 @@ Project settings → Service accounts → Generate new private key, saved as
 `npm run push-assets`. To import an authorized review export instead, run
 `node scripts/import-exam-thaylong.mjs <review.json> <form-id> [paper-number]`. Check `npm run push-exam -- --dry` before `npm run push-exam`.
 Both read Firestore. The live command writes each changed paper as its set items, its
-`examManifests/{form}` and its bundle `exam/{form}` ([decision 0011](decisions/0011-exam-sets-as-library-items.md)),
+`examManifests/{form}` and its bundle `exam/{form}` ([decision 0011](../decisions/0011-exam-sets-as-library-items.md)),
 skips unchanged papers, and deletes remote papers missing locally (with their items), plus legacy `exam-papers`
 documents. It stops before passing `--max-writes` (18,000 by default; Spark allows 20,000 a day): run it again the next
 day. `npm run push-exam -- <form>` pushes one paper and deletes nothing else. Name a new paper `<year>-test-<n>`.

@@ -42,7 +42,7 @@ What is decided (December 2026):
 
 1. **One API for every client.** The web, the extension and any later app (mobile, a landing/docs
    site under `site/`) get data only from the API server. Status and next steps are in the
-   [API guide](api-server.md#what-is-switched-over).
+   [API guide](../server/README.md#what-is-switched-over).
 2. **Free hosting.** Vercel Hobby for web and API, Firebase free tier. Paid services (Cloud Run,
    billing on Google Cloud) were refused by the owner; a change that needs money is a question for the owner.
 3. **Fast over clever.** Plain JavaScript, Fastify, layered folders, no GraphQL, no DDD

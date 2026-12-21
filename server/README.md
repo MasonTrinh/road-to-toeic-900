@@ -1,6 +1,6 @@
 # API server
 
-A separate Node.js server (Fastify, plain JavaScript) in [`server/`](../server/src/buildApp.js), hosted as its own Vercel project.
+A separate Node.js server (Fastify, plain JavaScript) in [`server/`](src/buildApp.js), hosted as its own Vercel project.
 It is built so the web app, the browser extension and later apps share one API.
 The web app gets all its data from it: see [What is switched over](#what-is-switched-over).
 
@@ -8,8 +8,8 @@ The web app gets all its data from it: see [What is switched over](#what-is-swit
 
 | Group | Callers | Sign-in | Contract |
 | --- | --- | --- | --- |
-| `/public/v1` | Extension and other clients | API key in `X-Api-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](../server/openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
-| `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content and the board read are open | [openapi.app.yaml](../server/openapi.app.yaml). Changes together with the web |
+| `/public/v1` | Extension and other clients | API key in `X-Api-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
+| `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content and the board read are open | [openapi.app.yaml](openapi.app.yaml). Changes together with the web |
 
 Both groups call the same services. `npm run test:server` fails when a served route is missing
 from the contracts, or a contract path is not served.
@@ -43,11 +43,11 @@ What each layer decides (so a rule has one home):
 - **controllers** read the request, call one service and build the answer: the wrapper field (`{ rows }`, `{ event }`)
   and the status. Errors are not caught there: the error handler gives every one the `{ "error": … }` shape.
 - **rules** are the pure parts of those decisions (patterns, shapes, `splitPatchIntoSetAndRemove`, `laterSyncMark`), runnable without Firestore.
-[`server/test/architecture.test.js`](../server/test/architecture.test.js) enforces this.
+[`server/test/architecture.test.js`](test/architecture.test.js) enforces this.
 Rules needed by both the web and the server live in [`packages/shared/`](../packages/shared/words.js).
 
-[`dependencies.js`](../server/src/dependencies.js) gathers the outside world (repositories, token check, Gemini, the clock) as `request.server.dependencies`. Tests pass in-memory fakes
-([`server/test/fakes.js`](../server/test/fakes.js)), so `npm run test:server` needs no network.
+[`dependencies.js`](src/dependencies.js) gathers the outside world (repositories, token check, Gemini, the clock) as `request.server.dependencies`. Tests pass in-memory fakes
+([`server/test/fakes.js`](test/fakes.js)), so `npm run test:server` needs no network.
 
 ## Running it
 
@@ -90,9 +90,9 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 
 ## Numbers without a measured basis
 
-- `LOOKUPS_PER_MINUTE = 10` in [limitWordLookupsPerMinute.js](../server/src/middleware/limitWordLookupsPerMinute.js): replace with a share of the Gemini quota.
-- `CONTENT_MAX_AGE_SECONDS = 60` in [contentRules.js](../server/src/rules/contentRules.js): browser cache and server memory for content.
-- Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](decisions/0006-redis-content-cache.md)).
+- `LOOKUPS_PER_MINUTE = 10` in [limitWordLookupsPerMinute.js](src/middleware/limitWordLookupsPerMinute.js): replace with a share of the Gemini quota.
+- `CONTENT_MAX_AGE_SECONDS = 60` in [contentRules.js](src/rules/contentRules.js): browser cache and server memory for content.
+- Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](../docs/decisions/0006-redis-content-cache.md)).
 
 ## What is switched over
 

@@ -1,7 +1,7 @@
 # Architecture
 
 How the pieces fit and who may call whom. Folder-level detail lives next to the code:
-[web features](../web/features/README.md), [web shared](../web/shared/README.md), [API guide](api-server.md).
+[web features](../web/features/README.md), [web shared](../web/shared/README.md), [API guide](../server/README.md).
 
 ## Pieces
 

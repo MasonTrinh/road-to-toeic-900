@@ -4,7 +4,7 @@ A Next.js study app with lesson phases, vocabulary games, listening and dictatio
 grammar and reading exercises, timed exams and a leaderboard.
 
 Start with the [development guide](docs/README.md) to find the code, tests and
-data dependencies for a change. The [publishing guide](docs/publishing.md)
+data dependencies for a change. The [publishing guide](docs/how-to/publishing.md)
 covers private lesson files, audio, exams and backups.
 
 ## Getting started
@@ -39,7 +39,7 @@ web/               the Next.js app (own package.json; Vercel Root Directory = we
   shared/          UI components, hooks, helpers, events and TOEIC constants
   styles/          tokens, base styles, feature styles and event themes
   public/          static files; public/assets is local media staging (gitignored)
-server/            the API server, see the API guide (docs/api-server.md)
+server/            the API server, see the API guide (server/README.md)
 packages/shared/   pure rules used by web, server and scripts (@road-to-toeic/shared)
 extension/         the Chrome extension
 scripts/           import, build, validation, migration, publishing and tests

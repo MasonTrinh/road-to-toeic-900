@@ -60,7 +60,7 @@ redeploy the web project without the build cache. Locally, `.cache/firebase-admi
 secrets it needs and how to roll back: [deploy runbook](how-to/deploy.md). Because both projects ship in the same run,
 a change that touches the API and the web together (a renamed route, for example) goes out in the right order.
 To deploy without a code change (for example after changing a `NEXT_PUBLIC_*` variable), run the workflow again.
-Firestore rules (`firestore.rules`), lesson content, media and one-off data commands are published by hand, not by a deploy: see [what deploys what](how-to/deploy.md#what-deploys-what-every-mechanism-there-is) and [publishing](publishing.md).
+Firestore rules (`firestore.rules`), lesson content, media and one-off data commands are published by hand, not by a deploy: see [what deploys what](how-to/deploy.md#what-deploys-what-every-mechanism-there-is) and [publishing](how-to/publishing.md).
 
 ## Limits that shape the code
 

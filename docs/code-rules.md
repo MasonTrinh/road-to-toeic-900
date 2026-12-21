@@ -24,7 +24,7 @@ Move files with `npm run move -- moves.json --apply`: it rewrites imports and Ma
 
 ## API server (`server/src/`)
 
-Each layer decides one kind of thing, so a rule has one home ([api-server.md](api-server.md)):
+Each layer decides one kind of thing, so a rule has one home ([../server/README.md](../server/README.md)):
 
 | Layer | Decides | Never |
 | --- | --- | --- |

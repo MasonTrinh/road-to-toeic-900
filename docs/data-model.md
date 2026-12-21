@@ -111,7 +111,7 @@ Per **entry**: the entry with the newer `at` wins; on a tie the JSON is compared
 | Convert old progress to the new shape | `node scripts/migrate-progress.mjs [--dry] [--delete-old]` |
 | Rename `extensionKeys` to `apiKeys` (2026-12-19) | `npm run migrate-api-keys -- [--dry]`; after the server deploy, copy again, then `--delete-old` |
 
-See the [README](../README.md) for environment setup and web deployment, and the [publishing guide](publishing.md) for lessons and exams. Access rules are in [firestore.rules](../firestore.rules).
+See the [README](../README.md) for environment setup and web deployment, and the [publishing guide](how-to/publishing.md) for lessons and exams. Access rules are in [firestore.rules](../firestore.rules).
 
 ## 5. With more users
 - Bundles + the browser cache keep read cost proportional to the number of session openings, not the number of items.

@@ -21,7 +21,7 @@ before changing persistent IDs, progress or cloud paths.
 - Moving or renaming files: use `npm run move -- moves.json --apply` (it fixes imports and doc links), commit the move
   alone, then edit.
 - For private content changes, edit the library and manifests. Read
-  [publishing](docs/publishing.md) before rebuilding generated views.
+  [publishing](docs/how-to/publishing.md) before rebuilding generated views.
   `npm run check:content` rebuilds local views and checks the private dataset.
   Publishing and migrations are separate operations with remote effects.
 - When changing entry points, scripts or ownership, update the linked guide and
