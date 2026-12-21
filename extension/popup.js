@@ -1,4 +1,4 @@
-// Toolbar popup: add or remove the learner's API key. Copy follows the app (messages.json).
+// Toolbar popup: add or remove the learner's API key. Copy follows the app (language/locale/*.json).
 const status = document.getElementById('status');
 const keyInput = document.getElementById('key');
 const action = document.getElementById('action');

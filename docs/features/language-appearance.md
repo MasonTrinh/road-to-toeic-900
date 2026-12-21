@@ -1,7 +1,7 @@
 # Language and appearance
 
 The learner picks the interface language and the colour palette, and the app remembers both.
-This covers `translate()`, `messages.json`, the palettes, the Settings dialog and the design tokens.
+This covers `translate()`, the `locale/` catalogues, the palettes, the Settings dialog and the design tokens.
 
 ## What the learner sees
 
@@ -18,7 +18,7 @@ Example: a signed-in learner opens Settings and picks 한국어, then Ocean blue
 
 1. [LanguageTab.js](../../web/features/settings/tabs/LanguageTab.js) calls `setLocale('ko')` and `savePreference({ locale: 'ko' })`.
 2. [LanguageProvider.js](../../web/features/language/LanguageProvider.js) writes localStorage `toeic900:language` and the cookie `toeic900-language` (one year), re-renders, and sets `<html lang>`.
-3. Every `t('…')` now goes through `translate('ko', …)` in [translate.js](../../web/features/language/translate.js), which looks the English string up in [messages.json](../../web/features/language/messages.json).
+3. Every `t('…')` now goes through `translate('ko', …)` in [translate.js](../../web/features/language/translate.js), which looks the English string up in that language's file under [locale/](../../web/features/language/locale/) (`vi.json`, `zh.json`, `ko.json`: `{ "English text": "translation" }`).
 4. [AppearanceTab.js](../../web/features/settings/tabs/AppearanceTab.js) calls `applyPalette('blue')` ([palettes.js](../../web/features/appearance/palettes.js)): it sets `<html data-palette>` and the cookie `toeic900-palette`. CSS in [appearance.css](../../web/styles/appearance.css) then swaps the colour ramps. It also calls `savePreference({ palette: 'blue' })`.
 5. `savePreference` in [CustomerProvider.js](../../web/features/customer/CustomerProvider.js) calls `saveCustomer` ([customer.js](../../web/adapters/resources/customer.js)): `PATCH /app/v1/me`.
 6. The API validates the body ([meSchema.js](../../server/src/schemas/meSchema.js)), then the service [updateLearnerPreferences.js](../../server/src/services/me/updateLearnerPreferences.js) and the [repository](../../server/src/repositories/customerRepository.js) merge it into `customer/{uid}`.
@@ -30,7 +30,7 @@ Example: a signed-in learner opens Settings and picks 한국어, then Ocean blue
 Language
 
 - Valid codes: `en`, `vi`, `zh`, `ko` (`LANGUAGES`). Anything else becomes `en` (`languageOf`).
-- The English text is the key. `en` only fills `{0}`, `{1}` placeholders and never reads `messages.json`.
+- The English text is the key. `en` only fills `{0}`, `{1}` placeholders and has no file and never reads `locale/`.
 - Other languages try, in order: exact key; split on ` · ` or ` — ` and translate each part; match a placeholder key; else return the English text.
 - A placeholder key matches a ready-made string only where the values are numbers (`10 words`). The longest fixed text is tried first.
 - Values passed to `t(key, values)` are not translated, so names and learning words survive. Translate a value yourself if it is UI text.
@@ -66,7 +66,7 @@ Saving
 | --- | --- | --- | --- |
 | Cookie for language and palette | The server renders the saved choice (comments in `LanguageProvider.js`, `palettes.js`) | These layouts read cookies on the server; language is stored twice | localStorage only |
 | English text is the message key | Not recorded | Editing English copy means renaming the key | Id keys |
-| One `messages.json` for all languages | Not recorded | Every language ships to every learner | One file per language, loaded on demand |
+| One file per language in `locale/`, all imported statically | Easier to edit and review one language at a time | Every language still ships to every learner | Load a language on demand |
 | Parse ready-made labels in `translate()` | Labels from saved results and lesson metadata arrive as complete strings (comment in `translate.js`) | Regex matching; only numeric values | Store key and values |
 | No cloud doc for guests | Each anonymous uid is per browser, so the doc would be junk (comment in `CustomerProvider.js`) | A guest's choices stay on one device | Write for anonymous users |
 | Cloud wins over the device | So preferences follow the learner to another machine (same file) | Can override a fresh local choice (see below) | Newest write wins |
@@ -86,9 +86,9 @@ Saving
 
 | To change X | Files | Check to run |
 | --- | --- | --- |
-| Add or edit UI text | the component, `web/features/language/messages.json` | `npm run test:i18n` (`-- --code-only` without content) |
-| Add a language | `translate.js`, `messages.json`, `LanguageTab.js` (`FLAGS`), `customerRules.js`, `firestore.rules`, `test-i18n.mjs` | `npm run test:i18n`, `npm run test:server` |
-| Add a palette | `palettes.js`, `web/styles/appearance.css`, `customerRules.js`, `firestore.rules`, `messages.json` (label) | `npm test`, view `/kit` |
+| Add or edit UI text | the component, the same key in every `web/features/language/locale/*.json` | `npm run test:i18n` (`-- --code-only` without content) |
+| Add a language | `translate.js`, a new `locale/<code>.json`, `LanguageTab.js` (`FLAGS`), `customerRules.js`, `firestore.rules`, `test-i18n.mjs` | `npm run test:i18n`, `npm run test:server` |
+| Add a palette | `palettes.js`, `web/styles/appearance.css`, `customerRules.js`, `firestore.rules`, `locale/*.json` (label) | `npm test`, view `/kit` |
 | Change a colour, spacing or radius | `web/styles/tokens.css` (both dark blocks); palette ramps in `appearance.css` | `npm run test:ui-kit`, view `/kit` in light and dark |
 | Change the Settings dialog | `web/features/settings/`, styles in `appearance.css` and `components.css` (`.language-option`) | `npm test`, check at 390px and 1280px |
 | Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, the `/me` schema | `npm run test:server` |

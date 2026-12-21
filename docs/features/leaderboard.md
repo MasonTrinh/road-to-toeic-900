@@ -101,7 +101,7 @@ Top list:
 | Fields in a row | `getLeaderboardRows.js`, `LeaderboardButton.js`, `server/openapi.app.yaml` | `npm run test:server`, `npm run build` |
 | When the score is published | `web/features/leaderboard/useLeaderboard.js` | `npm run build`, then check signed in and as a guest |
 | Modal look | `LeaderboardButton.js`, `web/styles/components.css` (`.board-*`) | `npm run build`, `npm run test:ui-kit` |
-| Texts | `web/features/language/messages.json` | `npm run test:i18n` |
+| Texts | `web/features/language/locale/*.json` | `npm run test:i18n` |
 | Direct client access | `firestore.rules` (published separately from the web build) | No npm script covers rules |
 
 Related: [progress sync](progress-sync.md), [accounts](accounts.md), [data model](../data-model.md).

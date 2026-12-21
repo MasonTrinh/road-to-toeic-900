@@ -68,7 +68,7 @@ Data migrations or publishes to Firestore, changes to `firestore.rules`, anythin
 - Plain JavaScript, no TypeScript. Names say the exact meaning; never `return undefined`; main functions first, helpers below (source: owner code-style rules).
 - Web data goes through `web/adapters/client.js` and `/app/v1`; never import `firebase/firestore` in `web/` ([decision 0005](../docs/decisions/0005-web-has-no-firestore-access.md)).
 - New API endpoint = route + JSON schema + controller + one service file + contract entry in `server/openapi.app.yaml` or `openapi.public.yaml` ([server/README.md](../server/README.md)).
-- UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text goes through `translate` with entries in `messages.json` for vi, zh, ko.
+- UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text goes through `translate` with entries in `web/features/language/locale/{vi,zh,ko}.json`.
 - A choice between real options adds a record in `docs/decisions/`.
 - Clean Code (owner 2026-12-19, [docs/code-rules.md](../docs/code-rules.md) "Names answer why, what and how" and
   "Clean Code in the server"): every function you write or change gets a JSDoc block (what it is for, `@param {type}

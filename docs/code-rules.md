@@ -15,7 +15,7 @@ Short on purpose. Each rule exists because the opposite was written once and had
 | A file does one job. A provider holds state and wiring; the pieces it needs (a clock, a sync schedule, a reducer of actions) are their own hook or file. No file over 400 lines, no line over 220 characters. | `CustomerProvider`, `ProgressProvider`, `ExamScreen` and `SettingsDialog` each mixed 3 to 5 jobs. | **check** (size) + review |
 | In a file, the main function comes first and its helpers below it. | The reader meets the point of the file before its details. | review |
 | Format with `npm run format -- <files>` before you commit (Prettier, `.prettierrc.json`). | Whole screens had been written with many statements per line. | **check** (line length) |
-| UI text is translated through `t()` and `messages.json`. A string that exists in one language only (`tips`, `labelVi`) is not added to shared constants: add it together with its translations, or leave it out. Fields nothing reads are deleted, not kept "for later". | Seven unread Vietnamese-only fields had to be removed. | review |
+| UI text is translated through `t()` and `web/features/language/locale/*.json`. A string that exists in one language only (`tips`, `labelVi`) is not added to shared constants: add it together with its translations, or leave it out. Fields nothing reads are deleted, not kept "for later". | Seven unread Vietnamese-only fields had to be removed. | review |
 | `'use client'` only where a hook, a browser API or an event handler needs it. | Pure files stay renderable on the server. | review |
 | After moving a file, fix the paths written in comments too. | Imports break loudly; comments rot silently. | **check** (a path in a comment must exist) |
 

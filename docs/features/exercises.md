@@ -100,4 +100,4 @@ A rewrite set takes steps 1-3, then renders `RewriteCard`. It saves nothing.
 | Two columns and tabs | [QuestionStage](../../web/features/questions/QuestionStage.js), [clip.css](../../web/styles/clip.css) | `npm run test:ui-kit`; view at 390px and 1280px |
 | Passage and table parsing | [documents](../../web/features/exercises/documents.js), [Passage](../../web/features/questions/Passage.js) | `npm test` |
 | Saved answer shape | [progressActions](../../web/features/progress/progressActions.js), [shape](../../packages/shared/progress/shape.js), [merge](../../packages/shared/progress/merge.js) | `npm run test:progress-shape`, `npm run test:merge`, `npm run test:score` |
-| Screen text | [messages](../../web/features/language/messages.json) | `npm run test:i18n` |
+| Screen text | [locale files](../../web/features/language/locale/) | `npm run test:i18n` |

@@ -6,7 +6,8 @@ import { LANGUAGES, LANGUAGE_COOKIE, LANGUAGE_KEY, languageOf, translate } from 
 import { assemble } from '../web/features/lesson/rules/schema.js';
 import { englishLabel } from '../web/shared/lib/text/englishLabels.js';
 
-const messages = JSON.parse(readFileSync('web/features/language/messages.json', 'utf8'));
+const catalogs = Object.fromEntries(['vi', 'zh', 'ko'].map((locale) => [locale, JSON.parse(readFileSync(`web/features/language/locale/${locale}.json`, 'utf8'))]));
+const messages = catalogs.vi;
 const placeholders = (text) => [...text.matchAll(/\{(\d+)\}/g)].map((match) => match[1]).sort();
 const filesIn = (directory) => readdirSync(directory, { withFileTypes: true })
   .flatMap((entry) => entry.isDirectory() ? filesIn(join(directory, entry.name)) : [join(directory, entry.name)]);
@@ -17,12 +18,16 @@ for (const { code } of LANGUAGES) assert.equal(languageOf(code), code);
 assert.equal(LANGUAGE_KEY, 'toeic900:language');
 assert.equal(LANGUAGE_COOKIE, 'toeic900-language');
 
-for (const [message, versions] of Object.entries(messages)) {
+for (const message of Object.keys(messages)) {
   for (const locale of ['vi', 'zh', 'ko']) {
-    assert.equal(typeof versions[locale], 'string', `${message}: missing ${locale}`);
-    assert.ok(versions[locale].trim(), `${message}: empty ${locale}`);
-    assert.deepEqual(placeholders(versions[locale]), placeholders(message), `${message}: changed placeholders in ${locale}`);
+    const translation = catalogs[locale][message];
+    assert.equal(typeof translation, 'string', `${message}: missing ${locale}`);
+    assert.ok(translation.trim(), `${message}: empty ${locale}`);
+    assert.deepEqual(placeholders(translation), placeholders(message), `${message}: changed placeholders in ${locale}`);
   }
+}
+for (const locale of ['zh', 'ko']) {
+  assert.deepEqual(Object.keys(catalogs[locale]), Object.keys(messages), `${locale}.json has different messages from vi.json`);
 }
 
 // Every literal passed to t() must have translations in all supported languages.
