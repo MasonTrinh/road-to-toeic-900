@@ -854,11 +854,6 @@
     "zh": "进度保存在此浏览器。使用Google登录可在其他设备继续学习并保留进度。",
     "ko": "진도는 이 브라우저에 저장됩니다. Google로 로그인하면 진도를 유지하면서 다른 기기에서 학습할 수 있습니다."
   },
-  "Your progress is saved on this device and syncs to your account when you sign in.": {
-    "vi": "Tiến độ lưu trên máy và đồng bộ khi đăng nhập.",
-    "zh": "进度保存在此设备，登录后会同步到账户。",
-    "ko": "진도는 이 기기에 저장되며 로그인하면 계정과 동기화됩니다."
-  },
   "Your progress is saved on this device so you can keep studying offline. Sign in with Google to sync it to your account and continue on another device.": {
     "vi": "Tiến độ lưu trên máy để học cả khi mất mạng. Đăng nhập Google để đồng bộ và học tiếp trên máy khác.",
     "zh": "进度保存在此设备，可离线学习。使用Google登录可同步进度并在其他设备继续学习。",

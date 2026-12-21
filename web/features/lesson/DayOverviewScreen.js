@@ -127,9 +127,6 @@ export function DayOverviewScreen({ slug, day }) {
         </div>
       </Section>
 
-      <p className="caption" style={{ marginTop: 'var(--space-5)' }}>
-        {t('Your progress is saved on this device and syncs to your account when you sign in.')}
-      </p>
     </>
   );
 }
