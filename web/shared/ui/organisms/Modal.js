@@ -20,6 +20,12 @@ export function Modal({ open, onClose, title, children }) {
   const shown = useRef({ title, children });
   if (open) shown.current = { title, children };
   const drag = useSheetDrag(onClose);
+  const panel = useRef(null);
+
+  // Reopened while still sliding out: the same panel is reused and must forget the last pull.
+  useEffect(() => {
+    if (open) panel.current?.style.removeProperty('--drag');
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -50,6 +56,7 @@ export function Modal({ open, onClose, title, children }) {
       {/* A click inside the dialog is not a click outside. */}
       <div
         className="modal"
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={t(shown.current.title)}
