@@ -58,6 +58,7 @@ A correct answer writes nothing. No game marks a word `known` or removes a star.
 - Spelling ignores case, accents, curly quotes, dash variants and extra spaces.
 - A meaning hint is free. A correct answer is only labelled "Correct with a hint".
 - A correct answer moves on after 1.1 s. A wrong one waits for the learner, except in Sprint (2.4 s). "Stay on this word" stops the auto-move.
+- The card keeps one size before and after an answer. The left box shows the question, then the word, its meaning, a Correct / Almost label (and the spelling correction after a spelling miss). The right side ends in one slot: Check answer or Next word. On a phone that slot sticks to the bottom of the screen. The auto-move is a bar that fills the Next word button, with "Stay on this word" under it. A long word or meaning can still grow the box a little.
 - Keys: `Alt+R` or `Space` replay, `Enter` check or continue, `1`-`4` choose a meaning.
 - Sprint: the 60 s clock starts when the first recording plays. It keeps running during feedback, loading audio and "Stay on this word". Answers after the deadline are ignored. It also ends when the words run out.
 - "Practice missed words" builds the next round from the missed words only.

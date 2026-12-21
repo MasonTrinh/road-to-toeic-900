@@ -68,8 +68,30 @@
 .arcade-listening-prompt { text-align: center; }
 .arcade-listening-prompt > .arcade-eyebrow { font-size: 11px; }
 .arcade-listening-prompt h2 { font-size: 22px; margin-top: 12px; }
-.arcade-listening-prompt > p { font-size: 14px; color: var(--text-muted); margin: 8px 0 24px; }
-.arcade-play { width: 96px; height: 96px; display: grid; place-items: center; margin: 32px auto 24px; border: 0; border-radius: 50%; color: #d9f99b; background: #214e43; box-shadow: 0 0 0 10px var(--success-surface), 0 0 0 21px color-mix(in srgb, var(--success) 5%, transparent); }
+.arcade-reveal p { font-size: 14px; color: var(--text-muted); margin: 8px 0 0; }
+/* The prompt zone: the same box shows the question, then the revealed word, so the card never changes height. */
+.arcade-reveal { min-height: 164px; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 12px; padding: 12px 14px; border: 2px solid transparent; border-radius: 16px; overflow-wrap: anywhere; }
+.arcade-reveal > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.arcade-reveal.is-correct, .arcade-reveal.is-wrong { background: var(--surface); }
+.arcade-reveal.is-correct { border-color: var(--success); }
+.arcade-reveal.is-wrong { border-color: var(--danger); }
+.arcade-reveal-chip { font-size: 12px; font-weight: var(--weight-bold); padding: 2px 10px; border-radius: 999px; color: #fff; background: var(--success); }
+.arcade-reveal.is-wrong .arcade-reveal-chip { background: var(--danger); }
+.arcade-reveal strong { font-size: 26px; line-height: 1.15; }
+.arcade-reveal-meaning { font-size: 15px; color: var(--text-muted); }
+.arcade-reveal small { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.arcade-reveal .arcade-spelling-diff { font-size: 20px; margin-top: 4px; }
+/* The answer area ends in one slot (check / next + stay), always the same size. */
+.arcade-next-slot { margin-top: auto; padding-top: 16px; padding-bottom: 8px; position: sticky; bottom: 0; background: var(--surface); }
+.arcade-next-slot .arcade-check { margin-top: 0; }
+.arcade-next { position: relative; overflow: hidden; }
+.arcade-next > span:not(.arcade-next-fill) { position: relative; }
+.arcade-next-fill { position: absolute; inset: 0; background: rgba(23, 61, 49, .16); transform-origin: left; animation: arcade-countdown linear forwards; }
+@keyframes arcade-countdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.arcade-stay { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.arcade-stay .arcade-start-hint { margin: 0; }
+.arcade-stay button { min-height: 44px; padding: 8px; border: 0; background: transparent; color: var(--brand); font-size: 13px; font-weight: 600; }
+.arcade-play { width: 80px; height: 80px; display: grid; place-items: center; margin: 24px auto 20px; border: 0; border-radius: 50%; color: #d9f99b; background: #214e43; box-shadow: 0 0 0 10px var(--success-surface), 0 0 0 21px color-mix(in srgb, var(--success) 5%, transparent); }
 .arcade-play.is-playing { animation: arcade-pulse 1s ease-in-out infinite; }
 .arcade-audio-actions { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-muted); }
 .arcade-audio-actions button, .arcade-hint-row button { min-height: 44px; border: 0; padding: 8px 6px; font-size: 13px; background: transparent; color: var(--text-muted); }
@@ -83,6 +105,7 @@
 .arcade-answer.is-correct { border-color: var(--success); }
 .arcade-answer.is-wrong { border-color: var(--danger); }
 .arcade-hint-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.arcade-hint-row.is-hidden { visibility: hidden; }
 .arcade-hint-row > span { color: var(--text-muted); font-size: 14px; }
 .arcade-check { width: 100%; margin-top: 16px; }
 .arcade-start-hint { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 14px; }
@@ -98,12 +121,6 @@
 .arcade-letter-slots > .is-blank { border: 1px dashed var(--border-strong); color: var(--success); background: var(--success-surface); }
 .arcade-letter-slots > .is-space { width: 9px; background: transparent; }
 .arcade-word-preview { text-align: center; margin-top: 8px; color: var(--text-muted); font-size: 15px; overflow-wrap: anywhere; }
-.arcade-feedback { padding: 16px; border-radius: 14px; margin-top: 20px; border: 1px solid var(--border); font-size: 15px; overflow-wrap: anywhere; }
-.arcade-feedback.is-correct { background: var(--success-surface); border-color: var(--success); }
-.arcade-feedback.is-wrong { background: var(--danger-surface); border-color: var(--danger); }
-.arcade-feedback p { margin-top: 10px; }
-.arcade-feedback p > span { display: block; font-size: 14px; color: var(--text-muted); margin-top: 3px; }
-.arcade-feedback small { display: block; font-size: 13px; margin-top: 10px; color: var(--text-muted); }
 .arcade-spelling-diff { font-size: 24px; margin-top: 12px; font-family: ui-monospace, monospace; letter-spacing: 1px; white-space: pre-wrap; }
 .arcade-spelling-diff .diff-missing, .arcade-spelling-diff .diff-replace { border-bottom: 2px solid var(--danger); color: var(--danger); font-weight: var(--weight-bold); }
 .arcade-spelling-diff .diff-extra { color: var(--danger); opacity: .8; }
@@ -150,12 +167,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .arcade *, .arcade *::before, .arcade *::after { animation: none !important; transition: none !important; }
+  .arcade-next-fill { display: none; }
 }
 
 .arcade-overview { display: none; }
 .arcade-response { min-width: 0; }
-.arcade-auto-next { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 14px; color: var(--text-muted); font-size: 13px; }
-.arcade-auto-next button { min-height: 44px; padding: 8px; border: 0; background: transparent; color: var(--brand); font-size: 13px; font-weight: 600; }
 .arcade-keyboard-hints { display: none; }
 /* Desktop has its own composition: a listening poster beside the game catalog,
    and separate listening/answer panels while playing. Mobile remains stacked. */
@@ -174,12 +190,13 @@
   .arcade-settings { margin: 4px 0 24px; }
   .arcade-session { max-width: 1080px; }
   .arcade-session-top h1 { font-size: 24px; }
-  .arcade-exercise { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); padding: 0; overflow: hidden; min-height: 420px; }
+  .arcade-exercise { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); padding: 0; overflow: hidden; height: 480px; }
   .arcade-listening-prompt { display: flex; flex-direction: column; justify-content: center; padding: 36px 28px; background: var(--success-surface); border-right: 1px solid var(--border); }
   .arcade-listening-prompt > .arcade-eyebrow { align-self: center; }
-  .arcade-listening-prompt > p { margin-bottom: 0; }
-  .arcade-play { width: 112px; height: 112px; margin-top: 40px; }
-  .arcade-response { padding: 36px; display: flex; flex-direction: column; justify-content: center; }
+  .arcade-play { width: 112px; height: 112px; margin-top: 24px; }
+  .arcade-response { padding: 28px 36px; display: flex; flex-direction: column; }
+  .arcade-next-slot { position: static; padding-bottom: 0; }
+  .arcade-reveal { min-height: 150px; }
   .arcade-answer { min-height: 68px; font-size: 24px; }
   .arcade-meaning-options { gap: 12px; }
   .arcade-meaning-option { min-height: 64px; }

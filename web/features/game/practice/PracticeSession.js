@@ -6,6 +6,9 @@ import { makeRound, fillMask, normalizeAnswer, spellingDiff } from '../rules/pra
 import { ListenButton } from '../components/ListenButton';
 import { PracticeResult } from './PracticeResult';
 
+const AUTO_NEXT_CORRECT_MS = 1100; // pause after a correct answer before moving on
+const AUTO_NEXT_MISSED_MS = 2400; // longer after a miss (sprint only), so the answer can be read
+
 export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
   const t = useTranslation();
   const [round, setRound] = useState(() => makeRound(words, mode.id));
@@ -50,7 +53,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
 
   useEffect(() => {
     if (!feedback || autoPaused || finished || (!feedback.correct && !sprint)) return;
-    const timer = setTimeout(() => next(), feedback.correct ? 1100 : 2400);
+    const timer = setTimeout(() => next(), feedback.correct ? AUTO_NEXT_CORRECT_MS : AUTO_NEXT_MISSED_MS);
     return () => clearTimeout(timer);
   }, [feedback, autoPaused, finished, sprint]);
 
@@ -146,6 +149,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
         </button>
       </div>
     );
+  const autoNext = Boolean(feedback) && (feedback.correct || sprint) && !autoPaused;
   const diff = feedback && !feedback.correct && !meaning ? spellingDiff(feedback.answer, question.word.word) : [];
   const missingCount = [...question.mask].filter((c) => c === '_').length;
 
@@ -188,24 +192,28 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
               setHeard(false);
             }}
           />
-          <h2>
-            {t(
-              meaning
-                ? 'What does it mean?'
-                : gaps
-                ? 'Fill in the missing letters.'
-                : mode.id === 'phrases'
-                ? 'Which phrase did you hear?'
-                : 'What word did you hear?',
+          <div className={`arcade-reveal ${feedback ? (feedback.correct ? 'is-correct' : 'is-wrong') : ''}`}>
+            {feedback ? (
+              <div id="practice-feedback" role="status">
+                <span className="arcade-reveal-chip">{t(feedback.correct ? 'Correct' : 'Almost')}</span>
+                {(feedback.correct || meaning) && <strong lang="en">{question.word.word}</strong>}
+                <span className="arcade-reveal-meaning">{question.word.meaningVi}</span>
+                {!feedback.correct && !meaning && (
+                  <div className="arcade-spelling-diff" aria-label={t('Spelling correction')}>
+                    {diff.map((part, i) => (
+                      <span key={i} className={`diff-${part.kind}`}>
+                        {part.kind === 'extra' ? <del>{part.typed}</del> : part.answer}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {!feedback.correct && <small>{t('Saved for another practice. You will get there.')}</small>}
+                {feedback.correct && hint && <small>{t('Correct with a hint. Keep going!')}</small>}
+              </div>
+            ) : (
+              sprint && <p>{t('The clock starts when your first audio plays.')}</p>
             )}
-          </h2>
-          <p>
-            {t(
-              sprint
-                ? 'The clock starts when your first audio plays.'
-                : 'Audio plays automatically. Replay whenever you need.',
-            )}
-          </p>
+          </div>
         </div>
 
         <div className="arcade-response">
@@ -229,8 +237,8 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
                     feedback && option.id === question.word.id
                       ? 'is-correct'
                       : feedback && option.word === feedback.answer && !feedback.correct
-                      ? 'is-wrong'
-                      : ''
+                        ? 'is-wrong'
+                        : ''
                   }`}
                   onClick={() => submit(option)}
                 >
@@ -241,6 +249,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
             </div>
           ) : (
             <form
+              id="practice-form"
               onSubmit={(event) => {
                 event.preventDefault();
                 feedback ? next() : submit();
@@ -269,67 +278,58 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
                   {fillMask(question.mask, typed)}
                 </p>
               )}
-              {!feedback && (
-                <div className="arcade-hint-row">
-                  <button type="button" onClick={() => setHint(!hint)}>
-                    {t(hint ? 'Hide meaning hint' : 'Need a meaning hint?')}
-                  </button>
-                  {hint && <span>{question.word.meaningVi}</span>}
-                </div>
-              )}
-              {!feedback && (
-                <button className="arcade-primary arcade-check" type="submit" disabled={!typed.trim() || !heard}>
-                  {t('Check answer')} <span aria-hidden="true">→</span>
+              <div className={`arcade-hint-row ${feedback ? 'is-hidden' : ''}`}>
+                <button type="button" onClick={() => setHint(!hint)}>
+                  {t(hint ? 'Hide meaning hint' : 'Need a meaning hint?')}
                 </button>
-              )}
+                {hint && <span>{question.word.meaningVi}</span>}
+              </div>
             </form>
           )}
 
-          {!heard && !feedback && <p className="arcade-start-hint">{t('Tap play to listen first.')}</p>}
-          {feedback && (
-            <div
-              className={`arcade-feedback ${feedback.correct ? 'is-correct' : 'is-wrong'}`}
-              id="practice-feedback"
-              role="status"
-            >
-              <strong>
-                {t(
-                  feedback.correct
-                    ? hint
-                      ? 'Correct with a hint. Keep going!'
-                      : 'That is it. Nicely done!'
-                    : 'Almost. Let us look a little closer.',
+          {/* Always the same slot, so revealing the answer never changes the card's height. */}
+          <div className="arcade-next-slot">
+            {feedback ? (
+              <button type="button" className="arcade-primary arcade-check arcade-next" onClick={next}>
+                {autoNext && (
+                  <span
+                    className="arcade-next-fill"
+                    style={{ animationDuration: `${feedback.correct ? AUTO_NEXT_CORRECT_MS : AUTO_NEXT_MISSED_MS}ms` }}
+                  />
                 )}
-              </strong>
-              {!feedback.correct && !meaning && (
-                <div className="arcade-spelling-diff" aria-label={t('Spelling correction')}>
-                  {diff.map((part, i) => (
-                    <span key={i} className={`diff-${part.kind}`}>
-                      {part.kind === 'extra' ? <del>{part.typed}</del> : part.answer}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <p>
-                <b>{question.word.word}</b>
-                <span>{question.word.meaningVi}</span>
-              </p>
-              {!feedback.correct && <small>{t('Saved for another practice. You will get there.')}</small>}
-            </div>
-          )}
-          {feedback && (feedback.correct || sprint) && !autoPaused && (
-            <div className="arcade-auto-next" role="status">
-              <span>{t('Moving to the next word…')}</span>
-              <button type="button" onClick={() => setAutoPaused(true)}>
-                {t('Stay on this word')}
+                <span>
+                  {t(index + 1 >= round.length ? 'See results' : 'Next word')} <span aria-hidden="true">→</span>
+                </span>
               </button>
+            ) : meaning ? (
+              <button type="button" className="arcade-primary arcade-check" disabled>
+                {t('Next word')} <span aria-hidden="true">→</span>
+              </button>
+            ) : (
+              <button
+                className="arcade-primary arcade-check"
+                type="submit"
+                form="practice-form"
+                disabled={!typed.trim() || !heard}
+              >
+                {t('Check answer')} <span aria-hidden="true">→</span>
+              </button>
+            )}
+            <div className="arcade-stay">
+              {autoNext ? (
+                <>
+                  <span className="visually-hidden" role="status">
+                    {t('Moving to the next word…')}
+                  </span>
+                  <button type="button" onClick={() => setAutoPaused(true)}>
+                    {t('Stay on this word')}
+                  </button>
+                </>
+              ) : (
+                !heard && !feedback && <p className="arcade-start-hint">{t('Tap play to listen first.')}</p>
+              )}
             </div>
-          )}
-          {feedback && (
-            <button type="button" className="arcade-primary arcade-check" onClick={next}>
-              {t(index + 1 >= round.length ? 'See results' : 'Next word')} <span aria-hidden="true">→</span>
-            </button>
-          )}
+          </div>
         </div>
       </div>
       <footer className="arcade-session-footer">
