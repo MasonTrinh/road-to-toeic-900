@@ -43,6 +43,11 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
     }
   }, [open, loading, activeSlug]);
 
+  // Folding into the icon rail keeps the three main links, so they must be in view while it folds.
+  useEffect(() => {
+    if (!open) body.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [open]);
+
   return (
     <Drawer open={open} onClose={onClose} label={t('Lesson navigation')}>
       <div className="drawer-head">

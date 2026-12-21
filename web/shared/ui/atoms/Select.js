@@ -57,6 +57,8 @@ export function Select({ children, className = '', size = 'md', value, onChange,
         width,
         maxHeight: Math.min(280, Math.max(88, upwards ? above : below)),
         ...(upwards ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
+        // The menu grows out of the side that touches the button.
+        transformOrigin: upwards ? 'bottom center' : 'top center',
       });
     };
     const outside = (event) => {

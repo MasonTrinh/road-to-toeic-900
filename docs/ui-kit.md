@@ -14,6 +14,9 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 8. Text for learners goes through `t()` and exists in `web/features/language/messages.json`.
 9. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
 10. Check at 390px and 1280px widths.
+11. Entrance, exit and slide motion lives in `web/styles/motion.css` (cards in `.lesson-grid` / `.activity-grid` rise in by themselves).
+    A highlight that slides between tabs uses `useSlidingHighlight`, content that slides in on change uses `useSlideIn`.
+    Never animate `transform` on a wrapper that holds a `position: fixed` bar.
 
 ## What you need → what to use
 
