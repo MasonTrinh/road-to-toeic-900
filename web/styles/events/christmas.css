@@ -4,7 +4,7 @@
 
    Blocks 1-3  override tier-2 tokens (+ a few --ev-* variables for the scene)
    Block 4     background: moved to <html> so the z-index:-1 scene sits right
-   Block 5     scene: two snow layers, fairy-light garland, two fir trees (one
+   Block 5     scene: two snow layers, two fir trees (one
                layer, behind the content)
 
    The three token blocks are written in full like mid-autumn.css, for the same
@@ -52,7 +52,6 @@
   --ev-tree-b: #3f8a63;
   --ev-tree-c: #1c5038;
   --ev-cap: #ffffff;
-  --ev-wire: #4e6a5d;
   --ev-scrim: rgba(20, 38, 31, 0.5);
 }
 
@@ -86,7 +85,6 @@
     --ev-tree-b: #21704f;
     --ev-tree-c: #0c3424;
     --ev-cap: #cfe3ee;
-    --ev-wire: #6f8d7f;
     --ev-scrim: rgba(4, 10, 8, 0.62);
   }
 }
@@ -116,7 +114,6 @@
   --ev-tree-b: #21704f;
   --ev-tree-c: #0c3424;
   --ev-cap: #cfe3ee;
-  --ev-wire: #6f8d7f;
   --ev-scrim: rgba(4, 10, 8, 0.62);
 }
 
@@ -190,43 +187,7 @@
   animation: ev-xm-fall-b 13s linear infinite;
 }
 
-/* --- fairy-light garland, just under the header ---------------------------- */
-/* Lives in the -1 layer (not over the page), so it can never cover a control. */
-:root[data-event='christmas'] .ev-xm-garland {
-  left: 0;
-  right: 0;
-  top: 64px; /* height of .workspace-bar (workspace.css); 60px under 700px, below */
-  height: 18px;
-  overflow: hidden;
-}
-@media (max-width: 700px) {
-  :root[data-event='christmas'] .ev-xm-garland { top: 60px; }
-}
-:root[data-event='christmas'] .ev-xm-garland svg {
-  display: block;
-  max-width: none;
-  width: 4000px;
-  transform: scale(0.7);
-  transform-origin: 0 0;
-}
-:root[data-event='christmas'] .ev-xm-wire {
-  stroke: var(--ev-wire);
-  stroke-width: 1.2;
-  fill: none;
-  opacity: 0.8;
-}
-:root[data-event='christmas'] .ev-xm-bulb {
-  animation: ev-xm-twinkle 3.2s ease-in-out infinite;
-}
-:root[data-event='christmas'] .ev-xm-bulb line {
-  stroke: var(--ev-wire);
-}
-:root[data-event='christmas'] .ev-xm-bulb ellipse {
-  stroke: rgba(0, 0, 0, 0.25);
-  stroke-width: 0.6;
-}
-
-/* Veil: fades snow and garland into --bg towards the bottom, where the text is.
+/* Veil: fades snow into --bg towards the bottom, where the text is.
    The trees are drawn AFTER it, so they keep their colour. */
 :root[data-event='christmas'] .ev-veil {
   inset: 0;
@@ -294,22 +255,11 @@
     transform: translateY(160px);
   }
 }
-@keyframes ev-xm-twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
 /* Reduced motion: base.css only shortens animations to 0.01ms; turn them off so snow
-   and bulbs stay still instead of jumping to the last frame. */
+   stays still instead of jumping to the last frame. */
 @media (prefers-reduced-motion: reduce) {
   :root[data-event='christmas'] .event-overlay,
-  :root[data-event='christmas'] .event-overlay > div,
-  :root[data-event='christmas'] .ev-xm-bulb {
+  :root[data-event='christmas'] .event-overlay > div {
     animation: none !important;
   }
 }
