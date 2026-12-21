@@ -43,7 +43,7 @@ server/            the API server, see the API guide (docs/api-server.md)
 packages/shared/   pure rules used by web, server and scripts (@road-to-toeic/shared)
 extension/         the Chrome extension
 scripts/           import, build, validation, migration, publishing and tests
-docs/              guides, data model, database overview and design prototypes
+docs/              guides, data model and decision records
 ```
 
 The repo is one npm workspace: run `npm ci` and every command from the root. `.env.local`
@@ -72,7 +72,7 @@ anonymous UID. Signing into an existing account uses that account's UID.
 In both cases `ProgressProvider` merges guest progress with cloud data by item ID.
 Local `vocab` and `star` share a cloud document per word. `listen` maps to answers,
 including reading and grammar. Saved words, dictation and submitted exams have separate collections.
-See the [data model](docs/data-model.md) and [database overview](docs/db-design.html).
+See the [data model](docs/data-model.md).
 
 ```bash
 npm run test:progress-shape

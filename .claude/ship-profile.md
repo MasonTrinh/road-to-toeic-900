@@ -111,7 +111,7 @@ Guest (not signed in, localStorage only) vs signed-in learner; a learner with ze
 - Alternatives: research per task with dated sources.
 
 ## §14 Design system for mockups
-`web/styles/tokens.css`, the `/kit` catalogue ([docs/ui-kit.md](../docs/ui-kit.md)), and prototypes in `docs/design/`. Widths 390 and 1280.
+`web/styles/tokens.css`, and the `/kit` catalogue ([docs/ui-kit.md](../docs/ui-kit.md)). Widths 390 and 1280.
 
 ## §18 Diff guard
 - `mainBranch`: `main`. `coreFiles`: `packages/shared/score.js`, `packages/shared/progress/merge.js`, `packages/shared/progress/shape.js`.

@@ -56,9 +56,8 @@ Register a new test in the [runner](../scripts/check.mjs) according to the data 
 ## Documents by purpose
 
 - The [API guide](api-server.md) describes the server, its two groups of routes and what is not switched over yet.
-- The [data model](data-model.md) and [Firestore diagram](db-design.html) describe documents, access and merge rules. The diagram does not include saved words (`progress/{uid}/words`).
+- The [data model](data-model.md) describes documents, access and merge rules.
 - [Import and publishing](publishing.md) describes the steps that change data. See also the skills for [importing a session](../.claude/skills/toeic-import/SKILL.md) and [importing an exam](../.claude/skills/toeic-exam-import/SKILL.md).
-- [Study workspace](design/study-workspace.html) and [vocabulary arcade](design/vocabulary-arcade.html) are design prototypes. Compare them with the screens in `web/features/` before changing the live UI.
 
 ## Adding a document
 
