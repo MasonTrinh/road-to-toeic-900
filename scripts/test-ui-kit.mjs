@@ -17,7 +17,7 @@ const HEX_ALLOWED = [
   'web/features/game/blast/WordBlast.js', // the game's SVG art
   'web/features/event/events.js', // the mobile address-bar colour of each event must be a literal (it cannot read a CSS variable)
 ];
-const RAW_BUTTON_ALLOWED = ['web/features/vocabulary/components/CopyUnknown.js']; // predates the kit
+const RAW_BUTTON_ALLOWED = [];
 
 const kit = ['web/features/kit/registry.js', ...filesIn('web/features/kit/entries')].map(read).join('\n');
 const doc = read('docs/ui-kit.md');

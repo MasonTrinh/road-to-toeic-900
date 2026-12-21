@@ -14,6 +14,7 @@ import { Modal } from '@/shared/ui/organisms/Modal';
 import { ScreenLayout } from '@/shared/ui/templates/ScreenLayout';
 import { transcriptText } from '@/features/questions/transcript';
 import { questionGroups, questionRange } from './groups';
+import { setTaskLabel } from './setKind';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
@@ -191,12 +192,17 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
       : t('Grammar quiz');
   const crumbs = dayCrumbs(t, base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
 
+  const taskLabel = setTaskLabel(set, {
+    listening: base.endsWith('/listen'),
+    dictation: base.endsWith('/listen') && single,
+  });
+
   return (
     <ScreenLayout
       className="practice-set"
       rootRef={start}
       footer={footer}
-      header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={set.subtitle} />}
+      header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={taskLabel && t(taskLabel)} />}
       toolbar={
         <>
           {controls}

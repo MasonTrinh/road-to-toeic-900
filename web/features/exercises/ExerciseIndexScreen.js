@@ -11,6 +11,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { isRewriteSet } from './exerciseRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setTaskLabel } from '@/features/questions/setKind';
 
 /** List of grammar or reading sets of a Day. */
 export function ExerciseIndexScreen({ slug, day }) {
@@ -46,7 +47,7 @@ export function ExerciseIndexScreen({ slug, day }) {
               art={<LearningArt kind={set.part === 7 ? 'book' : 'quiz'} />}
               tone={set.part === 7 ? 'peach' : 'sky'}
               title={set.title}
-              meta={set.subtitle}
+              meta={setTaskLabel(set, { listening: false }) && t(setTaskLabel(set, { listening: false }))}
               percent={graded && ready ? (done / total) * 100 : undefined}
               trailing={graded ? <CountBadge done={done} total={total} /> : <Badge>{t('self-check')}</Badge>}
             />

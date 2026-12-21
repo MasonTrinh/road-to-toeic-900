@@ -71,7 +71,7 @@
   font-size: var(--text-base);
 }
 
-/* Breadcrumbs: text links above a page title, no underline, no block. */
+/* Breadcrumbs: text links above a page title, underlined on hover, no block. */
 .crumbs {
   margin-bottom: var(--space-2);
   font-size: var(--text-xs);
@@ -110,6 +110,7 @@
 }
 .crumbs .crumb-link:hover {
   color: var(--brand-hover);
+  text-decoration: underline;
 }
 .page-head-stack > .crumbs {
   margin-bottom: var(--space-1);
