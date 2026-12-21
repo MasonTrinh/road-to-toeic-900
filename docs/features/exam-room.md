@@ -97,7 +97,7 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 | Part facts, reading time, which papers are complete | [parts.js](../../web/features/exam/rules/parts.js), [TOEIC constants](../../web/shared/constants/toeic/parts.js) | `npm run test:exam` (needs private papers), `npm run test:toeic-types` |
 | Paper assembly, summary, attempt shape | [buildExam.js](../../web/features/exam/rules/buildExam.js) | `npm run test:exam`; for the attempt also `npm run test:progress-shape`, `npm run test:merge` |
 | Sections, clock, tape, navigation | [state/](../../web/features/exam/state/useExamRun.js), [ExamRunning](../../web/features/exam/components/ExamRunning.js), [ExamQuestion](../../web/features/exam/components/ExamQuestion.js) (`Tape`) | `npm run build`, then try one Part of each side by hand |
-| Picker, results, review | [components/](../../web/features/exam/components/ExamPicker.js) | `npm run build`, `npm run test:i18n` |
+| Picker, results, review | [components/](../../web/features/exam/components/ExamPicker.js) | `npm run build` |
 | Shared question cards and layout | [QuestionCards](../../web/features/questions/QuestionCards.js), [QuestionStage](../../web/features/questions/QuestionStage.js) (also used by [listening](listening.md) and [exercises](exercises.md)) | `npm test`, `npm run build` |
 | Exam API | [contentRoutes](../../server/src/routes/app/contentRoutes.js), [contentRepository](../../server/src/repositories/contentRepository.js) | `npm run test:server` |
 | Push data shape | [push-exam](../../scripts/push-exam.mjs), [examItems](../../scripts/lib/examItems.mjs) | `npm test`, then `npm run push-exam -- --dry` (reads Firestore) |

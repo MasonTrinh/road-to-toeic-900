@@ -31,7 +31,7 @@ of every screen matters more than scale.
 | Exam room | Full 200-question tests (Parts 1-7) or single Parts, timed, graded, reviewable | `web/features/exam/` |
 | Words | Select text in the app or on any website (browser extension) to look a word up with Gemini and save it | `web/features/words/`, `extension/` |
 | Leaderboard | Score from progress, ranked | `web/features/leaderboard/`, `packages/shared/score.js` |
-| Settings | Language (UI in English, Vietnamese, Chinese, Korean: `locale/*.json`), palettes (sign-in is in the top bar) | `web/features/settings/`, `language/`, `appearance/` |
+| Settings | Palettes and two listening settings (the UI is English only; sign-in is in the top bar) | `web/features/settings/`, `appearance/` |
 
 Lessons are numbered by `no` but identified by `slug` (`day-25` shows as Day 24): see the
 [data model](data-model.md).

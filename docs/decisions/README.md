@@ -20,3 +20,4 @@ Keep it to one screen.
 | [0009](0009-theme-served-by-the-api.md) | The theme is read and written through the API, cached in Redis | Accepted |
 | [0010](0010-no-api-folder-in-the-web-root.md) | No `api/` folder in the web root: Vercel makes each file a function; API calls live in `web/adapters` | Accepted |
 | [0011](0011-exam-sets-as-library-items.md) | Exam question sets are library items marked with `exam`; `exam/{form}` stays the bundle | Accepted |
+| [0012](0012-english-only-ui.md) | The app is English only: no language setting, no translation layer | Accepted |

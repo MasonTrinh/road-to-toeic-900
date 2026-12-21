@@ -68,7 +68,7 @@ Data migrations or publishes to Firestore, changes to `firestore.rules`, anythin
 - Plain JavaScript, no TypeScript. Names say the exact meaning; never `return undefined`; main functions first, helpers below (source: owner code-style rules).
 - Web data goes through `web/adapters/client.js` and `/app/v1`; never import `firebase/firestore` in `web/` ([decision 0005](../docs/decisions/0005-web-has-no-firestore-access.md)).
 - New API endpoint = route + JSON schema + controller + one service file + contract entry in `server/openapi.app.yaml` or `openapi.public.yaml` ([server/README.md](../server/README.md)).
-- UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text goes through `translate` with entries in `web/features/language/locale/{vi,zh,ko}.json`.
+- UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text is plain English in the component (no `t()`, no message catalogue).
 - A choice between real options adds a record in `docs/decisions/`.
 - Clean Code (owner 2026-12-19, [docs/code-rules.md](../docs/code-rules.md) "Names answer why, what and how" and
   "Clean Code in the server"): every function you write or change gets a JSDoc block (what it is for, `@param {type}
@@ -104,7 +104,7 @@ Data migrations or publishes to Firestore, changes to `firestore.rules`, anythin
 - Personal study app for reaching TOEIC 900; speed of each screen beats extra options. No paid services without the owner's word ([docs/product.md](../docs/product.md)).
 
 ## §12 Review Focus defaults
-Guest (not signed in, localStorage only) vs signed-in learner; a learner with zero items; switching accounts on one device; offline then sync; UI language not English; 390px phone width; a learner with hundreds of saved words.
+Guest (not signed in, localStorage only) vs signed-in learner; a learner with zero items; switching accounts on one device; offline then sync; 390px phone width; a learner with hundreds of saved words.
 
 ## §13 Product context
 - The owner's own TOEIC 900 study app; content from one course, private. Users: the owner, maybe a few others ([docs/product.md](../docs/product.md) open questions).
