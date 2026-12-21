@@ -2,7 +2,7 @@
 .block-game,.word-blast { max-width:1080px; margin:auto; }
 .block-game h1,.word-blast h1 { font-size:24px; }
 .block-reset { margin-left:auto; }
-.block-layout { display:grid; grid-template-columns:minmax(0,450px) minmax(220px,1fr); gap:36px; align-items:center; margin-top:16px; }
+.block-layout { display:grid; grid-template-columns:minmax(0,clamp(400px,calc(100dvh - 350px),560px)) minmax(220px,1fr); gap:36px; align-items:center; margin-top:16px; }
 .block-play-area { min-width:0; }
 .block-scorebar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:23px; color:var(--brand); }
 .block-scorebar strong,.block-scorebar>span { display:flex; align-items:baseline; gap:9px; }
@@ -87,7 +87,7 @@
 @keyframes laser-flash { 0%,70%,100% { opacity:0; } 20%,50% { opacity:1; } }
 .blast-result { margin:auto; text-align:center; display:flex; flex-direction:column; gap:16px; align-items:center; }
 .blast-result h2 { font-size:30px; }.blast-result p { color:#ddd4f1; }.blast-medal { color:#f8dc94;font-size:64px; }
-@media(min-width:901px) { .block-board { max-width:min(400px,calc(100dvh - 330px)); margin:auto; } }
+@media(min-width:901px) { .block-board { margin:auto; } }
 @media(max-width:900px) {
  .block-layout { grid-template-columns:minmax(0,420px); justify-content:center; gap:16px; }
  .block-guide { max-width:none;gap:10px; }

@@ -85,6 +85,7 @@ A correct answer writes nothing. No game marks a word `known` or removes a star.
 - After a first wrong answer the correct meaning is shown as a hint. The answer adds no score, only "Words unlocked".
 - The game ends when no tray block fits ([blockRules.js](../../web/features/game/rules/blockRules.js), `hasMove`).
 - Best score is kept in localStorage under `toeic900:blocks:best`. It is per device and not synced.
+- On a wide screen the board and the tray share one width that grows with the window height, from 400 to 560 px, so the tray stays on screen. On a phone it fills the width.
 - Input: drag (on touch the block is lifted 1.6 cells above the finger), tap block then square, or arrow keys on the board.
 
 ## Trade-offs
