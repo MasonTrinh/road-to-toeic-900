@@ -10,7 +10,6 @@ import { useResource } from '@/adapters/hooks/useResource';
 import { findLessonWord } from '@/adapters/resources/vocabulary';
 import { lookupWord } from '@/adapters/resources/words';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
@@ -20,7 +19,6 @@ import { Speak } from '@/shared/ui/molecules/Speak';
 import { wordId } from '@road-to-toeic/shared/words.js';
 
 export function WordCard({ query, onDone }) {
-  const t = useTranslation();
   const { anonymous, signIn } = useAuth();
   const { progress, setStar, saveWord } = useProgress();
   const [saved, setSaved] = useState(null);
@@ -34,9 +32,9 @@ export function WordCard({ query, onDone }) {
   if (anonymous) {
     return (
       <div className="word-card">
-        <p>{t('Sign in with Google to look up and save words.')}</p>
+        <p>Sign in with Google to look up and save words.</p>
         <Button variant="primary" onClick={signIn}>
-          {t('Sign in with Google')}
+          Sign in with Google
         </Button>
       </div>
     );
@@ -90,7 +88,7 @@ export function WordCard({ query, onDone }) {
         {entry.example.en}
         <span>{entry.example.vi}</span>
       </blockquote>
-      {saved ? <p role="status">{t(saved)}</p> : null}
+      {saved ? <p role="status">{saved}</p> : null}
       <div className="word-actions">
         {mine ? (
           <Button
@@ -100,16 +98,16 @@ export function WordCard({ query, onDone }) {
               setSaved('Removed from My words.');
             }}
           >
-            {t('Remove')}
+            Remove
           </Button>
         ) : (
           !saved && (
             <Button variant="primary" onClick={save} disabled={saving}>
-              {t('Save')}
+              Save
             </Button>
           )
         )}
-        <Button onClick={onDone}>{t('Close')}</Button>
+        <Button onClick={onDone}>Close</Button>
       </div>
     </div>
   );

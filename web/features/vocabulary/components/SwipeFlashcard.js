@@ -1,11 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 
 /** Touch gestures stay outside the flip transform and never intercept audio/star controls. */
 export function SwipeFlashcard({ children, cardId, onMark }) {
-  const t = useTranslation();
   const [offset, setOffset] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const gesture = useRef(null), suppressClick = useRef(false), timer = useRef(null);
@@ -53,7 +51,7 @@ export function SwipeFlashcard({ children, cardId, onMark }) {
   return <div className="flashcard-swipe-window">
     <div className={`flashcard-swipe-backdrop ${offset > 0 ? 'is-known' : 'is-learning'}`} aria-hidden="true"
       style={{ opacity: Math.min(1, Math.abs(offset) / 100) }}>
-      <b>{offset > 0 ? '✓' : '↻'}</b><span>{t(offset > 0 ? 'Known →' : '← Still learning')}</span>
+      <b>{offset > 0 ? '✓' : '↻'}</b><span>{offset > 0 ? 'Known →' : '← Still learning'}</span>
     </div>
     <div className={`flashcard-swipe ${gesture.current?.horizontal ? 'is-dragging' : ''} ${leaving ? 'is-leaving' : ''}`}
       style={{ transform: `translate3d(${offset}px,0,0) rotate(${Math.max(-12, Math.min(12, offset / 20))}deg)` }}
@@ -61,7 +59,7 @@ export function SwipeFlashcard({ children, cardId, onMark }) {
       onClickCapture={event => { if (suppressClick.current || leaving) { event.preventDefault(); event.stopPropagation(); } }}>
       {children}
       <span className={`flashcard-swipe-label ${offset > 0 ? 'is-known' : 'is-learning'}`} aria-hidden="true"
-        style={{ opacity: Math.min(1, Math.abs(offset) / 72) }}>{t(offset > 0 ? 'Known →' : '← Still learning')}</span>
+        style={{ opacity: Math.min(1, Math.abs(offset) / 72) }}>{offset > 0 ? 'Known →' : '← Still learning'}</span>
     </div>
   </div>;
 }

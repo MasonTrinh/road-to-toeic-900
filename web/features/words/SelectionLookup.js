@@ -6,7 +6,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { lookupText, sentenceAround } from '@road-to-toeic/shared/words.js';
@@ -35,7 +34,6 @@ function readSelection() {
 }
 
 export function SelectionLookup() {
-  const t = useTranslation();
   const pathname = usePathname() || '/';
   const disabled = pathname.startsWith('/exam');
   const [picked, setPicked] = useState(null);
@@ -73,11 +71,11 @@ export function SelectionLookup() {
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => { setQuery(picked); setPicked(null); window.getSelection().removeAllRanges(); }}
         >
-          + {t('Save word')}
+          + Save word
         </Button>,
         document.body,
       )}
-      <Modal open={Boolean(query)} onClose={close} title={t('New word')}>
+      <Modal open={Boolean(query)} onClose={close} title="New word">
         {query && <WordCard key={query.text + query.sentence} query={query} onDone={close} />}
       </Modal>
     </>
