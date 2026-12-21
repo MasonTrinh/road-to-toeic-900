@@ -17,7 +17,7 @@ Step-by-step deploys and known failures are in the [deploy runbook](how-to/deplo
 | Mắt Bão | Registrar **and DNS** of `meanhoang.io.vn` | paid by the owner | Mắt Bão DNS panel |
 | GitHub `MasonTrinh/road-to-toeic-900` | Source; a version tag deploys ([runbook](how-to/deploy.md)) | | GitHub |
 
-Note the spelling: the domains and the GitHub repository use **toeic**. The Firebase project id, the Upstash database and the Vercel web project keep the older spelling **toiec** (`road-to-toiec-900`).
+Note the spelling: the domains, the GitHub repository and the Vercel project use **toeic**. The Firebase project id and the Upstash database keep the older spelling **toiec** (`road-to-toiec-900`); a Firebase project id cannot be changed.
 
 ## Domains
 

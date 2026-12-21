@@ -31,7 +31,7 @@ Actions > New repository secret):
 | --- | --- |
 | `VERCEL_TOKEN` | a token made at vercel.com/account/tokens (scope: the team). Treat it like a password |
 | `VERCEL_ORG_ID` | `team_3QlWSAdYVE5eJC0YcGJGbxil` (the team id; an identifier, not a secret) |
-| `VERCEL_WEB_PROJECT_ID` | `prj_mPF47fcZkO4gpOpUvQHDWOsSuYhu` (project `road-to-toiec-900`) |
+| `VERCEL_WEB_PROJECT_ID` | `prj_mPF47fcZkO4gpOpUvQHDWOsSuYhu` (project `road-to-toeic-900`) |
 | `VERCEL_SERVER_PROJECT_ID` | `prj_hrFIS0nCXGosks52uUJHvxNRPQm8` (project `server`) |
 
 Vercel's own Git integration is turned off (`"git": { "deploymentEnabled": false }` in `web/vercel.json` and
@@ -49,7 +49,7 @@ workflow **Deploy**, which runs on a version tag; nothing runs `npm test` on a p
 
 | What | How it ships | Trigger | Who |
 | --- | --- | --- | --- |
-| Web (`web/`) | Vercel project `road-to-toiec-900` (Root Directory `web`, Next.js). `prebuild` packs `extension/` into `web/public/extension/*.zip` | a pushed tag `v*` (workflow Deploy, job `web`) | GitHub Actions + `vercel deploy --prod` |
+| Web (`web/`) | Vercel project `road-to-toeic-900` (Root Directory `web`, Next.js). `prebuild` packs `extension/` into `web/public/extension/*.zip` | a pushed tag `v*` (workflow Deploy, job `web`) | GitHub Actions + `vercel deploy --prod` |
 | API (`server/`) | Vercel project `server` (Root Directory `server`, Fastify) | a pushed tag `v*` (job `api`, before the web) | GitHub Actions + `vercel deploy --prod` |
 | Merges and branches | build nothing: `"git": { "deploymentEnabled": false }` in `web/vercel.json` and `server/vercel.json` | | |
 | Firestore rules (`firestore.rules`) | `npx firebase-tools deploy --only firestore:rules --project road-to-toiec-900` (`firebase.json` holds only this) | by hand, after `firebase login`; not run by any deploy | owner (not run in this audit) |
