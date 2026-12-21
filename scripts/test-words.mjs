@@ -137,16 +137,16 @@ for (const file of ['manifest.json', 'background.js', 'content.js', 'popup.html'
 assert.ok(!names.some((name) => /README/.test(name)), 'zip không chứa README');
 const zipText = zip.toString('utf8');
 assert.ok(
-  zipText.includes("APP_URL: 'https://road-to-toiec-900.meanhoang.io.vn'"),
+  zipText.includes("APP_URL: 'https://road-to-toeic-900.meanhoang.io.vn'"),
   'config.js trong zip trỏ về site thật',
 );
 assert.ok(
-  zipText.includes("API_URL: 'https://api.road-to-toiec-900.meanhoang.io.vn'"),
+  zipText.includes("API_URL: 'https://api.road-to-toeic-900.meanhoang.io.vn'"),
   'config.js trong zip trỏ về API thật',
 );
 assert.ok(
   JSON.parse(readFileSync('extension/manifest.json', 'utf8')).host_permissions.includes(
-    'https://api.road-to-toiec-900.meanhoang.io.vn/*',
+    'https://api.road-to-toeic-900.meanhoang.io.vn/*',
   ),
   'manifest phải cho phép gọi host của API',
 );

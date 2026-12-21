@@ -3,8 +3,8 @@
 After [setup](how-to/run-locally.md), run `npm test` to check the code on a new machine.
 Pick the row closest to your change to find where to start and what to check next.
 
-Production site: https://road-to-toiec-900.meanhoang.io.vn/ (the browser extension's `APP_URL` and `host_permissions` point here).
-API: https://api.road-to-toiec-900.meanhoang.io.vn/
+Production site: https://road-to-toeic-900.meanhoang.io.vn/ (the browser extension's `APP_URL` and `host_permissions` point here).
+API: https://api.road-to-toeic-900.meanhoang.io.vn/
 
 ## Know the app first
 

@@ -3,7 +3,7 @@
 A personal study app for reaching 900 on the TOEIC Listening & Reading test. It turns one course's class sessions
 into lessons you can practise on a phone or a laptop.
 
-**Live:** https://road-to-toiec-900.meanhoang.io.vn/
+**Live:** https://road-to-toeic-900.meanhoang.io.vn/
 
 ## What you can do
 

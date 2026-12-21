@@ -4,7 +4,7 @@ The `ship-*` skills, blocks and roles point here as **profile §N**. Project fac
 this file only says how the workflow uses them. Start with [docs/README.md](../docs/README.md).
 
 ## §1 Repo basics
-- Repo: GitHub `MasonTrinh/road-to-toiec-900`, one owner. Base branch: `origin/main`.
+- Repo: GitHub `MasonTrinh/road-to-toeic-900`, one owner. Base branch: `origin/main`.
 - Branch naming: `feature/<slug>` / `bugfix/<slug>`, slug named after the problem (3-6 kebab-case words).
 - Tasks come from the owner in chat (Vietnamese). Gate 1 reads his message and [docs/product.md](../docs/product.md); no tracker.
 - Production bugs: `/ship-bugs` (single user = the owner).
@@ -17,7 +17,7 @@ this file only says how the workflow uses them. Start with [docs/README.md](../d
 
 ## §3 Reading real settings / data
 1. The running app (local or production) in the browser, signed in as the owner when he is signed in.
-2. API reads: `curl https://api.road-to-toiec-900.meanhoang.io.vn/app/v1/...` (content and board need no token).
+2. API reads: `curl https://api.road-to-toeic-900.meanhoang.io.vn/app/v1/...` (content and board need no token).
 3. Firestore read via a one-off Node script with `.cache/firebase-admin.json` (read only).
 - Never write production Firestore, run `push-content` / `push-exam` / `push-assets` / `migrate-*`, or change Vercel / DNS settings without the owner's word. Secrets are named, never printed.
 

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_PORT = 8080;
-const DEFAULT_APP_ORIGINS = 'http://localhost:3000,https://road-to-toiec-900.meanhoang.io.vn';
+const DEFAULT_APP_ORIGINS = 'http://localhost:3000,https://road-to-toeic-900.meanhoang.io.vn';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
