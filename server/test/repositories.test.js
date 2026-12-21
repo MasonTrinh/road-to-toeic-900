@@ -43,11 +43,11 @@ test('customers: one doc with its id as uid, a list sorted as asked, a merge tha
       ['limit', 10],
     ],
   ]);
-  await repository.mergeCustomerFields('u1', { set: { locale: 'vi' }, remove: ['palette'] });
+  await repository.mergeCustomerFields('u1', { set: { lastPhase: 3 }, remove: ['palette'] });
   const [, path, data, options] = store.writes[0];
   assert.equal(path, 'customer/u1');
   assert.deepEqual(options, { merge: true });
-  assert.equal(data.locale, 'vi');
+  assert.equal(data.lastPhase, 3);
   assert.ok(data.palette.isEqual(FieldValue.delete()));
 });
 

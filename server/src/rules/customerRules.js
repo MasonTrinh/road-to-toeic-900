@@ -1,8 +1,7 @@
 // Preferences a learner may change, with the same limits as `customer/{uid}` in firestore.rules.
 
-export const LOCALES = ['en', 'vi', 'zh', 'ko'];
 export const PALETTES = ['green', 'blue', 'violet', 'rose', 'amber'];
-export const PREFERENCE_FIELDS = ['lastPhase', 'locale', 'palette', 'dayPercent'];
+export const PREFERENCE_FIELDS = ['lastPhase', 'palette', 'dayPercent'];
 export {
   LESSON_SLUG_PATTERN as DAY_SLUG_PATTERN,
   PERCENT_MAX,
@@ -16,8 +15,8 @@ export const DAY_PERCENT_DAYS_MAX = 99;
 
 /**
  * A change sent as `{ field: value | null }` becomes what to write and what to delete: null means "delete".
- * @param {object} patch - e.g. `{ locale: 'vi', palette: null }`
- * @returns {{ set: object, remove: string[] }} e.g. `{ set: { locale: 'vi' }, remove: ['palette'] }`
+ * @param {object} patch - e.g. `{ lastPhase: 3, palette: null }`
+ * @returns {{ set: object, remove: string[] }} e.g. `{ set: { lastPhase: 3 }, remove: ['palette'] }`
  */
 export function splitPatchIntoSetAndRemove(patch) {
   const entries = Object.entries(patch);
