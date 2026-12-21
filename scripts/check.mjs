@@ -38,6 +38,7 @@ for (const name of tests) {
   if (result.error) throw result.error;
   if (result.status !== 0) failures.push('node ' + args.join(' '));
 }
+if (!content) spawnSync(process.execPath, ['scripts/doc-sync.mjs'], { stdio: 'inherit' });
 console.log('\nPassed ' + (tests.length - failures.length) + '/' + tests.length + ' checks.');
 if (failures.length) {
   console.error('Reproduce failures individually:\n' + failures.join('\n'));

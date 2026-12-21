@@ -2,7 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
-const files = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'web/features/README.md', 'web/shared/README.md'];
+const files = ['README.md', 'AGENTS.md', 'CLAUDE.md', 'web/features/README.md', 'web/shared/README.md',
+  'web/adapters/README.md', 'server/README.md', 'extension/README.md'];
 for (const folder of ['docs', '.claude/skills']) {
   for (const name of readdirSync(folder, { recursive: true })) {
     if (name.endsWith('.md')) files.push(join(folder, name));

@@ -50,9 +50,10 @@ numbers, short names, empty catch, step comments, exported arrows, machine paths
 findings are must-fix. Then `/code-review` on the branch diff, then `arch-review` for files in `web/`.
 
 ## §9 Ship
+- Docs first: `npm run doc-sync`, then update or add docs as CLAUDE.md "Docs after code" says; the report names them.
 - Pre-push: `npm test` (all must pass), `npm run build` for web changes, `npm run test:server` for API changes, `npm run test:docs` when docs or scripts changed.
 - Commit and push the task branch automatically once an item has evidence. Merging into `main` and deploying wait for the owner's word.
-- Deploy = merging the task branch's pull request into `main` (every commit on `main` deploys the projects whose folder changed; branches never build). Merging waits for the owner's word. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).
+- Merging into `main` deploys nothing; pushing a version tag `v*` deploys the API, then the web. Merging, tagging and deploying wait for the owner's word. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).
 - Never stage: `.env*`, `.cache/`, `content/`, `ext-key.pem`, `.playwright-cli/`, `scripts/test-day-24.mjs` (owner's file).
 
 ## §10 Auto-run: extra PARK items
@@ -66,7 +67,7 @@ Data migrations or publishes to Firestore, changes to `firestore.rules`, anythin
 ### implementer
 - Plain JavaScript, no TypeScript. Names say the exact meaning; never `return undefined`; main functions first, helpers below (source: owner code-style rules).
 - Web data goes through `web/adapters/client.js` and `/app/v1`; never import `firebase/firestore` in `web/` ([decision 0005](../docs/decisions/0005-web-has-no-firestore-access.md)).
-- New API endpoint = route + JSON schema + controller + one service file + contract entry in `server/openapi.app.yaml` or `openapi.public.yaml` ([docs/api-server.md](../docs/api-server.md)).
+- New API endpoint = route + JSON schema + controller + one service file + contract entry in `server/openapi.app.yaml` or `openapi.public.yaml` ([server/README.md](../server/README.md)).
 - UI reuses components from `/kit` ([docs/ui-kit.md](../docs/ui-kit.md)); new UI text goes through `translate` with entries in `messages.json` for vi, zh, ko.
 - A choice between real options adds a record in `docs/decisions/`.
 - Clean Code (owner 2026-12-19, [docs/code-rules.md](../docs/code-rules.md) "Names answer why, what and how" and
@@ -111,7 +112,7 @@ Guest (not signed in, localStorage only) vs signed-in learner; a learner with ze
 - Alternatives: research per task with dated sources.
 
 ## §14 Design system for mockups
-`web/styles/tokens.css`, the `/kit` catalogue ([docs/ui-kit.md](../docs/ui-kit.md)), and prototypes in `docs/design/`. Widths 390 and 1280.
+`web/styles/tokens.css`, and the `/kit` catalogue ([docs/ui-kit.md](../docs/ui-kit.md)). Widths 390 and 1280.
 
 ## §18 Diff guard
 - `mainBranch`: `main`. `coreFiles`: `packages/shared/score.js`, `packages/shared/progress/merge.js`, `packages/shared/progress/shape.js`.

@@ -15,4 +15,4 @@ small middleware hooks, JSON Schema validation that rejects unknown fields. Two 
 No GraphQL, no DDD.
 
 **Consequences.** Layer rules and contracts are enforced by `npm run test:server`.
-Every new endpoint needs a schema, a contract entry and a service file. See the [API guide](../api-server.md).
+Every new endpoint needs a schema, a contract entry and a service file. See the [API guide](../../server/README.md).

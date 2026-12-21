@@ -18,6 +18,7 @@
     "lint:server": "eslint -c server/eslint.config.mjs server && prettier --check server",
     "move": "node scripts/move-files.mjs",
     "check:content": "node scripts/check.mjs --content",
+    "doc-sync": "node scripts/doc-sync.mjs",
     "test:docs": "node scripts/test-docs.mjs",
     "test:clean-code": "node scripts/test-clean-code.mjs",
     "test:progress-engine": "node scripts/test-progress-engine.mjs",

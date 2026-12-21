@@ -24,7 +24,7 @@ Move files with `npm run move -- moves.json --apply`: it rewrites imports and Ma
 
 ## API server (`server/src/`)
 
-Each layer decides one kind of thing, so a rule has one home ([api-server.md](api-server.md)):
+Each layer decides one kind of thing, so a rule has one home ([../server/README.md](../server/README.md)):
 
 | Layer | Decides | Never |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
 - A route that changes shared data needs a decision about who may call it. If it ships open, say so in the route file,
   the contract and an ADR, as `PUT /app/v1/theme` does ([0009](decisions/0009-theme-served-by-the-api.md)).
 - File names are camelCase, the area in the singular, the layer as a suffix where the folder groups areas:
-  `contentController.js`, `wordRepository.js`, `keyRules.js`, `routes/app/wordRoutes.js`; a service is named after its
+  `contentController.js`, `wordRepository.js`, `apiKeyRules.js`, `routes/app/wordRoutes.js`; a service is named after its
   action (`services/word/saveWordForLearner.js`); a test is `<name>.test.js`. Three styles (`content.controller.js`,
   `getDayBundle.js`, `customer-score.test.js`) sat side by side before. **check** `server/test/architecture.test.js`.
 - **Names answer why, what and how** ([Clean Code, ch. 2 "Meaningful Names"](https://github.com/farbod-s/clean-code)):
@@ -83,7 +83,7 @@ Each layer decides one kind of thing, so a rule has one home ([api-server.md](ap
 
 ## Before you say it is done
 
-1. `npm test` (22 checks; includes `server/` tests) and `npm run build`. They run on Windows. A new git worktree has no
+1. `npm test` (includes the `server/` tests) and `npm run build`. They run on Windows. A new git worktree has no
    `node_modules`: run `npm ci` first.
 2. For a branch about to merge: `git fetch origin main`, then `git merge-tree --write-tree HEAD origin/main` must print a
    tree id (no conflicts), and the PR on GitHub must say mergeable.

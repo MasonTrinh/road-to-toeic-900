@@ -12,10 +12,10 @@ Step-by-step deploys and known failures are in the [deploy runbook](how-to/deplo
 | Vercel, project `server` | API server | Hobby (free) | Same team, Root Directory `server`. Node 26.x in project settings, while `server/package.json` allows `>=22` and local machines run 22: test on the version you deploy |
 | Firebase project `road-to-toiec-900` | Auth (anonymous + Google) and Firestore (`nam5`, US) | free, no billing account on the Google Cloud project | Firebase console |
 | Hugging Face dataset `mhoang0000/toeic900-assets` | Lesson and exam media (audio, images) served to browsers | free | Hugging Face, written by `npm run push-assets` with `HF_TOKEN` |
-| Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance | Free: 500K commands a month, 250 MB (checked 2026-12-19; Upstash may change it). Every plan's limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
+| Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance | Free plan; limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
 | Google Gemini (`gemini-3.5-flash-lite`) | Word lookup in the API | free tier quota | Google AI Studio key `GEMINI_API_KEY` |
 | Mắt Bão | Registrar **and DNS** of `meanhoang.io.vn` | paid by the owner | Mắt Bão DNS panel |
-| GitHub `MasonTrinh/road-to-toiec-900` | Source; Vercel deploys from `main` | | GitHub |
+| GitHub `MasonTrinh/road-to-toiec-900` | Source; a version tag deploys ([runbook](how-to/deploy.md)) | | GitHub |
 
 Note the spelling: the domain and project use **toiec** (`road-to-toiec-900`), the repo folder uses toeic.
 
@@ -50,22 +50,10 @@ authorized domains. Change them together.
 
 `NEXT_PUBLIC_*` values are copied into the JavaScript at **build time**: after changing one on Vercel,
 redeploy the web project without the build cache. Locally, `.cache/firebase-admin.json`
-(gitignored) is the service-account file the scripts and web routes use.
+(gitignored) is the service-account file the scripts use.
 
 ## Deploys
 
-**Production deploys on a version tag, not on a merge.** Vercel's Git integration is off for both projects
-(`"git": { "deploymentEnabled": false }` in `web/vercel.json` and `server/vercel.json`); the GitHub Actions workflow
-`.github/workflows/deploy.yml` runs the tests and deploys the API, then the web, when a tag `v*` is pushed. Steps, the
-secrets it needs and how to roll back: [deploy runbook](how-to/deploy.md). Because both projects ship in the same run,
-a change that touches the API and the web together (a renamed route, for example) goes out in the right order.
-To deploy without a code change (for example after changing a `NEXT_PUBLIC_*` variable), run the workflow again.
-Firestore rules (`firestore.rules`), lesson content, media and one-off data commands are published by hand, not by a deploy: see [what deploys what](how-to/deploy.md#what-deploys-what-every-mechanism-there-is) and [publishing](publishing.md).
-
-## Limits that shape the code
-
-| Limit | Source | Effect in code |
-| --- | --- | --- |
-| Request and response body 4.5 MB | Vercel Functions | `REQUEST_LIMIT_BYTES` 4,500,000 for progress batch; the web splits batches; `GET /app/v1/exams` must stay under it |
-| Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/limitWordLookupsPerMinute.js` (not measured yet) |
-| No paid Google Cloud | owner's decision | no Cloud Run, no Cloud Functions; [decision 0002](decisions/0002-host-api-on-vercel.md) |
+A version tag deploys, not a merge: [deploy runbook](how-to/deploy.md). Rules, content, media and data commands are
+published by hand: [what deploys what](how-to/deploy.md#what-deploys-what-every-mechanism-there-is).
+Limits that shape the code: [services and limits](services-and-limits.md).

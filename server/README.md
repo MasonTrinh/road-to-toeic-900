@@ -1,15 +1,15 @@
 # API server
 
-A separate Node.js server (Fastify, plain JavaScript) in [`server/`](../server/src/buildApp.js), hosted as its own Vercel project.
+A separate Node.js server (Fastify, plain JavaScript) in [`server/`](src/buildApp.js), hosted as its own Vercel project.
 It is built so the web app, the browser extension and later apps share one API.
-The web app gets all its data from it: see [What is switched over](#what-is-switched-over).
+The web app gets all its data from it.
 
 ## Two groups of routes
 
 | Group | Callers | Sign-in | Contract |
 | --- | --- | --- | --- |
-| `/public/v1` | Extension and other clients | API key in `X-Api-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](../server/openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
-| `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content and the board read are open | [openapi.app.yaml](../server/openapi.app.yaml). Changes together with the web |
+| `/public/v1` | Extension and other clients | API key in `X-Api-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
+| `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content and the board read are open | [openapi.app.yaml](openapi.app.yaml). Changes together with the web |
 
 Both groups call the same services. `npm run test:server` fails when a served route is missing
 from the contracts, or a contract path is not served.
@@ -43,32 +43,27 @@ What each layer decides (so a rule has one home):
 - **controllers** read the request, call one service and build the answer: the wrapper field (`{ rows }`, `{ event }`)
   and the status. Errors are not caught there: the error handler gives every one the `{ "error": … }` shape.
 - **rules** are the pure parts of those decisions (patterns, shapes, `splitPatchIntoSetAndRemove`, `laterSyncMark`), runnable without Firestore.
-[`server/test/architecture.test.js`](../server/test/architecture.test.js) enforces this.
+[`server/test/architecture.test.js`](test/architecture.test.js) enforces this.
 Rules needed by both the web and the server live in [`packages/shared/`](../packages/shared/words.js).
 
-[`dependencies.js`](../server/src/dependencies.js) gathers the outside world (repositories, token check, Gemini, the clock) as `request.server.dependencies`. Tests pass in-memory fakes
-([`server/test/fakes.js`](../server/test/fakes.js)), so `npm run test:server` needs no network.
+[`dependencies.js`](src/dependencies.js) gathers the outside world (repositories, token check, Gemini, the clock) as `request.server.dependencies`. Tests pass in-memory fakes
+([`server/test/fakes.js`](test/fakes.js)), so `npm run test:server` needs no network.
 
 ## Running it
 
-1. Once: `npm ci --prefix server`.
+1. Once: `npm ci` at the repo root (one workspace).
 2. `npm run dev:api` starts it on port 8080 (`PORT` changes it). Locally it reads the repo's `.env.local`,
    the same file as the web app.
-3. Environment: `FIREBASE_PROJECT_ID` (or `NEXT_PUBLIC_FIREBASE_PROJECT_ID`), `GEMINI_API_KEY`, and
-   `APP_ORIGINS` (web origins allowed by CORS). Admin credential: `FIREBASE_CLIENT_EMAIL` +
-   `FIREBASE_PRIVATE_KEY`, else the machine's own identity (Google Cloud hosts).
+3. Variables it reads ([config.js](src/config.js)) are listed in [infrastructure](../docs/infrastructure.md#environment-variables).
+   Without `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` it uses the machine's own identity.
 
-## Hosting on Vercel
+## Vercel constraints
 
-A second Vercel project on the same repository, Root Directory `server`. It builds on commits to `main`
-that change `server/` (`server/vercel.json`). Vercel finds the entry point
-`src/server.js` (it calls `listen()`); no build command. Do not add a file named `src/app.js` or
-`src/index.js`: Vercel checks those names before `src/server.js`.
-
-Environment variables of that project: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`,
-`GEMINI_API_KEY`, `APP_ORIGINS`. Vercel caps request and response bodies at 4.5 MB, so
-`POST /app/v1/progress/batch` accepts at most 4,500,000 bytes and `GET /app/v1/exams` (all papers in one
-answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are added.
+The project has Root Directory `server` and deploys only through [the deploy runbook](../docs/how-to/deploy.md).
+Vercel finds the entry point `src/server.js` (it calls `listen()`); there is no build command. Do not add `src/app.js`
+or `src/index.js`: Vercel checks those names first. Request and response bodies are capped at 4.5 MB, so
+`POST /app/v1/progress/batch` accepts at most 4,500,000 bytes and `GET /app/v1/exams` (all papers in one answer)
+must stay below it; prefer `GET /app/v1/exams/{form}` as papers are added.
 
 ## Paged progress pull
 
@@ -90,18 +85,8 @@ answer) must stay below 4.5 MB; prefer `GET /app/v1/exams/{form}` as papers are 
 
 ## Numbers without a measured basis
 
-- `LOOKUPS_PER_MINUTE = 10` in [limitWordLookupsPerMinute.js](../server/src/middleware/limitWordLookupsPerMinute.js): replace with a share of the Gemini quota.
-- `CONTENT_MAX_AGE_SECONDS = 60` in [contentRules.js](../server/src/rules/contentRules.js): browser cache and server memory for content.
-- Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](decisions/0006-redis-content-cache.md)).
-
-## What is switched over
-
-1. The web app reads and writes all data through `/app/v1` ([client.js](../web/adapters/client.js)).
-   It keeps the `firebase` library for Google sign-in only; `npm run test:architecture` fails on any
-   `firebase/firestore` import in `web/`. The web needs `NEXT_PUBLIC_API_URL`.
-2. The extension calls `/public/v1/words/*` (set `API_URL` in its `config.js`), and the app's lookup and key
-   screens call `/app/v1/words/lookup` and `/app/v1/keys`. The old Next routes `web/app/api/words/*` and
-   `web/app/api/extension-key` are removed, so an extension installed before this change must be updated.
-3. Not yet: `firestore.rules` still allow browser reads and writes. Next: close browser access there.
+- `LOOKUPS_PER_MINUTE = 10` in [limitWordLookupsPerMinute.js](src/middleware/limitWordLookupsPerMinute.js): replace with a share of the Gemini quota.
+- `CONTENT_MAX_AGE_SECONDS = 60` in [contentRules.js](src/rules/contentRules.js): browser cache and server memory for content.
+- Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](../docs/decisions/0006-redis-content-cache.md)).
 
 `npm run dev` starts both (web on 3000, API on 8080); `npm run dev:web` and `npm run dev:api` start one.

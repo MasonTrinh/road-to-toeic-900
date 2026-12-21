@@ -7,7 +7,7 @@ The decision itself is [0006](decisions/0006-redis-content-cache.md). Settings a
 
 | Cached (same for everyone, changes only when the owner publishes) | Not cached |
 | --- | --- |
-| `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam/<form>`, `vocabulary/page/...`, `vocabulary/ids/...`, `vocabulary/text/...` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
+| `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam/<form>`, `vocabulary/after/...`, `vocabulary/ids/...`, `vocabulary/text/...` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
 
 Progress already syncs only what is newer than a cursor ([data model](data-model.md)); caching it would show learners stale answers.
 
@@ -43,7 +43,7 @@ Redis is cleared at the end of `push-content` (the lesson keys and every `vocabu
 
 ## Limits and known gaps
 
-- Free plan: 500,000 commands a month, 256 MB (checked 2026-12-18, [Upstash pricing](https://upstash.com/pricing/redis)). Each lookup that misses instance memory is one command. When the plan is used up the API reads Firestore directly, so Firestore's read quota comes back into play.
+- Free plan: see [services and limits](services-and-limits.md#upstash-redis-content-cache-free-database). Each lookup that misses instance memory is one command. When the plan is used up the API reads Firestore directly, so Firestore's read quota comes back into play.
 - Redis slow or down: a lookup that misses instance memory waits up to 2 seconds before reading Firestore, and so does the write after it. There is no circuit breaker.
 - A lesson removed from the lesson list stays in Redis until it expires (7 days) or until you delete `content:day/<slug>` in the Upstash Data Browser. Publishing does not know about removed slugs.
 - A second delete 5 seconds later does not help a Firestore read that takes longer than that.

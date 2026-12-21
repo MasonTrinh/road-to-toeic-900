@@ -53,7 +53,7 @@ Read `content/<slug>.raw.json` to understand how the session is laid out.
 
 ### Step 3 — Build each collection file
 
-Create `content/<slug>/` and write the files in the day-folder shape below. When they are done, run `node scripts/migrate-content.mjs <slug>`: it moves the items into the library (`content/library/<collection>/<slug>.json`) and writes the day's ordered list (`content/days/<slug>.json`), after proving the rebuilt day equals what you wrote. From then on edit the LIBRARY and the day list, never `content/<slug>/` (that folder is rebuilt by `npm run build-content`). See `docs/publishing.md`. Each collection file shares this shape. The separate `day.json` holds lesson metadata and collection names.
+Create `content/<slug>/` and write the files in the day-folder shape below. When they are done, run `node scripts/migrate-content.mjs <slug>`: it moves the items into the library (`content/library/<collection>/<slug>.json`) and writes the day's ordered list (`content/days/<slug>.json`), after proving the rebuilt day equals what you wrote. From then on edit the LIBRARY and the day list, never `content/<slug>/` (that folder is rebuilt by `npm run build-content`). See `docs/how-to/publishing.md`. Each collection file shares this shape. The separate `day.json` holds lesson metadata and collection names.
 
 ```json
 { "collection": "<name>", "day": "<slug>", "title": "…", "schemaVersion": 1, "items": [] }

@@ -21,11 +21,15 @@ before changing persistent IDs, progress or cloud paths.
 - Moving or renaming files: use `npm run move -- moves.json --apply` (it fixes imports and doc links), commit the move
   alone, then edit.
 - For private content changes, edit the library and manifests. Read
-  [publishing](docs/publishing.md) before rebuilding generated views.
+  [publishing](docs/how-to/publishing.md) before rebuilding generated views.
   `npm run check:content` rebuilds local views and checks the private dataset.
   Publishing and migrations are separate operations with remote effects.
 - When changing entry points, scripts or ownership, update the linked guide and
   run `npm run test:docs`. Keep task-specific instructions in the guides.
+- Docs after code: before saying a change is done, run `npm run doc-sync` (also printed by `npm test`). For each page it
+  lists, and for any behaviour, rule or limit you changed: update the page, or write a new one (a new feature gets
+  `docs/features/<name>.md` and a row in its index). Docs go in the same branch. The final report has one line:
+  which docs changed, or why none needed to.
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 

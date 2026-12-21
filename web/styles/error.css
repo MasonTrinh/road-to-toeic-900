@@ -1,4 +1,4 @@
-/* ErrorScreen (shared/ui/templates) and InlineError (shared/ui/molecules). Mockup: docs/error-page-mockup.html */
+/* ErrorScreen (shared/ui/templates) and InlineError (shared/ui/molecules). */
 .error-screen { display:grid; grid-template-columns:220px minmax(0,1fr); gap:var(--space-6); align-items:center; max-width:880px; margin:var(--space-7) auto; padding:var(--space-7) var(--space-6); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl); }
 .error-screen-compact { margin:var(--space-4) auto; padding:var(--space-6) var(--space-5); }
 .error-art { color:var(--brand); }

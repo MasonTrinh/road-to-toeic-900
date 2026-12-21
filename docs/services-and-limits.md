@@ -83,7 +83,7 @@ Redis first, then Firestore.
 Source: [storage limits](https://huggingface.co/docs/hub/storage-limits), [pricing](https://huggingface.co/pricing).
 Using a dataset as a media CDN is not what the service is for; there is no promise about speed or uptime for it.
 If audio becomes slow or is blocked, move the files to Cloudflare R2 or Vercel Blob and change `MEDIA_BASE`
-(`web/shared/lib/media.js`) plus the URLs in content (`npm run push-assets`).
+(`web/shared/lib/media.js`) plus the URLs already stored in content (`push-assets` only rewrites local `/assets/...` references, not existing CDN URLs).
 
 ## Google Gemini API (word lookup, model `gemini-3.5-flash-lite`)
 
@@ -94,15 +94,23 @@ If audio becomes slow or is blocked, move the files to Cloudflare R2 or Vercel B
 | Data use | free-tier prompts may be used to improve Google's products | not used |
 
 Sources: [pricing](https://ai.google.dev/gemini-api/docs/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
-The lookup route without an API key is limited to 10 calls a minute per IP (`server/test`), so one visitor cannot
+The lookup route without an API key is limited to 10 calls a minute per IP (`server/src/middleware/limitWordLookupsPerMinute.js`), so one visitor cannot
 burn the quota alone. Users' selected words are sent to Google on the free tier: say so in the
 privacy text if the app is opened to the public.
+
+## Limits that shape the code
+
+| Limit | Source | Effect in code |
+| --- | --- | --- |
+| Request and response body 4.5 MB | Vercel Functions | `REQUEST_LIMIT_BYTES` 4,500,000 for progress batch; the web splits batches; `GET /app/v1/exams` must stay under it |
+| Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/limitWordLookupsPerMinute.js` (not measured yet) |
+| No paid Google Cloud | owner's decision | no Cloud Run, no Cloud Functions; [decision 0002](decisions/0002-host-api-on-vercel.md) |
 
 ## Others
 
 | Service | Cost and limit | Note |
 | --- | --- | --- |
-| GitHub (repository, pull requests) | free for a private or public repo | Vercel deploys from `main` |
+| GitHub (repository, pull requests) | free for a private or public repo | a version tag deploys ([runbook](how-to/deploy.md)) |
 | Mắt Bão (domain and DNS of `meanhoang.io.vn`) | paid yearly by the owner | DNS changes are made there |
 
 ## What this says about the stack (assessment, 2026-12-19)
@@ -118,7 +126,7 @@ The app fits all the free plans today. In order of what runs out first as users 
 4. **Hugging Face as a CDN** has no written guarantee. It is the weakest part of the free stack; a bucket on Cloudflare R2 or
    Vercel Blob is the replacement (check their current prices first).
 5. **Gemini free tier** can change rules or quotas without notice and uses prompts for training. Keep the lookup behind its
-   cache and its rate limit, and be ready to switch the model or pay.
+   rate limit, and be ready to switch the model or pay.
 
 The tools themselves are fine for this size. Next.js 15 on Vercel and a Fastify API in a separate Vercel project work,
 but the API needed workarounds for Vercel's function launcher ([deploy runbook](how-to/deploy.md), known failures). If

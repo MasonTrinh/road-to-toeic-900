@@ -23,3 +23,5 @@ the theme reader to `web/adapters/resources/theme.js` (it was first moved to `we
 still caches lessons, and progress sync keeps its own engine. A library can replace the hooks later without changing
 callers. `npm run test:architecture` checks that only `features/auth` imports Firebase, that `web/adapters` does not import
 features, and that `shared/ui` does not call the API.
+
+**Update (2026-12-21).** `usePagedResource` no longer exists (`hooks/useResource.js` is the only hook); the resource files now include `apiKeys.js` and `theme.js`.

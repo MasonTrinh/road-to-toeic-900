@@ -10,5 +10,7 @@
 **Decision.** Only files in `server/src/rules/` import `'../../../packages/shared/…js'`. The web keeps the
 package name (Next compiles it through `transpilePackages`).
 
+**Update (2026-12-21).** `server/src/integrations/redis.js` also imports `packages/shared/contentCache.js` by relative path.
+
 **Consequences.** `server/test/architecture.test.js` fails on `from '@road-to-toeic/` inside `server/src`.
 Other server layers get shared rules through `rules/`.

@@ -5,7 +5,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // LESSON CONTENT: anyone using the app can read it, NOBODY can write it from a browser.
-    // Only server code with a service account can write (the push-content script; the Dev zone
+    // Only server code with a service account can write (the push-content script; the API server
     // writes meta/theme). The Admin SDK bypasses rules, so nothing needs declaring here.
     //
     // Note: the material belongs to the learning center. Open reads mean anyone with the app URL
@@ -50,7 +50,7 @@ service cloud.firestore {
     // This rule is deliberately NOT widened for the leaderboard. The board only needs names and
     // scores; opening /progress would expose every mistyped dictation word and every attempt
     // count, which nobody needs in order to see who is ahead.
-    // Progress is flat collections keyed by item id, not by lesson (see services/progressShape.js):
+    // Progress is flat collections keyed by item id, not by lesson (see packages/shared/progress/shape.js):
     // vocabulary (stars, memory status), words (saved words), answers (listening/exercise questions),
     // dictation and exams (attempts). `days` is the old per-lesson layout, kept until
     // migrate-progress --delete-old is run.
