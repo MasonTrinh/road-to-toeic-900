@@ -58,6 +58,7 @@ A correct answer writes nothing. No game marks a word `known` or removes a star.
 - Spelling ignores case, accents, curly quotes, dash variants and extra spaces.
 - A meaning hint is free. A correct answer is only labelled "Correct with a hint".
 - A correct answer moves on after 1.1 s. A wrong one waits for the learner, except in Sprint (2.4 s). "Stay on this word" stops the auto-move.
+- The card keeps one size before and after an answer. The left box shows the question, then the word, its meaning, a Correct / Almost label (and the spelling correction after a spelling miss). The right side ends in one slot: Check answer or Next word. On a phone that slot sticks to the bottom of the screen. The auto-move is a bar that fills the Next word button, with "Stay on this word" under it. A long word or meaning can still grow the box a little.
 - Keys: `Alt+R` or `Space` replay, `Enter` check or continue, `1`-`4` choose a meaning.
 - Sprint: the 60 s clock starts when the first recording plays. It keeps running during feedback, loading audio and "Stay on this word". Answers after the deadline are ignored. It also ends when the words run out.
 - "Practice missed words" builds the next round from the missed words only.
@@ -80,10 +81,11 @@ A correct answer writes nothing. No game marks a word `known` or removes a star.
 
 - Board 8×8 (`BOARD_SIZE`), 12 shapes (`BLOCK_SHAPES`), a tray of 3. Blocks do not rotate. A new tray comes when all 3 are used, drawn from shapes that fit if any do.
 - A full row or column clears. Score per placement: `cells*10 + lines*100 + max(0, lines-1)*50`.
-- Each placement that clears opens one meaning question (after 420 ms), whatever the number of lines. It cannot be dismissed with `Escape`; "Back to games" leaves and loses the board.
-- After a first wrong answer the correct meaning is shown as a hint. The answer adds no score, only "Words unlocked".
+- Each placement that clears opens one meaning question (after 420 ms), whatever the number of lines. It cannot be dismissed with `Escape` and has no exit button: answer it (a wrong answer shows the meaning and costs nothing), and "Keep building" fills for 0.7 s and returns to the board.
+- A question gets one try. A wrong answer shows the correct meaning for 1.8 s and locks two empty cells (grey, never a cell that would complete a line); a full line clears them like any block. A right answer adds no score, only "Words unlocked".
 - The game ends when no tray block fits ([blockRules.js](../../web/features/game/rules/blockRules.js), `hasMove`).
 - Best score is kept in localStorage under `toeic900:blocks:best`. It is per device and not synced.
+- On a wide screen the board and the tray share one width that grows with the window height, from 400 to 560 px, so the tray stays on screen. On a phone it fills the width.
 - Input: drag (on touch the block is lifted 1.6 cells above the finger), tap block then square, or arrow keys on the board.
 
 ## Trade-offs

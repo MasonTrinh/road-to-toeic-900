@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
-import { BOARD_SIZE as N, emptyBoard, makeTray, hasMove, canPlace, placeBlock } from '../rules/blockRules';
+import { BOARD_SIZE as N, emptyBoard, makeTray, hasMove, canPlace, placeBlock, addLockedCells } from '../rules/blockRules';
 import { makeRound } from '../rules/practice';
 import { BlockQuiz } from './BlockQuiz';
+
+const LOCKED_PER_MISS = 2; // grey cells added to the board after a wrong answer
 
 const fresh = () => {
   const board = emptyBoard();
@@ -19,7 +21,7 @@ const fresh = () => {
     cleared: [],
     question: null,
     picked: null,
-    attempts: 0,
+    missed: false,
   };
 };
 export function BlockPuzzle({ words, accent, onHome, onMiss }) {
@@ -67,7 +69,7 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
         cleared: [],
         question,
         picked: null,
-        attempts: 0,
+        missed: false,
       });
     }, 420);
     return () => clearTimeout(timer);
@@ -110,12 +112,13 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
     const state = live.current;
     if (state.phase !== 'question') return;
     const correct = option.id === state.question.word.id;
-    if (!correct && !state.attempts) onMiss(state.question.word);
+    if (!correct) onMiss(state.question.word);
     update({
       ...state,
+      board: correct ? state.board : addLockedCells(state.board, LOCKED_PER_MISS),
       picked: option.id,
-      attempts: state.attempts + 1,
-      phase: correct ? 'answered' : 'question',
+      missed: !correct,
+      phase: 'answered',
       questions: state.questions + Number(correct),
     });
   }
@@ -374,11 +377,10 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
         question={game.question}
         phase={game.phase}
         picked={game.picked}
-        attempts={game.attempts}
+        missed={game.missed}
         accent={accent}
         onAnswer={answer}
         onContinue={resume}
-        onExit={onHome}
       />
     </section>
   );

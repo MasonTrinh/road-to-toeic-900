@@ -2,7 +2,7 @@
 .block-game,.word-blast { max-width:1080px; margin:auto; }
 .block-game h1,.word-blast h1 { font-size:24px; }
 .block-reset { margin-left:auto; }
-.block-layout { display:grid; grid-template-columns:minmax(0,450px) minmax(220px,1fr); gap:36px; align-items:center; margin-top:16px; }
+.block-layout { display:grid; grid-template-columns:minmax(0,clamp(400px,calc(100dvh - 350px),560px)) minmax(220px,390px); justify-content:center; gap:48px; align-items:center; margin-top:16px; }
 .block-play-area { min-width:0; }
 .block-scorebar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:23px; color:var(--brand); }
 .block-scorebar strong,.block-scorebar>span { display:flex; align-items:baseline; gap:9px; }
@@ -12,6 +12,7 @@
 .block-cell:focus-visible { outline:3px solid var(--brand); outline-offset:1px; z-index:1; }
 .block-cell[class*='block-color-']:not(.block-color-0),.block-mini>span { box-shadow:inset 0 -4px 0 rgb(0 0 0 / .17),inset 0 2px 0 rgb(255 255 255 / .2); }
 .block-color-1 { background:#7864d9; }.block-color-2 { background:#dc638c; }.block-color-3 { background:#3a9aab; }.block-color-4 { background:#dc9946; }.block-color-5 { background:#5b9d6a; }
+.block-color-6 { background:var(--border-strong); }
 .block-cell.is-preview { background:color-mix(in srgb,var(--brand) 40%,var(--surface)); border:2px dashed var(--brand); }
 .block-cell.is-invalid { background:var(--danger-surface); border:2px dashed var(--danger); }
 .block-cell.will-clear { animation:block-pop 420ms var(--ease) both; }
@@ -87,7 +88,7 @@
 @keyframes laser-flash { 0%,70%,100% { opacity:0; } 20%,50% { opacity:1; } }
 .blast-result { margin:auto; text-align:center; display:flex; flex-direction:column; gap:16px; align-items:center; }
 .blast-result h2 { font-size:30px; }.blast-result p { color:#ddd4f1; }.blast-medal { color:#f8dc94;font-size:64px; }
-@media(min-width:901px) { .block-board { max-width:min(400px,calc(100dvh - 330px)); margin:auto; } }
+@media(min-width:901px) { .block-board { margin:auto; } }
 @media(max-width:900px) {
  .block-layout { grid-template-columns:minmax(0,420px); justify-content:center; gap:16px; }
  .block-guide { max-width:none;gap:10px; }
@@ -134,7 +135,6 @@
 .block-drag-ghost[data-valid='false'] { opacity:.7; }
 @media(max-width:350px) { .arcade .block-piece { --mini-cell:17px; } }
 
-.block-quiz-leave { display:block; width:100%; min-height:44px; padding:8px; border:0; background:transparent; color:var(--text-muted); font-size:13px; font-weight:600; }
 
 @media(max-height:500px) and (orientation:landscape) {
  .blast-topbar { min-height:48px; padding-block:2px; }

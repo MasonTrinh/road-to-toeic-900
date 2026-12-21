@@ -94,6 +94,42 @@ export function makeTray(board, random = Math.random) {
     color: 1 + Math.floor(random() * 5),
   }));
 }
+export const LOCKED_COLOR = 6;
+/**
+ * The cells of one row or column.
+ * @param {number[]} board - Board cells.
+ * @param {number} line - Row or column number.
+ * @param {boolean} byRow - True for a row, false for a column.
+ * @returns {number[]} The BOARD_SIZE cells of that line.
+ */
+const lineCells = (board, line, byRow) =>
+  Array.from({ length: BOARD_SIZE }, (_, step) => board[byRow ? line * BOARD_SIZE + step : step * BOARD_SIZE + line]);
+/**
+ * The penalty for a wrong answer: fill empty cells with grey locked cells, which only a full line clears.
+ * A cell is skipped when it would complete a row or column, so the penalty never clears itself.
+ * @param {number[]} board - Board cells, 0 for empty.
+ * @param {number} count - How many locked cells to add (fewer when the board has no safe cell).
+ * @param {() => number} random - Random source in [0, 1).
+ * @returns {number[]} A new board with the locked cells added.
+ */
+export function addLockedCells(board, count, random = Math.random) {
+  const next = [...board];
+  /**
+   * Whether filling this cell would complete its row or its column.
+   * @param {number} index - Cell index.
+   * @returns {boolean} True when the row or column would be full.
+   */
+  const completesLine = (index) =>
+    [lineCells(next, Math.floor(index / BOARD_SIZE), true), lineCells(next, index % BOARD_SIZE, false)].some(
+      (cells) => cells.filter(Boolean).length === BOARD_SIZE - 1,
+    );
+  for (let added = 0; added < count; added++) {
+    const safe = next.map((cell, index) => (!cell && !completesLine(index) ? index : -1)).filter((index) => index >= 0);
+    if (!safe.length) break;
+    next[safe[Math.floor(random() * safe.length)]] = LOCKED_COLOR;
+  }
+  return next;
+}
 export function placeBlock(board, piece, row, column) {
   if (!canPlace(board, piece, row, column)) return null;
   const placed = [...board];
