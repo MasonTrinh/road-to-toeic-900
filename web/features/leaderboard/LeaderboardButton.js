@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useState } from 'react';
 import { errorKind } from '@/adapters/errors';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -23,7 +22,6 @@ const rankMark = (i) => ['🥇', '🥈', '🥉'][i] || i + 1;
  * glance, without subtracting in your head.
  */
 function Row({ entry, rank, isMe, pct }) {
-  const t = useTranslation();
   const tier = rank < 3 ? ` is-top is-top${rank + 1}` : '';
 
   return (
@@ -42,12 +40,12 @@ function Row({ entry, rank, isMe, pct }) {
 
       <span className="board-name">
         {entry.name}
-        {isMe && <span className="board-you"> {t('· you')}</span>}
+        {isMe && <span className="board-you"> · you</span>}
       </span>
 
       <span className="board-score">
         <b>{entry.score}</b>
-        <small>{t('points')}</small>
+        <small>points</small>
       </span>
     </li>
   );
@@ -65,7 +63,6 @@ function Row({ entry, rank, isMe, pct }) {
  * browser gets a new uid.
  */
 export function LeaderboardButton() {
-  const t = useTranslation();
   const { cloud, anonymous } = useAuth();
   const [open, setOpen] = useState(false);
   const { rows, error, loading, reload, me } = useLeaderboard({ enabled: open });
@@ -75,10 +72,10 @@ export function LeaderboardButton() {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        {t('🏆 Leaderboard')}
+        🏆 Leaderboard
       </Button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t('Leaderboard')}>
+      <Modal open={open} onClose={() => setOpen(false)} title="Leaderboard">
         {loading ? (
           <div className="stack">
             <Skeleton height={44} />
@@ -90,7 +87,7 @@ export function LeaderboardButton() {
           // failed sends people looking in the wrong place.
           <InlineError what="Could not load the leaderboard." kind={errorKind(error)} onRetry={reload} />
         ) : rows.length === 0 ? (
-          <Notice>{t('No learners on the leaderboard yet.')}</Notice>
+          <Notice>No learners on the leaderboard yet.</Notice>
         ) : (
           <ol className="board">
             {rows.map((entry, i) => (
@@ -109,7 +106,7 @@ export function LeaderboardButton() {
 
         {anonymous && !loading && (
           <Notice style={{ marginTop: 'var(--space-4)' }}>
-            {t('You are studying as a guest. Sign in with Google to join the leaderboard and keep your existing progress.')}
+            You are studying as a guest. Sign in with Google to join the leaderboard and keep your existing progress.
           </Notice>
         )}
       </Modal>

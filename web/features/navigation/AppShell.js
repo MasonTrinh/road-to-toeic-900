@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useSlideIn } from '@/shared/ui/hooks/useSlideIn';
@@ -33,7 +32,6 @@ const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
  * @returns {JSX.Element} The shell.
  */
 export function AppShell({ children, initialPalette }) {
-  const t = useTranslation();
   const event = useActiveEvent();
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
@@ -86,7 +84,7 @@ export function AppShell({ children, initialPalette }) {
             type="button"
             className="workspace-menu"
             onClick={() => setOpen(!open)}
-            aria-label={t(open ? 'Collapse navigation menu' : 'Open navigation menu')}
+            aria-label={open ? 'Collapse navigation menu' : 'Open navigation menu'}
             aria-expanded={open}
           >
             <Icon name="menu" />
@@ -95,15 +93,13 @@ export function AppShell({ children, initialPalette }) {
             TOEIC <b>900</b>
           </Link>
           <span className="workspace-context">
-            {t(
-              inLesson
+            {inLesson
                 ? 'Lesson navigation'
                 : pathname.startsWith('/exam')
                   ? 'Exam room'
                   : pathname.startsWith('/vocabulary')
                     ? 'Vocabulary'
-                    : 'Choose a lesson to get started',
-            )}
+                    : 'Choose a lesson to get started'}
           </span>
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />

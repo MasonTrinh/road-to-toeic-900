@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { useEffect, useRef, useState } from 'react';
@@ -14,7 +13,6 @@ import { mascotOf } from '@/features/event/events';
 
 /** Drawer content: main links, then each lesson expanding into its activities. */
 export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
-  const t = useTranslation();
   const { days, loading } = useDayIndex();
   const activeSlug = daySlugOf(currentPath);
   const mascot = mascotOf(useActiveEvent());
@@ -49,7 +47,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
   }, [open]);
 
   return (
-    <Drawer open={open} onClose={onClose} label={t('Lesson navigation')}>
+    <Drawer open={open} onClose={onClose} label="Lesson navigation">
       <div className="drawer-head">
         <Link href="/" className="drawer-brand" onClick={onNavigate}>
           <span className="brand-symbol brand-mascot">
@@ -64,7 +62,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
           type="button"
           className="drawer-handle drawer-handle-in"
           onClick={onClose}
-          aria-label={t('Collapse navigation menu')}
+          aria-label="Collapse navigation menu"
           aria-expanded={true}
         >
           <Icon name="close" size={18} />
@@ -80,7 +78,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
             aria-current={currentPath === '/' ? 'page' : undefined}
           >
             <Icon name="home" />
-            {t('Lessons')}
+            Lessons
           </Link>
           <Link
             href="/exam"
@@ -89,7 +87,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
             aria-current={currentPath.startsWith('/exam') ? 'page' : undefined}
           >
             <Icon name="exam" />
-            {t('Exam room')}
+            Exam room
           </Link>
           <Link
             href="/vocabulary"
@@ -98,10 +96,10 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
             aria-current={currentPath.startsWith('/vocabulary') ? 'page' : undefined}
           >
             <Icon name="book" />
-            {t('Vocabulary')}
+            Vocabulary
           </Link>
         </div>
-        <p className="nav-section-label">{t('Lesson navigation')}</p>
+        <p className="nav-section-label">Lesson navigation</p>
         {loading ? (
           <div className="stack" style={{ padding: 'var(--space-3)' }}>
             <Skeleton height={34} />

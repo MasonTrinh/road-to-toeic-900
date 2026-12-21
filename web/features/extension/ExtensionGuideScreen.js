@@ -4,7 +4,6 @@
 
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { Button } from '@/shared/ui/atoms/Button';
-import { useLanguage } from '@/features/language/LanguageProvider';
 import { CopyAddress } from './CopyAddress';
 import { ApiKey } from './ApiKey';
 import { DownloadUnzipArt, KeyArt, LoadExtensionArt, UseArt } from './GuideArt';
@@ -13,7 +12,6 @@ export const EXTENSION_ZIP = '/extension/road-to-toeic-extension.zip';
 
 /** Guide to the browser extension. */
 export function ExtensionGuideScreen() {
-  const { t } = useLanguage();
   const steps = [
     {
       Art: DownloadUnzipArt,
@@ -33,9 +31,9 @@ export function ExtensionGuideScreen() {
         <>
           <CopyAddress />
           <ol className="guide-sublist">
-            <li>{t('Turn on Developer mode (top right).')}</li>
-            <li>{t('Click Load unpacked.')}</li>
-            <li>{t('Choose the folder you unzipped.')}</li>
+            <li>Turn on Developer mode (top right).</li>
+            <li>Click Load unpacked.</li>
+            <li>Choose the folder you unzipped.</li>
           </ol>
         </>
       ),
@@ -56,24 +54,24 @@ export function ExtensionGuideScreen() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: t('Lessons'), href: '/' }, { label: t('Look up and save words on any website') }]}
+        crumbs={[{ label: 'Lessons', href: '/' }, { label: 'Look up and save words on any website' }]}
         title="Look up and save words on any website"
         subtitle="Works in Chrome on a computer. Setup takes about two minutes."
       />
       <ol className="guide-steps">
         {steps.map(({ Art, title, text, extra }) => (
           <li key={title} className="guide-step">
-            <Art label={t(title)} />
+            <Art label={title} />
             <div className="guide-step-text">
-              <h2>{t(title)}</h2>
-              <p>{t(text)}</p>
+              <h2>{title}</h2>
+              <p>{text}</p>
               {extra}
             </div>
           </li>
         ))}
       </ol>
       <p className="guide-note">
-        {t('You can look words up without an API key. The API key is only needed to save them.')}
+        You can look words up without an API key. The API key is only needed to save them.
       </p>
     </>
   );

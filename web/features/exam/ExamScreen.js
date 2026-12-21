@@ -12,7 +12,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { errorKind } from '@/adapters/errors';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Callout } from '@/shared/ui/atoms/Callout';
 import { InlineError } from '@/shared/ui/molecules/InlineError';
@@ -28,7 +27,6 @@ import { useExamContent } from './state/useExamContent';
 
 /** Exam room: pick a test, take it, see the result. */
 export function ExamScreen() {
-  const t = useTranslation();
   const { progress, ready, saveAttempt } = useProgress();
   const { name: learner } = useAuth();
   const { forms, error: formsError, reload: reloadForms } = useExamContent();
@@ -72,7 +70,7 @@ export function ExamScreen() {
 
   if (!ready) {
     return (
-      <LoadingBlock label={t('Preparing the exam room')}>
+      <LoadingBlock label="Preparing the exam room">
         <div />
       </LoadingBlock>
     );
@@ -87,8 +85,8 @@ export function ExamScreen() {
     return (
       <>
         <PageHeader
-          crumbs={[{ label: t('Exam room'), onClick: () => setAttempt(null) }, { label: t('Results') }]}
-          title={t('Results')}
+          crumbs={[{ label: 'Exam room', onClick: () => setAttempt(null) }, { label: 'Results' }]}
+          title="Results"
         />
         <ExamResult
           attempt={attempt}
@@ -105,17 +103,15 @@ export function ExamScreen() {
       <PageHeader
         crumbs={
           selectedPaper
-            ? [{ label: t('Exam room'), onClick: () => setSelected('') }, { label: t(selectedPaper.title) }]
+            ? [{ label: 'Exam room', onClick: () => setSelected('') }, { label: selectedPaper.title }]
             : undefined
         }
-        eyebrow={t('Exam room')}
-        title={t('Practice test')}
+        eyebrow="Exam room"
+        title="Practice test"
         subtitle={
           learner
             ? undefined
-            : t(
-                'A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.',
-              )
+            : 'A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.'
         }
       />
       {formsError && (
@@ -123,9 +119,7 @@ export function ExamScreen() {
       )}
       <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       <Callout style={{ marginTop: 'var(--space-5)' }}>
-        {t(
-          'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.',
-        )}
+        Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.
       </Callout>
     </>
   );
