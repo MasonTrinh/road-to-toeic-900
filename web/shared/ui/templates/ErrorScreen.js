@@ -6,7 +6,6 @@
 // `kind` comes from errorKind() (web/adapters/errors.js).
 
 import { useState } from 'react';
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { errorCopyOf } from '@/shared/lib/text/errorCopy';
 import { Button } from '@/shared/ui/atoms/Button';
 
@@ -99,7 +98,6 @@ const ART = {
  * @param {string} [homeHref] Where "Go to my lessons" goes.
  */
 export function ErrorScreen({ kind = 'crash', onRetry, onSignIn, onBack, details, compact = false, homeHref = '/' }) {
-  const t = useTranslation();
   const copy = errorCopyOf(kind);
   const art = ART[kind] || ART.crash;
   const back = onBack || (() => window.history.back());
@@ -158,9 +156,9 @@ export function ErrorScreen({ kind = 'crash', onRetry, onSignIn, onBack, details
         </svg>
       </div>
       <div className="error-body">
-        <div className="error-code">{t(copy.code)}</div>
-        <h1>{t(copy.title)}</h1>
-        <p className="error-lead">{t(copy.lead)}</p>
+        <div className="error-code">{copy.code}</div>
+        <h1>{copy.title}</h1>
+        <p className="error-lead">{copy.lead}</p>
         <div className="error-actions">{actions}</div>
         {details ? <ErrorDetails text={details} /> : null}
       </div>
@@ -169,7 +167,6 @@ export function ErrorScreen({ kind = 'crash', onRetry, onSignIn, onBack, details
 }
 
 function ErrorDetails({ text }) {
-  const t = useTranslation();
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -181,7 +178,7 @@ function ErrorDetails({ text }) {
   }
   return (
     <details className="error-details">
-      <summary>{t('Details for support')}</summary>
+      <summary>Details for support</summary>
       <pre>{text}</pre>
       <Button size="sm" onClick={copy}>
         {copied ? 'Copied' : 'Copy details'}

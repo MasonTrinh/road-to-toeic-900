@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useTranslation } from '@/features/language/LanguageProvider';
 
 /**
  * Trail of parent screens above a page title. Every item but the last is a link (`href`) or a
@@ -11,10 +10,9 @@ import { useTranslation } from '@/features/language/LanguageProvider';
  * @returns {JSX.Element} The breadcrumb nav.
  */
 export function Breadcrumbs({ items, className = '' }) {
-  const t = useTranslation();
   const last = items.length - 1;
   return (
-    <nav aria-label={t('Breadcrumb')} className={`crumbs ${className}`.trim()}>
+    <nav aria-label="Breadcrumb" className={`crumbs ${className}`.trim()}>
       <ol>
         {items.map((item, i) => (
           <li key={`${i}-${item.label}`} className={i === last - 1 ? 'crumb-parent' : undefined}>

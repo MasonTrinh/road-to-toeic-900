@@ -1,6 +1,5 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 import { Breadcrumbs } from './Breadcrumbs';
 
 /**
@@ -11,12 +10,11 @@ import { Breadcrumbs } from './Breadcrumbs';
  * @returns {JSX.Element} The header.
  */
 export function PageHeader({ eyebrow, crumbs, title, subtitle, compact, children }) {
-  const t = useTranslation();
   if (compact) {
-    const meta = [crumbs ? null : eyebrow, subtitle].filter(Boolean).map(t).join(' · ');
+    const meta = [crumbs ? null : eyebrow, subtitle].filter(Boolean).join(' · ');
     const head = (
       <header className="page-head page-head-compact">
-        <h1 title={t(title)}>{t(title)}</h1>
+        <h1 title={title}>{title}</h1>
         {meta && (
           <span className="page-head-meta" title={meta}>
             {meta}
@@ -36,9 +34,9 @@ export function PageHeader({ eyebrow, crumbs, title, subtitle, compact, children
   }
   return (
     <header className="page-head">
-      {crumbs ? <Breadcrumbs items={crumbs} /> : eyebrow && <span className="eyebrow">{t(eyebrow)}</span>}
-      <h1>{t(title)}</h1>
-      {subtitle && <p className="subtitle">{t(subtitle)}</p>}
+      {crumbs ? <Breadcrumbs items={crumbs} /> : eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h1>{title}</h1>
+      {subtitle && <p className="subtitle">{subtitle}</p>}
       {children}
     </header>
   );

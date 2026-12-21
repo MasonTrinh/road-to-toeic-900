@@ -1,10 +1,8 @@
 'use client';
 
-import { useTranslation } from '@/features/language/LanguageProvider';
 
 /** Progress bar with a percentage and optional `label`. size="sm" is the bar only, for tight spots. */
 export function Progress({ percent, label, size }) {
-  const t = useTranslation();
   const value = Math.max(0, Math.min(100, Math.round(percent || 0)));
   if (size === 'sm') {
     return (
@@ -21,7 +19,7 @@ export function Progress({ percent, label, size }) {
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      {label && <span>{t(label)}</span>}
+      {label && <span>{label}</span>}
       <span className="progress-track">
         <i className="progress-fill" style={{ width: `${value}%` }} />
       </span>
