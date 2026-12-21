@@ -854,11 +854,6 @@
     "zh": "进度保存在此浏览器。使用Google登录可在其他设备继续学习并保留进度。",
     "ko": "진도는 이 브라우저에 저장됩니다. Google로 로그인하면 진도를 유지하면서 다른 기기에서 학습할 수 있습니다."
   },
-  "Your progress is saved on this device and syncs to your account when you sign in.": {
-    "vi": "Tiến độ lưu trên máy và đồng bộ khi đăng nhập.",
-    "zh": "进度保存在此设备，登录后会同步到账户。",
-    "ko": "진도는 이 기기에 저장되며 로그인하면 계정과 동기화됩니다."
-  },
   "Your progress is saved on this device so you can keep studying offline. Sign in with Google to sync it to your account and continue on another device.": {
     "vi": "Tiến độ lưu trên máy để học cả khi mất mạng. Đăng nhập Google để đồng bộ và học tiếp trên máy khác.",
     "zh": "进度保存在此设备，可离线学习。使用Google登录可同步进度并在其他设备继续学习。",
@@ -1154,11 +1149,6 @@
     "zh": "✅ 正确 — 答案",
     "ko": "✅ 정답 — 답:"
   },
-  "✓ Copied": {
-    "vi": "✓ Đã chép",
-    "zh": "✓ 已复制",
-    "ko": "✓ 복사됨"
-  },
   "✓ Correct": {
     "vi": "✓ Đúng rồi",
     "zh": "✓ 正确",
@@ -1173,11 +1163,6 @@
     "vi": "❌ Chưa đúng — số lần sai:",
     "zh": "❌ 错误 — 尝试次数：",
     "ko": "❌ 오답 — 틀린 횟수:"
-  },
-  "📋 Copy {0} words to learn": {
-    "vi": "📋 Chép {0} từ chưa học",
-    "zh": "📋 复制{0}个待学习单词",
-    "ko": "📋 학습할 단어 {0}개 복사"
   },
   "🔁 Listen again": {
     "vi": "🔁 Nghe lại",
@@ -2978,11 +2963,6 @@
     "vi": "bắt đầu",
     "zh": "开始",
     "ko": "시작"
-  },
-  "Copy {0} words to learn": {
-    "vi": "Chép {0} từ chưa học",
-    "zh": "复制 {0} 个待学单词",
-    "ko": "학습할 단어 {0}개 복사"
   },
   "Choose your colors. Changes are saved on this device.": {
     "vi": "Chọn màu bạn thích. Lựa chọn được lưu trên thiết bị này.",
@@ -6093,5 +6073,45 @@
     "vi": "Điều hướng nhanh",
     "zh": "快速导航",
     "ko": "빠른 탐색"
+  },
+  "Look at the photo, listen and choose": {
+    "vi": "Nhìn tranh, nghe và chọn đáp án",
+    "zh": "看图听录音选择答案",
+    "ko": "사진을 보고 듣고 답 고르기"
+  },
+  "Listen to the question and choose the response": {
+    "vi": "Nghe câu hỏi, chọn câu đáp",
+    "zh": "听问题，选择回答",
+    "ko": "질문을 듣고 응답 고르기"
+  },
+  "Listen to the conversation and choose": {
+    "vi": "Nghe hội thoại, chọn đáp án",
+    "zh": "听对话选择答案",
+    "ko": "대화를 듣고 답 고르기"
+  },
+  "Listen to the talk and choose": {
+    "vi": "Nghe bài nói, chọn đáp án",
+    "zh": "听短文选择答案",
+    "ko": "담화를 듣고 답 고르기"
+  },
+  "Choose the word to complete the sentence": {
+    "vi": "Chọn từ hoàn thành câu",
+    "zh": "选词完成句子",
+    "ko": "문장을 완성할 단어 고르기"
+  },
+  "Complete the passage": {
+    "vi": "Điền vào đoạn văn",
+    "zh": "完成短文",
+    "ko": "지문 빈칸 채우기"
+  },
+  "Read the passage and choose": {
+    "vi": "Đọc đoạn văn, chọn đáp án",
+    "zh": "阅读短文选择答案",
+    "ko": "지문을 읽고 답 고르기"
+  },
+  "Listen and write what you hear": {
+    "vi": "Nghe và chép lại",
+    "zh": "听写",
+    "ko": "듣고 받아쓰기"
   }
 }

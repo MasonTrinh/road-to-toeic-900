@@ -13,7 +13,7 @@ export const FILTERS = [
 
 export const isKnown = (vocabState, id) => vocabState[id] === 'known';
 
-/** Words still to learn: the card deck, and the list copied out to generate more quiz questions. */
+/** Words still to learn: the card deck. */
 export const notKnownYet = (vocabulary, vocabState) =>
   vocabulary.filter((v) => !isKnown(vocabState, v.id));
 

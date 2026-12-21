@@ -7,8 +7,7 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { Input } from '@/shared/ui/atoms/Input';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
-import { CopyUnknown } from './components/CopyUnknown';
-import { FILTERS, countStarred, filterVocabulary, isKnown, notKnownYet } from './rules/filters';
+import { FILTERS, countStarred, filterVocabulary, isKnown } from './rules/filters';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { VocabRow } from './components/VocabRow';
@@ -51,11 +50,7 @@ export function VocabTableScreen({ slug, day }) {
         crumbs={dayCrumbs(t, slug, day, { label: t('Vocabulary list') })}
         title={t('Vocabulary list')}
         subtitle={t('{0} words · search by word, meaning, or IPA', [day.vocabulary.length])}
-      >
-        <div className="row" style={{ marginTop: 'var(--space-4)' }}>
-          <CopyUnknown words={ready ? notKnownYet(day.vocabulary, state.vocab) : []} />
-        </div>
-      </PageHeader>
+      />
 
       <div className="row vocab-toolbar" style={{ marginBottom: 'var(--space-4)' }}>
         <Input

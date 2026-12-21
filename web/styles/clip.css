@@ -17,6 +17,11 @@
 @media(min-width:1081px) and (min-height:600px) {
   .question-stage .question-material.card { max-height:none; overflow:visible; }
   .question-stage .question-material .document-figure img { max-height:calc(100dvh - 330px); }
+  /* A photo card shrinks to the room left in the column, so the whole photo shows without scrolling. */
+  .question-stage .question-material.card:has(> .document-figure img) { display:flex; flex-direction:column; flex:1 1 0; gap:8px; overflow:hidden; }
+  .question-stage .question-material > .document-figure:has(img) { display:flex; flex-direction:column; flex:1; min-height:0; }
+  .question-stage .question-material > .document-figure > button:has(img) { flex:1; min-height:0; }
+  .question-stage .question-material > .document-figure > button > img { height:100%; max-height:none; }
 }
 .question-label, .clip-player {
   display:flex;

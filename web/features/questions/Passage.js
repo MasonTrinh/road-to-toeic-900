@@ -46,7 +46,7 @@ export function Figure({ src, table, alt }) {
       {table && <DataTable table={table} />}
       <button type="button" onClick={() => setOpen(true)} aria-label={t('Enlarge original')}>
         {!table && <img src={src} alt={title} />}
-        <span>⤢ {t('Enlarge original')}</span>
+        {table && <span>⤢ {t('Enlarge original')}</span>}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title={title}>
         <div className="document-zoom">
