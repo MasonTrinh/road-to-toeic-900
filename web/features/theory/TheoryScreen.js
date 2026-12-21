@@ -50,7 +50,7 @@ export function TheoryScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: t('Theory') })}
+        crumbs={dayCrumbs(slug, day, { label: t('Theory') })}
         title={t('Theory')}
         subtitle={day.subtitle}
       />

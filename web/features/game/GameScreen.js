@@ -113,7 +113,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
       <PageHeader
         crumbs={
           slug
-            ? dayCrumbs(t, slug, day, { label: t('Vocabulary game') })
+            ? dayCrumbs(slug, day, { label: t('Vocabulary game') })
             : [{ label: t('Vocabulary'), onClick: onExit }, { label: t('Vocabulary game') }]
         }
         title={t('Vocabulary game')}

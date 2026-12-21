@@ -47,7 +47,7 @@ export function VocabTableScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: t('Vocabulary list') })}
+        crumbs={dayCrumbs(slug, day, { label: t('Vocabulary list') })}
         title={t('Vocabulary list')}
         subtitle={t('{0} words · search by word, meaning, or IPA', [day.vocabulary.length])}
       />

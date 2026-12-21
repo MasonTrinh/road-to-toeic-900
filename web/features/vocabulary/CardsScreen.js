@@ -71,7 +71,7 @@ export function CardsScreen({ slug, day }) {
       <PageHeader
         crumbs={
           slug
-            ? dayCrumbs(t, slug, day, { label: t('Flashcards') })
+            ? dayCrumbs(slug, day, { label: t('Flashcards') })
             : [{ label: t('Vocabulary'), href: '/vocabulary' }, { label: t('Flashcards') }]
         }
         title={t('Flashcards')}

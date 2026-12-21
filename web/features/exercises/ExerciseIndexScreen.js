@@ -22,7 +22,7 @@ export function ExerciseIndexScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: reading ? t('Reading practice') : t('Grammar quiz') })}
+        crumbs={dayCrumbs(slug, day, { label: reading ? t('Reading practice') : t('Grammar quiz') })}
         title={reading ? t('Reading practice') : t('Grammar quiz')}
         subtitle={
           reading

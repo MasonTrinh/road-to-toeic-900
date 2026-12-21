@@ -38,7 +38,7 @@ export function ListenIndexScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        crumbs={dayCrumbs(t, slug, day, { label: t('Listening practice') })}
+        crumbs={dayCrumbs(slug, day, { label: t('Listening practice') })}
         title={t('Listening practice')}
         subtitle={t('{0} sets · {1} questions', [day.listening.length, countQuestions(day)])}
       />

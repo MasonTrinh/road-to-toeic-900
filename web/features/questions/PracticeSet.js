@@ -190,7 +190,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     : day.exercises.some((item) => item.part === READING_PART)
       ? t('Reading practice')
       : t('Grammar quiz');
-  const crumbs = dayCrumbs(t, base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
+  const crumbs = dayCrumbs(base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
 
   const taskLabel = setTaskLabel(set, {
     listening: base.endsWith('/listen'),
