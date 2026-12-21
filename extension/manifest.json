@@ -10,8 +10,8 @@
   ],
   "host_permissions": [
     "http://localhost/*",
-    "https://road-to-toiec-900.meanhoang.io.vn/*",
-    "https://api.road-to-toiec-900.meanhoang.io.vn/*"
+    "https://road-to-toeic-900.meanhoang.io.vn/*",
+    "https://api.road-to-toeic-900.meanhoang.io.vn/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -26,8 +26,8 @@
       ],
       "run_at": "document_idle",
       "exclude_matches": [
-        "https://road-to-toiec-900.meanhoang.io.vn/*",
-        "https://api.road-to-toiec-900.meanhoang.io.vn/*",
+        "https://road-to-toeic-900.meanhoang.io.vn/*",
+        "https://api.road-to-toeic-900.meanhoang.io.vn/*",
         "http://localhost/*"
       ]
     }

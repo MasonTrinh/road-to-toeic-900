@@ -17,7 +17,7 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 
 Example: a signed-in learner opens the home page.
 
-1. The browser loads the page from the web project (`road-to-toiec-900.meanhoang.io.vn`).
+1. The browser loads the page from the web project (`road-to-toeic-900.meanhoang.io.vn`).
 2. `web/adapters/resources/content.js` calls `GET /app/v1/days` through `web/adapters/client.js` (the screen reads it with `useResource`),
    Content is open, so no ID token is sent (calls made with `signedIn: true` add it).
 3. Fastify route → controller → service → `server/src/repositories/` reads Firestore.
