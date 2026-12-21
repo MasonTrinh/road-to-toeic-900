@@ -1149,11 +1149,6 @@
     "zh": "✅ 正确 — 答案",
     "ko": "✅ 정답 — 답:"
   },
-  "✓ Copied": {
-    "vi": "✓ Đã chép",
-    "zh": "✓ 已复制",
-    "ko": "✓ 복사됨"
-  },
   "✓ Correct": {
     "vi": "✓ Đúng rồi",
     "zh": "✓ 正确",
@@ -1168,11 +1163,6 @@
     "vi": "❌ Chưa đúng — số lần sai:",
     "zh": "❌ 错误 — 尝试次数：",
     "ko": "❌ 오답 — 틀린 횟수:"
-  },
-  "📋 Copy {0} words to learn": {
-    "vi": "📋 Chép {0} từ chưa học",
-    "zh": "📋 复制{0}个待学习单词",
-    "ko": "📋 학습할 단어 {0}개 복사"
   },
   "🔁 Listen again": {
     "vi": "🔁 Nghe lại",
@@ -2973,11 +2963,6 @@
     "vi": "bắt đầu",
     "zh": "开始",
     "ko": "시작"
-  },
-  "Copy {0} words to learn": {
-    "vi": "Chép {0} từ chưa học",
-    "zh": "复制 {0} 个待学单词",
-    "ko": "학습할 단어 {0}개 복사"
   },
   "Choose your colors. Changes are saved on this device.": {
     "vi": "Chọn màu bạn thích. Lựa chọn được lưu trên thiết bị này.",
