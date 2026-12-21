@@ -13,9 +13,9 @@ export { DEFAULT_EVENT, isEventId } from '@road-to-toeic/shared/theme.js';
 const LABELS = {
   none: 'None',
   christmas: 'Christmas',
-  tet: 'Lunar New Year (Tết)',
-  'women-day': 'Vietnamese Women’s Day',
-  'ha-giang': 'Hà Giang',
+  tet: 'Lunar New Year',
+  'women-day': 'Women’s Day',
+  'ha-giang': 'Highlands',
   'mid-autumn': 'Mid-Autumn Festival',
 };
 export const EVENTS = EVENT_IDS.map((id) => ({ id, label: LABELS[id ?? 'none'] }));
