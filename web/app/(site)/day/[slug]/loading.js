@@ -1,5 +1,5 @@
-import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
+import { DayScreenSkeleton } from '@/features/lesson/components/DayScreenSkeleton';
 
 export default function Loading() {
-  return <LessonSkeleton />;
+  return <DayScreenSkeleton />;
 }

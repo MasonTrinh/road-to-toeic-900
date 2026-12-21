@@ -58,6 +58,7 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
                 href={overview}
                 className={`nav-link ${currentPath === overview ? 'is-current' : ''}`}
                 onClick={onNavigate}
+                prefetch
               >
                 {t('Lesson overview')}
               </Link>
@@ -68,6 +69,7 @@ export function DayNavGroup({ day, expanded, currentPath, onToggle, onNavigate }
                   href={activity.href}
                   className={`nav-link ${isUnder(currentPath, activity.href) ? 'is-current' : ''}`}
                   onClick={onNavigate}
+                  prefetch
                 >
                   {t(activity.label)}
                 </Link>

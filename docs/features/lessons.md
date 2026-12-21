@@ -26,6 +26,10 @@ Example: a signed-in learner opens the home page, picks lesson 21 (`day-21`) and
 6. `GET /app/v1/days/day-21/bundle` → [getDayBundleBySlug](../../server/src/services/content/getDayBundleBySlug.js): `bundles/day-21`, else the older `days/day-21` and its `collections/*`, else 404.
 7. [assemble](../../web/features/lesson/rules/schema.js) turns the files into one object: `grammar`, `theory`, `vocabulary`, `listening`, `exercises` and `has(name)`.
 8. [DayGate](../../web/features/lesson/components/DayGate.js) shows the skeleton, the error screen or the screen.
+   The skeleton is [DayScreenSkeleton](../../web/features/lesson/components/DayScreenSkeleton.js), shaped like the screen at
+   the current address; the route `loading.js` uses the same one. Lesson cards, breadcrumbs and the drawer's lesson
+   links use full prefetch (`prefetch`), so a tap normally opens the screen with no loading state. A card tapped before
+   its prefetch arrives keeps its content, dimmed, with a spinner.
 9. When progress changes, `DayProvider` recomputes the percent with [summarize](../../web/features/lesson/rules/summarize.js) and calls `setDayPercent`.
 10. [useDayPercent](../../web/features/customer/useDayPercent.js) updates state at once (kept in localStorage by [localCustomer](../../web/features/customer/localCustomer.js)) and sends `PATCH /me` after 4 s of quiet. See [accounts](accounts.md) and [progress sync](progress-sync.md).
 
