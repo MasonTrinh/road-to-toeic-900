@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+const SWIPE_FULL_LABEL_PX = 72; // the label is fully visible after a swipe this long
+
 /** Touch gestures stay outside the flip transform and never intercept audio/star controls. */
 export function SwipeFlashcard({ children, cardId, onMark }) {
   const [offset, setOffset] = useState(0);
@@ -59,7 +61,7 @@ export function SwipeFlashcard({ children, cardId, onMark }) {
       onClickCapture={event => { if (suppressClick.current || leaving) { event.preventDefault(); event.stopPropagation(); } }}>
       {children}
       <span className={`flashcard-swipe-label ${offset > 0 ? 'is-known' : 'is-learning'}`} aria-hidden="true"
-        style={{ opacity: Math.min(1, Math.abs(offset) / 72) }}>{offset > 0 ? 'Known →' : '← Still learning'}</span>
+        style={{ opacity: Math.min(1, Math.abs(offset) / SWIPE_FULL_LABEL_PX) }}>{offset > 0 ? 'Known →' : '← Still learning'}</span>
     </div>
   </div>;
 }

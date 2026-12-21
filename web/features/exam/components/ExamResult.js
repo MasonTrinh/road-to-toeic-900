@@ -9,6 +9,7 @@
 // conversion table, so any "you scored 720" would be made up.
 
 import { useState } from 'react';
+import { PERCENT_MAX } from '@road-to-toeic/shared/customer.js';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -70,7 +71,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
             {correct}/{attempt.total}
           </b>
           <span className="caption">correct answers</span>
-          <Progress percent={(correct / attempt.total) * 100} label="Accuracy" />
+          <Progress percent={(correct / attempt.total) * PERCENT_MAX} label="Accuracy" />
           {blank > 0 && (
             <p className="caption">
               {blank}{' '}

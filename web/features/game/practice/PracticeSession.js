@@ -339,7 +339,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
         {meaning && (
           <>
             <span>·</span>
-            <kbd>1–4</kbd> Choose an answer
+            <kbd>{'1–4'}</kbd> Choose an answer
           </>
         )}
       </p>

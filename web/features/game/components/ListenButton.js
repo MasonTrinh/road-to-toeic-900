@@ -92,7 +92,7 @@ export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
         </button>
         <span aria-hidden="true">·</span>
         <button type="button" onClick={() => play(true)}>
-          Slow audio <span>0.8×</span>
+          Slow audio <span>{'0.8×'}</span>
         </button>
       </div>
       {error && (

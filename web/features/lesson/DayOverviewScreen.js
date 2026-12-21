@@ -13,6 +13,8 @@ import { countExercises, countQuestions } from './rules/stats';
 
 const percentOf = (done, total) => (total ? (done / total) * 100 : 0);
 
+const READING_PART = 7;
+
 /** Overview of one Day: its activities and progress. */
 export function DayOverviewScreen({ slug, day }) {
   const { progress: state, ready } = useProgress();
@@ -22,6 +24,7 @@ export function DayOverviewScreen({ slug, day }) {
     Number(day.has('vocabulary')) * 3 +
     ['exercises', 'listening'].filter((name) => day.has(name)).length;
   const base = `/day/${slug}`;
+  const hasReadingExercises = day.exercises.some((set) => set.part === READING_PART);
 
   return (
     <>
@@ -82,11 +85,11 @@ export function DayOverviewScreen({ slug, day }) {
           {day.has('exercises') && (
             <NavCard
               href={`${base}/exercises`}
-              art={<LearningArt kind={day.exercises.some((set) => set.part === 7) ? 'book' : 'quiz'} />}
+              art={<LearningArt kind={hasReadingExercises ? 'book' : 'quiz'} />}
               tone="peach"
-              title={day.exercises.some((set) => set.part === 7) ? 'Reading practice' : 'Grammar quiz'}
+              title={hasReadingExercises ? 'Reading practice' : 'Grammar quiz'}
               meta={
-                day.exercises.some((set) => set.part === 7)
+                hasReadingExercises
                   ? `${day.exercises.length} sets · ${countExercises(day)} reading questions`
                   : `${day.exercises.length} sets · ${countExercises(day)} questions · choose an answer to complete the sentence`
               }

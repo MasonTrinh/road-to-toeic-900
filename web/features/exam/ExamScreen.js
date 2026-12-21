@@ -119,7 +119,7 @@ export function ExamScreen() {
       )}
       <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       <Callout style={{ marginTop: 'var(--space-5)' }}>
-        Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.
+        {'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'}
       </Callout>
     </>
   );

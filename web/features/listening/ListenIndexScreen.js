@@ -22,7 +22,7 @@ function NoAnswersNote({ sets }) {
     <Callout style={{ marginTop: 'var(--space-6)' }}>
       <p>
         <strong>No answer key</strong>
-        . Listen and transcribe, then compare with the audio transcript: {noKey.map((s) => s.title).join(', ')}.
+        . Listen and transcribe, then compare with the audio transcript: {noKey.map((set) => set.title).join(', ')}.
       </p>
     </Callout>
   );

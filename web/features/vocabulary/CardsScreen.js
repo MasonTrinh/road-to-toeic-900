@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PERCENT_MAX } from '@road-to-toeic/shared/customer.js';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -80,7 +81,7 @@ export function CardsScreen({ slug, day }) {
         }
       >
         <div style={{ marginTop: 'var(--space-5)' }}>
-          <Progress percent={(known / total) * 100} label={`${known} / ${total} Known`} />
+          <Progress percent={(known / total) * PERCENT_MAX} label={`${known} / ${total} Known`} />
         </div>
         <p className="caption flashcard-keyboard-hint" style={{ marginTop: 'var(--space-3)' }}>
           <kbd>Space</kbd> flip · <kbd>←</kbd> To learn · <kbd>→</kbd> Known · <kbd>S</kbd>{' '}
