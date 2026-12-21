@@ -2,7 +2,7 @@
 .block-game,.word-blast { max-width:1080px; margin:auto; }
 .block-game h1,.word-blast h1 { font-size:24px; }
 .block-reset { margin-left:auto; }
-.block-layout { display:grid; grid-template-columns:minmax(0,clamp(400px,calc(100dvh - 350px),560px)) minmax(220px,1fr); gap:36px; align-items:center; margin-top:16px; }
+.block-layout { display:grid; grid-template-columns:minmax(0,clamp(400px,calc(100dvh - 350px),560px)) minmax(220px,390px); justify-content:center; gap:48px; align-items:center; margin-top:16px; }
 .block-play-area { min-width:0; }
 .block-scorebar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:23px; color:var(--brand); }
 .block-scorebar strong,.block-scorebar>span { display:flex; align-items:baseline; gap:9px; }
