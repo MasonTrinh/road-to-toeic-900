@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/features/language/LanguageProvider';
 import { GameSkeleton } from '@/features/game/components/GameSkeleton';
 import { VocabTableSkeleton } from '@/features/vocabulary/components/VocabTableSkeleton';
-import { Progress } from '@/shared/ui/atoms/Progress';
 import { Section } from '@/shared/ui/atoms/Section';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { usePageSize } from '@/shared/ui/hooks/usePageSize';
@@ -24,6 +23,8 @@ const CARD_TITLE = { width: '65%', height: 18 };
 const CARD_META = { width: '90%', height: 13 };
 const PANEL = { height: 360, radius: 14 };
 const SEARCH_BAR = { height: 44, radius: 12 };
+// Grey bar, not a 0% meter: the learner's real percent is not known yet.
+const PROGRESS_BAR = { height: 20, radius: 'var(--radius-full)' };
 
 /**
  * Placeholder shaped like the lesson screen at the current address: overview, set list, word
@@ -47,7 +48,7 @@ export function DayScreenSkeleton() {
         <Skeleton {...SUBTITLE} />
         {!section && (
           <div style={{ marginTop: 'var(--space-5)' }}>
-            <Progress percent={0} label={t('Progress')} />
+            <Skeleton {...PROGRESS_BAR} />
           </div>
         )}
       </div>
