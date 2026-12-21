@@ -50,6 +50,7 @@ numbers, short names, empty catch, step comments, exported arrows, machine paths
 findings are must-fix. Then `/code-review` on the branch diff, then `arch-review` for files in `web/`.
 
 ## §9 Ship
+- Docs first: `npm run doc-sync`, then update or add docs as CLAUDE.md "Docs after code" says; the report names them.
 - Pre-push: `npm test` (all must pass), `npm run build` for web changes, `npm run test:server` for API changes, `npm run test:docs` when docs or scripts changed.
 - Commit and push the task branch automatically once an item has evidence. Merging into `main` and deploying wait for the owner's word.
 - Merging into `main` deploys nothing; pushing a version tag `v*` deploys the API, then the web. Merging, tagging and deploying wait for the owner's word. Steps and checks: [docs/how-to/deploy.md](../docs/how-to/deploy.md).

@@ -19,6 +19,7 @@ The order and the warnings are in [publishing](../docs/how-to/publishing.md).
 | `npm run transcribe` | Transcribe audio with whisper.cpp | local | |
 | `npm run voice-vocab` | Vocabulary audio | local | |
 | `npm run migrate-content` | Move a prepared lesson folder into the library | local | `--dry` |
+| `npm run doc-sync` | List the docs that mention code this branch changed (`scripts/doc-sync.mjs`) | nothing | |
 | `npm run build-content` | Rebuild `content/<slug>/` views | local | |
 | `npm run validate` | Check lessons | local | |
 | `npm run import-exam` | Build the ETS full test from its source | local | |
