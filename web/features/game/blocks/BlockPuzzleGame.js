@@ -378,7 +378,6 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
         accent={accent}
         onAnswer={answer}
         onContinue={resume}
-        onExit={onHome}
       />
     </section>
   );

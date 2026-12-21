@@ -81,7 +81,7 @@ A correct answer writes nothing. No game marks a word `known` or removes a star.
 
 - Board 8×8 (`BOARD_SIZE`), 12 shapes (`BLOCK_SHAPES`), a tray of 3. Blocks do not rotate. A new tray comes when all 3 are used, drawn from shapes that fit if any do.
 - A full row or column clears. Score per placement: `cells*10 + lines*100 + max(0, lines-1)*50`.
-- Each placement that clears opens one meaning question (after 420 ms), whatever the number of lines. It cannot be dismissed with `Escape`; "Back to games" leaves and loses the board.
+- Each placement that clears opens one meaning question (after 420 ms), whatever the number of lines. It cannot be dismissed with `Escape` and has no exit button: answer it (a wrong answer shows the meaning and costs nothing), and "Keep building" fills for 0.7 s and returns to the board.
 - After a first wrong answer the correct meaning is shown as a hint. The answer adds no score, only "Words unlocked".
 - The game ends when no tray block fits ([blockRules.js](../../web/features/game/rules/blockRules.js), `hasMove`).
 - Best score is kept in localStorage under `toeic900:blocks:best`. It is per device and not synced.
