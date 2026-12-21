@@ -12,6 +12,7 @@
 .block-cell:focus-visible { outline:3px solid var(--brand); outline-offset:1px; z-index:1; }
 .block-cell[class*='block-color-']:not(.block-color-0),.block-mini>span { box-shadow:inset 0 -4px 0 rgb(0 0 0 / .17),inset 0 2px 0 rgb(255 255 255 / .2); }
 .block-color-1 { background:#7864d9; }.block-color-2 { background:#dc638c; }.block-color-3 { background:#3a9aab; }.block-color-4 { background:#dc9946; }.block-color-5 { background:#5b9d6a; }
+.block-color-6 { background:var(--border-strong); }
 .block-cell.is-preview { background:color-mix(in srgb,var(--brand) 40%,var(--surface)); border:2px dashed var(--brand); }
 .block-cell.is-invalid { background:var(--danger-surface); border:2px dashed var(--danger); }
 .block-cell.will-clear { animation:block-pop 420ms var(--ease) both; }

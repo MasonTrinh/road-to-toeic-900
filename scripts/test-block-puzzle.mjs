@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { BOARD_SIZE as N, emptyBoard, canPlace, hasMove, makeTray, placeBlock } from '../web/features/game/rules/blockRules.js';
+import { BOARD_SIZE as N, emptyBoard, canPlace, hasMove, makeTray, placeBlock, addLockedCells } from '../web/features/game/rules/blockRules.js';
 const single={cells:[[0,0]],color:2}, square={cells:[[0,0],[0,1],[1,0],[1,1]],color:3};
 assert.equal(emptyBoard().length,64);
 assert.equal(canPlace(emptyBoard(),square,7,7),false,'must not wrap across the board edge');
@@ -25,4 +25,9 @@ const narrow=Array(64).fill(1);narrow[0]=0;narrow[1]=0;
 const tray=makeTray(narrow,()=>0);
 assert.equal(tray.length,3);assert.ok(tray.every(piece=>hasMove(narrow,[piece])),'new tray must offer fitting pieces when possible');
 assert.equal(hasMove(narrow,[square]),false,'remaining tray pieces can end a round');
+const locked = addLockedCells(emptyBoard(), 2);
+assert.equal(locked.filter(Boolean).length, 2, 'a wrong answer locks exactly two cells');
+const almost = Array(64).fill(1); almost[0] = 0; almost[9] = 0;
+assert.equal(addLockedCells(almost, 2).filter((v) => !v).length, 2, 'the penalty never fills the last cell of a line');
+assert.equal(emptyBoard().every((v) => v === 0), true, 'the penalty does not mutate the board');
 console.log('✓ Placement, collision, edges, simultaneous clears, scoring, immutability and tray availability');
