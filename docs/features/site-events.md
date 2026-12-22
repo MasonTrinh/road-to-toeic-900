@@ -47,7 +47,7 @@ Caching:
 | Layer | Lifetime | Cleared by a change |
 |---|---|---|
 | Next fetch cache, tag `theme` | `REVALIDATE_SECONDS` = 300 | Yes, but only for a change made through `/dev` |
-| Redis key `theme` | `THEME_CACHE_TTL_SECONDS` = 3600 | Yes, replaced on write |
+| Redis key `theme` | `THEME_CACHE_TTL_SECONDS` = 604800 (7 days) | Yes, replaced on write |
 | HTTP `ETag` + `max-age` on the GET | `CONTENT_MAX_AGE_SECONDS` = 60 | No |
 
 - A missing `meta/theme` is not cached, so the first choice shows at once.
@@ -88,8 +88,8 @@ Rendering and CSS:
 ## Limits and known gaps
 
 - The write route is open (TODO in [themeRoutes.js](../../server/src/routes/app/themeRoutes.js)). CORS does not stop a direct call.
-- A direct API or Firestore change does not clear the web cache. It can take 300 s after an API call, and also Redis's hour after a console edit.
-- Looks like: a failed Redis write leaves the old theme for up to an hour. `set` in [redis.js](../../server/src/integrations/redis.js) only logs errors, so the PUT still answers 200.
+- A direct API or Firestore change does not clear the web cache. It can take 300 s after an API call, and also up to Redis's 7 days after a console edit: change the event in the Dev zone, or delete the key in Upstash.
+- Looks like: a failed Redis write leaves the old theme for up to 7 days, or until the event is saved again. `set` in [redis.js](../../server/src/integrations/redis.js) only logs errors, so the PUT still answers 200.
 - Looks like: `/dev` can mark the wrong event "live" when the API read fails. It shows `DEFAULT_EVENT` as current, and Save is disabled for that option.
 - Password guessing is only slowed per request (600 ms). There is no attempt count or lockout, and parallel requests are not limited.
 - There is no sign-out button or route for the Dev zone.

@@ -40,7 +40,7 @@ test('the theme is read from Firestore once, then from the shared cache', async 
   const second = await app(themeRepository(db.of, { cache })); // another server instance
   assert.deepEqual((await second.inject({ method: 'GET', url: '/app/v1/theme' })).json(), { event: 'mid-autumn' });
   assert.equal(db.reads, 1);
-  assert.deepEqual(cache.ttls, [3600], 'the cached theme has a short safety lifetime');
+  assert.deepEqual(cache.ttls, [7 * 24 * 60 * 60], 'the cached theme lives 7 days, like the content cache');
 });
 
 test('"None" chosen on purpose is kept, not replaced by the default', async () => {

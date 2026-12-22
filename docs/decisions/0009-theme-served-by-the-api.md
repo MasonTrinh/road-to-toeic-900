@@ -16,7 +16,7 @@ protection later).
 - `GET /app/v1/theme` is open (like content), served from Redis, Firestore only on a miss; the answer has an ETag.
 - `PUT /app/v1/theme` takes `{ event }`. **It has no authentication yet**: only the `/dev` page asks for the
   password, so anyone who knows the API address can call it directly. The damage is cosmetic and reversible. The write goes to Firestore first, then REPLACES the cached value, so the next read
-  is already new. The cache entry also expires after one hour as a safety net.
+  is already new. The cache entry also expires after 7 days as a safety net (one hour until 2026-12-22).
 - The web layout still reads the theme on the server (so the first paint has the right colours) through Next's cache
   (tag `theme`, 300 seconds); a change in the Dev zone clears that tag at once.
 - The Dev zone itself (password, 30-day cookie, page) stays in the web app: it is an owner-only screen with no outside
