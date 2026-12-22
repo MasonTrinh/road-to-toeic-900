@@ -37,6 +37,7 @@ If the Google account already exists, `linkWithPopup` fails with `credential-alr
 - "Signed in" on the server means a valid token **with an email**. Guest tokens have none and get 401.
 - The token check is RS256 against Google's public keys, issuer and audience = the Firebase project, not expired. A bad token is 401. Failure to reach the keys is a 500, not a silent sign-out.
 - A linked account has empty `displayName` and `photoURL`. Read name, photo and email from `providerData` (`profileOf`).
+- [googleProfile](../../web/features/auth/googleProfile.js) copies the missing name and photo to the account (after linking and on each visit), so the ID token carries them for the leaderboard.
 - Closing the popup shows no error (`isCancelled`). Other codes get a readable text ([authErrors](../../web/features/auth/authErrors.js)).
 - Only `features/auth` may import `firebase/*`. `npm run test:architecture` enforces it.
 
