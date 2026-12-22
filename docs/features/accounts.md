@@ -23,9 +23,9 @@ Example: a guest opens Phase 2, then signs in with a Google account that is new 
 4. **Sign in** calls `signInWithGoogle`. A guest session uses `linkWithPopup`, so the UID stays. `getIdToken(true)` then fetches a token that has the `email` claim.
 5. Linking keeps the UID, so Firebase's `onAuthStateChanged` does not fire. The UI updates because `signIn` sets `busy` back to `null`: the re-render reads the changed user object ([AuthProvider](../../web/features/auth/AuthProvider.js)).
 6. [CustomerProvider](../../web/features/customer/CustomerProvider.js) sees a signed-in learner and calls `getCustomer()`: [resources/customer](../../web/adapters/resources/customer.js) → [client](../../web/adapters/client.js) (adds `Authorization: Bearer`) → `GET /app/v1/me`.
-7. On the server: [meRoutes](../../server/src/routes/app/meRoutes.js) → [token check](../../server/src/middleware/authenticateSignedInLearner.js) ([idToken](../../server/src/integrations/idToken.js)) → [meController](../../server/src/controllers/meController.js) → [getLearnerProfile](../../server/src/services/me/getLearnerProfile.js) → [customerRepository](../../server/src/repositories/customerRepository.js) → `customer/{uid}`. A new learner gets `{}`.
+7. On the server: [meRoutes](../../server/src/routes/app/meRoutes.js) → [token check](../../server/src/middleware/authenticateSignedInLearner.js) ([idToken](../../server/src/integrations/idToken.js)) → [meController](../../server/src/controllers/meController.js) → [getLearnerProfile](../../server/src/services/customer/getLearnerProfile.js) → [customerRepository](../../server/src/repositories/customerRepository.js) → `customer/{uid}`. A new learner gets `{}`.
 8. [preferencesFromCloud](../../web/features/customer/cloudPreferences.js) returns `apply` (switch this device) and `seed` (write to the cloud). Here everything is seed: palette, Phase and lesson percents.
-9. `PATCH /app/v1/me` checks the [schema](../../server/src/schemas/meSchema.js), then [updateLearnerPreferences](../../server/src/services/me/updateLearnerPreferences.js) merges the fields into the document.
+9. `PATCH /app/v1/me` checks the [schema](../../server/src/schemas/customerSchema.js), then [updateLearnerPreferences](../../server/src/services/customer/updateLearnerPreferences.js) merges the fields into the document.
 
 If the Google account already exists, `linkWithPopup` fails with `credential-already-in-use` or `email-already-in-use`. The app then signs in with the credential from that error, without a second popup, and the UID changes.
 
@@ -82,7 +82,7 @@ If the Google account already exists, `linkWithPopup` fails with `credential-alr
 - Looks like: changes made just before **Sign out** are lost. `signOut` calls `clearLocal()` without flushing progress (1.2 s batch), and `forget()` drops pending percents (4 s batch).
 - Looks like: if the session ends without the Sign out button and the page reloads, the old learner's local data stays. `lastUid` starts empty, so nothing is forgotten.
 - `firestore.rules` still lets a signed-in browser write its own `customer` doc, `score` included ([0005](../decisions/0005-web-has-no-firestore-access.md) lists closing it as the remaining step).
-- No test covers the web side (`AuthProvider`, `CustomerProvider`, `preferencesFromCloud`, `useDayPercent`). [me.test.js](../../server/test/me.test.js) covers the API with a fake token check.
+- No test covers the web side (`AuthProvider`, `CustomerProvider`, `preferencesFromCloud`, `useDayPercent`). [me.test.js](../../server/test/customerProfile.test.js) covers the API with a fake token check.
 
 ## Where to change what
 

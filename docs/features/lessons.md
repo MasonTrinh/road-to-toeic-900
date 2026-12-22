@@ -106,7 +106,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 | Phase grouping | `web/features/lesson/rules/phases.js` | `npm run test:lesson-phases` (needs private content) |
 | Activities of a lesson | `rules/activities.js` and `DayOverviewScreen.js` | `npm run build` |
 | Percent formula | `rules/summarize.js`, `state/DayProvider.js` | `npm test` |
-| Percent saving and limits | `web/features/customer/useDayPercent.js`, `packages/shared/customer.js`, `server/src/schemas/meSchema.js` | `npm run test:server` |
+| Percent saving and limits | `web/features/customer/useDayPercent.js`, `packages/shared/customer.js`, `server/src/schemas/customerSchema.js` | `npm run test:server` |
 | Lesson loading or shape | `state/loadLesson.js`, `rules/schema.js`, `scripts/lib/content.mjs` | `npm run test:content-library` (needs private content) |
 | Content API or caching | `server/src/repositories/contentRepository.js`, `packages/shared/contentCache.js` | `npm run test:server`, `npm run test:content-cache` |
 | Theory block type | `web/features/theory/TheoryBlock.js` | `npm run build`, `npm run check:content` |

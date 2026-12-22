@@ -18,7 +18,7 @@ Example: a signed-in learner opens Settings and picks Ocean blue.
 
 1. [AppearanceTab.js](../../web/features/settings/tabs/AppearanceTab.js) calls `applyPalette('blue')` ([palettes.js](../../web/features/appearance/palettes.js)): it sets `<html data-palette>` and the cookie `toeic900-palette`. CSS in [appearance.css](../../web/styles/appearance.css) then swaps the colour ramps. It also calls `savePreference({ palette: 'blue' })`.
 2. `savePreference` in [CustomerProvider.js](../../web/features/customer/CustomerProvider.js) calls `saveCustomer` ([customer.js](../../web/adapters/resources/customer.js)): `PATCH /app/v1/me`.
-3. The API validates the body ([meSchema.js](../../server/src/schemas/meSchema.js)), then the service [updateLearnerPreferences.js](../../server/src/services/me/updateLearnerPreferences.js) and the [repository](../../server/src/repositories/customerRepository.js) merge it into `customer/{uid}`.
+3. The API validates the body ([meSchema.js](../../server/src/schemas/customerSchema.js)), then the service [updateLearnerPreferences.js](../../server/src/services/customer/updateLearnerPreferences.js) and the [repository](../../server/src/repositories/customerRepository.js) merge it into `customer/{uid}`.
 4. Next visit, [SiteDocument.js](../../web/features/navigation/SiteDocument.js) reads the palette cookie on the server, so the first paint already has the right colours.
 5. On another device, `CustomerProvider` reads `GET /app/v1/me` after sign-in. [cloudPreferences.js](../../web/features/customer/cloudPreferences.js) decides what to apply and what to send up.
 

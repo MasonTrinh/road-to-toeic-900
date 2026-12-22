@@ -2,7 +2,7 @@
 
 import { handleGetMyProfile, handleUpdateMyPreferences } from '../../controllers/meController.js';
 import { authenticateSignedInLearner } from '../../middleware/authenticateSignedInLearner.js';
-import { updateMyPreferencesSchema } from '../../schemas/meSchema.js';
+import { updateMyPreferencesSchema } from '../../schemas/customerSchema.js';
 
 /**
  * Adds /app/v1/me: the signed-in learner's profile and preferences.

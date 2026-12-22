@@ -1,7 +1,7 @@
 // /app/v1/me: the signed-in learner's profile and preferences.
 
-import { getLearnerProfile } from '../services/me/getLearnerProfile.js';
-import { updateLearnerPreferences } from '../services/me/updateLearnerPreferences.js';
+import { getLearnerProfile } from '../services/customer/getLearnerProfile.js';
+import { updateLearnerPreferences } from '../services/customer/updateLearnerPreferences.js';
 
 /**
  * GET /app/v1/me: the signed-in learner's profile and preferences.
