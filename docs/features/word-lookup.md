@@ -8,7 +8,7 @@ Save it to "My words". The list and its study modes are in [vocabulary](vocabula
 | Where | What | Code |
 | --- | --- | --- |
 | Screens inside the app shell, except `/exam` | Selecting 1-4 words shows **+ Save word** under them; it opens the "New word" card | [SelectionLookup.js](../../web/features/words/SelectionLookup.js), [WordCard.js](../../web/features/words/WordCard.js) |
-| `/guides/extension` (also linked from Settings, General) | Download the zip, load it in Chrome, get the API key | [ExtensionGuideScreen.js](../../web/features/extension/ExtensionGuideScreen.js), [ApiKey.js](../../web/features/extension/ApiKey.js) |
+| `/guides/extension` (also linked from Settings, General) | Download the zip, load it in Chrome, create the API key | [ExtensionGuideScreen.js](../../web/features/extension/ExtensionGuideScreen.js), [ApiKey.js](../../web/features/extension/ApiKey.js) |
 | Any other website | **Look up** button, meaning card, **Save**, **Undo**; also Alt+S and the right-click menu | [content.js](../../extension/content.js), [background.js](../../extension/background.js) |
 | Extension toolbar popup | Add or remove the API key | [popup.js](../../extension/popup.js) |
 
@@ -33,7 +33,22 @@ In the extension:
 4. [saveWordForLearner](../../server/src/services/word/saveWordForLearner.js) saves under the base form `my-reluctant` through [wordRepository](../../server/src/repositories/wordRepository.js), which also stamps `syncedAt` so the app pulls it.
 5. **Undo** sends `DELETE` for the returned id, which writes a `deleted: true` tombstone.
 
-The API key: the guide calls `POST /app/v1/keys` ([apiKeyRoutes](../../server/src/routes/app/apiKeyRoutes.js)), stored in `apiKeys/{uid}` ([apiKeyRepository](../../server/src/repositories/apiKeyRepository.js)). The popup accepts a key only after the API does (`GET /words/my-hello`). The key stays in `chrome.storage.local`.
+### The API key
+
+The extension has no Google sign-in. The key tells the server whose word book to write to.
+
+1. On the guide, a signed-in learner presses **Create my API key**: `POST /app/v1/keys` ([apiKeyRoutes](../../server/src/routes/app/apiKeyRoutes.js)) makes `rt_` + 32 random bytes.
+2. `apiKeys/{uid}` stores `{ keyHash, createdAt }` ([apiKeyRepository](../../server/src/repositories/apiKeyRepository.js)). The document id is the learner's uid. The key itself is in that one answer only ([0013](../decisions/0013-api-keys-stored-as-hashes.md)).
+3. The learner pastes it in the popup, which accepts a key only after the API does (`GET /words/my-hello`). It stays in `chrome.storage.local`.
+4. Each call sends `X-Api-Key`. The server [hashes it](../../server/src/rules/apiKeyRules.js) and finds the document with that `keyHash`: its id is the learner.
+
+| Caller of `/public/v1` | May do |
+| --- | --- |
+| No key | Look words up, limited per minute |
+| A valid key | Look up, check, save and remove words of the key's owner. Nothing else: progress, score and settings need the Google token |
+| A wrong key | Nothing (401) |
+
+Later visits show only that a key exists and since when (`GET /app/v1/keys`). **Reset API key** (`POST /app/v1/keys/reset`) makes a new one and the old one stops working at once.
 
 ## Rules
 

@@ -30,20 +30,17 @@ function fakeVerifyFirebaseIdToken(token) {
   return Promise.resolve(token === USER_TOKEN ? USER : null);
 }
 
-export function fakeApiKeyRepository(keys = new Map()) {
-  const createdAt = new Map();
+export function fakeApiKeyRepository(docs = new Map()) {
   return {
-    keys,
-    createdAt,
-    async readKeyOfLearner(learnerId) {
-      return keys.get(learnerId) || null;
+    docs,
+    async readKeyDocumentOfLearner(learnerId) {
+      return docs.get(learnerId) || null;
     },
-    async writeKeyOfLearner(learnerId, key, created) {
-      keys.set(learnerId, key);
-      createdAt.set(learnerId, created);
+    async writeKeyHashOfLearner(learnerId, keyHash, createdAt) {
+      docs.set(learnerId, { keyHash, createdAt });
     },
-    async findLearnerIdByKey(key) {
-      return [...keys].find(([, value]) => value === key)?.[0] || null;
+    async findLearnerIdByKeyHash(keyHash) {
+      return [...docs].find(([, keyDocument]) => keyDocument.keyHash === keyHash)?.[0] || null;
     },
   };
 }

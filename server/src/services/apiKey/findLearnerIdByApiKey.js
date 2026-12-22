@@ -1,6 +1,6 @@
 // Who a key belongs to, or null for a malformed or unknown key.
 
-import { isWellFormedApiKey } from '../../rules/apiKeyRules.js';
+import { hashApiKey, isWellFormedApiKey } from '../../rules/apiKeyRules.js';
 
 /**
  * Who an API key belongs to. A malformed key is refused before any Firestore read.
@@ -11,5 +11,5 @@ import { isWellFormedApiKey } from '../../rules/apiKeyRules.js';
  */
 export async function findLearnerIdByApiKey({ apiKeyRepository }, key) {
   if (!isWellFormedApiKey(key)) return null;
-  return apiKeyRepository.findLearnerIdByKey(key);
+  return apiKeyRepository.findLearnerIdByKeyHash(hashApiKey(key));
 }

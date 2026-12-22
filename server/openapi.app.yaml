@@ -23,12 +23,19 @@ paths:
     put: {summary: Save the word, operationId: appSaveWord, responses: {"200": {description: "saved, id, word; or saved false with already true and id"}, "401": {$ref: "#/components/responses/Error"}}}
     delete: {summary: Remove the saved word, operationId: appRemoveWord, responses: {"200": {description: "removed and id"}, "401": {$ref: "#/components/responses/Error"}}}
   /app/v1/keys:
+    get:
+      summary: Do I have an API key, and since when (the key itself cannot be read back)
+      operationId: keyStatus
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, required: [hasKey, createdAt], properties: {hasKey: {type: boolean}, createdAt: {type: string, nullable: true}}}}}}
+        "401": {$ref: "#/components/responses/Error"}
     post:
-      summary: Get my API key (for the extension and the public API) (created on first call)
-      operationId: getKey
+      summary: Make my first API key (for the extension and the public API); the only time it is shown. 409 when I already have one
+      operationId: createKey
       responses:
         "200": {description: ok, content: {application/json: {schema: {type: object, required: [key], properties: {key: {type: string}}}}}}
         "401": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
   /app/v1/keys/reset:
     post:
       summary: Replace my key; the old key stops working at once

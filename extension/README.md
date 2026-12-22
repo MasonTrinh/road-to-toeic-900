@@ -16,14 +16,14 @@ By hand:
 1. `config.js` (committed) points at production: `APP_URL` `https://road-to-toeic-900.meanhoang.io.vn`, `API_URL` `https://api.road-to-toeic-900.meanhoang.io.vn`. To try a local API, change `API_URL` to `http://localhost:8080` and do not commit that change.
 2. `manifest.json` → `host_permissions` already lists both production domains and localhost; change it only if a domain changes.
 3. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → this folder.
-4. In the app: Settings → the guide → **Show my API key**, copy it, paste it in the extension popup, **Save API key**.
+4. In the app: Settings → the guide → **Create my API key** (shown once), copy it, paste it in the extension popup, **Save API key**.
 
 Without a key you can still look words up (limited per minute); the Save button appears once a key is added.
 
 ## How it works
 
 - No Google sign-in. The learner's API key (`rt_…`, random, from `POST /app/v1/keys`) is kept in `chrome.storage.local`
-  and sent as `X-Api-Key`. The API server maps it to the learner (`apiKeys/{uid}`) and writes with the Admin SDK.
+  and sent as `X-Api-Key`. The API server maps it to the learner by its hash (`apiKeys/{uid}.keyHash`) and writes with the Admin SDK.
 - `background.js`: keeps the key and calls the public API. `popup.js`: add or remove the key (the app must accept it first).
 - `ui.css`: tokens copied from `web/styles/tokens.css` plus the app's button and word-card styles (a test fails if a token drifts). Copy is English and matches the app's text where the app has the same words.
 - `content.js`: the selection card (shadow DOM). Its word pattern must match `lookupText`; `node scripts/test-words.mjs` checks it.
