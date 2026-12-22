@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { testApp } from './helpers.js';
 import { MAX_SENTENCE } from '../../packages/shared/words.js';
 import { authHeader, fakeDependencies, fakeApiKeyRepository, NOW, USER } from './fakes.js';
+import { hashApiKey } from '../src/rules/apiKeyRules.js';
 
 const KEY = 'rt_' + 'a'.repeat(43);
 const keyHeader = { 'x-api-key': KEY };
 
 const dependenciesWithLearnerKey = () =>
-  fakeDependencies({ apiKeyRepository: fakeApiKeyRepository(new Map([[USER.learnerId, KEY]])) });
+  fakeDependencies({
+    apiKeyRepository: fakeApiKeyRepository(new Map([[USER.learnerId, { keyHash: hashApiKey(KEY), createdAt: NOW }]])),
+  });
 
 const put = (app, id, body, headers = keyHeader) =>
   app.inject({ method: 'PUT', url: `/public/v1/words/${id}`, headers, payload: body });

@@ -30,7 +30,8 @@ export function CustomerProvider({ children }) {
 
   const [lastPhase, setLastPhaseState] = useState(null);
   const [localRead, setLocalRead] = useState(false);
-  const percent = useDayPercent({ signedIn, save: saveCustomer });
+  const save = useCallback((patch) => saveCustomer(uid, patch), [uid]);
+  const percent = useDayPercent({ signedIn, save });
   const { dayPercent, setDayPercent, restore, forget, mergeCloud, markSaved } = percent;
 
   // Latest values for async closures, without re-running the effects.
@@ -73,7 +74,7 @@ export function CustomerProvider({ children }) {
     lastUid.current = uid;
 
     let alive = true;
-    getCustomer()
+    getCustomer(uid)
       .then((doc) => {
         if (!alive) return;
         const { apply, seed } = preferencesFromCloud(doc, {
@@ -92,7 +93,7 @@ export function CustomerProvider({ children }) {
 
         // New learner (or an old doc without preferences): push this device's values up ONCE.
         if (Object.keys(seed).length) {
-          saveCustomer(seed)
+          save(seed)
             .then(() => markSaved(seed.dayPercent))
             .catch(() => {});
         }
@@ -102,12 +103,12 @@ export function CustomerProvider({ children }) {
     return () => {
       alive = false;
     };
-  }, [cloud, authReady, uid, anonymous, forgetLearner, mergeCloud, markSaved]);
+  }, [cloud, authReady, uid, anonymous, save, forgetLearner, mergeCloud, markSaved]);
 
   const savePreference = useCallback((patch) => {
     if (!signedIn) return; // not signed in: this device only
-    saveCustomer(patch).catch((e) => console.warn('[customer] không ghi được tuỳ chọn:', e.message));
-  }, [signedIn]);
+    save(patch).catch((error) => console.warn('[customer] không ghi được tuỳ chọn:', error.message));
+  }, [signedIn, save]);
 
   const setLastPhase = useCallback((phase) => {
     if (!validPhase(phase)) return;

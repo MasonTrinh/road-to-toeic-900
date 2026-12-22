@@ -18,7 +18,7 @@ Example: Lan is signed in with Google, marks 3 lesson words as known, answers 2 
 
 1. Each action goes into progress: localStorage at once, then the API ([progress sync](progress-sync.md)) into `progress/{uid}/vocabulary` and `progress/{uid}/answers`.
 2. On the home page, [useLeaderboard](../../web/features/leaderboard/useLeaderboard.js) waits for `synced` from [ProgressProvider](../../web/features/progress/ProgressProvider.js), then 1500 ms (`SETTLE`).
-3. It calls `publishScore()` in [adapters/resources/customer.js](../../web/adapters/resources/customer.js): `POST /app/v1/customers/me/score` with the ID token and no body.
+3. It calls `publishScore(uid)` in [adapters/resources/customer.js](../../web/adapters/resources/customer.js): `POST /app/v1/customers/{uid}/score` with the ID token and no body.
 4. [authenticateSignedInLearner](../../server/src/middleware/authenticateSignedInLearner.js) verifies the token. [customerController](../../server/src/controllers/customerController.js) calls [publishLearnerScore](../../server/src/services/customer/publishLearnerScore.js).
 5. The service asks [progressRepository](../../server/src/repositories/progressRepository.js) for the ids of vocabulary docs with `status == 'known'`, and a count of answer docs with `correct == true`.
 6. [leaderboardRules](../../server/src/rules/leaderboardRules.js) turns those into a score with the shared [score.js](../../packages/shared/score.js): 3 + 2 = 5.
@@ -50,6 +50,7 @@ When it is published:
 Name and photo:
 
 - Both come from the verified ID token (`name`, `picture`), never from the request body.
+- An account upgraded from a guest session has neither of its own. [googleProfile](../../web/features/auth/googleProfile.js) copies them from the Google sign-in data to the account and renews the token: right after linking, and on the next visit for older accounts. The row is corrected the next time that learner loads the home page.
 - Name: trimmed token name, else the email part before `@`, else `Guest learner`. Cut at 60 characters (`DISPLAY_NAME_MAX_LENGTH`).
 - Photo: the token picture or `null`.
 
@@ -87,7 +88,6 @@ Top list:
 - Also not cheat-proof through the API: progress writes accept any item id and `correct: true` without checking lesson content ([progressSchema](../../server/src/schemas/progressSchema.js)).
 - Publishing reads every known-word doc (ids only, still billed) and runs one count, on each home page visit. See [services and limits](../services-and-limits.md).
 - `/customers/top` has no server cache: each open queries Firestore for up to 20 docs.
-- Looks like: name and photo can be lost for accounts linked from a guest session. [AuthProvider](../../web/features/auth/AuthProvider.js) says `linkWithPopup` does not copy the Google profile to the account and reads `providerData` instead. The server reads only token claims, so it would publish the email prefix and no photo. Not checked with a real token.
 - Looks like: the email prefix becomes public when the token has no name.
 - Looks like: a score can miss the latest answers. The publish does not wait for pending progress writes, and `synced` stays true after a later write fails.
 - The `name` and `photo` rules are weak: `name` is checked only when the doc has a `score`, `photo` never.

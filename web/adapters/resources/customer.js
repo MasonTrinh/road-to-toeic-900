@@ -6,28 +6,50 @@
 //   · preferences: lastPhase (current Phase), palette, dayPercent
 //
 // The browser does not write its score: the server counts it from the learner's progress
-// (POST /customers/me/score), so it cannot be faked. The API knows who is calling from the sign-in
-// token, so no function here takes a uid. Every function throws ApiError (errors.js).
+// (POST /customers/{uid}/score), so it cannot be faked. The URL says whose doc, the sign-in token proves
+// it is the caller's own: another uid is a 403. Every function throws ApiError (errors.js).
 
 import { api } from '../client';
 
-/** The signed-in learner's doc, or null if there is none yet. */
-export async function getCustomer() {
-  const doc = await api('/me', { signedIn: true });
-  return Object.keys(doc).length ? doc : null;
+/**
+ * The signed-in learner's doc.
+ * @param {string} customerId - the learner's Firebase uid
+ * @returns {Promise<object | null>} the profile and preferences, or null if there is none yet
+ */
+export async function getCustomer(customerId) {
+  const customer = await api(customerPath(customerId), { signedIn: true });
+  return Object.keys(customer).length ? customer : null;
 }
 
-/** Saves preferences (lastPhase, palette, dayPercent). */
-export async function saveCustomer(patch) {
-  await api('/me', { method: 'PATCH', body: patch, signedIn: true });
+/**
+ * Saves preferences (lastPhase, palette, dayPercent).
+ * @param {string} customerId - the learner's Firebase uid
+ * @param {object} patch - only the preferences to change
+ * @returns {Promise<void>}
+ */
+export async function saveCustomer(customerId, patch) {
+  await api(customerPath(customerId), { method: 'PATCH', body: patch, signedIn: true });
 }
 
-/** Asks the server to count the learner's score and put it on the board. Name and photo come from the token. */
-export async function publishScore() {
-  await api('/customers/me/score', { method: 'POST', signedIn: true });
+/**
+ * Asks the server to count the learner's score and put it on the board. Name and photo come from the token.
+ * @param {string} customerId - the learner's Firebase uid
+ * @returns {Promise<void>}
+ */
+export async function publishScore(customerId) {
+  await api(`${customerPath(customerId)}/score`, { method: 'POST', signedIn: true });
 }
 
 /** The leaderboard rows, highest score first. */
 export async function fetchTopScores() {
   return (await api('/customers/top')).rows;
+}
+
+/**
+ * The API path of one learner.
+ * @param {string} customerId - the learner's Firebase uid
+ * @returns {string} e.g. "/customers/abc123"
+ */
+function customerPath(customerId) {
+  return `/customers/${encodeURIComponent(customerId)}`;
 }

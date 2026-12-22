@@ -36,6 +36,7 @@
     "test:merge": "node scripts/test-merge.mjs",
     "test:content-cache": "node scripts/test-content-cache.mjs",
     "test:score": "node scripts/test-score.mjs",
+    "test:google-profile": "node scripts/test-google-profile.mjs",
     "voice-vocab": "node scripts/voice-vocab.mjs",
     "test:dictation": "node scripts/test-dictation.mjs",
     "test:exam": "node scripts/test-exam.mjs",

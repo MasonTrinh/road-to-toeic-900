@@ -32,7 +32,7 @@ Example: a signed-in learner opens the home page, picks lesson 21 (`day-21`) and
    loaded in this session still shows the skeleton while its bundle arrives. A card tapped before
    its prefetch arrives keeps its content, dimmed, with a spinner.
 9. When progress changes, `DayProvider` recomputes the percent with [summarize](../../web/features/lesson/rules/summarize.js) and calls `setDayPercent`.
-10. [useDayPercent](../../web/features/customer/useDayPercent.js) updates state at once (kept in localStorage by [localCustomer](../../web/features/customer/localCustomer.js)) and sends `PATCH /me` after 4 s of quiet. See [accounts](accounts.md) and [progress sync](progress-sync.md).
+10. [useDayPercent](../../web/features/customer/useDayPercent.js) updates state at once (kept in localStorage by [localCustomer](../../web/features/customer/localCustomer.js)) and sends `PATCH /customers/{uid}` after 4 s of quiet. See [accounts](accounts.md) and [progress sync](progress-sync.md).
 
 Publishing writes these documents and clears Redis: [push-content](../../scripts/push-content.mjs). See the [data model](../data-model.md) and [Redis content cache](../redis-content-cache.md).
 
@@ -106,7 +106,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 | Phase grouping | `web/features/lesson/rules/phases.js` | `npm run test:lesson-phases` (needs private content) |
 | Activities of a lesson | `rules/activities.js` and `DayOverviewScreen.js` | `npm run build` |
 | Percent formula | `rules/summarize.js`, `state/DayProvider.js` | `npm test` |
-| Percent saving and limits | `web/features/customer/useDayPercent.js`, `packages/shared/customer.js`, `server/src/schemas/meSchema.js` | `npm run test:server` |
+| Percent saving and limits | `web/features/customer/useDayPercent.js`, `packages/shared/customer.js`, `server/src/schemas/customerSchema.js` | `npm run test:server` |
 | Lesson loading or shape | `state/loadLesson.js`, `rules/schema.js`, `scripts/lib/content.mjs` | `npm run test:content-library` (needs private content) |
 | Content API or caching | `server/src/repositories/contentRepository.js`, `packages/shared/contentCache.js` | `npm run test:server`, `npm run test:content-cache` |
 | Theory block type | `web/features/theory/TheoryBlock.js` | `npm run build`, `npm run check:content` |

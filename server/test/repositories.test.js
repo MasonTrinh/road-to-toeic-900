@@ -9,20 +9,20 @@ import { progressRepository } from '../src/repositories/progressRepository.js';
 import { wordRepository } from '../src/repositories/wordRepository.js';
 import { FIRESTORE_BATCH_WRITE_LIMIT } from '../src/rules/progressRules.js';
 
-test('keys: read by learnerId, written with the given createdAt, found by key', async () => {
-  const store = firestore({ 'apiKeys/u1': { key: 'rt_k', createdAt: 'x' } });
+test('keys: read by learnerId, written with the given createdAt, found by hash', async () => {
+  const store = firestore({ 'apiKeys/u1': { keyHash: 'hash-1', createdAt: 'x' } });
   const repository = apiKeyRepository(store.db);
-  assert.equal(await repository.readKeyOfLearner('u1'), 'rt_k');
-  assert.equal(await repository.readKeyOfLearner('u2'), null);
-  await repository.writeKeyOfLearner('u2', 'rt_new', '2026-12-19T08:00:00.000Z');
+  assert.deepEqual(await repository.readKeyDocumentOfLearner('u1'), { keyHash: 'hash-1', createdAt: 'x' });
+  assert.equal(await repository.readKeyDocumentOfLearner('u2'), null);
+  await repository.writeKeyHashOfLearner('u2', 'hash-2', '2026-12-19T08:00:00.000Z');
   assert.deepEqual(store.writes, [
-    ['set', 'apiKeys/u2', { key: 'rt_new', createdAt: '2026-12-19T08:00:00.000Z' }, undefined],
+    ['set', 'apiKeys/u2', { keyHash: 'hash-2', createdAt: '2026-12-19T08:00:00.000Z' }, undefined],
   ]);
-  assert.equal(await repository.findLearnerIdByKey('rt_k'), 'u1');
+  assert.equal(await repository.findLearnerIdByKeyHash('hash-1'), 'u1');
   assert.deepEqual(store.queries.at(-1), [
     'apiKeys',
     [
-      ['where', 'key', '==', 'rt_k'],
+      ['where', 'keyHash', '==', 'hash-1'],
       ['limit', 1],
     ],
   ]);

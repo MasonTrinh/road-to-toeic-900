@@ -9,9 +9,11 @@ import {
   signInWithCredential,
   linkWithPopup,
   signOut,
+  updateProfile,
   GoogleAuthProvider,
 } from 'firebase/auth';
 import { auth } from './firebase';
+import { copyGoogleProfile } from './googleProfile';
 
 /**
  * Refreshes the ID token right after sign-in. Firestore rules require the `email`
@@ -44,7 +46,8 @@ export function watchUser(cb) {
   }
 
   return onAuthStateChanged(a, (user) => {
-    if (user) return cb(user);
+    // Accounts upgraded before the copy existed get their name and photo here, on their next visit.
+    if (user) return copyGoogleProfile(user, updateProfile).then(() => cb(user));
     // Nobody yet: create an anonymous session. On success onAuthStateChanged
     // fires again with the new user, so cb is not needed here.
     signInAnonymously(a).catch((e) => {
@@ -75,6 +78,8 @@ export async function signInWithGoogle() {
   if (anon) {
     try {
       const cred = await linkWithPopup(anon, provider);
+      // Linking keeps the uid, so the watcher above does not fire.
+      await copyGoogleProfile(cred.user, updateProfile);
       await refreshClaims(cred.user);
       return { uid: cred.user.uid, kind: 'linked' };
     } catch (e) {

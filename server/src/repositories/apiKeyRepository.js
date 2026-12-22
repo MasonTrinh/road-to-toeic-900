@@ -1,7 +1,7 @@
-// API keys in `apiKeys/{uid}` = { key, createdAt }.
+// API keys in `apiKeys/{uid}` = { keyHash, createdAt }. The key itself is never stored.
 // Browsers have no access to this collection (firestore.rules); only the server reads it.
 
-import { FIRESTORE_COLLECTION } from './firestore.js';
+import { FIRESTORE_COLLECTION, documentDataOrNull } from './firestore.js';
 
 /**
  * Reads and writes API keys in `apiKeys/{uid}`.
@@ -17,32 +17,32 @@ export function apiKeyRepository(firestoreDatabase) {
 
   return {
     /**
-     * The learner's key.
+     * The learner's key document.
      * @param {string} learnerId - the learner's Firebase uid
-     * @returns {Promise<string | null>} the key, or null when they have none yet
+     * @returns {Promise<{ keyHash: string, createdAt: string } | null>} null when they have no key yet
      */
-    async readKeyOfLearner(learnerId) {
-      return (await apiKeyCollection().doc(learnerId).get()).data()?.key || null;
+    async readKeyDocumentOfLearner(learnerId) {
+      return documentDataOrNull(await apiKeyCollection().doc(learnerId).get());
     },
 
     /**
-     * Replaces the learner's key. `createdAt` is given by the caller (the service owns the clock).
+     * Replaces the learner's key hash. `createdAt` is given by the caller (the service owns the clock).
      * @param {string} learnerId - the learner's Firebase uid
-     * @param {string} key - the new key
+     * @param {string} keyHash - the new key's hash
      * @param {string} createdAt - ISO-8601 time
      * @returns {Promise<void>}
      */
-    async writeKeyOfLearner(learnerId, key, createdAt) {
-      await apiKeyCollection().doc(learnerId).set({ key, createdAt });
+    async writeKeyHashOfLearner(learnerId, keyHash, createdAt) {
+      await apiKeyCollection().doc(learnerId).set({ keyHash, createdAt });
     },
 
     /**
-     * The learner a key belongs to.
-     * @param {string} key - a well-formed key
+     * The learner a key hash belongs to.
+     * @param {string} keyHash - the hash of the key the caller sent
      * @returns {Promise<string | null>} the learner's uid, or null when no learner has it
      */
-    async findLearnerIdByKey(key) {
-      const keyOwners = await apiKeyCollection().where('key', '==', key).limit(1).get();
+    async findLearnerIdByKeyHash(keyHash) {
+      const keyOwners = await apiKeyCollection().where('keyHash', '==', keyHash).limit(1).get();
       return keyOwners.empty ? null : keyOwners.docs[0].id;
     },
   };

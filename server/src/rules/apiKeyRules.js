@@ -1,6 +1,6 @@
 // What an API key looks like: "rt_" + 32 random bytes as base64url text (43 characters).
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 const KEY_PREFIX = 'rt_';
 const KEY_RANDOM_BYTES = 32;
@@ -23,4 +23,14 @@ export function generateApiKey() {
  */
 export function isWellFormedApiKey(value) {
   return typeof value === 'string' && KEY_PATTERN.test(value);
+}
+
+/**
+ * What the database stores instead of the key, so reading the database gives nobody a working key.
+ * Plain SHA-256 without a salt is enough: the key is 32 random bytes, so it cannot be guessed like a password.
+ * @param {string} key - a well-formed key
+ * @returns {string} SHA-256 as 64 hex characters
+ */
+export function hashApiKey(key) {
+  return createHash('sha256').update(key).digest('hex');
 }

@@ -10,7 +10,7 @@ import {
   PHASE_MIN,
 } from '../rules/customerRules.js';
 
-export const updateMyPreferencesSchema = {
+export const updateCustomerPreferencesSchema = {
   body: {
     type: 'object',
     additionalProperties: false,
