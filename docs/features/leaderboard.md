@@ -18,7 +18,7 @@ Example: Lan is signed in with Google, marks 3 lesson words as known, answers 2 
 
 1. Each action goes into progress: localStorage at once, then the API ([progress sync](progress-sync.md)) into `progress/{uid}/vocabulary` and `progress/{uid}/answers`.
 2. On the home page, [useLeaderboard](../../web/features/leaderboard/useLeaderboard.js) waits for `synced` from [ProgressProvider](../../web/features/progress/ProgressProvider.js), then 1500 ms (`SETTLE`).
-3. It calls `publishScore()` in [adapters/resources/customer.js](../../web/adapters/resources/customer.js): `POST /app/v1/customers/me/score` with the ID token and no body.
+3. It calls `publishScore(uid)` in [adapters/resources/customer.js](../../web/adapters/resources/customer.js): `POST /app/v1/customers/{uid}/score` with the ID token and no body.
 4. [authenticateSignedInLearner](../../server/src/middleware/authenticateSignedInLearner.js) verifies the token. [customerController](../../server/src/controllers/customerController.js) calls [publishLearnerScore](../../server/src/services/customer/publishLearnerScore.js).
 5. The service asks [progressRepository](../../server/src/repositories/progressRepository.js) for the ids of vocabulary docs with `status == 'known'`, and a count of answer docs with `correct == true`.
 6. [leaderboardRules](../../server/src/rules/leaderboardRules.js) turns those into a score with the shared [score.js](../../packages/shared/score.js): 3 + 2 = 5.

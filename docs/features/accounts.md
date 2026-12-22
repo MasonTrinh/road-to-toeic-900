@@ -22,10 +22,10 @@ Example: a guest opens Phase 2, then signs in with a Google account that is new 
 3. The Phase tab calls `setLastPhase`. A guest's value goes only to `localStorage` key `toeic900:customer` ([localCustomer](../../web/features/customer/localCustomer.js)).
 4. **Sign in** calls `signInWithGoogle`. A guest session uses `linkWithPopup`, so the UID stays. `getIdToken(true)` then fetches a token that has the `email` claim.
 5. Linking keeps the UID, so Firebase's `onAuthStateChanged` does not fire. The UI updates because `signIn` sets `busy` back to `null`: the re-render reads the changed user object ([AuthProvider](../../web/features/auth/AuthProvider.js)).
-6. [CustomerProvider](../../web/features/customer/CustomerProvider.js) sees a signed-in learner and calls `getCustomer()`: [resources/customer](../../web/adapters/resources/customer.js) → [client](../../web/adapters/client.js) (adds `Authorization: Bearer`) → `GET /app/v1/me`.
-7. On the server: [meRoutes](../../server/src/routes/app/meRoutes.js) → [token check](../../server/src/middleware/authenticateSignedInLearner.js) ([idToken](../../server/src/integrations/idToken.js)) → [meController](../../server/src/controllers/meController.js) → [getLearnerProfile](../../server/src/services/customer/getLearnerProfile.js) → [customerRepository](../../server/src/repositories/customerRepository.js) → `customer/{uid}`. A new learner gets `{}`.
+6. [CustomerProvider](../../web/features/customer/CustomerProvider.js) sees a signed-in learner and calls `getCustomer()`: [resources/customer](../../web/adapters/resources/customer.js) → [client](../../web/adapters/client.js) (adds `Authorization: Bearer`) → `GET /app/v1/customers/{uid}`.
+7. On the server: [customerRoutes](../../server/src/routes/app/customerRoutes.js) → [token check](../../server/src/middleware/authenticateSignedInLearner.js) ([idToken](../../server/src/integrations/idToken.js)) → [own id only](../../server/src/middleware/allowOnlyOwnCustomer.js) → [customerController](../../server/src/controllers/customerController.js) → [getLearnerProfile](../../server/src/services/customer/getLearnerProfile.js) → [customerRepository](../../server/src/repositories/customerRepository.js) → `customer/{uid}`. A new learner gets `{}`.
 8. [preferencesFromCloud](../../web/features/customer/cloudPreferences.js) returns `apply` (switch this device) and `seed` (write to the cloud). Here everything is seed: palette, Phase and lesson percents.
-9. `PATCH /app/v1/me` checks the [schema](../../server/src/schemas/customerSchema.js), then [updateLearnerPreferences](../../server/src/services/customer/updateLearnerPreferences.js) merges the fields into the document.
+9. `PATCH /app/v1/customers/{uid}` checks the [schema](../../server/src/schemas/customerSchema.js), then [updateLearnerPreferences](../../server/src/services/customer/updateLearnerPreferences.js) merges the fields into the document.
 
 If the Google account already exists, `linkWithPopup` fails with `credential-already-in-use` or `email-already-in-use`. The app then signs in with the credential from that error, without a second popup, and the UID changes.
 
@@ -42,8 +42,9 @@ If the Google account already exists, `linkWithPopup` fails with `credential-alr
 - Only `features/auth` may import `firebase/*`. `npm run test:architecture` enforces it.
 
 **Profile and preferences**
-- `GET /me` returns only `PUBLIC_FIELDS` (`name`, `photo`, `score`, `updatedAt`) and `PREFERENCE_FIELDS` (`lastPhase`, `palette`, `dayPercent`) ([customerRules](../../server/src/rules/customerRules.js)).
-- `PATCH /me` takes preferences only, at least one. Unknown fields, including `score` and `name`, are 400.
+- The id in `/customers/{uid}` must be the uid of the ID token. Any other id is 403, whether or not it exists; no token is 401.
+- `GET /customers/{uid}` returns only `PUBLIC_FIELDS` (`name`, `photo`, `score`, `updatedAt`) and `PREFERENCE_FIELDS` (`lastPhase`, `palette`, `dayPercent`) ([customerRules](../../server/src/rules/customerRules.js)).
+- `PATCH /customers/{uid}` takes preferences only, at least one. Unknown fields, including `score` and `name`, are 400.
 - `lastPhase` is 1–99. `palette` is `green`, `blue`, `violet`, `rose` or `amber` (the web default is `violet`).
 - `dayPercent` keys match `^day-[0-9]{1,3}$`, values are whole 0–100, at most `DAY_PERCENT_DAYS_MAX` = 99 per request (marked PROVISIONAL). Only the days sent change.
 - The web and server share the Phase, slug and percent limits ([customer.js](../../packages/shared/customer.js)).
@@ -75,9 +76,9 @@ If the Google account already exists, `linkWithPopup` fails with `credential-alr
 
 - Only Google sign-in has a UI. There is no account deletion.
 - The server accepts any token of this project with an email. It does not check the provider or `email_verified`.
-- Preferences load once per sign-in. A failed `GET /me` is only logged, with no retry. Another device's change appears after a reload.
+- Preferences load once per sign-in. A failed `GET /customers/{uid}` is only logged, with no retry. Another device's change appears after a reload.
 - A guest's palette does not override a saved cloud palette on sign-in.
-- Looks like: a `null` sent to `PATCH /me` does not delete a field, although `meController.js` says so. Checked with `inject` and fakes: `{"palette":null}` is 400, and `{"dayPercent":{"day-1":null}}` saves `0` (Fastify type coercion). The `remove` path is unreachable through the API.
+- Looks like: a `null` sent to `PATCH /customers/{uid}` does not delete a field, although `customerController.js` says so. Checked with `inject` and fakes: `{"palette":null}` is 400, and `{"dayPercent":{"day-1":null}}` saves `0` (Fastify type coercion). The `remove` path is unreachable through the API.
 - Looks like: a guest clicks a Phase, then signs in to an account that has another one. The device keeps the click (`phaseTouched`), but nothing writes it: `seed` skips it, and clicking the same Phase again returns early.
 - Looks like: changes made just before **Sign out** are lost. `signOut` calls `clearLocal()` without flushing progress (1.2 s batch), and `forget()` drops pending percents (4 s batch).
 - Looks like: if the session ends without the Sign out button and the page reloads, the old learner's local data stays. `lastUid` starts empty, so nothing is forgotten.
@@ -90,7 +91,7 @@ If the Google account already exists, `linkWithPopup` fails with `credential-alr
 | --- | --- | --- |
 | Sign-in, linking, sign-out | `web/features/auth/` | `npm run test:architecture`, `npm run build`, then try both link and existing account in a browser |
 | Error texts and account bar | `authErrors.js`, `AccountMenu.js` | `npm run test:ui-language` |
-| Add a preference | `customerRules.js`, `meSchema.js`, `server/openapi.app.yaml`, `cloudPreferences.js`, `CustomerProvider.js`, `firestore.rules` | `npm run test:server` |
+| Add a preference | `customerRules.js`, `customerSchema.js`, `server/openapi.app.yaml`, `cloudPreferences.js`, `CustomerProvider.js`, `firestore.rules` | `npm run test:server` |
 | Add a palette | `customerRules.js`, `openapi.app.yaml`, `firestore.rules`, `web/features/appearance/palettes.js` | `npm run test:server` |
 | Phase or percent limits | `packages/shared/customer.js`, `firestore.rules`, `openapi.app.yaml` | `npm run test:server` |
 | Token check | `server/src/integrations/idToken.js`, `authenticateSignedInLearner.js` | `npm run test:server`, then the 401 check in [deploy](../how-to/deploy.md) |

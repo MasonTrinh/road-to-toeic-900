@@ -77,24 +77,6 @@ paths:
       security: []
       parameters: [{name: text, in: query, required: true, schema: {type: string, minLength: 1, maxLength: 60}}]
       responses: {"200": {description: "word: object or null"}}
-  /app/v1/me:
-    get: {summary: My profile and preferences, operationId: readMe, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, palette, dayPercent (those that exist)"}, "401": {$ref: "#/components/responses/Error"}}}
-    patch:
-      summary: Change my preferences
-      operationId: patchMe
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              minProperties: 1
-              properties:
-                lastPhase: {type: integer, minimum: 1, maximum: 99}
-                palette: {type: string, enum: [green, blue, violet, rose, amber]}
-                dayPercent: {type: object, additionalProperties: false, minProperties: 1, maxProperties: 99, patternProperties: {"^day-[0-9]{1,3}$": {type: integer, minimum: 0, maximum: 100}}, description: "Percent done per lesson; only the days sent are changed"}
-      responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
   /app/v1/progress/changes:
     get:
       summary: Progress written after the cursor, as the app's flat store
@@ -134,8 +116,28 @@ paths:
       responses: {"200": {description: "written: number"}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
   /app/v1/customers/top:
     get: {summary: The ranking, highest score first (20 rows), operationId: topCustomers, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
-  /app/v1/customers/me/score:
-    post: {summary: Count my score on the server and put it on the board, operationId: publishMyScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}}}
+  /app/v1/customers/{customerId}:
+    parameters: [{name: customerId, in: path, required: true, schema: {type: string}, description: "The Firebase uid; must be the uid of the token, else 403"}]
+    get: {summary: My profile and preferences, operationId: readCustomer, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, palette, dayPercent (those that exist)"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
+    patch:
+      summary: Change my preferences
+      operationId: patchCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                lastPhase: {type: integer, minimum: 1, maximum: 99}
+                palette: {type: string, enum: [green, blue, violet, rose, amber]}
+                dayPercent: {type: object, additionalProperties: false, minProperties: 1, maxProperties: 99, patternProperties: {"^day-[0-9]{1,3}$": {type: integer, minimum: 0, maximum: 100}}, description: "Percent done per lesson; only the days sent are changed"}
+      responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}
+  /app/v1/customers/{customerId}/score:
+    parameters: [{name: customerId, in: path, required: true, schema: {type: string}, description: "The Firebase uid; must be the uid of the token, else 403"}]
+    post: {summary: Count my score on the server and put it on the board, operationId: publishCustomerScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
   /app/v1/theme:
     get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, christmas, tet, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
     put:

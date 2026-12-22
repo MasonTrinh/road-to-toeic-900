@@ -15,7 +15,7 @@ test('the score is counted on the server from progress: known lesson words + cor
   const app = await testApp(dependencies);
   const res = await app.inject({
     method: 'POST',
-    url: '/app/v1/customers/me/score',
+    url: `/app/v1/customers/${USER.learnerId}/score`,
     headers: authHeader,
     payload: { score: 99999 },
   });
@@ -36,5 +36,8 @@ test('GET /app/v1/customers/top is open and sorted', async () => {
     (await app.inject('/app/v1/customers/top')).json().rows.map((r) => r.uid),
     ['b', 'a'],
   );
-  assert.equal((await app.inject({ method: 'POST', url: '/app/v1/customers/me/score' })).statusCode, 401);
+  assert.equal(
+    (await app.inject({ method: 'POST', url: `/app/v1/customers/${USER.learnerId}/score` })).statusCode,
+    401,
+  );
 });

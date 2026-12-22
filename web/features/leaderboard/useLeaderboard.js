@@ -57,7 +57,7 @@ export function useLeaderboard({ enabled = true } = {}) {
 
       // A broken leaderboard must not disrupt studying: log and stop.
       try {
-        await publishScore();
+        await publishScore(uid);
       } catch (e) {
         console.warn('[leaderboard] không ghi được điểm:', e.message);
         return;

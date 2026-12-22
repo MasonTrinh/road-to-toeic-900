@@ -17,10 +17,10 @@ This covers the palettes, the Settings dialog and the design tokens.
 Example: a signed-in learner opens Settings and picks Ocean blue.
 
 1. [AppearanceTab.js](../../web/features/settings/tabs/AppearanceTab.js) calls `applyPalette('blue')` ([palettes.js](../../web/features/appearance/palettes.js)): it sets `<html data-palette>` and the cookie `toeic900-palette`. CSS in [appearance.css](../../web/styles/appearance.css) then swaps the colour ramps. It also calls `savePreference({ palette: 'blue' })`.
-2. `savePreference` in [CustomerProvider.js](../../web/features/customer/CustomerProvider.js) calls `saveCustomer` ([customer.js](../../web/adapters/resources/customer.js)): `PATCH /app/v1/me`.
-3. The API validates the body ([meSchema.js](../../server/src/schemas/customerSchema.js)), then the service [updateLearnerPreferences.js](../../server/src/services/customer/updateLearnerPreferences.js) and the [repository](../../server/src/repositories/customerRepository.js) merge it into `customer/{uid}`.
+2. `savePreference` in [CustomerProvider.js](../../web/features/customer/CustomerProvider.js) calls `saveCustomer` ([customer.js](../../web/adapters/resources/customer.js)): `PATCH /app/v1/customers/{uid}`.
+3. The API validates the body ([customerSchema.js](../../server/src/schemas/customerSchema.js)), then the service [updateLearnerPreferences.js](../../server/src/services/customer/updateLearnerPreferences.js) and the [repository](../../server/src/repositories/customerRepository.js) merge it into `customer/{uid}`.
 4. Next visit, [SiteDocument.js](../../web/features/navigation/SiteDocument.js) reads the palette cookie on the server, so the first paint already has the right colours.
-5. On another device, `CustomerProvider` reads `GET /app/v1/me` after sign-in. [cloudPreferences.js](../../web/features/customer/cloudPreferences.js) decides what to apply and what to send up.
+5. On another device, `CustomerProvider` reads `GET /app/v1/customers/{uid}` after sign-in. [cloudPreferences.js](../../web/features/customer/cloudPreferences.js) decides what to apply and what to send up.
 
 ## Rules
 
@@ -38,7 +38,7 @@ Saving
 - Guests keep the choice on the device only. Signed-in learners also write to the cloud.
 - After sign-in the cloud value wins. A value the cloud doc lacks is sent up once from this device.
 - The API accepts only the listed palette ids (`PALETTES` in [customerRules.js](../../server/src/rules/customerRules.js)). A failed save is only logged.
-- `PATCH /app/v1/me` refuses any field it does not list, so a request that still sends `locale` gets 400.
+- `PATCH /app/v1/customers/{uid}` refuses any field it does not list, so a request that still sends `locale` gets 400.
 - Preferences in `customer/{uid}` are publicly readable ([data model](../data-model.md)). Old documents may still hold a `locale` field; nothing reads it.
 
 ## Trade-offs
@@ -65,5 +65,5 @@ Saving
 | Add a palette | `palettes.js`, `web/styles/appearance.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
 | Change a colour, spacing or radius | `web/styles/tokens.css` (both dark blocks); palette ramps in `appearance.css` | `npm run test:ui-kit`, view `/kit` in light and dark |
 | Change the Settings dialog | `web/features/settings/`, styles in `appearance.css` and `components.css` | `npm test`, check at 390px and 1280px |
-| Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, the `/me` schema | `npm run test:server` |
+| Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, `customerSchema.js` | `npm run test:server` |
 | English labels for old lesson metadata | [englishLabels.js](../../web/shared/lib/text/englishLabels.js) | `npm run test:ui-language` (needs private content) |
