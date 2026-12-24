@@ -54,7 +54,7 @@ export function ExtensionGuideScreen() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Lessons', href: '/' }, { label: 'Look up and save words on any website' }]}
+        crumbs={[{ label: 'Lessons', href: '/lessons' }, { label: 'Look up and save words on any website' }]}
         title="Look up and save words on any website"
         subtitle="Works in Chrome on a computer. Setup takes about two minutes."
       />

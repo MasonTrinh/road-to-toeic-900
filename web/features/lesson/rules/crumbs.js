@@ -8,5 +8,5 @@
  * @returns {{label: string, href?: string, onClick?: Function}[]} Breadcrumb items.
  */
 export function dayCrumbs(slug, day, ...rest) {
-  return [{ label: 'Lessons', href: '/' }, { label: `Lesson ${day.no}`, href: `/day/${slug}` }, ...rest];
+  return [{ label: 'Lessons', href: '/lessons' }, { label: `Lesson ${day.no}`, href: `/day/${slug}` }, ...rest];
 }

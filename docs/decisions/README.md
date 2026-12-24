@@ -22,3 +22,4 @@ Keep it to one screen.
 | [0011](0011-exam-sets-as-library-items.md) | Exam question sets are library items marked with `exam`; `exam/{form}` stays the bundle | Accepted |
 | [0012](0012-english-only-ui.md) | The app is English only: no language setting, no translation layer | Accepted |
 | [0013](0013-api-keys-stored-as-hashes.md) | API keys are stored as hashes and shown once | Accepted |
+| [0014](0014-landing-page-at-the-home-address.md) | The landing page has `/`, the lesson list moves to `/lessons` | Accepted |

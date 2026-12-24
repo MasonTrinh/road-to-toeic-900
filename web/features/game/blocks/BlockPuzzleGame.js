@@ -24,7 +24,14 @@ const fresh = () => {
     missed: false,
   };
 };
-export function BlockPuzzle({ words, accent, onHome, onMiss }) {
+
+/**
+ * Word blocks: fill a line, then answer a word question.
+ * @param {{words: object[], accent: string, onHome: () => void, onMiss: (word: object) => void, onAnswer?: (correct: boolean) => void}} props -
+ *   The words, the voice, what leaving, a wrong answer and any answer do.
+ * @returns {JSX.Element} The game.
+ */
+export function BlockPuzzle({ words, accent, onHome, onMiss, onAnswer }) {
   const [game, setGame] = useState(fresh),
     live = useRef(game),
     boardRef = useRef(null),
@@ -113,6 +120,7 @@ export function BlockPuzzle({ words, accent, onHome, onMiss }) {
     if (state.phase !== 'question') return;
     const correct = option.id === state.question.word.id;
     if (!correct) onMiss(state.question.word);
+    onAnswer?.(correct);
     update({
       ...state,
       board: correct ? state.board : addLockedCells(state.board, LOCKED_PER_MISS),

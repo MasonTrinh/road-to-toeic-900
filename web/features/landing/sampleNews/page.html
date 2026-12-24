@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Harbour Post: sample page</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#fffdf8;color:#23272e;font:17px/1.75 Georgia,'Times New Roman',serif}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:9px 26px;border-bottom:3px double #23272e}
+header b{font-size:22px;letter-spacing:-.01em}
+header span{font:12px system-ui;color:#5d636c}
+article{padding:14px 26px 24px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 28px}
+article svg{display:block;width:100%;height:200px;border-radius:4px;grid-area:1/2}
+h1{font-size:23px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 8px}
+[data-word]{border-bottom:2px dotted #2f6f9f;cursor:pointer}
+::selection{background:#bcdcff}
+#cursor{position:fixed;left:70%;top:80%;width:22px;z-index:2147483647;pointer-events:none;opacity:0;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1),opacity .2s;overflow:visible}
+@media(max-width:620px){header b{font-size:18px}article,header{padding-inline:18px}h1{font-size:22px}article{display:block}article svg{display:none}}
+</style>
+</head>
+<body>
+<header><b>The Harbour Post</b><span>Sample page</span></header>
+<article>
+<svg viewBox="138 -130 236 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path fill="#cfe6ee" d="M0-300h600v600H0z"/><circle cx="322" cy="-78" r="14" fill="#ffd166"/>
+<path fill="#7fb4c8" d="M0 66q50-9 100 0t100 0 100 0 100 0 100 0 100 0v260H0z"/><path fill="#c8553d" d="M150 48h210l-20 26H172z"/>
+<path fill="#f4a261" d="M182 30h34v18h-34z"/><path fill="#2a9d8f" d="M218 30h34v18h-34z"/><path fill="#e9c46a" d="M254 30h34v18h-34z"/>
+<path fill="#264653" d="M200 12h34v18h-34z"/><path fill="#fff" d="M306 22h34v26h-34z"/>
+</svg>
+<div>
+<h1>Port reopens after two days of high wind</h1>
+<p>The first <span data-word="vessel">vessel</span> entered the harbour at six this morning. Staff expect to clear the <span data-word="backlog">backlog</span> by Thursday.</p>
+<p>Some companies chose to <span data-word="reroute">reroute</span> their trucks. Road repairs near the gate are still <span data-word="on schedule">on schedule</span>, the port said.</p>
+</div>
+</article>
+<svg id="cursor" viewBox="0 0 22 26"><path d="M2 2v19l5-4.6 3.4 7.6 3.6-1.6-3.4-7.5H18z" fill="#111" stroke="#fff" stroke-width="1.6"/></svg>
+<script>{{TOUR}}</script>
+<script>{{EXTENSION}}</script>
+</body>
+</html>

@@ -129,13 +129,13 @@ export const MOLECULES_ENTRIES = [
         () => (
           <Breadcrumbs
             items={[
-              { label: 'Lessons', href: '/' },
+              { label: 'Lessons', href: '/lessons' },
               { label: 'Day 1', href: '/day/day-1' },
               { label: 'Listening practice' },
             ]}
           />
         ),
-        "<Breadcrumbs items={[{ label: 'Lessons', href: '/' }, { label: 'Day 1', href: '/day/day-1' }, { label: 'Listening practice' }]} />",
+        "<Breadcrumbs items={[{ label: 'Lessons', href: '/lessons' }, { label: 'Day 1', href: '/day/day-1' }, { label: 'Listening practice' }]} />",
       ),
     ],
     [

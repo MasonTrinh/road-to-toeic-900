@@ -7,7 +7,7 @@ It also covers how lesson content is loaded and cached, and how the percent per 
 
 | Route | Screen |
 | --- | --- |
-| [`/`](../../web/app/%28site%29/page.js) | [HomeScreen](../../web/features/lesson/HomeScreen.js): totals, Phase tabs, one card per lesson of the open Phase with a progress bar |
+| [`/lessons`](../../web/app/%28site%29/lessons/page.js) | [HomeScreen](../../web/features/lesson/HomeScreen.js): totals, Phase tabs, one card per lesson of the open Phase with a progress bar |
 | [`/day/<slug>`](../../web/app/%28site%29/day/%5Bslug%5D/page.js) | [DayOverviewScreen](../../web/features/lesson/DayOverviewScreen.js): overall bar and one card per activity |
 | [`/day/<slug>/theory`](../../web/app/%28site%29/day/%5Bslug%5D/theory/page.js) | [TheoryScreen](../../web/features/theory/TheoryScreen.js): one chapter at a time |
 | every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar |
@@ -16,7 +16,7 @@ The other activities are covered by [vocabulary](vocabulary.md), [games](games.m
 
 ## How it works
 
-Example: a signed-in learner opens the home page, picks lesson 21 (`day-21`) and answers some questions.
+Example: a signed-in learner opens the lesson list (`/` sends them there, see [landing](landing.md)), picks lesson 21 (`day-21`) and answers some questions.
 
 1. [SiteDocument](../../web/features/navigation/SiteDocument.js) mounts the providers (auth, progress, customer) around `AppShell`.
 2. `HomeScreen` and [NavDrawer](../../web/features/navigation/NavDrawer.js) call [useDayIndex](../../web/features/lesson/state/useDayIndex.js). `fetchDayIndex` in [loadLesson](../../web/features/lesson/state/loadLesson.js) shares one request between them.

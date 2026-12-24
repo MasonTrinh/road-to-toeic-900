@@ -29,7 +29,7 @@ export function DayOverviewScreen({ slug, day }) {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Lessons', href: '/' }, { label: `Lesson ${day.no}` }]}
+        crumbs={[{ label: 'Lessons', href: '/lessons' }, { label: `Lesson ${day.no}` }]}
         title={day.title}
         subtitle={day.subtitle}
       >

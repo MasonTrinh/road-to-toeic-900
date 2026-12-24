@@ -49,7 +49,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
   return (
     <Drawer open={open} onClose={onClose} label="Lesson navigation">
       <div className="drawer-head">
-        <Link href="/" className="drawer-brand" onClick={onNavigate}>
+        <Link href="/lessons" className="drawer-brand" onClick={onNavigate}>
           <span className="brand-symbol brand-mascot">
             <img src={mascot.mark} width="38" height="38" alt="" />
           </span>
@@ -72,10 +72,10 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
       <nav className="drawer-body" ref={body}>
         <div className="nav-primary">
           <Link
-            href="/"
+            href="/lessons"
             onClick={onNavigate}
-            className={`nav-link ${currentPath === '/' ? 'is-current' : ''}`}
-            aria-current={currentPath === '/' ? 'page' : undefined}
+            className={`nav-link ${currentPath === '/lessons' ? 'is-current' : ''}`}
+            aria-current={currentPath === '/lessons' ? 'page' : undefined}
           >
             <Icon name="home" />
             Lessons

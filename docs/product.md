@@ -25,7 +25,8 @@ of every screen matters more than scale.
 
 | Area | Screens | Owner folder |
 | --- | --- | --- |
-| Lessons | Home list of days grouped in Phases; a day has theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
+| Landing page | What a new visitor gets at `/`: samples to try and every feature explained; learners go on to `/lessons` | `web/features/landing/`, `packages/shared/appGuide/` |
+| Lessons | List of days (`/lessons`) grouped in Phases; a day has theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
 | Vocabulary | Flashcards, lookup table, games (listen and type, matching, meaning choice, blocks, blast, sprint) | `web/features/vocabulary/`, `game/` |
 | Listening | Multiple-choice sets with audio, dictation | `web/features/listening/` |
 | Exam room | Full 200-question tests (Parts 1-7) or single Parts, timed, graded, reviewable | `web/features/exam/` |

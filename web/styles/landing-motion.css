@@ -1,0 +1,60 @@
+/* Landing page: the chick, its speech bubble, page tints and entrances. Load it after landing.css. */
+/* ---- Motion ---- */
+.lp { position: relative; --wash: var(--bg); --page: color-mix(in srgb, var(--wash) 9%, var(--bg)); background-color: var(--page); transition: background-color 900ms; }
+.lp-top::before { background-color: var(--page); transition: background-color 900ms; }
+.lp[data-mood='mint'] { --wash: #33a07c; } .lp[data-mood='sky'] { --wash: #4a86d8; } .lp[data-mood='peach'] { --wash: #e08a4f; } .lp[data-mood='rose'] { --wash: #d05c85; } .lp[data-mood='lilac'] { --wash: #8b67d6; } .lp[data-mood='lemon'] { --wash: #c7a92c; }
+
+.lp-guide { position: absolute; left: 0; top: 0; z-index: 6; cursor: pointer; }
+.lp-guide-body { transform-origin: 50% 100%; }
+[data-state='cheer'] .lp-guide-body { animation: ck-jump 420ms cubic-bezier(.3,0,.4,1) 2; } @keyframes ck-jump { 0%, 100% { transform: scale(1.12, .84); } 45% { transform: translateY(-34px) scale(.95, 1.08); } }
+[data-state='oops'] .lp-guide-body { animation: ck-no 520ms ease-in-out; } @keyframes ck-no { 20%, 60% { transform: rotate(-11deg); } 40%, 80% { transform: rotate(11deg); } }
+[data-walk='on'] .lp-guide-body { animation: ck-walk 190ms ease-in-out infinite alternate; } @keyframes ck-walk { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-3px); } }
+[data-dance='on'] .lp-guide-body { animation: ck-dance 640ms ease-in-out infinite alternate; } @keyframes ck-dance { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-5px); } }
+.lp-guide-word, .lp-flyer { padding: 4px 12px; border-radius: 99px; background: var(--brand); color: var(--text-on-brand); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.lp-guide-word { position: absolute; left: 50%; top: 70%; translate: -50% 0; animation: lp-in 260ms var(--ease); }
+.lp-flyer { position: fixed; z-index: 60; pointer-events: none; }
+.lp-bit { position: absolute; left: 50%; top: 45%; width: 10px; height: 10px; border-radius: 3px; pointer-events: none; }
+
+.lp-road-walked { stroke: currentColor; stroke-width: 34px; opacity: .34; clip-path: inset(0 -60px calc(100% - var(--walked, 0) * 100%) -60px); }
+.lp-rail svg path.lp-road-walked { transform-box: view-box; }
+
+[data-motion='on'] [data-reveal='title'] .lp-w { display: inline-block; transform-origin: 0 100%; }
+[data-motion='on'] [data-reveal='title']:not([data-in]) .lp-w { opacity: 0; transform: translateY(.9em) rotate(7deg); }
+[data-motion='on'] [data-reveal='title'][data-in] .lp-w { transition: transform 620ms cubic-bezier(.2,1.5,.4,1) calc(var(--i) * 60ms), opacity 260ms calc(var(--i) * 60ms); }
+/* The first heading rises with CSS alone, so it does not wait for JavaScript. */
+.lp h1 .lp-w { display: inline-block; animation: lp-word 620ms cubic-bezier(.2,1.5,.4,1) calc(var(--i) * 60ms) backwards; } @keyframes lp-word { from { opacity: 0; transform: translateY(.9em) rotate(7deg); } }
+[data-motion='on'] [data-reveal='tilt'] { transition: transform 760ms cubic-bezier(.2,.9,.3,1.05), opacity 400ms; }
+[data-motion='on'] [data-reveal='tilt']:not([data-in]) { opacity: 0; transform: perspective(1100px) translateY(90px) rotateX(-16deg) scale(.95); }
+[data-motion='on'] [data-reveal='rise'] { transition: transform 700ms var(--ease), opacity 400ms; }
+[data-motion='on'] [data-reveal='rise']:not([data-in]) { opacity: 0; transform: translateY(80px); }
+[data-motion='on'] [data-reveal='pop']:not([data-in]) { scale: 0; } [data-motion='on'] [data-reveal='pop'] { transition: scale 480ms cubic-bezier(.2,1.8,.4,1) 120ms, background 200ms; }
+[data-motion='on'] [data-reveal='deal'][data-in] .lp-feature { animation: lp-deal 620ms cubic-bezier(.2,1.1,.4,1) calc(var(--i) * 80ms) backwards; }
+[data-motion='on'] [data-reveal='deal']:not([data-in]) .lp-feature { opacity: 0; }
+@keyframes lp-deal { from { opacity: 0; transform: translate(-46px, 80px) rotate(-7deg) scale(.92); } }
+.lp-about .lp-about-art { position: relative; min-height: 430px; } 
+
+/* What the chick says. The bubble opens towards the free side. */
+.lp-say { position: absolute; width: max-content; max-width: 250px; padding: 11px 16px; border: 2px solid var(--border-strong); border-radius: 20px; background: var(--surface); color: var(--text); font-size: 15px; line-height: 1.45; font-weight: 600; pointer-events: none; text-wrap: balance; animation: lp-say 420ms cubic-bezier(.2,1.6,.4,1) both; }
+.lp-say::after { content: ''; position: absolute; width: 13px; height: 13px; background: inherit; border: solid var(--border-strong); border-width: 0 2px 2px 0; }
+[data-side='left'] .lp-say { right: calc(100% + 12px); bottom: 44%; max-width: 236px; transform-origin: 100% 80%; } [data-side='left'] .lp-say::after { right: -8.5px; bottom: 15px; rotate: -45deg; }
+[data-side='right'] .lp-say { left: calc(100% + 14px); bottom: 46%; transform-origin: 0 80%; } [data-side='right'] .lp-say::after { left: -8.5px; bottom: 15px; rotate: 135deg; }
+[data-side='top'] .lp-say { left: 50%; bottom: calc(100% + 16px); margin-left: -125px; width: 250px; text-align: center; transform-origin: 50% 100%; } [data-side='top'] .lp-say::after { left: calc(50% - 7px); bottom: -8.5px; rotate: 45deg; }
+@keyframes lp-say { from { opacity: 0; transform: scale(.4); } }
+[data-state='fly'] .lp-say { visibility: hidden; }
+.lp-ext { margin-top: 128px; } .lp-wide-head { margin-bottom: 0; } .lp main > .lp-band { margin-top: 150px; }
+.lp-feature-grid { margin-top: 104px; } .lp-group > h3 { margin-bottom: -74px; }
+.lp-stop { min-height: 470px; } .lp-features-head { margin-bottom: 36px; }
+@media (max-width: 1080px) { .lp-demo { padding-top: 118px; } .lp-stop { grid-template-rows: auto 1fr; } }
+@media (max-width: 640px) { .lp-say { font-size: 14px; padding: 9px 13px; } [data-side='left'] .lp-say { max-width: 232px; right: calc(100% + 9px); bottom: 34%; } .lp-demo { padding-top: 100px; } .lp-plate { padding: 9px; } .lp-plate .clip-player { padding-inline: 6px; } .lp-plate .clip-player * { letter-spacing: -.02em; } .lp-stop { min-height: 0; } .lp-ext { margin-top: 104px; } .lp-feature-grid { margin-top: 0; padding-top: 4px; } .lp-group > h3 { margin-bottom: 104px; } .lp-hero-demo { padding-top: 92px; } }
+@media (prefers-reduced-motion: reduce) { .lp *, .lp-cursor { animation: none !important; transition: none !important; } }
+/* Wide screens: heading, demo and note fit in one window. The chick stands on the right corner, beside the heading. */
+@media (min-width: 1081px) {
+  .lp main > .lp-wide { padding-top: 28px; }
+  .lp-ext { margin-top: var(--space-5); }
+  .lp-wide-head { max-width: 480px; }
+  .lp-browser iframe { height: clamp(340px, 100dvh - 318px, 520px); }
+  /* A small label in the free corner: a full bar would hide the Save button of the extension's card. */
+  .lp-browser-caption { inset: auto 14px 14px auto; min-height: 0; padding: 8px 14px; border-radius: 99px; }
+  .lp-mywords { padding-block: 16px; gap: 10px; }
+  .lp-mywords li { padding-block: 7px; }
+}

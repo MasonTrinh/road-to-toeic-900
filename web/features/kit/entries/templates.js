@@ -139,7 +139,7 @@ export const TEMPLATES_ENTRIES = [
       ['onBack', 'function', '', 'Go back. Default: the browser back.'],
       ['details', 'string', '', 'Text for support, with a Copy button.'],
       ['compact', 'boolean', 'false', 'Inside a screen instead of a whole page.'],
-      ['homeHref', 'string', "'/'", 'Where Go to my lessons leads.'],
+      ['homeHref', 'string', "'/lessons'", 'Where Go to my lessons leads.'],
     ],
   ),
 ];
