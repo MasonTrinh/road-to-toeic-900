@@ -122,7 +122,7 @@ paths:
                       data: {type: object}
       responses: {"200": {description: "written: number"}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}}
   /app/v1/customers/top:
-    get: {summary: The ranking, highest score first (20 rows), operationId: topCustomers, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
+    get: {summary: The ranking, highest score first (3 rows), operationId: topCustomers, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
   /app/v1/customers/{customerId}:
     parameters: [{name: customerId, in: path, required: true, schema: {type: string}, description: "The Firebase uid; must be the uid of the token, else 403"}]
     get: {summary: My profile and preferences, operationId: readCustomer, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, palette, dayPercent (those that exist)"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
@@ -144,7 +144,7 @@ paths:
       responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}
   /app/v1/customers/{customerId}/score:
     parameters: [{name: customerId, in: path, required: true, schema: {type: string}, description: "The Firebase uid; must be the uid of the token, else 403"}]
-    post: {summary: Count my score on the server and put it on the board, operationId: publishCustomerScore, responses: {"200": {description: "score: number"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
+    post: {summary: Count my score on the server and put it on the board, operationId: publishCustomerScore, responses: {"200": {description: "score: number, rank: number (place on the board, from 1)"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
   /app/v1/theme:
     get: {summary: The event (theme) the site shows, same for everyone; served from Redis, operationId: theme, security: [], responses: {"200": {description: "event: one of null, christmas, tet, women-day, ha-giang, mid-autumn. ETag + Cache-Control"}}}
     put:

@@ -5,30 +5,27 @@ import { useResource } from '@/adapters/hooks/useResource';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { fetchTopScores, publishScore } from '@/adapters/resources/customer';
-import { scoreOfProgress } from '@road-to-toeic/shared/score.js';
 
 // Wait for progress to finish SYNCING before writing the score.
 //
-// The score comes from local progress, which is only COMPLETE after the Firestore
-// copy has been pulled. Writing on page load would record a low score for someone
-// who just switched devices, who would see their rank drop for no reason. Wait for
+// The server counts the score from the progress it has, which is only COMPLETE after
+// this device has synced. Writing on page load would record a low score for someone
+// with answers not uploaded yet, who would see their rank drop for no reason. Wait for
 // `synced`, then a moment longer for related changes to settle.
 const SETTLE = 1500;
 
 /**
  * Leaderboard for the home page.
  *
- * Returns the rows and your own score, and writes your score once you are really
- * signed in. Anonymous users can READ the board but are not listed: they have no
+ * Returns the rows and your own place (`myPlace`, null until your score is written), and
+ * writes your score once you are really signed in. Anonymous users can READ the board but are not listed: they have no
  * name, and every browser creates a new anonymous uid.
  */
 export function useLeaderboard({ enabled = true } = {}) {
-  const { uid, anonymous, name, email, cloud } = useAuth();
-  const { progress, synced } = useProgress();
-  const progressRef = useRef(progress);
-  progressRef.current = progress;
+  const { uid, anonymous, name, photo, email, cloud } = useAuth();
+  const { synced } = useProgress();
 
-  const [myScore, setMyScore] = useState(0);
+  const [myPlace, setMyPlace] = useState(null);
 
   // `enabled` is read through a ref, not a dependency: it is used inside a
   // setTimeout, and as a dependency every modal open/close would reset the settle
@@ -44,20 +41,18 @@ export function useLeaderboard({ enabled = true } = {}) {
 
   // 2) Wait to settle, write your score, then reload the board to show the new rank.
   useEffect(() => {
+    setMyPlace(null); // never show the place of the account that was here before
     if (!cloud || !uid || anonymous || !synced) return undefined;
 
     let alive = true;
     const t = setTimeout(async () => {
-      const score = scoreOfProgress(progressRef.current);
-      if (!alive) return;
-      setMyScore(score);
-
       const label = (name || '').trim() || (email || '').split('@')[0];
       if (!label) return;
 
       // A broken leaderboard must not disrupt studying: log and stop.
       try {
-        await publishScore(uid);
+        const { score, rank } = await publishScore(uid);
+        if (alive) setMyPlace({ uid, name: label, photo, score, rank });
       } catch (e) {
         console.warn('[leaderboard] không ghi được điểm:', e.message);
         return;
@@ -71,7 +66,7 @@ export function useLeaderboard({ enabled = true } = {}) {
       alive = false;
       clearTimeout(t);
     };
-  }, [cloud, uid, anonymous, synced, name, email, reload]);
+  }, [cloud, uid, anonymous, synced, name, photo, email, reload]);
 
-  return { rows: data || [], error, loading, reload, myScore, me: uid };
+  return { rows: data || [], error, loading, reload, myPlace, me: uid };
 }

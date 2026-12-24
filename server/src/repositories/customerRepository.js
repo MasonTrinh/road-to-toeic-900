@@ -2,7 +2,7 @@
 // (lastPhase, palette, dayPercent) in one document. This file only reads and writes it; which fields
 // mean what, and what "delete" means for a field, is decided by the services and rules.
 
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { FIRESTORE_COLLECTION, documentWithId } from './firestore.js';
 
 /**
@@ -37,6 +37,23 @@ export function customerRepository(firestoreDatabase) {
     async listCustomerDocumentsSortedBy({ orderBy, direction = 'desc', limit }) {
       const sortedCustomers = await customerCollection().orderBy(orderBy, direction).limit(limit).get();
       return sortedCustomers.docs.map((snapshot) => documentWithId(snapshot, 'uid'));
+    },
+
+    /**
+     * How many customers come before one customer in listCustomerDocumentsSortedBy. Equal values are ordered by
+     * document id in the same direction, as Firestore does for the list. Counted by Firestore, no docs are read.
+     * @param {{ orderBy: string, direction?: 'asc' | 'desc', value: unknown, learnerId: string }} position - the sort,
+     *   and the customer's own value and id
+     * @returns {Promise<number>} the count, 0 for the first customer
+     */
+    async countCustomerDocumentsSortedBefore({ orderBy, direction = 'desc', value, learnerId }) {
+      const countSnapshot = await customerCollection()
+        .orderBy(orderBy, direction)
+        .orderBy(FieldPath.documentId(), direction)
+        .endBefore(value, learnerId)
+        .count()
+        .get();
+      return countSnapshot.data().count;
     },
 
     /**

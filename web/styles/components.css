@@ -1726,9 +1726,9 @@ th {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+  /* Medal border: 2px so it reads as a border, not a hairline. */
+  border: 2px solid;
   border-radius: var(--radius-md);
   background: var(--surface);
   /* Keeps the bar fill inside the rounded corners. */
@@ -1742,26 +1742,19 @@ th {
   position: absolute;
   inset: 0 auto 0 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--brand) 16%, transparent),
-    color-mix(in srgb, var(--brand) 4%, transparent)
-  );
   transition: width var(--slow) var(--ease);
 }
 
 .board-rank {
   flex: 0 0 auto;
-  width: 26px;
+  width: 32px;
   text-align: center;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+  font-size: var(--text-xl);
 }
 .board-avatar {
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
   object-fit: cover;
   background: var(--surface-sunken);
@@ -1776,7 +1769,7 @@ th {
 .board-name {
   flex: 1;
   min-width: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: var(--weight-medium);
   /* Long names are cut, not wrapped: each row stays one line so the score column
      scans straight. */
@@ -1796,7 +1789,7 @@ th {
   font-variant-numeric: tabular-nums;
 }
 .board-score b {
-  font-size: var(--text-base);
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   color: var(--text);
 }
@@ -1805,31 +1798,6 @@ th {
   color: var(--text-muted);
 }
 
-/* --- top three: bigger --- */
-.board-row.is-top {
-  padding: var(--space-3) var(--space-4);
-}
-.board-row.is-top .board-rank {
-  font-size: var(--text-xl);
-  width: 32px;
-}
-.board-row.is-top .board-avatar {
-  width: 40px;
-  height: 40px;
-}
-.board-row.is-top .board-name {
-  font-size: var(--text-base);
-}
-.board-row.is-top .board-score b {
-  font-size: var(--text-xl);
-}
-
-/* Medal border: 2px so it reads as a border, not a hairline. */
-.board-row.is-top1,
-.board-row.is-top2,
-.board-row.is-top3 {
-  border-width: 2px;
-}
 .board-row.is-top1 {
   border-color: var(--medal-1);
 }
@@ -1872,6 +1840,25 @@ th {
     90deg,
     color-mix(in srgb, var(--medal-3) 20%, transparent),
     color-mix(in srgb, var(--medal-3) 4%, transparent)
+  );
+}
+
+/* Your own row under the top three: a plain number that may have several digits. */
+.board-row.is-below-top {
+  margin-top: var(--space-2);
+}
+.board-row.is-below-top .board-rank {
+  width: auto;
+  min-width: 32px;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.board-row.is-below-top .board-bar {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--brand) 16%, transparent),
+    color-mix(in srgb, var(--brand) 4%, transparent)
   );
 }
 

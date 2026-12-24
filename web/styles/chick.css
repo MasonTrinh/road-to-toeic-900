@@ -1,5 +1,5 @@
-/* The mascot (shared/ui/molecules/ChickArt) and the cover it runs across when the screen changes (ScreenCover).
-   "Reduce motion": no cover is shown at all (features/navigation/ScreenTransition.js). */
+/* The mascot (shared/ui/molecules/ChickArt) and the cover it runs across on the big screen changes (ScreenCover).
+   Which changes are big: features/navigation/screenChangeLevel.js. "Reduce motion": no cover is shown at all. */
 .chick-art { display: block; width: 100%; height: auto; transform-origin: 50% 100%; animation: chick-breathe 2.6s ease-in-out infinite; }
 @keyframes chick-breathe { 50% { transform: scale(1.025, .965); } }
 

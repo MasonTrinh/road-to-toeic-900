@@ -16,8 +16,15 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 10. Check at 390px and 1280px widths.
 11. Entrance, exit and slide motion lives in `web/styles/motion.css` (cards in `.lesson-grid` / `.activity-grid` rise in by themselves).
     A highlight that slides between tabs uses `useSlidingHighlight`, content that slides in on change uses `useSlideIn`.
-    Changing screens is covered by `ScreenTransition` in the app shell (the brand colour and the running chick, `web/styles/chick.css`): do not add a
-    page entrance of your own. The new screen still needs its skeleton, which shows as soon as the cover lifts.
+    Changing screens is handled by `ScreenTransition` in the app shell: do not add a page entrance of your own. How much a change shows depends on its
+    level, set in one table, `LEVEL_OF_SCREEN_CHANGE` in `web/features/navigation/screenChangeLevel.js`:
+    - `chick` (the brand colour and the running chick, `web/styles/chick.css`): entering a listening or reading set, whose layout is
+      completely different from the card pages. It holds a ready screen for about 1.3 s, so keep it for such a change;
+    - `fade` (210 ms, no waiting): every other link, the next set included;
+    - `none`: the browser's Back and Forward.
+
+    "Reduce motion" shows neither. The new screen still needs its skeleton, which shows at once, or as soon as the chick's cover lifts. The landing page has
+    its own chick cover for the way into the lessons; it adds no waiting, because it only shows while the browser loads the next page.
     Never animate `transform` on a wrapper that holds a `position: fixed` bar.
 
 ## What you need → what to use

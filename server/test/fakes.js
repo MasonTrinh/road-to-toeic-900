@@ -200,6 +200,12 @@ function fakeCustomerRepository(docs = new Map()) {
         .slice(0, limit)
         .map(([learnerId, d]) => ({ uid: learnerId, ...d }));
     },
+    async countCustomerDocumentsSortedBefore({ orderBy, direction = 'desc', value, learnerId }) {
+      const isBefore = (a, b) => (direction === 'desc' ? a > b : a < b);
+      return [...docs].filter(
+        ([id, d]) => orderBy in d && (isBefore(d[orderBy], value) || (d[orderBy] === value && isBefore(id, learnerId))),
+      ).length;
+    },
   };
 }
 

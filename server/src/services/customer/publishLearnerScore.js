@@ -13,7 +13,7 @@ import {
  * The browser sends no score, so it cannot be faked.
  * @param {Dependencies} dependencies - uses progressRepository, customerRepository, now
  * @param {{ learnerId: string, email: string, name?: string, picture?: string }} signedInLearner - the caller
- * @returns {Promise<number>} the score written
+ * @returns {Promise<{ score: number, rank: number }>} the score written and the learner's place on the board, from 1
  * @typedef {import('../../dependencies.js').Dependencies} Dependencies
  */
 export async function publishLearnerScore({ progressRepository, customerRepository, now }, signedInLearner) {
@@ -27,7 +27,13 @@ export async function publishLearnerScore({ progressRepository, customerReposito
       updatedAt: now(),
     },
   });
-  return score;
+  const customersAhead = await customerRepository.countCustomerDocumentsSortedBefore({
+    orderBy: 'score',
+    direction: 'desc',
+    value: score,
+    learnerId: signedInLearner.learnerId,
+  });
+  return { score, rank: customersAhead + 1 };
 }
 
 /**

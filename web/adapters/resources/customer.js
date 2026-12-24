@@ -34,10 +34,10 @@ export async function saveCustomer(customerId, patch) {
 /**
  * Asks the server to count the learner's score and put it on the board. Name and photo come from the token.
  * @param {string} customerId - the learner's Firebase uid
- * @returns {Promise<void>}
+ * @returns {Promise<{ score: number, rank: number }>} the score written and the learner's rank, from 1
  */
 export async function publishScore(customerId) {
-  await api(`${customerPath(customerId)}/score`, { method: 'POST', signedIn: true });
+  return api(`${customerPath(customerId)}/score`, { method: 'POST', signedIn: true });
 }
 
 /** The leaderboard rows, highest score first. */

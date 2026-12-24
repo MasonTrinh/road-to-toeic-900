@@ -17,3 +17,13 @@ export function isWorkPath(pathname) {
   const parts = pathname.split('/').filter(Boolean);
   return parts[0] === 'day' && Boolean(parts[2]);
 }
+
+/**
+ * True on one listening or reading set ('/day/<slug>/listen/<set>', '/day/<slug>/exercises/<set>'), not on their lists.
+ * @param {string} pathname - Current path.
+ * @returns {boolean} Whether the path is a practice set.
+ */
+export function isPracticeSetPath(pathname) {
+  const [section, , activity, setPath] = pathname.split('/').filter(Boolean);
+  return section === 'day' && ['listen', 'exercises'].includes(activity) && Boolean(setPath);
+}

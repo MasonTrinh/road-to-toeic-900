@@ -3,7 +3,7 @@
 
 import { displayNameOf, scoreOfProgress } from '../../../packages/shared/score.js';
 
-export const LEADERBOARD_ROW_COUNT = 20;
+export const LEADERBOARD_ROW_COUNT = 3;
 const DISPLAY_NAME_MAX_LENGTH = 60;
 
 // What the score counts, as progress queries: a lesson word marked known, and an answer that was correct.
