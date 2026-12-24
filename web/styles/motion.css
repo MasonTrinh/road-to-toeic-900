@@ -201,7 +201,9 @@
     cursor: grab;
   }
   .settings-dialog {
-    translate: 0 var(--drag, 0);
+    /* No fallback on purpose: without a pull this is `none`. Any other value, 0 included, would make the
+       dialog the origin of the select menu's fixed position and put the menu in the wrong place. */
+    translate: 0 var(--drag);
     transition:
       opacity 300ms var(--ease),
       transform 300ms var(--ease-sheet),

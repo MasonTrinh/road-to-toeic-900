@@ -89,7 +89,8 @@ export function SettingsDialog({ initialPalette }) {
           ))}
         </div>
 
-        <div role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
+        {/* The key gives each tab its own panel, so a new tab starts at the top. */}
+        <div key={tab} role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
           {tab === 'general' && <GeneralTab onNavigate={() => dialog.current.close()} />}
           {tab === 'appearance' && <AppearanceTab key={opened} initialPalette={initialPalette} />}
         </div>

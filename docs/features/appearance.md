@@ -7,6 +7,7 @@ This covers the palettes, the Settings dialog and the design tokens.
 ## What the learner sees
 
 - A gear button in the top bar of the app opens one dialog ([SettingsDialog.js](../../web/features/settings/SettingsDialog.js)). It has no route of its own.
+  The title, the close button and the tabs stay in view; only the list below them scrolls, and changing tab starts it at the top.
 - **General** tab: two listening settings (see [listening](listening.md)) and a link to `/guides/extension`.
 - **Appearance** tab: five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
 - Light or dark follows the operating system. There is no switch for it.
