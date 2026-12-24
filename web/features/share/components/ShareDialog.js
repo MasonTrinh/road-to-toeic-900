@@ -9,6 +9,7 @@ import { Switch } from '@/shared/ui/atoms/Switch';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { roomPathOf } from '../rules/shareLink';
 import { hasSwearWord, mildLineFor, storyFaceOf, storyOf } from '../rules/storyText';
+import { playerIdIn } from '../state/roomMemory';
 import { useShareRoom } from '../state/useShareRoom';
 import { useStoryPicture } from '../state/useStoryPicture';
 
@@ -38,7 +39,7 @@ export function ShareDialog({ share: currentShare, bubble: currentBubble, roomId
   const { roomId, error: roomError, retry } = useShareRoom(share, knownRoomId);
   const story = storyOf({ share, line: isMild ? mildLine : bubble.text, faceName: storyFaceOf(bubble) });
   const { file, address, hasFailed } = useStoryPicture(story);
-  const link = roomId && window.location.origin + roomPathOf(roomId);
+  const link = roomId && window.location.origin + roomPathOf(roomId, playerIdIn(roomId));
 
   // A changed picture was not saved yet.
   useEffect(() => setDone(null), [isMild]);

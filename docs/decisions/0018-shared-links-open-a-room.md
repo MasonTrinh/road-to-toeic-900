@@ -14,3 +14,5 @@ is no "create room" step, deadline or live start. A room takes 50 players and wr
 
 **Consequences.** Guests can write, so the limits matter. One read shows a whole board. A room is not deleted by the app, and
 a made-up result can be sent; nothing is won with it. Links of 0017 were never released, so none have to keep working.
+
+A copied link names its sender (`?from=<playerId>`, a public id), so the link preview shows that player's result.

@@ -46,7 +46,7 @@ export function RoomBoard({ room, title, playerId, onPlay, onReview }) {
       {you ? (
         <>
           <div className="room-actions">
-            <InviteButton roomId={room.id} />
+            <InviteButton roomId={room.id} playerId={you.id} />
             <ShareButton
               share={shareOf(room.content, you.result)}
               bubble={{ text: line, situation: isHappy ? 'examPerfect' : 'examWithMistakes' }}
@@ -137,10 +137,10 @@ function Details({ content, result }) {
 
 /**
  * Copies the room's link; when the browser refuses, the link is shown.
- * @param {{roomId: string}} props - of the room on screen
+ * @param {{roomId: string, playerId: string}} props - of the room on screen, and of the reader
  * @returns {JSX.Element} The button.
  */
-function InviteButton({ roomId }) {
+function InviteButton({ roomId, playerId }) {
   const [copied, setCopied] = useState(null); // true, or the link to copy by hand
 
   /**
@@ -148,7 +148,7 @@ function InviteButton({ roomId }) {
    * @returns {Promise<void>} once copied
    */
   async function invite() {
-    const link = window.location.origin + roomPathOf(roomId);
+    const link = window.location.origin + roomPathOf(roomId, playerId);
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);

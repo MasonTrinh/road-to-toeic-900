@@ -1,4 +1,4 @@
-// What a pasted room link shows in a chat app: title, description and picture. Only the sender's result, never a
+// What a pasted room link shows in a chat app: title, description and picture. Only the result of who sent it, never a
 // question, an answer or how many played (chat apps keep the first preview for long). No React; tested by:
 // npm run test:share.
 
@@ -15,15 +15,17 @@ const AFTERWARDS = 'Xong là thấy bảng điểm của cả nhóm. Không cầ
 /**
  * The preview of a room's link.
  * @param {?{content: object, players: object[]}} room - as the API gives it; null when it could not be read
+ * @param {?string} [fromPlayerId] - who sent the link; the creator when missing or not in the room
  * @returns {{title: string, description: string, picture: 'mistake'|'set'|'right'}} `picture` names a file of
  *   public/brand/share-links
  */
-export function linkPreviewOf(room) {
-  const owner = room?.players.find((player) => player.isOwner);
-  if (!owner) return GENERAL_PREVIEW;
+export function linkPreviewOf(room, fromPlayerId) {
+  const sender =
+    room?.players.find((player) => player.id === fromPlayerId) ?? room?.players.find((player) => player.isOwner);
+  if (!sender) return GENERAL_PREVIEW;
   const { content } = room;
-  const score = scoreOf(content, owner.result);
-  const name = owner.name === ROOM_OWNER_NAME ? '' : owner.name;
+  const score = scoreOf(content, sender.result);
+  const name = sender.name === ROOM_OWNER_NAME ? '' : sender.name;
   return {
     title: titleOf(content.kind, name, score),
     description: descriptionOf(content, score.count),
@@ -34,7 +36,7 @@ export function linkPreviewOf(room) {
 /**
  * The sender's result and a dare.
  * @param {string} kind - 'question' | 'set' | 'exam'
- * @param {string} name - of the sender; '' for a guest
+ * @param {string} name - of the sender; '' for a guest who made the room
  * @param {{correct: number, count: number}} score - of the sender
  * @returns {string} e.g. "Linh được 8/10. Bạn làm được mấy câu?"
  */

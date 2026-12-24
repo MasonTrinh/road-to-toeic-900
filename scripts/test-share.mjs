@@ -20,7 +20,7 @@ import {
   shareOf,
 } from '../web/features/share/rules/roomBoard.js';
 import { isSamePaper, resultOfRound } from '../web/features/share/rules/roomResult.js';
-import { resultKeyOf, roomContentOf, roomPathOf } from '../web/features/share/rules/shareLink.js';
+import { playerIdFrom, resultKeyOf, roomContentOf, roomPathOf } from '../web/features/share/rules/shareLink.js';
 import { hasSwearWord, isAllRight, mildLineFor, storyFaceOf, storyOf } from '../web/features/share/rules/storyText.js';
 
 const PLACE = 'day-4/exercises/p11';
@@ -205,6 +205,55 @@ assert.ok(isSamePaper(paperOf(2, 2), attempt.sections));
 assert.ok(!isSamePaper(paperOf(2, 1), attempt.sections));
 assert.ok(!isSamePaper(paperOf(2), attempt.sections));
 assert.ok(!isSamePaper(null, attempt.sections));
+
+// The preview follows who sends the link: Flower was right in a room whose creator was wrong.
+const creatorId = '0123456789abcdef';
+const flowerId = 'fedcba9876543210';
+const lateId = 'aaaaaaaaaaaaaaaa';
+const flowerRoomOf = (share, rightResult) => {
+  const { content, result } = roomContentOf(share);
+  const creator = { id: creatorId, name: 'Minh', isOwner: true, result };
+  return { content, players: [creator, { id: flowerId, name: 'Flower', isOwner: false, result: rightResult }] };
+};
+const questionRoomOfMinh = flowerRoomOf(wrong, { picked: null });
+assert.equal(linkPreviewOf(questionRoomOfMinh, flowerId).title, 'Flower làm đúng câu TOEIC này. Còn bạn?');
+assert.equal(linkPreviewOf(questionRoomOfMinh, flowerId).picture, 'right');
+for (const from of [creatorId, lateId, 'nonsense', null, undefined]) {
+  assert.equal(linkPreviewOf(questionRoomOfMinh, from).title, 'Minh vừa sai câu TOEIC này. Bạn thử xem?', String(from));
+  assert.equal(linkPreviewOf(questionRoomOfMinh, from).picture, 'mistake');
+}
+const setRoomOfMinh = flowerRoomOf(set, { results: '111' });
+assert.equal(linkPreviewOf(setRoomOfMinh, flowerId).title, 'Flower được 3/3. Bạn làm được mấy câu?');
+assert.equal(linkPreviewOf(setRoomOfMinh, flowerId).picture, 'right');
+const examRoomOfMinh = flowerRoomOf(exam, { scores: [2, 2] });
+assert.equal(linkPreviewOf(examRoomOfMinh, flowerId).title, 'Flower được 4/4 đề TOEIC. Bạn thử không?');
+assert.equal(linkPreviewOf(examRoomOfMinh, flowerId).picture, 'right');
+
+// The link names its sender only with a well formed player id.
+assert.equal(roomPathOf('abc', flowerId), `/shared/abc?from=${flowerId}`);
+for (const from of [null, undefined, '', 'FEDCBA9876543210', `${flowerId}0`, '<script>', [flowerId, flowerId]]) {
+  assert.equal(playerIdFrom(from), null, String(from));
+  assert.equal(roomPathOf('abc', from), '/shared/abc');
+}
+
+// A sender missing from the kept copy costs one read past it, never more.
+process.env.NEXT_PUBLIC_API_URL = 'http://api.test';
+const { fetchRoomForPreview } = await import('../web/adapters/resources/roomPreview.js');
+const lateRoom = { ...questionRoomOfMinh, players: [...questionRoomOfMinh.players, { id: lateId, name: 'Late' }] };
+const readsFor = async (from, fresh) => {
+  const reads = [];
+  globalThis.fetch = async (address, options) => {
+    reads.push(options.cache ?? 'kept');
+    const room = options.cache === 'no-store' ? fresh : questionRoomOfMinh;
+    return { ok: Boolean(room), json: async () => ({ room }) };
+  };
+  return { room: await fetchRoomForPreview('abc', from), reads };
+};
+assert.deepEqual((await readsFor(null, lateRoom)).reads, ['kept']);
+assert.deepEqual((await readsFor(flowerId, lateRoom)).reads, ['kept']);
+assert.deepEqual(await readsFor(lateId, lateRoom), { room: lateRoom, reads: ['kept', 'no-store'] });
+assert.deepEqual((await readsFor('bbbbbbbbbbbbbbbb', lateRoom)).reads, ['kept', 'no-store']);
+assert.deepEqual((await readsFor(lateId, null)).room, questionRoomOfMinh, 'the second read failed');
 
 // The story: colour, words, and never the question or its answer.
 const story = storyOf({ share: wrong, line: 'Sai rồi.', faceName: 'furious' });

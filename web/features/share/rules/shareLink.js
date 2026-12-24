@@ -5,13 +5,27 @@ import { EXAM_QUESTION_ID, MAX_QUESTION_IDS, MAX_RESULTS } from '@road-to-toeic/
 
 export const SHARE_PATH = '/shared';
 
+/** As the server makes it (server/src/rules/roomRules.js, playerIdOf). */
+const PLAYER_ID = /^[0-9a-f]{16}$/;
+
 /**
  * The address a friend opens, without the site.
  * @param {string} roomId - of the room
- * @returns {string} "/shared/abc123"
+ * @param {?string} [fromPlayerId] - who sends the link, so its preview shows their result; left out when not known
+ * @returns {string} "/shared/abc123?from=0f1e2d3c4b5a6978"
  */
-export function roomPathOf(roomId) {
-  return `${SHARE_PATH}/${roomId}`;
+export function roomPathOf(roomId, fromPlayerId) {
+  const from = playerIdFrom(fromPlayerId);
+  return `${SHARE_PATH}/${roomId}${from ? `?from=${from}` : ''}`;
+}
+
+/**
+ * A player id out of an address.
+ * @param {unknown} value - of `?from=`: anything, also a list when it is repeated
+ * @returns {?string} the id; null when it cannot be one
+ */
+export function playerIdFrom(value) {
+  return typeof value === 'string' && PLAYER_ID.test(value) ? value : null;
 }
 
 /**
