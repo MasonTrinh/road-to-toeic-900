@@ -7,7 +7,6 @@ import { RevealTitle } from './RevealTitle';
 
 const FEATURE_HASH = /^#feature-(.+)/;
 const VISIBLE_SHARE = 0.25;
-const COLUMNS = 3;
 
 /** Page tint and the chick's line, per group. */
 const GROUP_LOOK = {
@@ -46,7 +45,6 @@ export function FeatureGuide() {
               data-perch=""
               data-mood={GROUP_LOOK[group.id].mood}
               data-reveal="deal"
-              data-pairs={features.length % COLUMNS === 1 || undefined}
             >
               {features.map((feature, index) => (
                 <button

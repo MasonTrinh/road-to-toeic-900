@@ -27,13 +27,14 @@ const SHARED_LINE = SPOKEN_LINES.wrongAny[HEAT.GRUMPY]['wrong-1-6'];
 const SAMPLE_SCORES = [
   { who: 'You', score: '4/5' },
   { who: 'Linh', score: '3/5' },
+  { who: 'Nam', score: '2/5' },
 ];
 
 export const PRACTICE_SCENES = {
   share: {
     tone: 'peach',
     steps: [
-      { ms: PACE.read, caption: 'Share what the chicken said', target: '.share-btn' },
+      { ms: PACE.read, caption: 'Play with friends', target: '.share-btn' },
       { ms: PACE.step, caption: 'Send your friend a link', target: '.share-btn', isCopied: true },
       { ms: PACE.read, caption: 'Everyone on one board', hasBoard: true, isTelling: true },
     ],

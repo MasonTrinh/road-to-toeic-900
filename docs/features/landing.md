@@ -26,6 +26,8 @@ A chick walks along and says what to do, so the page shows little text. The same
   [useExtensionTour](../../web/features/landing/state/useExtensionTour.js) plays it; a touch stops it, and it goes on 5 seconds later.
 - **The feature texts** come from [packages/shared/appGuide](../../packages/shared/appGuide/index.js). It is the one source for this page and for the
   help chat (`guideForAssistant()`).
+- **The feature cards** sit three a row (two from 980px down, a swipe row on phones). A card left alone on the last row spans it, laid out sideways
+  (the last rules before the breakpoints in [landing.css](../../web/styles/landing.css)).
 - **The chick** is `web/public/brand/chick-hello.webp` ([ChickArt](../../web/shared/ui/molecules/ChickArt.js)). It is in the repository, not
   in the media dataset, because Hugging Face forbids caching: every visit downloaded it again, in 0.6 to 10 seconds. Import it, do
   not link `/brand/...`: only an imported file gets an address that browsers keep for a year.

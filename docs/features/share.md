@@ -1,4 +1,4 @@
-# Share what the chicken said
+# Play with friends
 
 A learner who just answered a question, finished a set or handed in a test can post what the chicken said as a story
 picture, and send friends a link to a room with the same questions. Friends play whenever they like and everyone's result
