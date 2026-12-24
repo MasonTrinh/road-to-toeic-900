@@ -19,11 +19,29 @@ test('the score is counted on the server from progress: known lesson words + cor
     headers: authHeader,
     payload: { score: 99999 },
   });
-  assert.deepEqual(res.json(), { score: 2 }, 'a score sent by the browser is ignored');
+  assert.deepEqual(res.json(), { score: 2, rank: 1 }, 'a score sent by the browser is ignored');
   const doc = dependencies.customerRepository.docs.get(USER.learnerId);
   assert.equal(doc.name, 'Lan Anh');
   assert.equal(doc.photo, 'https://example.com/me.png');
   assert.equal(doc.updatedAt, NOW);
+});
+
+test('publishing answers the rank among all customers, also below the rows the board shows', async () => {
+  const dependencies = fakeDependencies();
+  for (const [index, id] of ['a', 'b', 'c', 'd'].entries())
+    dependencies.customerRepository.docs.set(id, { name: id, score: index + 1 });
+  dependencies.customerRepository.docs.set('preferences-only', { palette: 'blue' });
+  const app = await testApp(dependencies);
+  const published = await app.inject({
+    method: 'POST',
+    url: `/app/v1/customers/${USER.learnerId}/score`,
+    headers: authHeader,
+  });
+  assert.deepEqual(published.json(), { score: 0, rank: 5 });
+  assert.deepEqual(
+    (await app.inject('/app/v1/customers/top')).json().rows.map((r) => r.uid),
+    ['d', 'c', 'b'],
+  );
 });
 
 test('GET /app/v1/customers/top is open and sorted', async () => {

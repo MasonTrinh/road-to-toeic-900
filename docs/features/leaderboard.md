@@ -6,9 +6,9 @@ It sits behind a button, so it does not compete with starting to study.
 ## What the learner sees
 
 - Home page (`/`, [HomeScreen](../../web/features/lesson/HomeScreen.js)): a "🏆 Leaderboard" button at the end of the Phase tabs. There is no leaderboard route.
-- The button opens a modal ([LeaderboardButton](../../web/features/leaderboard/LeaderboardButton.js)) with up to 20 rows: rank, photo or initial, name, score.
-- Ranks 1 to 3 get medals and bigger styling. Each row has a bar showing its score relative to the leader.
-- Your own row says "· you". A guest can read the board and sees a note asking to sign in with Google.
+- The button opens a modal ([LeaderboardButton](../../web/features/leaderboard/LeaderboardButton.js)) with the top 3 learners: medal, photo or initial, name, score.
+- Rank 1 is the biggest. Each row has a bar showing its score relative to the leader.
+- Your own row says "· you". A signed-in learner ranked below 3 sees their own row under the top 3, with their rank number instead of a medal. It appears once their score has been published on this visit. A guest can read the board and sees a note asking to sign in with Google.
 - The button is hidden when Firebase is not configured. It is also absent while the lesson list loads or has failed.
 - States: skeletons while loading, an error with retry, "No learners on the leaderboard yet." when empty.
 
@@ -42,7 +42,7 @@ When it is published:
 
 - Only when Firebase is configured, the learner is not anonymous, and the first sync of the session succeeded.
 - Only while the home page button is mounted. Studying elsewhere does not publish until the learner returns home.
-- Once per mount, and again if `uid`, `synced`, `name` or `email` change. A progress change alone does not publish.
+- Once per mount, and again if `uid`, `synced`, `name`, `photo` or `email` change. A progress change alone does not publish.
 - The modal does not need to be open.
 - Skipped when the browser has neither a name nor an email.
 - A failed publish only logs a console warning. Studying is not interrupted.
@@ -56,10 +56,10 @@ Name and photo:
 
 Top list:
 
-- `LEADERBOARD_ROW_COUNT` = 20. No tie-break beyond Firestore's default order. Medals follow position, so ties get different ranks.
+- `LEADERBOARD_ROW_COUNT` = 3. The dialog has one medal per row. No tie-break beyond Firestore's default order. Medals follow position, so ties get different ranks.
 - Docs without a `score` field (preferences only) are left out. A score of 0 is listed.
 - Reading is open, with no sign-in. It is fetched only when the modal opens, again on each reopen.
-- The browser computes its own score too (`myScore`), but the modal does not show it.
+- Your own rank comes with the publish answer (`{ score, rank }`): the number of customers sorted before you, plus 1, in the same order as the list. If the publish fails, your row below the top 3 is not shown.
 
 [Firestore rules](../../firestore.rules) for direct client access, which the web no longer uses:
 
@@ -86,8 +86,8 @@ Top list:
 
 - Not cheat-proof. The rules above allow direct score writes, and the next publish only overwrites them if that learner loads the home page.
 - Also not cheat-proof through the API: progress writes accept any item id and `correct: true` without checking lesson content ([progressSchema](../../server/src/schemas/progressSchema.js)).
-- Publishing reads every known-word doc (ids only, still billed) and runs one count, on each home page visit. See [services and limits](../services-and-limits.md).
-- `/customers/top` has no server cache: each open queries Firestore for up to 20 docs.
+- Publishing reads every known-word doc (ids only, still billed) and runs two counts (correct answers, customers ahead), on each home page visit. See [services and limits](../services-and-limits.md).
+- `/customers/top` has no server cache: each open queries Firestore for up to 3 docs.
 - Looks like: the email prefix becomes public when the token has no name.
 - Looks like: a score can miss the latest answers. The publish does not wait for pending progress writes, and `synced` stays true after a later write fails.
 - The `name` and `photo` rules are weak: `name` is checked only when the doc has a `score`, `photo` never.
@@ -97,7 +97,8 @@ Top list:
 | To change | Files | Check to run |
 |---|---|---|
 | What counts as a point | `packages/shared/score.js`, the two queries in `server/src/rules/leaderboardRules.js` | `npm run test:score`, `npm run test:server` |
-| Row count, name length | `server/src/rules/leaderboardRules.js`, `server/openapi.app.yaml` (says 20 rows) | `npm run test:server` |
+| Row count | `server/src/rules/leaderboardRules.js`, `server/openapi.app.yaml` (says 3 rows), `packages/shared/appGuide/account.js`; above 3, also `MEDALS` in `LeaderboardButton.js` and the `.board-*` styles | `npm run test:server`, `npm run test:app-guide` |
+| Name length | `server/src/rules/leaderboardRules.js` | `npm run test:server` |
 | Fields in a row | `getLeaderboardRows.js`, `LeaderboardButton.js`, `server/openapi.app.yaml` | `npm run test:server`, `npm run build` |
 | When the score is published | `web/features/leaderboard/useLeaderboard.js` | `npm run build`, then check signed in and as a guest |
 | Modal look | `LeaderboardButton.js`, `web/styles/components.css` (`.board-*`) | `npm run build`, `npm run test:ui-kit` |
