@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ROOM_PLAYERS_MAX } from '@road-to-toeic/shared/shareRoom.js';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -24,6 +24,7 @@ export function RoomBoard({ room, title, playerId, onPlay, onReview }) {
   const ranked = rankedPlayers(room, playerId);
   const you = ranked.find((player) => player.isYou);
   const { line, isHappy } = boardLineFor(ranked);
+  const { list, canScroll } = useOwnRowInView(you?.id);
   return (
     <>
       <RoomChicken face={faceOf(room.content, you, ranked.length, isHappy)} text={line} />
@@ -37,7 +38,8 @@ export function RoomBoard({ room, title, playerId, onPlay, onReview }) {
             {ranked.length} {ranked.length === 1 ? 'person' : 'people'}
           </span>
         </header>
-        <ol>
+        {/* A list that scrolls must be reachable by keyboard: Safari does not do that by itself. */}
+        <ol ref={list} tabIndex={canScroll ? 0 : undefined} aria-label="Players">
           {ranked.map((player) => (
             <PlayerRow key={player.id} player={player} content={room.content} hasDetails={Boolean(you)} />
           ))}
@@ -68,6 +70,27 @@ export function RoomBoard({ room, title, playerId, onPlay, onReview }) {
       )}
     </>
   );
+}
+
+/**
+ * Scrolls the list, not the page, to the reader's row when the board opens.
+ * @param {?string} playerId - of the reader; undefined before playing
+ * @returns {{list: object, canScroll: boolean}} `list` is the ref of the list; `canScroll` while it is taller than its box
+ */
+function useOwnRowInView(playerId) {
+  const list = useRef(null);
+  const [canScroll, setCanScroll] = useState(false);
+
+  useEffect(() => {
+    const box = list.current;
+    const row = box.querySelector('[data-you]');
+    if (row) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2;
+    const watcher = new ResizeObserver(() => setCanScroll(box.scrollHeight > box.clientHeight));
+    watcher.observe(box);
+    return () => watcher.disconnect();
+  }, [playerId]);
+
+  return { list, canScroll };
 }
 
 /**

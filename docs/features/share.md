@@ -14,13 +14,14 @@ is on one board.
    cannot do it), the save icon downloads it, "Open the board" goes to the room. The room is made when the sheet opens.
 4. A friend opens `/shared/<roomId>`: who played, a name or "Sign in with Google", then the questions, then the board.
    "See the scores first" shows names and scores only. Someone who already played on this device sees the board at once.
-5. On the board: "Invite more friends", "Share my result", and after a test just taken "Review my mistakes".
+5. The board fits the screen: only the list of players scrolls, opened at the reader's own row.
+6. On the board: "Invite more friends", "Share my result", and after a test just taken "Review my mistakes".
 
 ## Rules
 
 - The picture never shows the question or an answer: questions come from published books ([product](../product.md)).
 - A room never holds the right answer. Marks per question and wrong letters are hidden until the reader has played.
-- First answers count, also for one lesson question: right at the second try is shared as wrong, with the first letter. A test keeps its clock. The same score shares a rank. The board never closes; 50 players a room.
+- First answers count, also for one lesson question: right at the second try is shared as wrong, with the first letter. A test keeps its clock. The same score shares a rank and the next score takes the next number (1, 1, 2). The board never closes; 50 players a room.
 - The sender is on the board under the account name, or "Room owner" as a guest.
 - Pressing Share again for the same questions with the same result reopens the same room (remembered on the device);
   another result makes another room. Signing out forgets the rooms of the device.

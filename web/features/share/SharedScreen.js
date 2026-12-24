@@ -131,9 +131,10 @@ export function SharedScreen({ roomId }) {
   }
   const title = roomTitle(content, set.data);
   const isJoining = step === 'join' && !isPlayer;
+  const isBoard = step !== 'send' && !isJoining;
 
   return (
-    <div className="room-page">
+    <div className={isBoard ? 'room-page room-page-board' : 'room-page'}>
       {step === 'send' && (
         <SubmitResult
           content={content}
@@ -152,7 +153,7 @@ export function SharedScreen({ roomId }) {
           onPeek={() => setStep('peek')}
         />
       )}
-      {step !== 'send' && !isJoining && (
+      {isBoard && (
         <RoomBoard
           room={room}
           title={title}
