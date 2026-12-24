@@ -16,7 +16,7 @@ The other activities are covered by [vocabulary](vocabulary.md), [games](games.m
 
 ## How it works
 
-Example: a signed-in learner opens the lesson list (`/` sends them there, see [landing](landing.md)), picks lesson 21 (`day-21`) and answers some questions.
+Example: a signed-in learner opens the lesson list, picks lesson 21 (`day-21`) and answers some questions.
 
 1. [SiteDocument](../../web/features/navigation/SiteDocument.js) mounts the providers (auth, progress, customer) around `AppShell`.
 2. `HomeScreen` and [NavDrawer](../../web/features/navigation/NavDrawer.js) call [useDayIndex](../../web/features/lesson/state/useDayIndex.js). `fetchDayIndex` in [loadLesson](../../web/features/lesson/state/loadLesson.js) shares one request between them.

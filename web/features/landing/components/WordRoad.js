@@ -5,7 +5,6 @@ import { ExamDemo } from '../demos/ExamDemo';
 import { GAME_LINES, GamesDemo } from '../demos/GamesDemo';
 import { ListeningDemo } from '../demos/ListeningDemo';
 import { wordOfId } from '../rules/sampleContent';
-import { LESSONS_HREF } from '../rules/visitor';
 import { tellChick } from '../state/chickEvents';
 import { RevealTitle } from './RevealTitle';
 import { RoadStop } from './RoadStop';
@@ -91,7 +90,7 @@ export function WordRoad({ learning }) {
         <div>
           <RevealTitle>{tried ? `You tried ${tried} of ${STOP_COUNT} stops` : 'That is the whole loop'}</RevealTitle>
           <p>Real lessons run the same way, with their own words, recordings and questions.</p>
-          <Button variant="primary" href={LESSONS_HREF}>
+          <Button variant="primary" href="/lessons">
             Start learning
           </Button>
         </div>

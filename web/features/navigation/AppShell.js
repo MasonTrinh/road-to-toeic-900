@@ -13,7 +13,6 @@ import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
 import { NavRail } from './NavRail';
 import { ScreenTransition } from './ScreenTransition';
-import { rememberLearner } from '@/features/landing/rules/visitor';
 import { isWorkPath } from './currentRoute';
 import { WorkScreenContext } from './workScreen';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
@@ -38,8 +37,6 @@ export function AppShell({ children, initialPalette }) {
   const [examRunning, setExamRunning] = useState(false);
   // Work screens (a lesson activity, the running exam) start with the drawer closed; the menu button reopens it.
   const isWork = isWorkPath(pathname) || examRunning;
-
-  useEffect(rememberLearner, []);
 
   useEffect(() => {
     const viewport = window.matchMedia('(min-width: 1024px)');

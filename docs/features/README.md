@@ -6,7 +6,7 @@ the page in the same change.
 
 | Feature | Page |
 | --- | --- |
-| Landing page for new visitors | [landing](landing.md) |
+| Landing page | [landing](landing.md) |
 | Lessons, phases, theory | [lessons](lessons.md) |
 | Grammar, reading, rewrite exercises | [exercises](exercises.md) |
 | Listening and dictation | [listening](listening.md) |

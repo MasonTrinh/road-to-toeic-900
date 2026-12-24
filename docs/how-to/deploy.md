@@ -76,7 +76,7 @@ curl -s -o /dev/null -w '%{http_code}\n' $API/app/v1/customers/x    # 401 withou
 curl -sI -H "Origin: $WEB" $API/app/v1/days | grep -i access-control-allow-origin
 ```
 
-Then open the web in a browser and confirm: `/lessons` lists days, `/` shows the landing page in a private window, requests go to `api.road-to-toeic-900…`,
+Then open the web in a browser and confirm: `/lessons` lists days, `/` shows the landing page, requests go to `api.road-to-toeic-900…`,
 and none go to `firestore.googleapis.com`. Signed-in checks (progress sync, `/customers/{uid}`, leaderboard write)
 need a Google account in the browser.
 
