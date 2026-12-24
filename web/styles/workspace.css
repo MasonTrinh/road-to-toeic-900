@@ -12,7 +12,7 @@ button, a, select, input, textarea { -webkit-tap-highlight-color: transparent; }
 button { touch-action: manipulation; }
 .shell .app-shell, .shell.drawer-open .app-shell, .shell:not(.drawer-open) .app-shell { padding: 20px 28px 20px; }
 .shell-main { min-width: 0; }
-.workspace-bar { height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.workspace-bar { height: var(--bar-h); display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--border); background: var(--bg); }
 .workspace-menu { display: grid; place-items: center; height: 44px; width: 44px; border: 0; background: transparent; border-radius: var(--radius-md); cursor: pointer; color: var(--text-muted); flex-shrink: 0; }
 .workspace-menu:hover { background: var(--surface-sunken); }
 .workspace-brand { color: var(--text); font-size: 15px; white-space: nowrap; letter-spacing: .03em; }
@@ -249,7 +249,8 @@ button { touch-action: manipulation; }
 @media (max-width: 700px) {
   body { font-size: 15px; }
   .shell .app-shell, .shell.drawer-open .app-shell, .shell:not(.drawer-open) .app-shell { padding: 18px 16px 24px; }
-  .workspace-bar { height: 60px; padding: 0 12px; gap: 8px; }
+  :root { --bar-h: 60px; }
+  .workspace-bar { padding: 0 12px; gap: 8px; }
   .workspace-context { display: none; }
   .workspace-brand { font-size: 14px; }
   .workspace-menu { width: 40px; }
