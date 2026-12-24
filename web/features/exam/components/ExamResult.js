@@ -19,24 +19,10 @@ import { Progress } from '@/shared/ui/atoms/Progress';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { ExamQuestion } from './ExamQuestion';
+import { ShareButton } from '@/features/share/components/ShareButton';
+import { examShare } from '@/features/share/rules/practiceShare';
 import { partTitle } from '../rules/parts';
-
-/** Splits the answers by the section boundaries saved in the attempt. */
-function bySection(attempt) {
-  const out = [];
-  let at = 0;
-  for (const s of attempt.sections || [{ label: attempt.label, count: attempt.total }]) {
-    const slice = attempt.answers.slice(at, at + s.count);
-    out.push({
-      ...s,
-      answers: slice,
-      from: at,
-      correct: slice.filter((a) => a.picked === a.answer).length,
-    });
-    at += s.count;
-  }
-  return out;
-}
+import { sectionScores } from '../rules/sectionScores';
 
 /** Score per Part, in test order. Answers with no recorded Part (old attempts) are skipped. */
 function byPart(attempt) {
@@ -56,7 +42,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
   const [page, setPage] = useState(0);
   const pageSize = 9;
   const question = selected && questions.find((q) => q.id === selected.id);
-  const sections = bySection(attempt);
+  const sections = sectionScores(attempt);
   const parts = byPart(attempt);
   const correct = attempt.answers.filter((a) => a.picked === a.answer).length;
   const blank = attempt.answers.filter((a) => !a.picked).length;
@@ -64,7 +50,12 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
   return (
     <div className="exam-result">
       <div className="exam-result-summary">
-        <ResultChicken situation={examSituation(attempt.answers)} />
+        <ResultChicken
+          situation={examSituation(attempt.answers)}
+          renderAction={(bubble) => (
+            <ShareButton share={examShare(attempt, sections)} bubble={bubble} label="Share my result" />
+          )}
+        />
         <Card className="exam-score">
           <span className="eyebrow">
             {attempt.label}

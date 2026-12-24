@@ -5,6 +5,8 @@ import { useProgress } from '@/features/progress/ProgressProvider';
 import { upcomingSituations } from '@road-to-toeic/shared/angryChicken/reactions.js';
 import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
 import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
+import { ShareButton } from '@/features/share/components/ShareButton';
+import { questionShare, setShare } from '@/features/share/rules/practiceShare';
 import { useAutoNext, useAutoReplay } from '@/features/settings/listeningSettings';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -65,8 +67,10 @@ const READING_PART = 7;
 /**
  * One practice set, a group of questions at a time: a set of a Day, or a `round` of random questions of one Part.
  * @param {object} props - `day`, `base` and `nextSet` place a lesson set.
- * @param {{crumbs: object[], results: object, onAnswer: Function, onFinish: Function}} [props.round] - Replaces them for
- *   random questions: they start unanswered even when solved before, and the last button ends the round.
+ * @param {{crumbs: object[], results: object, onAnswer: Function, onFinish: ?Function, finishLabel?: string, place?: string,
+ *   intro?: any}} [props.round] - Replaces them for random or shared questions: they start unanswered even when solved
+ *   before, and the last button ends the round (`onFinish` null: not yet). `place` is the lesson set they come from,
+ *   `intro` stands above them.
  * @returns {JSX.Element} The practice screen.
  */
 export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch, renderResponse, round }) {
@@ -79,6 +83,7 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
   const [solvedNow, setSolvedNow] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const single = Boolean(renderResponse);
   const groups = useMemo(() => questionGroups(set.questions, set.part, single), [set, single]);
   const group = groups[index];
@@ -111,12 +116,12 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
 
   const movingNext = solvedNow && delay > 0 && index < groups.length - 1;
 
-  // Count down only while audio is stopped; replaying restarts the count.
+  // Count down only while audio is stopped and nothing is being shared; replaying restarts the count.
   useEffect(() => {
-    if (!movingNext || playing) return undefined;
+    if (!movingNext || playing || isSharing) return undefined;
     const timer = setTimeout(() => go(index + 1, true), delay * 1000);
     return () => clearTimeout(timer);
-  }, [movingNext, delay, playing, index]);
+  }, [movingNext, delay, playing, isSharing, index]);
 
   function go(i, auto = false) {
     chicken.dismiss();
@@ -124,6 +129,7 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
     setRetry(null);
     setSolvedNow(false);
     setAutoPlay(auto);
+    setIsSharing(false);
     start.current.scrollIntoView({ block: 'start' });
   }
 
@@ -195,7 +201,25 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
    */
   function chickenUnder(question) {
     const bubble = chicken.bubbleFor(question.id);
-    return bubble && <ChickenReaction {...bubble} />;
+    return bubble && <ChickenReaction {...bubble} action={shareButton(question, bubble)} />;
+  }
+
+  /**
+   * The button that shares what the chicken just said: the whole set once it is finished, else the question.
+   * @param {object} question - the card's question
+   * @param {{situation: string}} bubble - what the chicken shows
+   * @returns {?JSX.Element} the button; null when the answer is gone, e.g. after signing out with the chicken still up
+   */
+  function shareButton(question, bubble) {
+    const result = resultOf(question);
+    if (!result) return null;
+    const isSetDone = bubble.situation === 'setDone' && set.questions.length > 1; // one shared question is no set
+    const from = { place: round ? (round.place ?? null) : placeOf(base, set), part: question.part ?? set.part };
+    const share = isSetDone
+      ? setShare({ questions: set.questions, resultOf, ...from })
+      : questionShare({ question, result, ...from });
+    const label = isSetDone ? 'Share my result' : 'Share';
+    return <ShareButton share={share} bubble={bubble} label={label} onOpenChange={setIsSharing} />;
   }
 
   // Player row spans the full work width above the stage (not inside the left column).
@@ -249,8 +273,8 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
           Next
         </Button>
       ) : round ? (
-        <Button variant="primary" onClick={round.onFinish}>
-          See result
+        <Button variant="primary" disabled={!round.onFinish} onClick={round.onFinish}>
+          {round.finishLabel ?? 'See result'}
         </Button>
       ) : (
         <Button
@@ -279,6 +303,7 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
       header={<PageHeader compact crumbs={crumbs} title={set.title} subtitle={taskLabel} />}
       toolbar={
         <>
+          {round?.intro}
           {controls}
           {groups.length > 1 && (
             <QuestionNav
@@ -310,6 +335,16 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
       </QuestionStage>
     </ScreenLayout>
   );
+}
+
+/**
+ * Where a lesson set is, for a share link.
+ * @param {string} base - the address of the set list, '/day/<slug>/listen'
+ * @param {{id: string}} set - the set on screen
+ * @returns {string} '<slug>/listen/<set>'
+ */
+function placeOf(base, set) {
+  return `${base.replace('/day/', '')}/${setPathFromId(set.id)}`;
 }
 
 /**

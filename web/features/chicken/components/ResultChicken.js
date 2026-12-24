@@ -9,10 +9,11 @@ const PLACE = 'result';
 
 /**
  * Says one line for a finished game or exam.
- * @param {{situation: 'setDone'|'examPerfect'|'examWithMistakes'}} props - What was finished.
+ * @param {{situation: 'setDone'|'examPerfect'|'examWithMistakes', renderAction?: Function}} props - What was finished;
+ *   `renderAction(bubble)` gives a button under the words.
  * @returns {?JSX.Element} The chicken; null when it is Off.
  */
-export function ResultChicken({ situation }) {
+export function ResultChicken({ situation, renderAction }) {
   const chicken = useAngryChicken();
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function ResultChicken({ situation }) {
   return (
     bubble && (
       <div className="result-chick">
-        <ChickenReaction {...bubble} />
+        <ChickenReaction {...bubble} action={renderAction?.(bubble)} />
       </div>
     )
   );

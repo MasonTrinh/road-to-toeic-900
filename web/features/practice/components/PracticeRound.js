@@ -32,6 +32,7 @@ export function PracticeRound({ part, sets, onStartRound }) {
       <>
         <PageHeader crumbs={[PRACTICE_CRUMB, { label: resultTitle }]} title={resultTitle} />
         <RoundResult
+          part={part}
           title={title}
           questions={set.questions}
           results={results}

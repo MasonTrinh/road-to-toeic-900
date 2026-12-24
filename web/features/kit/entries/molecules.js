@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { Breadcrumbs } from '@/shared/ui/molecules/Breadcrumbs';
+import { Button } from '@/shared/ui/atoms/Button';
 import { ChickBubble } from '@/shared/ui/molecules/ChickBubble';
 import { ChickFace } from '@/shared/ui/molecules/ChickFace';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
@@ -78,6 +79,11 @@ export const MOLECULES_ENTRIES = [
         () => <ChickBubble mood="angry" text="Sai rồi nhé thiên tài. Làm lại." lang="vi" />,
         '<ChickBubble mood="angry" text={line} lang="vi" onTap={sayAgain} />',
       ),
+      example(
+        'With a button',
+        () => <ChickBubble mood="angry" text="Sai rồi." lang="vi" action={<Button size="sm">Share</Button>} />,
+        '<ChickBubble mood="angry" text={line} action={<Button size="sm">Share</Button>} />',
+      ),
       example('Glaring, no words', () => <ChickBubble mood="grumpy" />, '<ChickBubble mood="grumpy" />'),
     ],
     [
@@ -87,6 +93,7 @@ export const MOLECULES_ENTRIES = [
       ['lang', 'string', '', 'Language of the words.'],
       ['onTap', 'function', '', 'The chicken was tapped.'],
       ['tapLabel', 'string', "'Chicken'", 'Accessible name of that button.'],
+      ['action', 'node', '', 'One small button under the bubble.'],
     ],
   ),
   entry(

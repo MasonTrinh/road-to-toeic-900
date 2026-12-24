@@ -144,7 +144,7 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
     if (isSilenced || heat === CHICKEN_OFF || reaction?.place !== place) return null;
     const appearance = chickenAppearance({ ...reaction, isAudioPlaying });
     const picture = appearance.mood === 'angry' ? reaction.face : null;
-    return { ...appearance, picture, onTap: () => speak(reaction) };
+    return { ...appearance, picture, situation: reaction.situation, onTap: () => speak(reaction) };
   }
 
   return { react, reactToAnswer, dismiss, startOver, bubbleFor, silenceUntilReload: silenceChickenUntilReload };

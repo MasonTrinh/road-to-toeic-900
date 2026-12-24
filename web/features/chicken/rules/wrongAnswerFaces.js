@@ -24,7 +24,7 @@ import tongueOut from '@/public/brand/chick-faces/tongue-out.webp';
 import turnedAway from '@/public/brand/chick-faces/turned-away.webp';
 import wandSmack from '@/public/brand/chick-faces/wand-smack.webp';
 
-const WRONG_ANSWER_FACES = [
+const PICTURE_BY_NAME = {
   asleep,
   crying,
   deadpan,
@@ -49,7 +49,9 @@ const WRONG_ANSWER_FACES = [
   tongueOut,
   turnedAway,
   wandSmack,
-];
+};
+/** `name` finds the large copy of the same face for the story picture (features/share). */
+const WRONG_ANSWER_FACES = Object.entries(PICTURE_BY_NAME).map(([name, picture]) => ({ ...picture, name }));
 
 const FACES_AHEAD = 3; // so quick wrong answers in a row find theirs downloaded; about 10 KB each
 
