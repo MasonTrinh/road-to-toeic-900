@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ABSOLUTELY_BANNED_PATTERNS, SWEAR_PATTERNS } from '../packages/shared/angryChicken/bannedWords.js';
 import { HEAT, KIND_MESSAGE } from '../packages/shared/angryChicken/lines.js';
+import { APP_GUIDE } from '../packages/shared/appGuide/index.js';
 import {
   addAnswer,
   addQuestion,
@@ -16,6 +17,7 @@ import {
   isHelpChatHidden,
   isSendableQuestion,
   keyboardInset,
+  SUGGESTED_QUESTIONS,
   visibleChats,
 } from '../web/features/chicken/rules/chatConversation.js';
 import { finishBeforeSignOut, runBeforeSignOut } from '../web/features/auth/beforeSignOut.js';
@@ -42,6 +44,24 @@ assert.equal(distressed.isGentle, true);
 const later = addAnswer(addQuestion(distressed, 'a'), { kind: 'answer', opener: '', answer: 'b', isGentle: false });
 assert.equal(later.isGentle, true, 'gentle for the rest of the chat');
 console.log('✓ one question, one answer; a failure drops it; distress keeps the chat gentle');
+
+const offered = addAnswer(asked, { kind: 'unknown', opener: '', answer: 'b', suggestions: ['Tắt con gà kiểu gì?'] });
+assert.deepEqual(offered.messages[1].suggestions, ['Tắt con gà kiểu gì?']);
+assert.ok(!('suggestions' in addAnswer(asked, { kind: 'answer', answer: 'b', suggestions: [] }).messages[1]));
+assert.ok(!('suggestions' in answered.messages[1]), 'an older server sends none');
+assert.equal(new Set(SUGGESTED_QUESTIONS).size, 4);
+assert.deepEqual(
+  SUGGESTED_QUESTIONS.slice(0, 3),
+  ['exam-room', 'leaderboard', 'listening-practice'].map(
+    (guideId) => APP_GUIDE.find((entry) => entry.id === guideId).chatQuestionVi,
+  ),
+  'the starter copies match the guide',
+);
+const panelSource = readFileSync('web/features/chicken/components/HelpChatPanel.js', 'utf8');
+assert.ok(panelSource.includes('conversation.messages.at(-1)'), 'buttons only under the last message');
+assert.ok(panelSource.includes('isWaiting ? []'), 'hidden while waiting');
+assert.ok(!panelSource.includes('Ask anything'));
+console.log('✓ suggestions are offered under the last reply only');
 
 const failures = [
   { status: 401 },

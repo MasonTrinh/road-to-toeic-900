@@ -76,9 +76,15 @@ the site's minute and the site's day). Unlike the content cache, the chat closes
 
 Saved chat conversations cost Firestore: a first question is 1 write; a later one 1 read and 1 write (a
 transaction, repeated if two writes collide); the history list at most 20 reads (only when history is opened);
-opening one conversation 1 read; deleting 1 read and 1 delete. A distress question, or one a limit refused, is not
-saved and costs nothing.
-With the chat's daily cap of 200 questions that is at most 200 writes and 200 reads a day from asking.
+opening one conversation 1 read; deleting 1 read and 1 delete. A distress question, one a limit refused, or one
+answered by code (greeting, thanks, "what can you do", gibberish) is not saved and costs nothing.
+A follow-up question also costs 1 read, for the context the AI gets.
+With the chat's daily cap of 200 questions that is at most 200 writes and 400 reads a day from asking (200 of them
+for context).
+
+Tokens of one chat call: the site guide measured 4,538 (2026-12-24, before the answers on price and account deletion and
+the audio speeds were added; the rules and TOEIC facts sent with it were not measured). The context of a follow-up adds
+about 162 typically; 473 measured for three full-length exchanges of one sample text.
 
 ## Hugging Face dataset (audio and images served to browsers)
 

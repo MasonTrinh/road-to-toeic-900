@@ -12,6 +12,12 @@ export const CHAT_SAVE_MAX_ATTEMPTS = 2;
 export const CHAT_EXCHANGES_KEPT = 50;
 export const CHAT_STORED_ANSWER_MAX_LENGTH = 2000;
 export const CHAT_TITLE_MAX_LENGTH = 60;
+// What the AI reads of the conversation to understand a follow-up. Tokens: about 162 typical, 473 measured for
+// three full-length exchanges of one sample text.
+export const CHAT_CONTEXT_EXCHANGES = 3;
+export const CHAT_CONTEXT_TEXT_MAX_LENGTH = 300;
+// PROVISIONAL: no measured basis. How long a question waits for its context before it is asked without.
+export const CHAT_CONTEXT_READ_TIME_LIMIT_MS = 3000;
 
 /**
  * The one field the history list ranges and sorts on: owner, then last change. Ranging one field needs only
@@ -69,6 +75,27 @@ export function chatDocumentWithExchange(current, { learnerId, question, reply, 
  */
 export function isChatOfLearner(chatDocument, learnerId) {
   return chatDocument?.uid === learnerId;
+}
+
+/**
+ * The latest exchanges of a conversation as the AI reads them: what was asked and answered, without the insult line.
+ * @param {{ messages: { question: string, answer: string }[] }} chatDocument - the stored conversation
+ * @returns {{ learner: string, chicken: string }[]} at most CHAT_CONTEXT_EXCHANGES, oldest first
+ */
+export function earlierExchangesOf(chatDocument) {
+  return chatDocument.messages.slice(-CHAT_CONTEXT_EXCHANGES).map(({ question, answer }) => ({
+    learner: cutForContext(question),
+    chicken: cutForContext(answer),
+  }));
+}
+
+/**
+ * A text cut to the context length, between characters (never inside an emoji).
+ * @param {string} text - a stored question or answer
+ * @returns {string} at most CHAT_CONTEXT_TEXT_MAX_LENGTH characters
+ */
+function cutForContext(text) {
+  return [...text].slice(0, CHAT_CONTEXT_TEXT_MAX_LENGTH).join('');
 }
 
 /**

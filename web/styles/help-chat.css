@@ -44,7 +44,7 @@ body:has(.help-chat-fab) .screen-body { padding-bottom:80px; }
 .help-chat-log { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-2) var(--space-4) var(--space-3); }
 .help-chat-welcome { flex:none; margin:auto 0; display:grid; gap:var(--space-4); }
 .help-chat-welcome p { margin:0; font-size:17px; font-weight:600; line-height:1.45; }
-.help-chat-suggestions { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); }
+.help-chat-suggestions { flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); }
 .help-chat-suggestions .btn { height:auto; text-align:left; border-radius:999px; }
 .help-chat-message { flex:none; max-width:88%; margin:0; padding:10px 14px; border-radius:18px; border-bottom-left-radius:4px; align-self:flex-start; background:var(--surface-sunken); font-size:15px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 .help-chat-message b { display:block; margin-bottom:var(--space-1); }

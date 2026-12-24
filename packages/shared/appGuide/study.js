@@ -2,6 +2,7 @@ export const STUDY_FEATURES = [
   {
     id: 'lessons',
     name: 'Lessons',
+    chatQuestionVi: 'Bắt đầu học từ đâu?',
     group: 'study',
     summary: 'Class sessions in order, each with its own words, listening and exercises.',
     whatItDoes:
@@ -41,6 +42,7 @@ export const STUDY_FEATURES = [
   {
     id: 'flashcards',
     name: 'Flashcards',
+    chatQuestionVi: 'Thẻ từ dùng thế nào?',
     group: 'study',
     summary: 'Recall the meaning first, then flip the card to check.',
     whatItDoes:
@@ -97,6 +99,7 @@ export const STUDY_FEATURES = [
   {
     id: 'vocabulary-games',
     name: 'Vocabulary games',
+    chatQuestionVi: 'Chơi game từ vựng ở đâu?',
     group: 'study',
     summary: 'Six short games that drill the same words by ear and by meaning.',
     whatItDoes:
@@ -139,6 +142,7 @@ export const STUDY_FEATURES = [
   {
     id: 'vocabulary-book',
     name: 'Vocabulary book',
+    chatQuestionVi: 'Xem lại từ đã lưu ở đâu?',
     group: 'study',
     summary: 'Every word in one place: starred, all lessons, or the ones you saved.',
     whatItDoes:
@@ -171,6 +175,7 @@ export const STUDY_FEATURES = [
   {
     id: 'word-lookup',
     name: 'Word lookup',
+    chatQuestionVi: 'Tra nghĩa một từ đang đọc kiểu gì?',
     group: 'study',
     summary: 'Select a word while you study and see what it means in that sentence.',
     whatItDoes:
@@ -210,6 +215,7 @@ export const STUDY_FEATURES = [
   {
     id: 'browser-extension',
     name: 'Browser extension',
+    chatQuestionVi: 'Lưu từ khi đọc báo ở trang khác được không?',
     group: 'study',
     summary: 'Look up and save words on any website, straight into your word book.',
     whatItDoes:

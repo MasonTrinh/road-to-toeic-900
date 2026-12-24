@@ -20,7 +20,15 @@ import { examWithMistakes } from './lines/examWithMistakes.js';
 import { examPerfect } from './lines/examPerfect.js';
 
 export { HEAT } from './lines/heat.js';
-export { CHAT_LINES, KIND_MESSAGE, GENTLE_UNKNOWN_LINE } from './lines/helpChat.js';
+export {
+  CHAT_LINES,
+  CONTACT_SENTENCES,
+  EXAM_ADMIN_SENTENCE,
+  FALLBACK_CLARIFYING_QUESTION,
+  GENTLE_LINES,
+  GENTLE_UNKNOWN_LINE,
+  KIND_MESSAGE,
+} from './lines/helpChat.js';
 
 // situation -> heat -> { line ID: text }
 export const SPOKEN_LINES = {

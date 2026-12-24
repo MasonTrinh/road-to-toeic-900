@@ -116,7 +116,7 @@ test('a conversation deleted while its answer is on the way stays deleted', asyn
         aiAsked();
         await held;
       }
-      return { kind: 'vocabulary', guideIds: [], answer: 'ok' };
+      return { kind: 'language', guideIds: [], answer: 'ok' };
     },
   });
   const { chatId } = (await ask(app)).json();
@@ -205,7 +205,7 @@ test('a save that lands late does not move the conversation back in time', () =>
 
 test('a long conversation keeps its latest 50 exchanges and its first title', async () => {
   const { app, documents } = await appWithStore({
-    askGeminiToAnswerChatQuestion: fakeChatAi({ kind: 'vocabulary', guideIds: [], answer: 'y'.repeat(5000) }),
+    askGeminiToAnswerChatQuestion: fakeChatAi({ kind: 'language', guideIds: [], answer: 'y'.repeat(5000) }),
   });
   const { chatId } = (await ask(app, { question: 'q0' })).json();
   for (let i = 1; i <= 50; i += 1) await ask(app, { question: `q${i}`, chatId });
