@@ -1,7 +1,7 @@
 import { fetchRoomForPreview } from '@/adapters/resources/roomPreview';
 import { SharedScreen } from '@/features/share/SharedScreen';
 import { linkPreviewOf } from '@/features/share/rules/linkPreview';
-import { roomPathOf } from '@/features/share/rules/shareLink';
+import { playerIdFrom, roomPathOf } from '@/features/share/rules/shareLink';
 
 /** Chat apps need whole addresses. */
 const SITE_URL = 'https://road-to-toeic-900.meanhoang.io.vn';
@@ -20,12 +20,14 @@ export default async function Page({ params }) {
 
 /**
  * The preview of the link in Messenger, Zalo and Facebook.
- * @param {{params: Promise<{roomId: string}>}} props - the room of the address
+ * @param {{params: Promise<{roomId: string}>, searchParams: Promise<{from?: string}>}} props - the room of the address
+ *   and who sent the link
  * @returns {Promise<object>} Next metadata; the general preview when the room cannot be read
  */
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { roomId } = await params;
-  const { title, description, picture } = linkPreviewOf(await fetchRoomForPreview(roomId));
+  const from = playerIdFrom((await searchParams).from);
+  const { title, description, picture } = linkPreviewOf(await fetchRoomForPreview(roomId, from), from);
   const image = { url: `/brand/share-links/${picture}.jpg`, type: 'image/jpeg', alt: title, ...PICTURE_SIZE };
   return {
     metadataBase: new URL(SITE_URL),
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       type: 'website',
-      url: roomPathOf(roomId),
+      url: roomPathOf(roomId, from), // Facebook keeps one preview per og:url
       siteName: 'Road to TOEIC 900',
       locale: 'vi_VN',
       images: [image],

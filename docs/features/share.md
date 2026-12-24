@@ -37,10 +37,14 @@ is on one board.
 
 A pasted room link shows a title, a description and a picture in Messenger, Zalo and Facebook.
 
-- The title says only the sender's result, in Vietnamese: no player count, question or answer. A guest has no name in it.
+- The title says only the result of who sent the link, in Vietnamese: no player count, question or answer. Copied links
+  end in `?from=<playerId>`; without it, or when it is unknown, the preview is the creator's (also for a friend who shares
+  before their result was sent). A guest who made the room has no name in it.
+- `og:url` keeps `?from=`, or Facebook would merge every sender into the creator's preview.
 - Three ready pictures (1200 x 630): red for a mistake, purple for a finished set, green for all right. What matters is in
   the middle square, because some apps crop to it.
-- The web server reads the room at most once an hour, and gives up after 2.5 s. A missing room or a slow API gives the
+- The web server keeps a room for one hour. A sender who joined after that copy costs one more read, past it. It gives
+  up after 2.5 s in all. A missing room or a slow API gives the
   general preview; the page still opens.
 - `htmlLimitedBots` in [next.config.mjs](../../web/next.config.mjs) keeps the tags in `<head>` for every visitor.
 - Chat apps cache a preview for a long time. For Facebook and Messenger, paste the link into the
