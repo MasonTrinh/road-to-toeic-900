@@ -129,6 +129,21 @@ const lonely = { content: setContent, players: [player('a', '101')] };
 assert.equal(boardLineFor(rankedPlayers(lonely, 'a')).line, ROOM_LINES.alone.bad);
 assert.deepEqual(scoreOf(setContent, { results: '101' }), { correct: 2, count: 3 });
 
+// Ranks have no gaps, and the chicken's last place is the lowest score, whatever its rank number.
+const boardOf = (marks, you) => {
+  const players = marks.map((results, index) => player(`p${index}`, results));
+  const board = rankedPlayers({ content: setContent, players }, `p${you}`);
+  return { ranks: board.map(({ rank }) => rank), line: boardLineFor(board).line };
+};
+const topTie = ['111', '111', '111', '111', '110', '101', '011'];
+assert.deepEqual(boardOf(topTie, 0), { ranks: [1, 1, 1, 1, 2, 2, 2], line: ROOM_LINES.tied });
+assert.equal(boardOf(topTie, 6).line, ROOM_LINES.lost, 'rank 2 of 7 players is still last');
+assert.deepEqual(boardOf(['111', '110', '100', '001'], 3), { ranks: [1, 2, 3, 3], line: ROOM_LINES.lost });
+assert.equal(boardOf(['111', '110', '100', '001'], 1).line, ROOM_LINES.middle);
+assert.deepEqual(boardOf(['110', '011', '101'], 2), { ranks: [1, 1, 1], line: ROOM_LINES.tied });
+assert.deepEqual(boardOf(['111', '111'], 1), { ranks: [1, 1], line: ROOM_LINES.allRight });
+assert.deepEqual(boardOf(['111'], 0), { ranks: [1], line: ROOM_LINES.alone.good });
+
 // The join screen: the dare says how the sender did, never what they picked; who played.
 assert.equal(dareFor(room), 'Linh đúng 1/3 ngay lần đầu. Vượt nổi không?');
 const guestRoom = {

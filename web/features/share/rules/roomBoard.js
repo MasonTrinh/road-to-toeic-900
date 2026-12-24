@@ -10,7 +10,8 @@ const AVATAR_COLOURS = 5;
 const NAMES_LISTED = 3;
 
 /**
- * The players from first to last. The same score shares a rank; who played first stands first.
+ * The players from first to last. The same score shares a rank and the next score takes the next number (1, 1, 2); who
+ * played first stands first.
  * @param {{content: object, players: object[]}} room - as the API gives it
  * @param {?string} playerId - of the reader; null before playing
  * @returns {object[]} the players with `score: { correct, count }`, `rank` and `isYou`
@@ -22,10 +23,8 @@ export function rankedPlayers({ content, players }, playerId) {
     isYou: player.id === playerId,
   }));
   scored.sort((first, second) => second.score.correct - first.score.correct);
-  return scored.map((player) => ({
-    ...player,
-    rank: 1 + scored.filter((other) => other.score.correct > player.score.correct).length,
-  }));
+  const scoresFromBest = [...new Set(scored.map((player) => player.score.correct))];
+  return scored.map((player) => ({ ...player, rank: 1 + scoresFromBest.indexOf(player.score.correct) }));
 }
 
 /**

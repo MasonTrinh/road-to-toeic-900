@@ -20,7 +20,7 @@ is on one board.
 
 - The picture never shows the question or an answer: questions come from published books ([product](../product.md)).
 - A room never holds the right answer. Marks per question and wrong letters are hidden until the reader has played.
-- First answers count, also for one lesson question: right at the second try is shared as wrong, with the first letter. A test keeps its clock. The same score shares a rank. The board never closes; 50 players a room.
+- First answers count, also for one lesson question: right at the second try is shared as wrong, with the first letter. A test keeps its clock. The same score shares a rank and the next score takes the next number (1, 1, 2). The board never closes; 50 players a room.
 - The sender is on the board under the account name, or "Room owner" as a guest.
 - Pressing Share again for the same questions with the same result reopens the same room (remembered on the device);
   another result makes another room. Signing out forgets the rooms of the device.
