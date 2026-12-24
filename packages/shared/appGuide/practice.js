@@ -234,4 +234,43 @@ export const PRACTICE_FEATURES = [
       numbers: [{ file: 'packages/shared/angryChicken/reactions.js', name: 'WRONG_STREAK_FOR_ADVICE', value: 3 }], // clean-code-ok: compared with the code by test:app-guide
     },
   },
+  {
+    id: 'share',
+    name: 'Share what the chicken said',
+    chatQuestionVi: 'Khoe câu con gà chửi lên story kiểu gì?',
+    group: 'practice',
+    summary: 'Post the words of the chicken as a story picture, or dare a friend with a link.',
+    whatItDoes:
+      'Under the chicken there is a Share button after one question, a finished set, a round of Practice by Part or a test. It makes a tall picture with the words of the chicken and your result, and a link to the same questions. A friend answers them and sees both results side by side.',
+    howToUse: [
+      'Answer until the chicken speaks, then press Share or Share my result under it.',
+      'Choose mild words or show your name if you like.',
+      'Press Share or Save image for the picture, and Copy link for your friend.',
+    ],
+    where: [
+      { label: 'Lesson → exercises, reading and listening sets', route: '/day/[slug]/exercises' },
+      { label: 'Exam room → the result', route: '/exam' },
+    ],
+    signIn: { needed: 'no', note: 'Your friend does not need to sign in either.' },
+    limits: [
+      'The picture and the link are sent separately.',
+      'The picture never shows the question. There is no button while the chicken says nothing or is Off.',
+    ],
+    questions: [
+      { q: 'Does the link show the right answer?', a: 'No. It only holds how you did.' },
+      { q: 'Is my name on the picture?', a: 'Only when you switch Show my name on.' },
+    ],
+    related: ['angry-chicken', 'practice-by-part', 'exam-room'],
+    checks: {
+      docs: 'share',
+      files: ['web/features/share/components/ShareDialog.js', 'web/features/share/SharedScreen.js'],
+      labels: [
+        { file: 'web/features/questions/PracticeSet.js', text: 'Share my result' },
+        { file: 'web/features/share/components/ShareDialog.js', text: 'Save image' },
+        { file: 'web/features/share/components/ShareDialog.js', text: 'Copy link' },
+        { file: 'web/features/share/components/ShareDialog.js', text: 'Show my name' },
+      ],
+      numbers: [],
+    },
+  },
 ];

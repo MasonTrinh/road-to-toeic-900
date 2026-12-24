@@ -178,6 +178,7 @@ happens.
 - `silenceUntilReload()` of the hook ([chickenSilence.js](../../web/features/chicken/state/chickenSilence.js)) keeps the
   chicken quiet everywhere until a reload; for the help chat after a distress message.
 - Never in a running exam or a timed game.
+- The button under the bubble that posts the line as a picture is [share](share.md). Each face has a large copy of the same name in `web/public/brand/chick-stories/`.
 - [ChickBubble](../../web/shared/ui/molecules/ChickBubble.js) sizes for games and results are in `web/styles/arcade.css`.
 
 ## Limits and known gaps

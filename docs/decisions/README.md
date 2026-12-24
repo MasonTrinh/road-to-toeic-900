@@ -25,3 +25,4 @@ Keep it to one screen.
 | [0014](0014-landing-page-at-the-home-address.md) | The landing page has `/`, the lesson list moves to `/lessons` | Accepted |
 | [0015](0015-angry-chicken-speaks-vietnamese.md) | The angry chicken's lines are Vietnamese; the rest of the app stays English | Accepted |
 | [0016](0016-practice-rounds-drawn-by-the-server.md) | Practice by Part: the server draws random questions from the exam papers | Accepted |
+| [0017](0017-share-links-carry-their-data.md) | A share link carries its data in the address; nothing is stored | Accepted |

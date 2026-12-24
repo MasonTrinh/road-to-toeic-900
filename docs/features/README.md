@@ -11,6 +11,7 @@ the page in the same change.
 | Grammar, reading, rewrite exercises | [exercises](exercises.md) |
 | Listening and dictation | [listening](listening.md) |
 | Angry chicken on wrong answers | [angry-chicken](angry-chicken.md) |
+| Share the chicken's words, a friend's link | [share](share.md) |
 | Vocabulary | [vocabulary](vocabulary.md) |
 | Vocabulary games | [games](games.md) |
 | Practice by Part | [practice-by-part](practice-by-part.md) |
