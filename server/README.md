@@ -9,7 +9,7 @@ The web app gets all its data from it.
 | Group | Callers | Sign-in | Contract |
 | --- | --- | --- | --- |
 | `/public/v1` | Extension and other clients | API key in `X-Api-Key`. Word lookup also works without a key, limited per minute | [openapi.public.yaml](openapi.public.yaml). Stable: add fields, never change one; a breaking change ships as `/public/v2` |
-| `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content and the board read are open | [openapi.app.yaml](openapi.app.yaml). Changes together with the web |
+| `/app/v1` | The web app only | Firebase ID token in `Authorization: Bearer`. Content, the board read and the rooms are open | [openapi.app.yaml](openapi.app.yaml). Changes together with the web |
 
 Both groups call the same services. `npm run test:server` fails when a served route is missing
 from the contracts, or a contract path is not served.
@@ -25,7 +25,7 @@ server/src/
   rules/                       pure functions and limits; re-exports packages/shared
   repositories/                the only code that touches Firestore; it reads and writes, nothing else
   integrations/                Firebase Admin, Gemini, pronunciation files
-  middleware/                  allowWebAppOrigins, authenticateSignedInLearner, authenticateByApiKey, requireIdentifiedLearner, limitWordLookupsPerMinute, addContentCacheHeaders, errorHandler
+  middleware/                  allowWebAppOrigins, authenticateSignedInLearner, identifyLearnerIfSignedIn, authenticateByApiKey, requireIdentifiedLearner, limitWordLookupsPerMinute, addContentCacheHeaders, errorHandler
   schemas/                     request shapes (Fastify refuses unknown fields with 400)
   utils/                       helpers that know nothing about the app
 ```
@@ -97,12 +97,26 @@ Each exchange the AI answered, except a distress one, is saved in `chat/{chatId}
 routes are `GET /app/v1/chicken/chats`, `GET` and `DELETE /app/v1/chicken/chats/:id`. Before changing the prompt or
 the model, run [chatRealAiCheck.js](test/chatRealAiCheck.js) with a `GEMINI_API_KEY`; it spends quota.
 
+## Rooms (`/app/v1/rooms`)
+
+A shared result and the friends who answered it ([data model](../docs/data-model.md)). Guests may call all three
+routes; a token that is sent must be valid. A create or a join is counted in Redis, per caller (`room:minute:…` 50) and
+per caller and day (`room:caller-day:…` 200) and for the site (`room:day:…` 2,000); without Redis they answer 503,
+reading a room still works. A room is read from the shared cache (60 s, replaced on create and join). A join reads the room
+first, so a missing or full room and a repeated send are not counted. Reads are not limited.
+Code: [roomRoutes.js](src/routes/app/roomRoutes.js) ([roomSchema.js](src/schemas/roomSchema.js),
+[identifyLearnerIfSignedIn.js](src/middleware/identifyLearnerIfSignedIn.js)) → [roomController.js](src/controllers/roomController.js)
+→ [createRoom.js](src/services/room/createRoom.js), [joinRoom.js](src/services/room/joinRoom.js),
+[getRoom.js](src/services/room/getRoom.js), [recordRoomWriteWithinLimits.js](src/services/room/recordRoomWriteWithinLimits.js)
+→ [roomRules.js](src/rules/roomRules.js), [roomRepository.js](src/repositories/roomRepository.js).
+
 ## Numbers without a measured basis
 
 The chat's 7 calls a minute does have one: the free tier allows 15 requests a minute per project and model (429 body,
 2026-12-24), shared with word lookup.
 
 - `CHAT_QUESTIONS_PER_DAY = 200` in [chickenRules.js](src/rules/chickenRules.js): the site's chat questions per UTC day; replace with a share of the Gemini daily quota.
+- `ROOM_PLAYERS_MAX = 50` in [shareRoom.js](../packages/shared/shareRoom.js) ; `ROOM_WRITES_PER_CALLER_MINUTE = 50` and `ROOM_WRITES_PER_CALLER_DAY = 200` in [roomRules.js](src/rules/roomRules.js).
 - `LOOKUPS_PER_MINUTE = 10` in [limitWordLookupsPerMinute.js](src/middleware/limitWordLookupsPerMinute.js): replace with a share of the Gemini quota.
 - `CONTENT_MAX_AGE_SECONDS = 60` in [contentRules.js](src/rules/contentRules.js): browser cache and server memory for content.
 - Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](../docs/decisions/0006-redis-content-cache.md)).

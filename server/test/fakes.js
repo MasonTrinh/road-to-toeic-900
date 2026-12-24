@@ -17,6 +17,8 @@ export function fakeDependencies(overrides = {}) {
     askGeminiToAnswerChatQuestion: fakeChatAi(),
     chatCounter: fakeChatCounter(),
     chatRepository: fakeChatRepository(),
+    limitCounter: fakeChatCounter(),
+    roomRepository: fakeRoomRepository(),
     findPronunciationAudioUrls: fakeFindPronunciationAudioUrls,
     now: () => NOW,
     random: Math.random,
@@ -136,6 +138,29 @@ export function fakeChatRepository(documents = new Map()) {
         .sort((a, b) => (a[1][field] < b[1][field] ? 1 : -1))
         .slice(0, limit)
         .map(([chatId, data]) => ({ id: chatId, ...Object.fromEntries(fields.map((name) => [name, data[name]])) }));
+    },
+  };
+}
+
+/** `rooms/{roomId}` over a Map: it only stores and returns. */
+export function fakeRoomRepository(documents = new Map()) {
+  return {
+    documents,
+    async createRoomDocument(buildDocument) {
+      const roomId = `room${documents.size + 1}`;
+      const document = buildDocument(roomId);
+      documents.set(roomId, structuredClone(document));
+      return { roomId, document };
+    },
+    async readRoomDocument(roomId) {
+      return structuredClone(documents.get(roomId) ?? null);
+    },
+    // Read, build and write without a pause in between, as a transaction does.
+    async updateRoomDocument(roomId, buildNextDocument) {
+      const current = structuredClone(documents.get(roomId) ?? null);
+      const nextDocument = buildNextDocument(current);
+      if (nextDocument) documents.set(roomId, structuredClone(nextDocument));
+      return nextDocument ?? current;
     },
   };
 }
