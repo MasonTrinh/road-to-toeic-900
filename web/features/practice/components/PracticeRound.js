@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { partSpec } from '@/features/exam/rules/parts';
 import { PracticeSet } from '@/features/questions/PracticeSet';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
@@ -20,6 +20,11 @@ export function PracticeRound({ part, sets, onStartRound }) {
   const [isFinished, setIsFinished] = useState(false);
   const title = `Part ${part} · ${partSpec(part).label}`;
   const set = useMemo(() => ({ id: `practice-${part}`, part, title, questions: roundQuestions(sets) }), [sets]);
+
+  // The address stays the same, so the browser would keep the old scroll position on a new round and on its result.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [isFinished]);
 
   if (isFinished) {
     const resultTitle = `Part ${part} result`;

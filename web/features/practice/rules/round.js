@@ -6,6 +6,8 @@ import { formQuestions } from '../../exam/rules/buildExam.js';
 /** Questions a learner can ask for; the first is the default. */
 export const ROUND_SIZES = [10, 20];
 
+/** Part 2: the only one that reads a question aloud before the choices. */
+const SPOKEN_QUESTION_PART = 2;
 /** Part 6: its questions are the numbered blanks of a passage. */
 const BLANKS_PART = 6;
 const SPOKEN_CHOICE = /^\(?([A-D])[.)]\s*/;
@@ -79,12 +81,17 @@ export function setsToRepeat(sets, results) {
 function transcriptOf({ part, script }) {
   if (!script) return null;
   const lines = script.map((line) => line.text.replace(ANSWER_MARK, '').trim());
-  if (part > 2) return lines.join('\n'); // clean-code-ok: Parts 1 and 2 read their choices aloud
+  if (part > SPOKEN_QUESTION_PART) return lines.join('\n');
   const transcript = {};
   for (const line of lines) {
     const letter = line.match(SPOKEN_CHOICE)?.[1];
     if (letter) transcript[letter] = line.replace(SPOKEN_CHOICE, '');
-    else if (!QUESTION_NUMBER_LINE.test(line) && !SPEAKER_LINE.test(line))
+    else if (
+      part === SPOKEN_QUESTION_PART &&
+      !transcript.A &&
+      !QUESTION_NUMBER_LINE.test(line) &&
+      !SPEAKER_LINE.test(line)
+    )
       transcript.Q = [transcript.Q, line].filter(Boolean).join(' ');
   }
   return transcript;

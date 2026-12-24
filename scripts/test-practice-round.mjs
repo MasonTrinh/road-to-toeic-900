@@ -25,6 +25,12 @@ assert.deepEqual(questions[2].transcript, { Q: 'Where is it?', A: 'At noon.', B:
 assert.deepEqual(questions.slice(3).map((question) => question.stem), ['Blank 131', 'Blank 132']);
 assert.equal(questions[3].transcript, null);
 
+// Some scripts carry stray lines: Part 1 has no spoken question, and nothing after the choices belongs to one.
+const photo = { id: 'photo', part: 1, questions: [{ id: 'f-q6', no: 6, part: 1, answer: 'A', script: script('Number 6:', 'stray', 'A. A man.', 'stray') }] };
+assert.deepEqual(roundQuestions([photo])[0].transcript, { A: 'A man.' });
+const noisy = { ...response, questions: [{ ...response.questions[0], script: script('Where is it?', 'A. At noon.', 'stray') }] };
+assert.deepEqual(roundQuestions([noisy])[0].transcript, { Q: 'Where is it?', A: 'At noon.' });
+
 let results = withAnswer({}, questions[0], 'B');
 results = withAnswer(results, questions[0], 'A');
 results = withAnswer(results, questions[2], 'B');
