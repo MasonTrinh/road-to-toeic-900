@@ -38,7 +38,12 @@
 }
 .nav-primary .nav-link.is-current { background:var(--brand-surface); border-color:var(--brand-border); color:var(--brand); }
 .arcade-tone-rose { --game-ink:#a44266; --game-tint:#f8e8ee; }
-.settings-dialog { width:min(460px,calc(100% - 32px)); height:min(600px,calc(100dvh - 32px)); max-height:calc(100dvh - 32px); overflow-y:auto; margin:auto; padding:22px; background:var(--surface); color:var(--text); border:2px solid var(--border); border-radius:22px; box-shadow:0 5px 0 var(--border),var(--shadow-lg); }
+.settings-dialog { width:min(460px,calc(100% - 32px)); height:min(600px,calc(100dvh - 32px)); max-height:calc(100dvh - 32px); overflow:visible; margin:auto; --dialog-pad:22px; padding:var(--dialog-pad); background:var(--surface); color:var(--text); border:2px solid var(--border); border-radius:22px; box-shadow:0 5px 0 var(--border),var(--shadow-lg); }
+/* Only the tab panel scrolls, so the title, the close button and the tabs stay in view. The panel reaches the
+   dialog's side edges to keep its scrollbar in the side padding, clear of the controls. The 2px
+   below leave room for the focus ring of the last palette. */
+.settings-dialog[open] { display:flex; flex-direction:column; }
+.settings-dialog [role='tabpanel'] { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; margin-inline:calc(-1 * var(--dialog-pad)); padding:0 var(--dialog-pad) 2px; }
 .settings-dialog::backdrop { background:rgb(12 22 30 / .42); }
 .settings-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .settings-heading h2 { font-size:21px; }
@@ -66,6 +71,6 @@
 .palette-name { flex:1; font-size:14px; font-weight:600; }
 .palette-check { width:20px; color:var(--brand); font-weight:700; }
 @media(max-width:380px) {
- .settings-dialog { padding:16px; }
+ .settings-dialog { --dialog-pad:16px; }
  .palette-choice { gap:10px; padding-inline:10px; }
 }
