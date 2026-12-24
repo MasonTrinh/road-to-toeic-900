@@ -99,6 +99,8 @@ Source: [storage limits](https://huggingface.co/docs/hub/storage-limits), [prici
 
 With "Chicken voice" on, the [angry chicken](features/angry-chicken.md) downloads lines before they are needed: up to
 four when a screen opens, then about one or two per answer, some never played (about 20 KB each).
+Its answers are marked `no-store` (checked 2026-12-24), so browsers download a file again on every visit. A picture on the
+first screen does not belong there: the mascot is in `web/public/brand/` for that reason.
 Using a dataset as a media CDN is not what the service is for; there is no promise about speed or uptime for it.
 If audio becomes slow or is blocked, move the files to Cloudflare R2 or Vercel Blob and change `MEDIA_BASE`
 (`web/shared/lib/media.js`) plus the URLs already stored in content (`push-assets` only rewrites local `/assets/...` references, not existing CDN URLs).

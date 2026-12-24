@@ -1,11 +1,25 @@
-import { MEDIA_BASE } from '@/shared/lib/media';
-
-const CHICK_IMAGE = `${MEDIA_BASE}mascot/chick-hello.webp`;
+// Imported, not linked by its address: the build gives it a name of its own that browsers keep for a year.
+import chickImage from '@/public/brand/chick-hello.webp';
 
 /**
  * The mascot: a round chick in a graduation cap. It fills the width of its container and breathes (styles/chick.css).
+ * @param {{isUrgent?: boolean, picture?: ?{src: string, width: number, height: number}}} props - `isUrgent` asks the browser
+ *   for the picture before the scripts: it is on the first screen. `picture` is an imported image of another pose.
  * @returns {JSX.Element} The picture; decoration only.
  */
-export function ChickArt() {
-  return <img className="chick-art" src={CHICK_IMAGE} width="491" height="480" alt="" draggable="false" />;
+export function ChickArt({ isUrgent = false, picture }) {
+  const { src, width, height } = picture ?? chickImage;
+  const priority = isUrgent ? 'high' : undefined;
+  return (
+    <img
+      className="chick-art"
+      src={src}
+      width={width}
+      height={height}
+      fetchPriority={priority}
+      decoding={picture ? 'sync' : undefined} // drawn in the same frame as the words
+      alt=""
+      draggable="false"
+    />
+  );
 }

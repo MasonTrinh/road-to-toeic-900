@@ -5,6 +5,9 @@ import { MEDIA_BASE } from '@/shared/lib/media';
 const FIRST_EXAM_NUMBER = 101; // Part 5 starts at question 101 in a real paper
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
+/** What the chick says when the page opens; the server already writes it into the page. */
+export const CHICK_FIRST_LINE = 'Hi! Tap a dotted word to see what it means.';
+
 /** Words of the sample email. */
 export const EMAIL_WORDS = [
   {

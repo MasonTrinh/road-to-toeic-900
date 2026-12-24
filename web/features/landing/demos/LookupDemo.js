@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Speak } from '@/shared/ui/molecules/Speak';
-import { EMAIL, EMAIL_WORDS } from '../rules/sampleContent';
+import { CHICK_FIRST_LINE, EMAIL, EMAIL_WORDS } from '../rules/sampleContent';
 
 const FIRST_WORD = 'reluctant';
 const ACCENTS = [
@@ -23,9 +23,7 @@ export function LookupDemo({ done, saved, onSave }) {
     <div
       className="card lp-mail"
       data-perch=""
-      data-say={
-        saved.length ? 'Tap another word, or scroll down with me.' : 'Hi! Tap a dotted word to see what it means.'
-      }
+      data-say={saved.length ? 'Tap another word, or scroll down with me.' : CHICK_FIRST_LINE}
     >
       <div className="lp-mail-head">
         <span className="lp-milestone" data-done={done || undefined}>
