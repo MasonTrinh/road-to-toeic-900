@@ -168,9 +168,9 @@ paths:
       responses: {"200": {description: "event: the value now active"}, "400": {$ref: "#/components/responses/Error"}}
   /app/v1/chicken/questions:
     post:
-      summary: One question to the angry chicken's help chat (site questions and simple vocabulary)
+      summary: One message to the angry chicken's help chat (the site, English, how to study for TOEIC)
       operationId: askChickenQuestion
-      description: "Signed-in learners only. The question and reply are saved in the learner's conversation, except when answered as distress; nothing typed is logged. A distress message is answered with a prewritten text without asking the AI. 429 carries code: chat_learner_minute_limit (10 a minute), chat_site_minute_limit (7 a minute for the whole site), chat_site_day_limit (whole site, per UTC day) or chat_provider_quota."
+      description: "Signed-in learners only. The question and reply are saved in the learner's conversation, except when answered as distress; nothing typed is logged. A distress message is answered with a prewritten text without asking the AI. A message that is only a greeting, thanks, a 'what can you do' or gibberish is answered by the server: no AI call, not saved, counted only in the learner's minute. With a chatId of the caller's own, the AI also reads its last 3 exchanges. 429 carries code: chat_learner_minute_limit (10 a minute), chat_site_minute_limit (7 a minute for the whole site), chat_site_day_limit (whole site, per UTC day) or chat_provider_quota."
       requestBody:
         required: true
         content:
@@ -191,12 +191,13 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [kind, opener, answer, isGentle, chatId]
+                required: [kind, opener, answer, isGentle, suggestions, chatId]
                 properties:
-                  kind: {type: string, enum: [answer, unknown, refusal, distress]}
+                  kind: {type: string, enum: [answer, unclear, question_help, problem, complaint, offtopic, unknown, refusal, distress, greeting, thanks, ability, gibberish], description: "New kinds may be added; only distress changes what a client does"}
                   opener: {type: string, description: "The line shown before the answer; empty when there is none"}
                   answer: {type: string}
                   isGentle: {type: boolean}
+                  suggestions: {type: array, maxItems: 3, items: {type: string}, description: "Vietnamese questions to offer as buttons under this reply; empty when none. Not stored"}
                   chatId: {type: string, nullable: true, description: "The conversation it was saved in. null when the chatId sent is deleted or foreign. Distress or a failed save: the chatId sent, or null"}
         "400": {$ref: "#/components/responses/Error"}
         "401": {$ref: "#/components/responses/Error"}

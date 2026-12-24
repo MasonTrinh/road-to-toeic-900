@@ -5,6 +5,8 @@ import { CHICKEN_OFF } from '../../../../packages/shared/angryChicken/reactions.
 
 export const CHAT_QUESTION_MAX_LENGTH = 300; // the server refuses a longer one (server/src/rules/chickenRules.js)
 export const EMPTY_CONVERSATION = { messages: [], isGentle: false, chatId: null }; // chatId: null until the server saves
+// Shown in an empty chat. The first three are copies of guide entries' chatQuestionVi (test-help-chat.mjs compares
+// them): importing the guide would load all of it on every page.
 export const SUGGESTED_QUESTIONS = [
   'Có tạm dừng bài thi được không?',
   'Điểm Leaderboard tính thế nào?',
@@ -29,7 +31,8 @@ export function isSendableQuestion(text, isWaiting) {
  * @param {Conversation} conversation - so far
  * @param {string} question - trimmed text
  * @returns {Conversation} a new conversation
- * @typedef {{from: 'learner'|'chicken', text: string, opener?: string, isKind?: boolean}} ChatMessage
+ * @typedef {{from: 'learner'|'chicken', text: string, opener?: string, isKind?: boolean,
+ *   suggestions?: string[]}} ChatMessage
  * @typedef {{messages: ChatMessage[], isGentle: boolean, chatId: ?string}} Conversation
  */
 export function addQuestion(conversation, question) {
@@ -39,7 +42,8 @@ export function addQuestion(conversation, question) {
 /**
  * The conversation with the server's reply at the end. A gentle chat stays gentle.
  * @param {Conversation} conversation - ends with the question
- * @param {{kind: string, opener: string, answer: string, isGentle: boolean}} reply - of POST /chicken/questions
+ * @param {{kind: string, opener: string, answer: string, isGentle: boolean, suggestions?: string[]}} reply - of POST
+ *   /chicken/questions
  * @returns {Conversation} a new conversation
  */
 export function addAnswer(conversation, reply) {
@@ -130,9 +134,11 @@ export function visibleChats(chats, deletedIds) {
 
 /**
  * The chicken's side of one reply.
- * @param {{kind: string, opener: string, answer: string}} reply - of the server
+ * @param {{kind: string, opener: string, answer: string, suggestions?: string[]}} reply - of the server; a saved
+ *   exchange and an older server have no `suggestions`
  * @returns {ChatMessage} the message
  */
-function chickenMessage({ kind, opener, answer }) {
-  return { from: 'chicken', opener, text: answer, isKind: kind === 'distress' };
+function chickenMessage({ kind, opener, answer, suggestions }) {
+  const message = { from: 'chicken', opener, text: answer, isKind: kind === 'distress' };
+  return suggestions?.length ? { ...message, suggestions } : message;
 }

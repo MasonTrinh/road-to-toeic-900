@@ -24,8 +24,8 @@ A chick walks along and says what to do, so the page shows little text. The same
   does stays in the page ([useSampleLearning](../../web/features/landing/state/useSampleLearning.js)). Two choices do carry over: the palette and the best score of Word blocks.
 - **The extension demo** runs the real `extension/content.js`. Only `chrome.runtime` is replaced, by [tour.js](../../web/features/landing/sampleNews/tour.js).
   [useExtensionTour](../../web/features/landing/state/useExtensionTour.js) plays it; a touch stops it, and it goes on 5 seconds later.
-- **The feature texts** come from [packages/shared/appGuide](../../packages/shared/appGuide/index.js). It is the one source for this page and for a
-  later assistant (`guideForAssistant()`, not built).
+- **The feature texts** come from [packages/shared/appGuide](../../packages/shared/appGuide/index.js). It is the one source for this page and for the
+  help chat (`guideForAssistant()`).
 - **The chick** is a picture in the `mascot/` folder of the media dataset ([ChickArt](../../web/shared/ui/molecules/ChickArt.js)).
   [useChickGuide](../../web/features/landing/state/useChickGuide.js) moves it to the element with `data-perch` being read and says its `data-say`.
 
@@ -33,6 +33,7 @@ A chick walks along and says what to do, so the page shows little text. The same
 
 - Sample content is written for this page. Never course material, never invented user numbers, reviews or scores.
 - Say "website" or "lessons", not "app": readers took "app" to mean a download. `npm run test:app-guide` rejects the word.
+- Each entry has a `chatQuestionVi`: the Vietnamese question the help chat offers as a button. The entry must answer it.
 - A new or changed feature: update its entry in `appGuide`, its preview in [previews](../../web/features/landing/previews/scenes.js), and its page here.
   `test:app-guide` fails when a route, a button label, a file or a number in the guide no longer matches the code.
 - A preview tells its feature at rest too: the step marked `isTelling` must not be an empty box. The angry chicken's preview says

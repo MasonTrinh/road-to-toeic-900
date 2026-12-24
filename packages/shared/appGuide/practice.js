@@ -2,10 +2,11 @@ export const PRACTICE_FEATURES = [
   {
     id: 'listening-practice',
     name: 'Listening practice',
+    chatQuestionVi: 'Nghe nhanh quá, chỉnh chậm lại kiểu gì?',
     group: 'practice',
     summary: 'TOEIC Part 1 to 4 recordings with answers checked as you go.',
     whatItDoes:
-      'Play the recording, choose an answer and see at once if it is right. Try again until you get it. You can slow the audio down to 0.25×, go back 5 seconds, drag to any point and open the transcript.',
+      'Play the recording, choose an answer and see at once if it is right. Try again until you get it. The Playback speed menu beside the audio bar sets 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 1.75× or 2×. You can also go back 5 seconds, drag to any point and open the transcript.',
     howToUse: [
       'Open a lesson and choose Listening practice, then a set.',
       'Press play and choose an answer.',
@@ -29,7 +30,11 @@ export const PRACTICE_FEATURES = [
       docs: 'listening',
       files: ['web/features/listening/ListenSetScreen.js', 'web/features/questions/PracticeSet.js'],
       labels: [
-        { file: 'web/shared/ui/molecules/AudioPlayer.js', text: 'const RATES = [0.25' },
+        {
+          file: 'web/shared/ui/molecules/AudioPlayer.js',
+          text: 'const RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]',
+        },
+        { file: 'web/shared/ui/molecules/AudioPlayer.js', text: 'Playback speed' },
         { file: 'web/features/settings/listeningSettings.js', text: 'AUTO_NEXT_CHOICES = [0, 2, 3, 5]' },
         { file: 'web/features/settings/tabs/GeneralTab.js', text: 'Auto replay' },
         { file: 'web/features/settings/tabs/GeneralTab.js', text: 'Auto next question' },
@@ -40,6 +45,7 @@ export const PRACTICE_FEATURES = [
   {
     id: 'dictation',
     name: 'Dictation',
+    chatQuestionVi: 'Nghe chép chính tả làm ở đâu?',
     group: 'practice',
     summary: 'Type what you hear and find the exact word you missed.',
     whatItDoes:
@@ -73,6 +79,7 @@ export const PRACTICE_FEATURES = [
   {
     id: 'grammar-and-reading',
     name: 'Grammar and reading',
+    chatQuestionVi: 'Làm bài ngữ pháp ở đâu?',
     group: 'practice',
     summary: 'Choose, get marked at once, and try again until it is right.',
     whatItDoes:
@@ -100,6 +107,7 @@ export const PRACTICE_FEATURES = [
   {
     id: 'practice-by-part',
     name: 'Practice by Part',
+    chatQuestionVi: 'Luyện riêng một Part ở đâu?',
     group: 'practice',
     summary: 'Pick the TOEIC Part you want to work on and get random questions.',
     whatItDoes:
@@ -138,6 +146,7 @@ export const PRACTICE_FEATURES = [
   {
     id: 'exam-room',
     name: 'Exam room',
+    chatQuestionVi: 'Có tạm dừng bài thi được không?',
     group: 'practice',
     summary: 'A full 200-question test, or just one Part, against the clock.',
     whatItDoes:
@@ -176,10 +185,11 @@ export const PRACTICE_FEATURES = [
   {
     id: 'angry-chicken',
     name: 'Angry chicken',
+    chatQuestionVi: 'Tắt con gà kiểu gì?',
     group: 'practice',
     summary: 'A rude chicken that tells you off in Vietnamese when you answer wrong.',
     whatItDoes:
-      'Under the question you just answered, a chicken says a short line in Vietnamese: it insults a wrong answer, gives a study tip after the third wrong answer in a row, and praises you, sarcastically, when you get there or finish the set. It reacts in grammar, reading and listening sets, in dictation, on wrong answers in the untimed word games, and on game and exam results. It is silent while an exam or a timed game (60-second sprint, Word blast, Word blocks) is running, and speaks when the result shows. While listening audio plays it only glares. The round chicken button at the bottom right opens a small chat card over the page, where you type a question about the website or a simple English word: the chicken answers in Vietnamese, with a rude opening line. It is an AI and can be wrong.',
+      'Under the question you just answered, a chicken says a short line in Vietnamese: it insults a wrong answer, gives a study tip after the third wrong answer in a row, and praises you, sarcastically, when you get there or finish the set. It reacts in grammar, reading and listening sets, in dictation, on wrong answers in the untimed word games, and on game and exam results. It is silent while an exam or a timed game (60-second sprint, Word blast, Word blocks) is running, and speaks when the result shows. While listening audio plays it only glares. The round chicken button at the bottom right opens a small chat card over the page, where you type a question about the website, an English word or grammar, or how to study for TOEIC: the chicken answers in Vietnamese, with a rude line. It is an AI and can be wrong.',
     howToUse: [
       'Open a lesson and choose a question or listening set, then answer.',
       'To hear the lines, switch Chicken voice on in Settings, General, and tap the chicken to hear one again.',

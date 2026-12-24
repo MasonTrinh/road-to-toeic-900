@@ -9,7 +9,8 @@ import { readChatOfLearner } from '../services/chicken/readChatOfLearner.js';
  * POST /chicken/questions: one help-chat question of a signed-in learner.
  * @param {import('fastify').FastifyRequest} request - `caller.learnerId`; `body` is
  *   `{ question, heat, isGentle?, chatId? }`; `log` is the request's logger
- * @returns {Promise<{ kind: string, opener: string, answer: string, isGentle: boolean, chatId: string | null }>}
+ * @returns {Promise<{ kind: string, opener: string, answer: string, isGentle: boolean, suggestions: string[],
+ *   chatId: string | null }>}
  */
 export async function handleAskChickenQuestion(request) {
   const dependencies = request.server.dependencies;

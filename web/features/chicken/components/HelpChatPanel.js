@@ -124,6 +124,9 @@ function Conversation({ chat, heat }) {
   const log = useRef(null);
   const box = useRef(null);
   const isEmpty = conversation.messages.length === 0;
+  const lastMessage = conversation.messages.at(-1);
+  // Only under the chicken's last words, and gone while the next answer is on its way.
+  const suggestions = isWaiting ? [] : (lastMessage?.suggestions ?? []);
 
   useEffect(() => {
     log.current.scrollTop = isEmpty ? 0 : log.current.scrollHeight;
@@ -155,13 +158,7 @@ function Conversation({ chat, heat }) {
         {isEmpty && (
           <div className="help-chat-welcome">
             <p lang="vi">{chatGreeting(heat, conversation.isGentle)}</p>
-            <div className="help-chat-suggestions" aria-label="Suggested questions" role="group">
-              {SUGGESTED_QUESTIONS.map((question) => (
-                <Button key={question} size="sm" lang="vi" onClick={() => ask(question)}>
-                  {question}
-                </Button>
-              ))}
-            </div>
+            <Suggestions questions={SUGGESTED_QUESTIONS} onAsk={ask} />
           </div>
         )}
         {conversation.messages.map((message, index) => (
@@ -176,6 +173,7 @@ function Conversation({ chat, heat }) {
             {message.text}
           </p>
         ))}
+        {suggestions.length > 0 && <Suggestions questions={suggestions} onAsk={ask} />}
         {isWaiting && (
           <p className="help-chat-message" data-from="chicken" data-waiting="true" lang="vi">
             Đang tra, đợi tí…
@@ -193,8 +191,8 @@ function Conversation({ chat, heat }) {
           onChange={(event) => setDraft(event.target.value)}
           maxLength={CHAT_QUESTION_MAX_LENGTH}
           readOnly={isWaiting}
-          placeholder="Ask anything…"
-          aria-label="Ask about this website or a word"
+          placeholder="Site, English or TOEIC…"
+          aria-label="Ask about this website, English or TOEIC study"
           enterKeyHint="send"
         />
         <IconButton size="md" type="submit" aria-label="Send" disabled={!isSendableQuestion(draft, isWaiting)}>
@@ -202,6 +200,23 @@ function Conversation({ chat, heat }) {
         </IconButton>
       </form>
     </>
+  );
+}
+
+/**
+ * Questions to send with one tap.
+ * @param {{questions: string[], onAsk: (question: string) => void}} props - Vietnamese questions.
+ * @returns {JSX.Element} The buttons.
+ */
+function Suggestions({ questions, onAsk }) {
+  return (
+    <div className="help-chat-suggestions" aria-label="Suggested questions" role="group">
+      {questions.map((question) => (
+        <Button key={question} size="sm" lang="vi" onClick={() => onAsk(question)}>
+          {question}
+        </Button>
+      ))}
+    </div>
   );
 }
 
