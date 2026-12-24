@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { Breadcrumbs } from '@/shared/ui/molecules/Breadcrumbs';
+import { ChickBubble } from '@/shared/ui/molecules/ChickBubble';
+import { ChickFace } from '@/shared/ui/molecules/ChickFace';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
@@ -16,6 +18,8 @@ import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { Speak } from '@/shared/ui/molecules/Speak';
 import { StepList } from '@/shared/ui/molecules/StepList';
 import { CHILDREN, CLASSNAME, entry, example } from './helpers';
+
+const MOOD_PREVIEW_WIDTH = 96;
 
 function PaginationDemo() {
   const [page, setPage] = useState(0);
@@ -36,6 +40,51 @@ function StepDemo() {
 }
 
 export const MOLECULES_ENTRIES = [
+  entry(
+    'chick-face',
+    'ChickFace',
+    'Media',
+    'molecules',
+    'The mascot in a mood. It fills its container.',
+    [
+      example(
+        'Four moods',
+        () => (
+          <>
+            {['angry', 'grumpy', 'smug', 'kind'].map((mood) => (
+              <div key={mood} style={{ width: MOOD_PREVIEW_WIDTH }}>
+                <ChickFace mood={mood} />
+              </div>
+            ))}
+          </>
+        ),
+        '<ChickFace mood="angry" />',
+      ),
+    ],
+    [['mood', "'angry' | 'grumpy' | 'smug' | 'kind'", "'kind'", 'The face drawn over the picture.']],
+  ),
+  entry(
+    'chick-bubble',
+    'ChickBubble',
+    'Display',
+    'molecules',
+    'The mascot saying something.',
+    [
+      example(
+        'Saying a line',
+        () => <ChickBubble mood="angry" text="Sai rồi nhé thiên tài. Làm lại." lang="vi" />,
+        '<ChickBubble mood="angry" text={line} lang="vi" onTap={sayAgain} />',
+      ),
+      example('Glaring, no words', () => <ChickBubble mood="grumpy" />, '<ChickBubble mood="grumpy" />'),
+    ],
+    [
+      ['mood', 'same as ChickFace', "'kind'", 'Angry also colours the bubble red.'],
+      ['text', 'string', '', 'The words. Without it only the chicken shows.'],
+      ['lang', 'string', '', 'Language of the words.'],
+      ['onTap', 'function', '', 'The chicken was tapped.'],
+      ['tapLabel', 'string', "'Chicken'", 'Accessible name of that button.'],
+    ],
+  ),
   entry(
     'count-badge',
     'CountBadge',

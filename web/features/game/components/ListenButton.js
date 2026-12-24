@@ -2,11 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** File-backed playback only. Accessible labels never contain the hidden answer. */
-export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
+/**
+ * File-backed playback only. Accessible labels never contain the hidden answer.
+ * @param {{word: object, accent: 'us'|'uk', onPlaying?: Function, onStop?: Function,
+ *   onPlayingChange?: (isPlaying: boolean) => void, buttonRef?: object}} props - The word to play and who to tell.
+ * @returns {JSX.Element} The play button with its replay actions.
+ */
+export function ListenButton({ word, accent, onPlaying, onStop, onPlayingChange, buttonRef }) {
   const audio = useRef(null);
-  const callbacks = useRef({ onPlaying, onStop });
-  callbacks.current = { onPlaying, onStop };
+  const callbacks = useRef({ onPlaying, onStop, onPlayingChange });
+  callbacks.current = { onPlaying, onStop, onPlayingChange };
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
   const play = useCallback((slow = false) => {
@@ -33,9 +38,14 @@ export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
     player.onplaying = () => {
       setPlaying(true);
       callbacks.current.onPlaying?.();
+      callbacks.current.onPlayingChange?.(true);
     };
-    player.onended = () => setPlaying(false);
+    player.onended = () => {
+      setPlaying(false);
+      callbacks.current.onPlayingChange?.(false);
+    };
     player.onerror = () => {
+      callbacks.current.onPlayingChange?.(false);
       setError(true);
       setPlaying(false);
       callbacks.current.onStop?.();
@@ -65,6 +75,7 @@ export function ListenButton({ word, accent, onPlaying, onStop, buttonRef }) {
     return () => {
       active = false;
       player.pause();
+      callbacks.current.onPlayingChange?.(false);
     };
   }, [word.id, word.voice?.us, word.voice?.uk, accent]);
 

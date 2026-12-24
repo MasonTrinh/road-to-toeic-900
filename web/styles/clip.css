@@ -13,6 +13,9 @@
   .question-stage-three .question-cards { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(6,auto); row-gap:8px; align-items:stretch; }
   .question-stage-three .clip-question.card { grid-row:span 6; grid-template-rows:subgrid; }
   .question-stage-three .clip-question .clip-options { display:contents; }
+  /* The angry chicken adds one shared row under the status. */
+  .question-stage-three .question-cards:has(.chick-says) { grid-template-rows:repeat(7,auto); }
+  .question-stage-three .question-cards:has(.chick-says) .clip-question.card { grid-row:span 7; }
 }
 @media(min-width:1081px) and (min-height:600px) {
   .question-stage .question-material.card { max-height:none; overflow:visible; }

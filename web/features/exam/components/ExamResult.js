@@ -9,7 +9,9 @@
 // conversion table, so any "you scored 720" would be made up.
 
 import { useState } from 'react';
+import { examSituation } from '@road-to-toeic/shared/angryChicken/reactions.js';
 import { PERCENT_MAX } from '@road-to-toeic/shared/customer.js';
+import { ResultChicken } from '@/features/chicken/components/ResultChicken';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -62,6 +64,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
   return (
     <div className="exam-result">
       <div className="exam-result-summary">
+        <ResultChicken situation={examSituation(attempt.answers)} />
         <Card className="exam-score">
           <span className="eyebrow">
             {attempt.label}

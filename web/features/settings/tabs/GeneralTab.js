@@ -1,16 +1,26 @@
 'use client';
 
-// Settings → General: listening behaviour and shortcuts to other screens.
+// Settings → General: listening behaviour, the angry chicken and shortcuts to other screens.
 
 import { Button } from '@/shared/ui/atoms/Button';
 import { Select } from '@/shared/ui/atoms/Select';
 import { Switch } from '@/shared/ui/atoms/Switch';
+import {
+  CHICKEN_HEAT_CHOICES,
+  chickenHeatLabel,
+  setChickenHeat,
+  setChickenVoice,
+  useChickenHeat,
+  useChickenVoice,
+} from '../chickenSettings';
 import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from '../listeningSettings';
 
 // Other settings, one per row: name on the left, control on the right.
 export function GeneralTab({ onNavigate }) {
   const delay = useAutoNext();
   const replay = useAutoReplay();
+  const heat = useChickenHeat();
+  const isVoiceOn = useChickenVoice();
 
   return (
     <div className="setting-list">
@@ -39,6 +49,28 @@ export function GeneralTab({ onNavigate }) {
             </option>
           ))}
         </Select>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>Angry chicken</strong>
+          <small>Insults your wrong answers in Vietnamese. Level 1 never swears.</small>
+        </div>
+        <Select value={heat} onChange={(e) => setChickenHeat(Number(e.target.value))} aria-label="Angry chicken">
+          {CHICKEN_HEAT_CHOICES.map((level) => (
+            <option key={level} value={level}>
+              {chickenHeatLabel(level)}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>Chicken voice</strong>
+          <small>Play each line out loud.</small>
+        </div>
+        <Switch checked={isVoiceOn} onChange={() => setChickenVoice(!isVoiceOn)}>
+          <span className="visually-hidden">Chicken voice</span>
+        </Switch>
       </div>
       <div className="setting-row">
         <div>

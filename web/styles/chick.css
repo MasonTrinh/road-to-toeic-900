@@ -15,3 +15,29 @@
 .screen-cover[data-leaving] .screen-cover-run { transform: translateX(60vw); transition: transform 360ms ease-in; }
 .screen-cover-hop { animation: cover-hop 260ms ease-in-out infinite alternate; }
 @keyframes cover-hop { from { transform: rotate(-7deg); } to { transform: translateY(-26px) rotate(7deg); } }
+
+/* The angry chicken (shared/ui/molecules/ChickFace, ChickBubble). The colours belong to the artwork, in any theme. */
+.chick-face { --chick-ink:#4a1d10; --chick-skin:#fed336; --chick-beak:#f59a23; --chick-mouth:#8d1f1f; --chick-tongue:#f2605c; --chick-vein:#d92d2d; --chick-frown:#e07f12; position:relative; display:block; transform-origin:50% 100%; }
+.chick-face .chick-art { animation:none; }
+.chick-face svg { position:absolute; inset:0; width:100%; height:100%; }
+.chick-skin { fill:var(--chick-skin); }
+.chick-lid, .chick-vein, .chick-frown { fill:none; stroke-linecap:round; }
+.chick-lid { stroke:var(--chick-ink); stroke-width:11; }
+.chick-vein { stroke:var(--chick-vein); stroke-width:12; }
+.chick-frown { stroke:var(--chick-frown); stroke-width:6; }
+.chick-beak { fill:var(--chick-beak); stroke:var(--chick-ink); stroke-width:7; stroke-linejoin:round; }
+.chick-mouth { fill:var(--chick-mouth); stroke:var(--chick-ink); stroke-width:5; }
+.chick-tongue { fill:var(--chick-tongue); }
+.chick-says { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:end; justify-items:start; gap:12px; min-width:0; margin-top:6px; }
+.chick-tap { grid-column:1; display:block; width:76px; padding:0; border:0; background:none; }
+button.chick-tap { cursor:pointer; }
+.chick-bubble { position:relative; margin:0; padding:10px 14px; border:2px solid var(--border-strong); border-radius:16px; background:var(--surface); color:var(--text); font-size:15px; font-weight:600; line-height:1.45; }
+.chick-bubble::after { content:''; position:absolute; left:-8px; bottom:12px; width:12px; height:12px; background:inherit; border:solid var(--border-strong); border-width:0 0 2px 2px; rotate:45deg; }
+.chick-says[data-mood='angry'] .chick-bubble, .chick-says[data-mood='angry'] .chick-bubble::after { border-color:var(--danger); }
+/* "Reduce motion" (base.css) cuts these to nothing. */
+.chick-says .chick-face { animation:chick-in 320ms cubic-bezier(.2,1.6,.4,1); }
+.chick-says[data-mood='angry'] .chick-face { animation:chick-in 260ms cubic-bezier(.2,1.6,.4,1), chick-rage 90ms linear 260ms 6 alternate; }
+.chick-bubble { animation:chick-bubble-in 320ms cubic-bezier(.2,1.5,.4,1) both; transform-origin:0 90%; }
+@keyframes chick-in { from { transform:translateY(30px) scale(.4); } }
+@keyframes chick-rage { from { transform:rotate(-5deg) translateX(-2px); } to { transform:rotate(5deg) translateX(2px) scale(1.06); } }
+@keyframes chick-bubble-in { from { opacity:0; transform:scale(.5); } }

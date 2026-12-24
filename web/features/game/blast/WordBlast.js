@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ResultChicken } from '@/features/chicken/components/ResultChicken';
+import { useTimedGame } from '@/features/chicken/state/timedGame';
 import { makeRound } from '../rules/practice';
 import { useGameAudio } from '../useGameAudio';
 import { useBlastMotion } from './useBlastMotion';
@@ -62,6 +64,7 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
       document.body.style.overflow = overflow;
     };
   }, []);
+  useTimedGame(!finished);
   const audio = useGameAudio(question?.word, accent, !finished && !shot);
   useEffect(() => () => clearTimeout(timer.current), []);
   function fire(option, position) {
@@ -180,6 +183,7 @@ export function WordBlast({ words, accent, onHome, onMiss }) {
             <p>
               Words to revisit: {missed.length}
             </p>
+            <ResultChicken situation="setDone" />
             <div className="arcade-result-actions">
               <button className="arcade-primary" type="button" onClick={restart}>
                 Play again

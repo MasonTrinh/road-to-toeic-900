@@ -1,5 +1,6 @@
 'use client';
 
+import { ResultChicken } from '@/features/chicken/components/ResultChicken';
 import { Speak } from '@/shared/ui/molecules/Speak';
 import { GameArt } from '../components/GameArt';
 
@@ -13,6 +14,7 @@ export function PracticeResult({ results, sprint, onRetry, onHome }) {
       </div>
       <span className="arcade-eyebrow">SESSION COMPLETE</span>
       <h1>Results</h1>
+      <ResultChicken situation="setDone" />
       {missed.length > 0 && <p>These words are saved to your review list.</p>}
       <div className="arcade-result-stats">
         <div>
