@@ -236,10 +236,10 @@ export const PRACTICE_FEATURES = [
   },
   {
     id: 'share',
-    name: 'Share what the chicken said',
+    name: 'Play with friends',
     chatQuestionVi: 'Khoe câu con gà chửi lên story kiểu gì?',
     group: 'practice',
-    summary: 'Post the words of the chicken as a story picture, and play the same questions with friends on one board.',
+    summary: 'Play the same questions with friends on one board, and post the words of the chicken as a story picture.',
     whatItDoes:
       'Under the chicken there is a Share button after one question, a finished set, a round of Practice by Part or a test. It makes a tall picture with the words of the chicken and your result, and a link to a room with the same questions. Friends open it, give a name or sign in with Google, answer, and everyone shows on one board.',
     howToUse: [
