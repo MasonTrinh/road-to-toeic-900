@@ -108,6 +108,32 @@ export const PRACTICE_SCENES = {
       </div>
     ),
   },
+  'practice-by-part': {
+    tone: 'sky',
+    steps: [
+      { ms: PACE.step, caption: 'Pick a Part', target: '.paper-section:nth-of-type(2) .btn' },
+      { ms: PACE.read, caption: 'Random questions, marked at once', picked: 'B', tries: 1, isTelling: true },
+    ],
+    draw: ({ picked, tries }) => (
+      <div className="sc-pane">
+        {picked ? (
+          <QuestionCards
+            questions={[EXAM_QUESTIONS[0]]}
+            resultOf={() => resultOf(EXAM_QUESTIONS[0], picked, tries)}
+            onPick={ignore}
+            practice
+          />
+        ) : (
+          SAMPLE_RESULT.map(({ label }) => (
+            <div key={label} className="paper-section">
+              <b>{label}</b>
+              <Button size="sm">Practise</Button>
+            </div>
+          ))
+        )}
+      </div>
+    ),
+  },
   'exam-room': {
     tone: 'rose',
     steps: [

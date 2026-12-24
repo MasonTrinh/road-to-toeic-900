@@ -86,6 +86,16 @@ export function contentRepository(
     },
 
     /**
+     * The form id of every `exam/{form}` document, without its content.
+     * @returns {Promise<string[]>} e.g. ["2023-test-1", "ets-full-1"]
+     */
+    async listExamForms() {
+      return readThroughCache('exam-forms', async () =>
+        (await collection(FIRESTORE_COLLECTION.exams).select().get()).docs.map((snapshot) => snapshot.id),
+      );
+    },
+
+    /**
      * The document `exam/{examForm}`.
      * @param {string} examForm - e.g. "ets-1"
      * @returns {Promise<object | null>} the paper, or null if missing

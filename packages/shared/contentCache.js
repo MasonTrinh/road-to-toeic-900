@@ -14,6 +14,6 @@ export const VOCABULARY_KEY_PREFIX = 'vocabulary/';
 export function redisKeysToClear({ slugs = [], forms = [] }) {
   const keys = [];
   if (slugs.length) keys.push('days', ...slugs.map((slug) => `day/${slug}`));
-  if (forms.length) keys.push('exams', ...forms.map((form) => `exam/${form}`));
+  if (forms.length) keys.push('exams', 'exam-forms', ...forms.map((form) => `exam/${form}`));
   return keys.map(redisKeyOf);
 }

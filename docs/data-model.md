@@ -34,7 +34,7 @@ bundle `exam/{form}` ([decision 0011](decisions/0011-exam-sets-as-library-items.
 (`2023-test-3-p3-32`), a question id `<form>-q<number>`. Saved attempts keep these ids, so they never change once published.
 
 - **`exam` marks an exam item.** Lessons never list one (`buildDayFiles` refuses it), so exam questions never reach
-  practice. To query exam questions use `where('exam', '>', '')` or `where('exam', '==', form)`; lesson items have no
+  a lesson; [Practice by Part](features/practice-by-part.md) draws from `exam/{form}` and saves to the same `answers`. To query exam questions use `where('exam', '>', '')` or `where('exam', '==', form)`; lesson items have no
   `exam` field, and Firestore cannot match a missing field, so "lesson items only" is filtered in code.
 - A paper stores no `source`, `note`, `sourceUrl`, `sourceExamId`; a set or question no `sourceId` or `explanation`.
 

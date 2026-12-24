@@ -62,8 +62,14 @@ function Player({ group, hideScript, autoPlay, loop, onPlayingChange, modeSwitch
 /** TOEIC Part 7: the reading sets of a Day. */
 const READING_PART = 7;
 
-/** One practice set, a group of questions at a time. */
-export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, renderResponse }) {
+/**
+ * One practice set, a group of questions at a time: a set of a Day, or a `round` of random questions of one Part.
+ * @param {object} props - `day`, `base` and `nextSet` place a lesson set.
+ * @param {{crumbs: object[], results: object, onAnswer: Function, onFinish: Function}} [props.round] - Replaces them for
+ *   random questions: they start unanswered even when solved before, and the last button ends the round.
+ * @returns {JSX.Element} The practice screen.
+ */
+export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch, renderResponse, round }) {
   const { progress, ready, answer } = useProgress();
   const [index, setIndex] = useState(0);
   const [retry, setRetry] = useState(null);
@@ -77,7 +83,12 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   const groups = useMemo(() => questionGroups(set.questions, set.part, single), [set, single]);
   const group = groups[index];
   const { questions } = group;
-  const saved = (q) => (ready ? progress.listen[q.id] : null);
+  /**
+   * The kept result of a question: of this round, or from the learner's progress.
+   * @param {{id: string}} question - of this set
+   * @returns {?object} the result, or null before an answer
+   */
+  const saved = (question) => (round ? round.results[question.id] : ready ? progress.listen[question.id] : null);
   const resultOf = (q) => retry?.[q.id] ?? saved(q);
   const graded = questions.filter((q) => q.answer);
   // Below `graded` and `resultOf`: the hook calls upcomingLines while this screen renders.
@@ -121,7 +132,8 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     if (!ready || prev?.correct || prev?.picked === picked) return;
     const correct = q.answer ? q.answer === picked : null;
     // Replaying a solved question must never erase earned progress.
-    if (!saved(q)?.correct) answer(q.id, picked, correct);
+    if (!progress.listen[q.id]?.correct) answer(q.id, picked, correct);
+    round?.onAnswer(q, picked);
     if (retry) setRetry({ ...retry, [q.id]: { picked, correct, tries: retry[q.id].tries + 1 } });
     if (correct !== null) tellChicken(q, correct, prev);
     // Only the answer just given triggers it: revisiting a solved question does not advance.
@@ -220,7 +232,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
         <Icon name="chevron" size={ICON_SIZE} style={{ transform: 'rotate(180deg)' }} />
       </IconButton>
       {!renderResponse && graded.length > 0 && <span>{`${correct + '/' + graded.length} correct`}</span>}
-      {!renderResponse && (
+      {!renderResponse && !round && (
         <Button
           variant="quiet"
           onClick={() => {
@@ -236,6 +248,10 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
         <Button variant="primary" onClick={() => go(index + 1)}>
           Next
         </Button>
+      ) : round ? (
+        <Button variant="primary" onClick={round.onFinish}>
+          See result
+        </Button>
       ) : (
         <Button
           variant="primary"
@@ -248,12 +264,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     </>
   );
 
-  const listLabel = base.endsWith('/listen')
-    ? 'Listening practice'
-    : day.exercises.some((item) => item.part === READING_PART)
-      ? 'Reading practice'
-      : 'Grammar quiz';
-  const crumbs = dayCrumbs(base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title });
+  const crumbs = round?.crumbs ?? lessonCrumbs(day, set, base);
 
   const taskLabel = setTaskLabel(set, {
     listening: base.endsWith('/listen'),
@@ -299,4 +310,20 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
       </QuestionStage>
     </ScreenLayout>
   );
+}
+
+/**
+ * The trail of a set inside its Day.
+ * @param {object} day - the lesson
+ * @param {{title: string}} set - the set on screen
+ * @param {string} base - the address of the set list, '/day/<slug>/listen'
+ * @returns {object[]} crumbs for PageHeader
+ */
+function lessonCrumbs(day, set, base) {
+  const listLabel = base.endsWith('/listen')
+    ? 'Listening practice'
+    : day.exercises.some((item) => item.part === READING_PART)
+      ? 'Reading practice'
+      : 'Grammar quiz';
+  return dayCrumbs(base.split('/')[2], day, { label: listLabel, href: base }, { label: set.title }); // clean-code-ok: '/day/<slug>/…'
 }

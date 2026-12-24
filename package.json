@@ -23,6 +23,7 @@
     "test:angry-chicken": "node scripts/test-angry-chicken.mjs",
     "test:chicken-screens": "node scripts/test-chicken-screens.mjs",
     "test:help-chat": "node scripts/test-help-chat.mjs",
+    "test:practice-round": "node scripts/test-practice-round.mjs",
     "test:docs": "node scripts/test-docs.mjs",
     "test:clean-code": "node scripts/test-clean-code.mjs",
     "test:progress-engine": "node scripts/test-progress-engine.mjs",

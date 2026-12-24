@@ -77,8 +77,8 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
           <Progress percent={(correct / attempt.total) * PERCENT_MAX} label="Accuracy" />
           {blank > 0 && (
             <p className="caption">
-              {blank}{' '}
-              unanswered questions. In the actual test, unanswered questions count as incorrect, so make a guess rather than leave them blank.
+              {blank} unanswered questions. In the actual test, unanswered questions count as incorrect, so make a guess
+              rather than leave them blank.
             </p>
           )}
         </Card>
@@ -114,6 +114,14 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
                     {p.correct}/{p.count}
                   </span>
                   <Progress percent={(p.correct / p.count) * 100} size="sm" />
+                  <Button
+                    size="sm"
+                    className="exam-section-practise"
+                    href={`/practice/${p.part}`}
+                    aria-label={`Practise Part ${p.part}`}
+                  >
+                    Practise
+                  </Button>
                 </div>
               ))}
             </div>
@@ -122,9 +130,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
       </div>
       <Card className="review-card">
         <span className="eyebrow">Question review</span>
-        <p className="caption">
-          Select an incorrect or unanswered question to review it and see the correct answer.
-        </p>
+        <p className="caption">Select an incorrect or unanswered question to review it and see the correct answer.</p>
         {sections
           .filter((s) => s.from < (page + 1) * pageSize && s.from + s.count > page * pageSize)
           .map((s) => (

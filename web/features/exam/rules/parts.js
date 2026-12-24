@@ -3,7 +3,8 @@
 //
 // A test in the exam room is ONE complete TOEIC Listening & Reading test: 200 questions,
 // 7 Parts, taken as is from one form (content/exam/<form>.json). No questions drawn from
-// lesson exercises and no mixing of two forms, so tests share no questions.
+// lesson exercises and no mixing of two forms, so tests share no questions. Practice by Part (features/practice)
+// draws from these tests, so a learner may have met some questions before.
 
 import { PART_NUMBERS, TOEIC_PARTS, TOEIC_SECTIONS, getPart } from '../../../shared/constants/toeic/index.js';
 

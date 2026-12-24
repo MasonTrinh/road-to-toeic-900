@@ -28,6 +28,16 @@ export async function listDayMeta() {
   return (await api('/days')).days;
 }
 
+/**
+ * Random questions of one TOEIC Part; new ones on every call.
+ * @param {number} part - 1 to 7
+ * @param {number} count - at least this many questions
+ * @returns {Promise<object[]>} raw question sets, shaped as in a test document
+ */
+export async function fetchPracticeSets(part, count) {
+  return (await api(`/practice-questions?part=${part}&count=${count}`)).sets;
+}
+
 /** All raw test documents. */
 export async function fetchExamDocs() {
   return (await api('/exams')).exams;
