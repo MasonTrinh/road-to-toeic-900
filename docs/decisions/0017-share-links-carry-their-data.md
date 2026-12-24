@@ -1,6 +1,6 @@
 # 0017 A share link carries its data in the address
 
-**Status:** Accepted, 2026-12-24
+**Status:** Superseded by [0018](0018-shared-links-open-a-room.md), 2026-12-24 (never released)
 
 **Context.** A learner shares a question, a set or a test result, and a friend sees both results without signing in.
 Something has to remember which questions and how the sender did. Firestore allows 50,000 reads a day on the free plan.

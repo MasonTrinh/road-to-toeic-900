@@ -1,41 +1,34 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { errorDetails, errorKind } from '@/adapters/errors';
 import { useResource } from '@/adapters/hooks/useResource';
 import { fetchExamDoc } from '@/adapters/resources/content';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { ExamResult } from '@/features/exam/components/ExamResult';
 import { ExamRunning } from '@/features/exam/components/ExamRunning';
 import { buildPaper, finishedAttempt } from '@/features/exam/rules/buildExam';
 import { sectionScores } from '@/features/exam/rules/sectionScores';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { Button } from '@/shared/ui/atoms/Button';
-import { Card } from '@/shared/ui/atoms/Card';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
-import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
-import { scoreOfSections } from '../rules/friendText';
-import { examShare } from '../rules/practiceShare';
-import { BothResults } from './BothResults';
-import { FriendDare } from './FriendDare';
+import { isSamePaper } from '../rules/roomResult';
 
 const PANEL_SIZE = { height: 260, radius: 14 };
-const SECONDS_PER_MINUTE = 60;
 
 /**
- * The test behind a share link: taken like in the exam room, then both results.
- * @param {{share: object}} props - from shareFromQuery, of kind 'exam'
- * @returns {JSX.Element} The start card, the test, the results, or a loading or error state.
+ * The test of a room, taken like in the exam room. The clock starts as soon as the paper is there.
+ * @param {{content: object, onDone: (result: {scores: number[]}, review: object) => void}} props - `content` of kind
+ *   'exam'; `onDone` gets the score per section and `{ attempt, questions }` to look through
+ * @returns {JSX.Element} The test, or a loading or error state.
  */
-export function SharedExam({ share }) {
+export function SharedExam({ content, onDone }) {
   const { ready, saveAttempt } = useProgress();
   const { name: learner } = useAuth();
-  const { data: form, error, reload } = useResource(() => fetchExamDoc(share.form), [share.form]);
-  const paper = useMemo(() => form && buildPaper(form, share.part), [form, share.part]);
-  const [stage, setStage] = useState('start'); // 'start' | 'running' | 'results' | 'review'
-  const [attempt, setAttempt] = useState(null);
+  const { data: form, error, reload } = useResource(() => fetchExamDoc(content.form), [content.form]);
+  const paper = useMemo(() => form && buildPaper(form, content.part), [form, content.part]);
+  const done = useRef(onDone);
+  done.current = onDone;
 
   // Saves the test like the exam room does. It must stay the same function while the test runs: a new one restarts
   // the clock (useExamRun).
@@ -43,18 +36,16 @@ export function SharedExam({ share }) {
     (picked) => {
       const finished = finishedAttempt(paper, learner, picked);
       saveAttempt(finished);
-      setAttempt(finished);
-      setStage('results');
+      done.current(
+        { scores: sectionScores(finished).map((section) => section.correct) },
+        { attempt: finished, questions: paper.sections.flatMap((section) => section.questions) },
+      );
     },
     [paper, learner, saveAttempt],
   );
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [stage]);
-
   if (error) {
-    const details = errorDetails(error, `shared test ${share.form}`);
+    const details = errorDetails(error, `shared test ${content.form}`);
     return <ErrorScreen compact kind={errorKind(error)} onRetry={reload} details={details} />;
   }
   if (!form || !ready) {
@@ -64,70 +55,7 @@ export function SharedExam({ share }) {
       </LoadingBlock>
     );
   }
-  const theirSections = paper && sectionsOf(paper, share.scores);
-  if (!theirSections) return <ErrorScreen compact kind="404" />;
-
-  if (stage === 'running') return <ExamRunning paper={paper} onDone={finish} />;
-  if (stage === 'review') {
-    const questions = paper.sections.flatMap((section) => section.questions);
-    return (
-      <>
-        <PageHeader
-          crumbs={[{ label: 'Both results', onClick: () => setStage('results') }, { label: 'Review' }]}
-          title="Results"
-        />
-        <ExamResult
-          attempt={attempt}
-          questions={questions}
-          onAgain={() => setStage('running')}
-          onBack={() => setStage('results')}
-        />
-      </>
-    );
-  }
-  if (stage === 'results') {
-    const mySections = sectionScores(attempt);
-    return (
-      <BothResults
-        mine={{ score: scoreOfSections(mySections), sections: mySections }}
-        theirs={{ score: scoreOfSections(theirSections), sections: theirSections }}
-        senderName={share.name}
-        share={examShare(attempt, mySections)}
-      >
-        <Button variant="primary" onClick={() => setStage('review')}>
-          Review my mistakes
-        </Button>
-      </BothResults>
-    );
-  }
-  return (
-    <>
-      <FriendDare share={share} theirScore={scoreOfSections(theirSections)} what="a test" />
-      <Card className="shared-test">
-        <h1>{paper.label}</h1>
-        <p className="caption">
-          {paper.total} questions · {Math.round(paper.seconds / SECONDS_PER_MINUTE)} minutes
-        </p>
-        <Button variant="primary" onClick={() => setStage('running')}>
-          Take the same test
-        </Button>
-      </Card>
-    </>
-  );
-}
-
-/**
- * The sender's score per section, checked against the test.
- * @param {{sections: object[]}} paper - from buildPaper
- * @param {number[]} scores - from the link
- * @returns {?{label: string, correct: number, count: number}[]} null when they do not belong to this test
- */
-function sectionsOf(paper, scores) {
-  const sections = paper.sections.map(({ label, questions }, index) => ({
-    label,
-    correct: scores[index],
-    count: questions.length,
-  }));
-  const isPossible = scores.length === sections.length && sections.every(({ correct, count }) => correct <= count);
-  return isPossible ? sections : null;
+  // A paper replaced since the room was made cannot be put on its board.
+  if (!isSamePaper(paper, content.sections)) return <ErrorScreen compact kind="404" />;
+  return <ExamRunning paper={paper} onDone={finish} />;
 }

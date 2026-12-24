@@ -37,7 +37,13 @@ function byPart(attempt) {
   return [...out.values()].sort((x, y) => x.part - y.part);
 }
 
-export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
+/**
+ * The score of an attempt and every question of it.
+ * @param {{attempt: object, questions?: object[], onAgain?: () => void, onBack: () => void, roomId?: string}} props -
+ *   without `onAgain` there is one button, back to the board of the room `roomId`
+ * @returns {JSX.Element} The result.
+ */
+export function ExamResult({ attempt, questions = [], onAgain, onBack, roomId }) {
   const [selected, setSelected] = useState(null);
   const [page, setPage] = useState(0);
   const pageSize = 9;
@@ -53,7 +59,7 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
         <ResultChicken
           situation={examSituation(attempt.answers)}
           renderAction={(bubble) => (
-            <ShareButton share={examShare(attempt, sections)} bubble={bubble} label="Share my result" />
+            <ShareButton share={examShare(attempt, sections)} bubble={bubble} label="Share my result" roomId={roomId} />
           )}
         />
         <Card className="exam-score">
@@ -197,10 +203,18 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
       </Modal>
 
       <div className="exam-actions">
-        <Button variant="primary" onClick={onAgain}>
-          Retake test
-        </Button>
-        <Button onClick={onBack}>Choose another test</Button>
+        {onAgain ? (
+          <>
+            <Button variant="primary" onClick={onAgain}>
+              Retake test
+            </Button>
+            <Button onClick={onBack}>Choose another test</Button>
+          </>
+        ) : (
+          <Button variant="primary" onClick={onBack}>
+            Back to the board
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
-// What the chicken says to someone who opened a friend's share link, and the invitation on the story picture. Text only,
-// never recorded, so it has no line IDs. Everyone may open a link, so there is one heat: no swear words.
-// `{name}` is the sender's name, or NAMELESS_SENDER when it is hidden.
+// What the chicken says in the room of a shared link, and the invitation on the story picture. Text only, never
+// recorded, so it has no line IDs. Everyone may open a link, so there is one heat: no swear words.
+// `{name}` is the sender's name, or NAMELESS_SENDER for a guest who started the room.
 
 export const NAMELESS_SENDER = 'Đứa bạn mày';
 
@@ -20,12 +20,18 @@ export const FRIEND_DARES = {
   },
 };
 
-/** After the friend answered. */
-export const FRIEND_VERDICTS = {
-  won: 'Ờ, hơn rồi. Đừng có vênh.',
-  lost: 'Thua rồi. Im lặng mà học đi.',
-  bothRight: 'Hai đứa đều đúng hết. Tao hết việc.',
-  tied: 'Bằng nhau. Chán thế, làm lại đi.',
+/** On the board: what the reader's place there is worth. `alone`: nobody else yet, by how they did. */
+export const ROOM_LINES = {
+  peek: 'Ngó điểm thôi hả? Làm đi rồi tao cho xem ai sai câu nào.',
+  alone: {
+    good: 'Có mỗi mày thì nhất là phải. Gửi link cho chúng nó đi.',
+    bad: 'Có mỗi mày, mà còn sai. Gửi link cho chúng nó vào gỡ đi.',
+  },
+  allRight: 'Cả lũ đúng hết. Tao hết việc.',
+  won: 'Đứng đầu rồi. Đừng có vênh.',
+  tied: 'Đầu bảng mà còn có đứa bằng điểm. Chưa được vênh đâu.',
+  middle: 'Lưng chừng bảng. Chả ai nhớ mặt đâu.',
+  lost: 'Đội sổ rồi. Im lặng mà học đi.',
 };
 
 /** The call at the bottom of the story picture. */

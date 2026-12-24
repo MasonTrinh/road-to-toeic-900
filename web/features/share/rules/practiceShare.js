@@ -1,25 +1,41 @@
 // What a practice screen or an exam result hands to the share button. No React; tested by: npm run test:share.
 
+import { LETTER } from '@road-to-toeic/shared/shareRoom.js';
 import { formOfQuestion } from './shareLink.js';
 
 /**
  * Shares one answered question.
  * @param {{question: object, result: object, place: ?string, part: ?number}} answered - `result` is its kept result
- *   `{ picked, correct }`; `place` as in shareLink.js
- * @returns {object} for ShareButton
+ *   `{ picked, correct, firstPicked? }`; `place` as in packages/shared/shareRoom.js
+ * @returns {?object} for ShareButton; null when the question is not answered by letter
  */
 export function questionShare({ question, result, place, part }) {
-  return { kind: 'question', place, questionId: question.id, picked: result.correct ? null : result.picked, part };
+  if (!LETTER.test(question.answer)) return null; // a friend answers by letter
+  // The first pick is what counts; without it (answered before this screen opened) only the latest one is known.
+  const picked = result.firstPicked ?? result.picked;
+  const isRight = result.firstPicked ? picked === question.answer : result.correct;
+  return { kind: 'question', place, questionId: question.id, picked: isRight ? null : picked, part };
+}
+
+/**
+ * The first pick of a question after one more answer.
+ * @param {?{picked?: string}} previous - the result before this pick; no `picked` before the first answer and after Retry
+ * @param {?string} known - the first pick remembered so far
+ * @param {string} picked - the letter just picked
+ * @returns {string} the first pick
+ */
+export function firstPickOf(previous, known, picked) {
+  return previous?.picked ? (known ?? previous.picked) : picked;
 }
 
 /**
  * Shares a finished set or round.
  * @param {{questions: object[], resultOf: (question: object) => ?object, place: ?string, part: ?number}} finished -
- *   questions without an answer key are left out
+ *   only questions answered by letter are kept: they are the ones a friend is given
  * @returns {object} for ShareButton
  */
 export function setShare({ questions, resultOf, place, part }) {
-  const graded = questions.filter((question) => question.answer);
+  const graded = questions.filter((question) => LETTER.test(question.answer));
   return {
     kind: 'set',
     place,
@@ -40,18 +56,17 @@ export function examShare({ paperId, only }, sections) {
     kind: 'exam',
     form: paperId,
     part: only ?? null,
-    scores: sections.map((section) => section.correct),
     sections: sections.map(({ label, correct, count }) => ({ label, correct, count })),
   };
 }
 
 /**
- * The questions a link asks for, in its order.
- * @param {object} share - of kind 'question' or 'set', from shareFromQuery
+ * The questions a room asks for, in its order.
+ * @param {object} content - of kind 'question' or 'set'
  * @returns {string[]} ids; empty for a whole lesson set
  */
-export function questionIdsOf(share) {
-  return share.kind === 'question' ? [share.questionId] : share.questionIds;
+export function questionIdsOf(content) {
+  return content.kind === 'question' ? [content.questionId] : content.questionIds;
 }
 
 /**

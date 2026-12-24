@@ -239,26 +239,33 @@ export const PRACTICE_FEATURES = [
     name: 'Share what the chicken said',
     chatQuestionVi: 'Khoe câu con gà chửi lên story kiểu gì?',
     group: 'practice',
-    summary: 'Post the words of the chicken as a story picture, or dare a friend with a link.',
+    summary: 'Post the words of the chicken as a story picture, and play the same questions with friends on one board.',
     whatItDoes:
-      'Under the chicken there is a Share button after one question, a finished set, a round of Practice by Part or a test. It makes a tall picture with the words of the chicken and your result, and a link to the same questions. A friend answers them and sees both results side by side.',
+      'Under the chicken there is a Share button after one question, a finished set, a round of Practice by Part or a test. It makes a tall picture with the words of the chicken and your result, and a link to a room with the same questions. Friends open it, give a name or sign in with Google, answer, and everyone shows on one board.',
     howToUse: [
       'Answer until the chicken speaks, then press Share or Share my result under it.',
-      'Choose mild words or show your name if you like.',
-      'Press Share or Save image for the picture, and Copy link for your friend.',
+      'Choose mild words if you like.',
+      'Press Share or the Save image button for the picture, and Copy link for your friends. Open the board shows who played.',
     ],
     where: [
       { label: 'Lesson → exercises, reading and listening sets', route: '/day/[slug]/exercises' },
       { label: 'Exam room → the result', route: '/exam' },
     ],
-    signIn: { needed: 'no', note: 'Your friend does not need to sign in either.' },
+    signIn: { needed: 'no', note: 'Your friends can play under a typed name; signing in with Google is optional.' },
     limits: [
       'The picture and the link are sent separately.',
       'The picture never shows the question. There is no button while the chicken says nothing or is Off.',
+      'First answers count. A room takes up to 50 players and its board stays open.',
     ],
     questions: [
-      { q: 'Does the link show the right answer?', a: 'No. It only holds how you did.' },
-      { q: 'Is my name on the picture?', a: 'Only when you switch Show my name on.' },
+      {
+        q: 'Does the board show the right answer?',
+        a: 'No. Before you play it shows names and scores only; after, also who got what wrong.',
+      },
+      {
+        q: 'Is my name on the picture?',
+        a: 'No. The board shows your account name, or Room owner when you are not signed in.',
+      },
     ],
     related: ['angry-chicken', 'practice-by-part', 'exam-room'],
     checks: {
@@ -268,7 +275,7 @@ export const PRACTICE_FEATURES = [
         { file: 'web/features/questions/PracticeSet.js', text: 'Share my result' },
         { file: 'web/features/share/components/ShareDialog.js', text: 'Save image' },
         { file: 'web/features/share/components/ShareDialog.js', text: 'Copy link' },
-        { file: 'web/features/share/components/ShareDialog.js', text: 'Show my name' },
+        { file: 'web/features/share/components/ShareDialog.js', text: 'Open the board' },
       ],
       numbers: [],
     },

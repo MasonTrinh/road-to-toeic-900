@@ -1,62 +1,17 @@
-// What a share link says. Everything is in the address: nothing is stored on the server. The right answer is never
-// written in it. No React; tested by: npm run test:share.
+// What a shared link stands for: the address of its room and what the room holds. The right answer is never in it.
+// No React; tested by: npm run test:share.
+
+import { EXAM_QUESTION_ID, MAX_QUESTION_IDS, MAX_RESULTS } from '@road-to-toeic/shared/shareRoom.js';
 
 export const SHARE_PATH = '/shared';
-export const NAME_MAX_LENGTH = 16;
-
-/** Questions a link may name one by one: a round of 20 whose last passage has 5. */
-const MAX_QUESTION_IDS = 24;
-/** Longest list of results in a link; no set of a lesson comes near it. */
-const MAX_RESULTS = 200;
-const LESSON_PLACE = /^[\w-]+\/(?:listen|exercises)\/[\w-]+$/;
-const EXAM_QUESTION_ID = /^([\w-]+)-q\d+$/;
-const ID = /^[\w-]+$/;
-const LETTER = /^[A-D]$/;
-const RESULTS = /^[01]+$/;
-const SCORES = /^\d{1,3}(?:\.\d{1,3})?$/;
-const PART = /^[1-7]$/;
-const NAME_PARTS_TO_DROP = /[^\p{L}\p{M}\p{N} ]/gu;
 
 /**
  * The address a friend opens, without the site.
- * @param {object} share - what was done:
- *   `{ kind: 'question', place, questionId, picked }` (`picked` is the first wrong letter, null when it went right),
- *   `{ kind: 'set', place, questionIds, results }` (`results`: right first time or not, one boolean per question),
- *   `{ kind: 'exam', form, part, scores }` (`scores`: right answers per section, in test order).
- *   `place` is "day-4/exercises/p11"; null for questions of a test paper, which are found by their ids.
- * @param {string} [name] - the sender's name; left out when empty
- * @returns {string} e.g. "/shared?at=day-4%2Fexercises%2Fp11&r=10110"
+ * @param {string} roomId - of the room
+ * @returns {string} "/shared/abc123"
  */
-export function sharePathOf(share, name = '') {
-  const query = new URLSearchParams();
-  if (share.place) query.set('at', share.place);
-  if (share.kind === 'question') {
-    query.set('q', share.questionId);
-    query.set('p', share.picked ?? '');
-  }
-  if (share.kind === 'set') {
-    if (!share.place) query.set('ids', share.questionIds.join('.'));
-    query.set('r', share.results.map(Number).join(''));
-  }
-  if (share.kind === 'exam') {
-    query.set('test', share.form);
-    if (share.part) query.set('part', share.part);
-    query.set('s', share.scores.join('.'));
-  }
-  const cleanName = cleanNameOf(name);
-  if (cleanName) query.set('by', cleanName);
-  return `${SHARE_PATH}?${query}`;
-}
-
-/**
- * Reads a link back. The address can be edited by anyone, so every part is checked.
- * @param {{get: (key: string) => ?string}} query - URLSearchParams of the address
- * @returns {?object} the share as given to sharePathOf, plus `name` ('' when hidden); null when the link is broken
- */
-export function shareFromQuery(query) {
-  const name = cleanNameOf(query.get('by') ?? '');
-  const share = query.has('test') ? examFrom(query) : query.has('q') ? questionFrom(query) : setFrom(query);
-  return share && { ...share, name };
+export function roomPathOf(roomId) {
+  return `${SHARE_PATH}/${roomId}`;
 }
 
 /**
@@ -69,63 +24,59 @@ export function formOfQuestion(questionId) {
 }
 
 /**
- * A name safe to show: letters, digits and single spaces, cut to the limit.
- * @param {string} name - as typed or as read from a link
- * @returns {string} '' when nothing is left
+ * What a room stores for one share.
+ * @param {?object} share - from rules/practiceShare.js
+ * @returns {?{content: object, result: object}} as in packages/shared/shareRoom.js; null when a friend could not be
+ *   given the same questions
  */
-export function cleanNameOf(name) {
-  const plain = name.normalize('NFC').replace(NAME_PARTS_TO_DROP, '').replace(/ +/g, ' ').trim();
-  return plain.slice(0, NAME_MAX_LENGTH).trim();
+export function roomContentOf(share) {
+  if (!share) return null;
+  if (share.kind === 'exam') return examRoom(share);
+  return share.kind === 'question' ? questionRoom(share) : setRoom(share);
 }
 
 /**
- * Reads the link of one question.
- * @param {URLSearchParams} query - of the address
- * @returns {?object} null when broken
+ * The same questions with the same result give the same key, so they reopen the same room.
+ * @param {{content: object, result: object}} shared - from roomContentOf
+ * @returns {string} the key
  */
-function questionFrom(query) {
-  const questionId = query.get('q');
-  const picked = query.get('p') || null;
-  const place = placeFrom(query);
-  const isFindable = place ? ID.test(questionId) : Boolean(formOfQuestion(questionId));
-  if (!isFindable || (picked && !LETTER.test(picked))) return null;
-  return { kind: 'question', place, questionId, picked };
+export function resultKeyOf({ content, result }) {
+  return JSON.stringify([content, result]);
 }
 
 /**
- * Reads the link of a set or a round.
- * @param {URLSearchParams} query - of the address
- * @returns {?object} null when broken
+ * The room of one question.
+ * @param {object} share - of kind 'question'
+ * @returns {?object} null for a question without a lesson and without a test paper
  */
-function setFrom(query) {
-  const place = placeFrom(query);
-  const results = query.get('r') ?? '';
-  const questionIds = place ? [] : (query.get('ids') ?? '').split('.');
-  if (!RESULTS.test(results) || results.length > MAX_RESULTS) return null;
-  if (!place && (questionIds.length > MAX_QUESTION_IDS || questionIds.length !== results.length)) return null;
-  if (!questionIds.every(formOfQuestion)) return null;
-  return { kind: 'set', place, questionIds, results: [...results].map((result) => result === '1') };
+function questionRoom({ place, questionId, picked, part }) {
+  if (!place && !formOfQuestion(questionId)) return null;
+  return { content: { kind: 'question', place, questionId, part: part ?? null }, result: { picked } };
 }
 
 /**
- * Reads the link of an exam attempt.
- * @param {URLSearchParams} query - of the address
- * @returns {?object} null when broken
+ * The room of a set or a round.
+ * @param {object} share - of kind 'set'
+ * @returns {?object} null when its questions cannot all be named
  */
-function examFrom(query) {
-  const form = query.get('test');
-  const part = query.get('part');
-  const scores = query.get('s') ?? '';
-  if (!ID.test(form) || !SCORES.test(scores) || (part && !PART.test(part))) return null;
-  return { kind: 'exam', form, part: part ? Number(part) : null, scores: scores.split('.').map(Number) };
+function setRoom({ place, questionIds, results, part }) {
+  const count = results.length;
+  if (!count || count > MAX_RESULTS) return null;
+  if (!place && (count > MAX_QUESTION_IDS || !questionIds.every(formOfQuestion))) return null;
+  return {
+    content: { kind: 'set', place, questionIds, count, part: part ?? null },
+    result: { results: results.map(Number).join('') },
+  };
 }
 
 /**
- * The lesson set a link names.
- * @param {URLSearchParams} query - of the address
- * @returns {?string} "day-4/exercises/p11"; null when there is none or it is broken
+ * The room of an exam attempt.
+ * @param {object} share - of kind 'exam'
+ * @returns {object} the content and the result
  */
-function placeFrom(query) {
-  const place = query.get('at') ?? '';
-  return LESSON_PLACE.test(place) ? place : null;
+function examRoom({ form, part, sections }) {
+  return {
+    content: { kind: 'exam', form, part, sections: sections.map(({ label, count }) => ({ label, count })) },
+    result: { scores: sections.map((section) => section.correct) },
+  };
 }

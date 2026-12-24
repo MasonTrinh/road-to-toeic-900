@@ -4,19 +4,17 @@ import { fetchExamDoc } from '@/adapters/resources/content';
 import { fetchDay } from '@/features/lesson/state/loadLesson';
 import { roundQuestions } from '@/features/practice/rules/round';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { LETTER } from '@road-to-toeic/shared/shareRoom.js';
 import { formsOf, questionIdsOf } from '../rules/practiceShare';
 
-/** A sentence to rewrite has a whole sentence as its answer: nothing to choose. */
-const LETTER = /^[A-D]$/;
-
 /**
- * The questions behind a share link, as one set of the practice screen.
- * @param {object} share - of kind 'question' or 'set', from shareFromQuery
+ * The questions of a room, as one set of the practice screen.
+ * @param {object} content - of kind 'question' or 'set', see packages/shared/shareRoom.js
  * @returns {Promise<?object>} `{ id, part, title, questions, choices? }`; null when they are not there any more
  */
-export async function loadSharedQuestions(share) {
-  const ids = questionIdsOf(share);
-  const set = share.place ? await lessonSet(share.place) : await paperSet(ids);
+export async function loadSharedQuestions(content) {
+  const ids = questionIdsOf(content);
+  const set = content.place ? await lessonSet(content.place) : await paperSet(ids);
   const questions = set?.questions.filter(
     (question) => LETTER.test(question.answer) && (!ids.length || ids.includes(question.id)),
   );

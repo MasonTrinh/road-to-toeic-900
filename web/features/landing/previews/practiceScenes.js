@@ -1,4 +1,4 @@
-import { FRIEND_VERDICTS, HEAT, SPOKEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
+import { HEAT, ROOM_LINES, SPOKEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -35,30 +35,36 @@ export const PRACTICE_SCENES = {
     steps: [
       { ms: PACE.read, caption: 'Share what the chicken said', target: '.share-btn' },
       { ms: PACE.step, caption: 'Send your friend a link', target: '.share-btn', isCopied: true },
-      { ms: PACE.read, caption: 'See who did better', hasBothResults: true, isTelling: true },
+      { ms: PACE.read, caption: 'Everyone on one board', hasBoard: true, isTelling: true },
     ],
-    draw: ({ isCopied, hasBothResults }) => (
+    draw: ({ isCopied, hasBoard }) => (
       <div className="sc-pane sc-chicken">
         <ChickBubble
-          mood={hasBothResults ? 'smug' : 'angry'}
-          text={hasBothResults ? FRIEND_VERDICTS.won : SHARED_LINE}
+          mood={hasBoard ? 'smug' : 'angry'}
+          text={hasBoard ? ROOM_LINES.won : SHARED_LINE}
           lang="vi"
           action={
-            !hasBothResults && (
+            !hasBoard && (
               <Button size="sm" className="share-btn" variant={isCopied ? 'success' : 'default'}>
                 {isCopied ? 'Copied ✓' : 'Share'}
               </Button>
             )
           }
         />
-        {hasBothResults && (
-          <div className="card versus">
-            {SAMPLE_SCORES.map(({ who, score }) => (
-              <div key={who}>
-                <h3>{who}</h3>
-                <strong>{score}</strong>
-              </div>
-            ))}
+        {hasBoard && (
+          <div className="card room-board">
+            <ol>
+              {SAMPLE_SCORES.map(({ who, score }, index) => (
+                <li key={who} className="room-row">
+                  <span className="room-rank">{index + 1}</span>
+                  <span className="room-avatar" data-c={index} aria-hidden="true">
+                    {who[0]}
+                  </span>
+                  <b>{who}</b>
+                  <strong>{score}</strong>
+                </li>
+              ))}
+            </ol>
           </div>
         )}
       </div>

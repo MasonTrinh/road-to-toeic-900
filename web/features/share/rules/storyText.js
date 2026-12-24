@@ -24,7 +24,7 @@ const FACE_WITHOUT_PICTURE = 'furious';
 
 /**
  * Whether everything shared went right.
- * @param {object} share - as in shareLink.js; an exam also has `sections: { label, correct, count }[]`
+ * @param {object} share - as in practiceShare.js; an exam also has `sections: { label, correct, count }[]`
  * @returns {boolean} true for the "good" words and colour
  */
 export function isAllRight(share) {
@@ -35,19 +35,19 @@ export function isAllRight(share) {
 
 /**
  * Everything the story picture shows.
- * @param {{share: object, line: string, faceName: string, name: string}} content - `share.part` is the TOEIC Part or
- *   null; `line` is what the chicken says
+ * @param {{share: object, line: string, faceName: string}} content - `share.part` is the TOEIC Part or null; `line` is
+ *   what the chicken says. No name goes on the picture.
  * @returns {{kind: string, isGood: boolean, who: string, line: string, faceName: string, label: string,
  *   invitation: string, results: ?boolean[], sections: ?object[]}} for drawStory
  */
-export function storyOf({ share, line, faceName, name }) {
+export function storyOf({ share, line, faceName }) {
   const isGood = isAllRight(share);
   const outcome = isGood ? 'good' : 'bad';
   const deed = DEEDS[share.kind][outcome];
   return {
     kind: share.kind,
     isGood,
-    who: name ? `${name} ${deed}` : deed[0].toUpperCase() + deed.slice(1),
+    who: deed[0].toUpperCase() + deed.slice(1),
     line,
     faceName,
     label: labelOf(share),

@@ -11,6 +11,9 @@ export default {
   reactStrictMode: true,
   // @road-to-toeic/shared is plain ESM outside web/; let Next compile it like app code.
   transpilePackages: ['@road-to-toeic/shared'],
+  // Put the page's title and og: tags in <head> for every visitor. Next streams them into the body for crawlers it
+  // does not know, and Zalo is one of them: its link preview would be empty.
+  htmlLimitedBots: /.*/,
   // Keep verification builds separate from a running local preview.
   distDir: process.env.NEXT_BUILD_DIR || '.next',
   // Content stores CDN URLs. Any "/assets/..." ref still left (Firestore docs not re-pushed,

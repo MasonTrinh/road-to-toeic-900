@@ -13,7 +13,7 @@ const FONT_SAMPLE = 'Đéo ệ';
 
 /**
  * Draws the picture again whenever the story changes. The last one stays on screen until then, but cannot be sent: it
- * may still show a name or a line that was just switched off.
+ * may still show a line that was just switched off.
  * @param {object} story - from storyOf
  * @returns {{file: ?File, address: ?string, hasFailed: boolean}} `file` is null until it matches the story; `address` shows the file in an <img>
  */

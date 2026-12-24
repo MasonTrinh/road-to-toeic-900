@@ -9,7 +9,7 @@ export function daySlugOf(pathname) {
 
 /**
  * True on a lesson activity ('/day/<slug>/<activity>...': theory, listening, reading,
- * flashcards, games), a practice round ('/practice/<part>') or a friend's share link ('/shared'), not on the day overview '/day/<slug>'.
+ * flashcards, games), a practice round ('/practice/<part>') or a shared link ('/shared/<roomId>'), not on the day overview '/day/<slug>'.
  * @param {string} pathname - Current path.
  * @returns {boolean} Whether the path is a work screen.
  */

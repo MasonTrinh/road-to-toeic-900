@@ -3,21 +3,22 @@
 import { useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
-import { SHARE_PATH, shareFromQuery, sharePathOf } from '../rules/shareLink';
+import { roomContentOf } from '../rules/shareLink';
 import { ShareDialog } from './ShareDialog';
 
 const ICON_SIZE = 16;
 
 /**
  * The button under the chicken that opens the share sheet.
- * @param {{share: object, bubble: {text: ?string, situation?: string, picture?: object}, label?: string,
- *   onOpenChange?: (isOpen: boolean) => void}} props - `share` from rules/practiceShare.js; `bubble` is what the
- *   chicken says there; `onOpenChange` lets the screen wait, e.g. with moving on by itself
- * @returns {?JSX.Element} null when the chicken says nothing or a link could not lead back to the questions
+ * @param {{share: ?object, bubble: {text: ?string, situation?: string, picture?: object}, label?: string,
+ *   roomId?: string, hideBoard?: boolean, onOpenChange?: (isOpen: boolean) => void}} props - `share` from rules/practiceShare.js; `bubble` is
+ *   what the chicken says there; `roomId` in a room, so no second room is made; `hideBoard` while another room
+ *   is being played; `onOpenChange` lets the screen wait, e.g. with moving on by itself
+ * @returns {?JSX.Element} null when the chicken says nothing or a friend could not be given the same questions
  */
-export function ShareButton({ share, bubble, label = 'Share', onOpenChange }) {
+export function ShareButton({ share, bubble, label = 'Share', roomId, hideBoard, onOpenChange }) {
   const [isOpen, setIsOpen] = useState(false);
-  if (!bubble.text || !canBeLinked(share)) return null;
+  if (!bubble.text || !roomContentOf(share)) return null;
 
   /**
    * Opens or closes the sheet.
@@ -35,16 +36,9 @@ export function ShareButton({ share, bubble, label = 'Share', onOpenChange }) {
         <Icon name="share" size={ICON_SIZE} />
         {label}
       </Button>
-      {isOpen && <ShareDialog share={share} bubble={bubble} onClose={() => show(false)} />}
+      {isOpen && (
+        <ShareDialog share={share} bubble={bubble} roomId={roomId} hideBoard={hideBoard} onClose={() => show(false)} />
+      )}
     </>
   );
-}
-
-/**
- * Whether a friend's page can read this link back.
- * @param {object} share - from rules/practiceShare.js
- * @returns {boolean} false e.g. for a question without a lesson and without a test paper
- */
-function canBeLinked(share) {
-  return Boolean(shareFromQuery(new URLSearchParams(sharePathOf(share).slice(SHARE_PATH.length))));
 }

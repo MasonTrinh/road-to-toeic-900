@@ -6,7 +6,7 @@ import { upcomingSituations } from '@road-to-toeic/shared/angryChicken/reactions
 import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
 import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
 import { ShareButton } from '@/features/share/components/ShareButton';
-import { questionShare, setShare } from '@/features/share/rules/practiceShare';
+import { firstPickOf, questionShare, setShare } from '@/features/share/rules/practiceShare';
 import { useAutoNext, useAutoReplay } from '@/features/settings/listeningSettings';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -68,9 +68,10 @@ const READING_PART = 7;
  * One practice set, a group of questions at a time: a set of a Day, or a `round` of random questions of one Part.
  * @param {object} props - `day`, `base` and `nextSet` place a lesson set.
  * @param {{crumbs: object[], results: object, onAnswer: Function, onFinish: ?Function, finishLabel?: string, place?: string,
- *   intro?: any}} [props.round] - Replaces them for random or shared questions: they start unanswered even when solved
+ *   intro?: any, roomId?: string}} [props.round] - Replaces them for random or shared questions: they start unanswered even when solved
  *   before, and the last button ends the round (`onFinish` null: not yet). `place` is the lesson set they come from,
- *   `intro` stands above them.
+ *   `intro` stands above them; `roomId` is the room being played, so sharing all of it
+ *   makes no other one.
  * @returns {JSX.Element} The practice screen.
  */
 export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch, renderResponse, round }) {
@@ -78,6 +79,7 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
   const [index, setIndex] = useState(0);
   const [retry, setRetry] = useState(null);
   const start = useRef(null);
+  const firstPicks = useRef({}); // by question id: a lesson keeps only the latest pick, and the first one counts
   const delay = useAutoNext();
   const replay = useAutoReplay();
   const [solvedNow, setSolvedNow] = useState(false);
@@ -137,6 +139,7 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
     const prev = resultOf(q);
     if (!ready || prev?.correct || prev?.picked === picked) return;
     const correct = q.answer ? q.answer === picked : null;
+    firstPicks.current[q.id] = firstPickOf(prev, firstPicks.current[q.id], picked);
     // Replaying a solved question must never erase earned progress.
     if (!progress.listen[q.id]?.correct) answer(q.id, picked, correct);
     round?.onAnswer(q, picked);
@@ -217,9 +220,29 @@ export function PracticeSet({ day, set, base = '', nextSet, letters, modeSwitch,
     const from = { place: round ? (round.place ?? null) : placeOf(base, set), part: question.part ?? set.part };
     const share = isSetDone
       ? setShare({ questions: set.questions, resultOf, ...from })
-      : questionShare({ question, result, ...from });
+      : questionShare({ question, result: { ...result, firstPicked: firstPickFor(question, result) }, ...from });
     const label = isSetDone ? 'Share my result' : 'Share';
-    return <ShareButton share={share} bubble={bubble} label={label} onOpenChange={setIsSharing} />;
+    const isWholeRoom = isSetDone || set.questions.length === 1;
+    return (
+      <ShareButton
+        share={share}
+        bubble={bubble}
+        label={label}
+        roomId={isWholeRoom ? round?.roomId : undefined}
+        hideBoard={Boolean(round?.roomId) && !isWholeRoom}
+        onOpenChange={setIsSharing}
+      />
+    );
+  }
+
+  /**
+   * The first pick of a question, as far as this screen or the round knows it.
+   * @param {{id: string}} question - of this set
+   * @param {{firstPicked?: string}} result - its kept result
+   * @returns {?string} "B"; null when the answer was given before this screen opened
+   */
+  function firstPickFor(question, result) {
+    return firstPicks.current[question.id] ?? result.firstPicked ?? null;
   }
 
   // Player row spans the full work width above the stage (not inside the left column).
