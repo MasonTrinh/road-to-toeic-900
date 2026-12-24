@@ -83,8 +83,23 @@ must stay below it; prefer `GET /app/v1/exams/{form}` as papers are added.
   ([pullPages.js](../web/adapters/helpers/pullPages.js)). A server from before paging ignores `limit` and sends no
   `more`: the web then treats that one answer as everything. Deploy the server first or the web first, both work.
 
+## Help chat (`POST /app/v1/chicken/questions`)
+
+Signed-in learners only. Order: distress phrases ([distressRules.js](src/rules/distressRules.js), answered with a
+prewritten message, even over a limit) → limits counted in Redis (`chat:minute:…` 10 per learner,
+`chat:site-minute:…` 7 for the site, `chat:day:…`) → one Gemini call
+→ [chickenRules.js](src/rules/chickenRules.js) turns it into the reply. Without Redis (`UPSTASH_*` empty or failing)
+the chat answers 503, also on a developer machine. Nothing typed is logged.
+Each exchange except a distress one is saved in `chat/{chatId}` ([data model](../docs/data-model.md)); the history
+routes are `GET /app/v1/chicken/chats`, `GET` and `DELETE /app/v1/chicken/chats/:id`. Before changing the prompt or
+the model, run [chatRealAiCheck.js](test/chatRealAiCheck.js) with a `GEMINI_API_KEY`; it spends quota.
+
 ## Numbers without a measured basis
 
+The chat's 7 calls a minute does have one: the free tier allows 15 requests a minute per project and model (429 body,
+2026-12-24), shared with word lookup.
+
+- `CHAT_QUESTIONS_PER_DAY = 200` in [chickenRules.js](src/rules/chickenRules.js): the site's chat questions per UTC day; replace with a share of the Gemini daily quota.
 - `LOOKUPS_PER_MINUTE = 10` in [limitWordLookupsPerMinute.js](src/middleware/limitWordLookupsPerMinute.js): replace with a share of the Gemini quota.
 - `CONTENT_MAX_AGE_SECONDS = 60` in [contentRules.js](src/rules/contentRules.js): browser cache and server memory for content.
 - Rate-limit counts and the 60-second content cache live in one server instance's memory. Behind it, content also sits in Upstash Redis shared by every instance ([decision 0006](../docs/decisions/0006-redis-content-cache.md)).

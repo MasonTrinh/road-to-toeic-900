@@ -157,6 +157,82 @@ paths:
           application/json:
             schema: {type: object, required: [event], additionalProperties: false, properties: {event: {type: string, nullable: true, enum: [null, christmas, tet, women-day, ha-giang, mid-autumn], description: "null = no event"}}}
       responses: {"200": {description: "event: the value now active"}, "400": {$ref: "#/components/responses/Error"}}
+  /app/v1/chicken/questions:
+    post:
+      summary: One question to the angry chicken's help chat (site questions and simple vocabulary)
+      operationId: askChickenQuestion
+      description: "Signed-in learners only. The question and reply are saved in the learner's conversation, except when answered as distress; nothing typed is logged. A distress message is answered with a prewritten text without asking the AI. 429 carries code: chat_learner_minute_limit (10 a minute), chat_site_minute_limit (7 a minute for the whole site), chat_site_day_limit (whole site, per UTC day) or chat_provider_quota."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question, heat]
+              additionalProperties: false
+              properties:
+                question: {type: string, minLength: 1, maxLength: 300, description: "Not only spaces"}
+                heat: {type: integer, enum: [1, 2, 3]}
+                isGentle: {type: boolean, description: "Send true after a reply with isGentle true: no insult any more"}
+                chatId: {type: string, nullable: true, pattern: "^[A-Za-z0-9_-]{1,100}$", description: "The conversation to add to; only a request without one starts a new one. A deleted or foreign id saves nothing"}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [kind, opener, answer, isGentle, chatId]
+                properties:
+                  kind: {type: string, enum: [answer, unknown, refusal, distress]}
+                  opener: {type: string, description: "The line shown before the answer; empty when there is none"}
+                  answer: {type: string}
+                  isGentle: {type: boolean}
+                  chatId: {type: string, nullable: true, description: "The conversation it was saved in. null when the chatId sent is deleted or foreign. Distress or a failed save: the chatId sent, or null"}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "429": {$ref: "#/components/responses/Error"}
+        "502": {$ref: "#/components/responses/Error"}
+        "503": {$ref: "#/components/responses/Error"}
+        "504": {$ref: "#/components/responses/Error"}
+  /app/v1/chicken/chats:
+    get:
+      summary: My 20 latest help-chat conversations, newest first
+      operationId: listChickenChats
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [chats]
+                properties:
+                  chats:
+                    type: array
+                    maxItems: 20
+                    items:
+                      type: object
+                      required: [id, title, updatedAt]
+                      properties: {id: {type: string}, title: {type: string}, updatedAt: {type: string}}
+        "401": {$ref: "#/components/responses/Error"}
+  /app/v1/chicken/chats/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}
+    get:
+      summary: One of my conversations, its latest 50 exchanges, oldest first
+      operationId: readChickenChat
+      responses:
+        "200": {description: "id and messages: array of question, kind, opener, answer"}
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+    delete:
+      summary: Delete one of my conversations
+      operationId: deleteChickenChat
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
   /healthz:
     get:
       summary: Is the server alive (uptime checks)
@@ -171,10 +247,10 @@ components:
       scheme: bearer
   responses:
     Error:
-      description: "Every error has one field, error, holding the message"
+      description: "Every error has the field error, holding the message; the chat's 429 also has code"
       content:
         application/json:
           schema:
             type: object
             required: [error]
-            properties: {error: {type: string}}
+            properties: {error: {type: string}, code: {type: string}}
