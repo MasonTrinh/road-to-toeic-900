@@ -12,8 +12,8 @@ Step-by-step deploys and known failures are in the [deploy runbook](how-to/deplo
 | Vercel, project `server` | API server | Hobby (free) | Same team, Root Directory `server`. Node 26.x in project settings, while `server/package.json` allows `>=22` and local machines run 22: test on the version you deploy |
 | Firebase project `road-to-toiec-900` | Auth (anonymous + Google) and Firestore (`nam5`, US) | free, no billing account on the Google Cloud project | Firebase console |
 | Hugging Face dataset `mhoang0000/toeic900-assets` | Lesson and exam media (audio, images) served to browsers | free | Hugging Face, written by `npm run push-assets` with `HF_TOKEN` |
-| Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance | Free plan; limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
-| Google Gemini (`gemini-3.5-flash-lite`) | Word lookup in the API | free tier quota | Google AI Studio key `GEMINI_API_KEY` |
+| Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance; also the help chat's limit counters | Free plan; limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
+| Google Gemini (`gemini-3.5-flash-lite`) | Word lookup and help chat in the API | free tier quota | Google AI Studio key `GEMINI_API_KEY` |
 | Mắt Bão | Registrar **and DNS** of `meanhoang.io.vn` | paid by the owner | Mắt Bão DNS panel |
 | GitHub `MasonTrinh/road-to-toeic-900` | Source; a version tag deploys ([runbook](how-to/deploy.md)) | | GitHub |
 

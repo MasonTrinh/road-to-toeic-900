@@ -14,6 +14,9 @@ export function fakeDependencies(overrides = {}) {
   return {
     verifyFirebaseIdToken: fakeVerifyFirebaseIdToken,
     askGeminiToExplainWord: fakeGemini(),
+    askGeminiToAnswerChatQuestion: fakeChatAi(),
+    chatCounter: fakeChatCounter(),
+    chatRepository: fakeChatRepository(),
     findPronunciationAudioUrls: fakeFindPronunciationAudioUrls,
     now: () => NOW,
     apiKeyRepository: fakeApiKeyRepository(),
@@ -80,6 +83,58 @@ function fakeGemini() {
   };
   ask.calls = 0;
   return ask;
+}
+
+/** Chat AI stand-in: always gives `aiAnswer`. Counts calls. */
+export function fakeChatAi(aiAnswer = { kind: 'vocabulary', guideIds: [], answer: 'Một câu trả lời.' }) {
+  const ask = async () => {
+    ask.calls += 1;
+    return aiAnswer;
+  };
+  ask.calls = 0;
+  return ask;
+}
+
+/** The chat's Redis counter over a Map (expiry ignored: the keys name their time window). */
+export function fakeChatCounter(counts = new Map()) {
+  return {
+    counts,
+    async countOneMore(key) {
+      counts.set(key, (counts.get(key) || 0) + 1);
+      return counts.get(key);
+    },
+  };
+}
+
+/** `chat/{chatId}` over a Map: it only stores and returns, ranging and sorting by the field it is asked for. */
+export function fakeChatRepository(documents = new Map()) {
+  return {
+    documents,
+    async createChatDocument(data) {
+      const chatId = `chat${documents.size + 1}`;
+      documents.set(chatId, structuredClone(data));
+      return chatId;
+    },
+    // Read, build and write without a pause in between, as a transaction does.
+    async updateChatDocument(chatId, buildNextDocument) {
+      const nextDocument = buildNextDocument(structuredClone(documents.get(chatId) ?? null));
+      if (nextDocument) documents.set(chatId, structuredClone(nextDocument));
+      return Boolean(nextDocument);
+    },
+    async readChatDocument(chatId) {
+      return structuredClone(documents.get(chatId) ?? null);
+    },
+    async deleteChatDocument(chatId) {
+      documents.delete(chatId);
+    },
+    async listChatDocumentsInRange({ field, from, below, limit, fields }) {
+      return [...documents]
+        .filter(([, data]) => data[field] >= from && data[field] < below)
+        .sort((a, b) => (a[1][field] < b[1][field] ? 1 : -1))
+        .slice(0, limit)
+        .map(([chatId, data]) => ({ id: chatId, ...Object.fromEntries(fields.map((name) => [name, data[name]])) }));
+    },
+  };
 }
 
 const fakeFindPronunciationAudioUrls = async () => ({ us: 'https://example.com/us.mp3' });

@@ -23,3 +23,4 @@ Keep it to one screen.
 | [0012](0012-english-only-ui.md) | The app is English only: no language setting, no translation layer | Accepted |
 | [0013](0013-api-keys-stored-as-hashes.md) | API keys are stored as hashes and shown once | Accepted |
 | [0014](0014-landing-page-at-the-home-address.md) | The landing page has `/`, the lesson list moves to `/lessons` | Accepted |
+| [0015](0015-angry-chicken-speaks-vietnamese.md) | The angry chicken's lines are Vietnamese; the rest of the app stays English | Accepted |

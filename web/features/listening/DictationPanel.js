@@ -17,8 +17,12 @@ import { CHOICES } from './listeningRules';
  * ONE box, not one per sentence. Splitting would mean checking each box, a very
  * long screen and, worse, the learner has to hear where sentences end. Ready-made
  * boxes would do that part for them.
+ *
+ * @param {{item: object, slug: string, value: string, onChange: Function, isStudySession?: boolean}} props - The
+ *   question, its lesson, the typed text and its writer; `isStudySession` is passed to DictationField.
+ * @returns {JSX.Element} The panel.
  */
-export function DictationPanel({ item, slug, value, onChange }) {
+export function DictationPanel({ item, slug, value, onChange, isStudySession }) {
   if (!canGrade(item)) {
     return (
       <Notice>
@@ -57,6 +61,7 @@ export function DictationPanel({ item, slug, value, onChange }) {
         value={value}
         onChange={onChange}
         minHeight={nhieuPhuongAn ? 132 : 96}
+        isStudySession={isStudySession}
       />
     </>
   );

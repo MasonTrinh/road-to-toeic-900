@@ -1,10 +1,12 @@
 // The content cache shared by every server instance (Upstash Redis, official client).
 // Without a URL or token it is NO_SHARED_CACHE (holds nothing), so the server then works exactly as without Redis.
-// Every failure reads as "not cached": Redis down or out of quota must never break a request.
+// For the cache every failure reads as "not cached": Redis down or out of quota must never break a request.
+// The chat's counter is the opposite: it throws, so the chat closes instead of running without a limit.
 
 import { Redis } from '@upstash/redis';
 import { CONTENT_CACHE_TTL_SECONDS, redisKeyOf } from '../../../packages/shared/contentCache.js';
 import { NO_SHARED_CACHE } from '../utils/noSharedCache.js';
+import { withTimeout } from '../utils/withTimeout.js';
 
 // PROVISIONAL: Upstash's real limit for one value is not checked yet; a bundle can be ~900 KB.
 const MAX_VALUE_BYTES = 1_000_000;
@@ -68,16 +70,29 @@ export function createRedisSharedCache({
 }
 
 /**
- * A promise that rejects when `promise` takes longer than `timeoutMs`.
- * @param {Promise<T>} promise - the call to wait for
- * @param {number} timeoutMs - how long to wait
- * @returns {Promise<T>} its result, or a rejection after the timeout
- * @template T
+ * A counter shared by every server instance, for limits. Unlike the cache it throws on every failure.
+ * @param {object} options
+ * @param {string} [options.url] - UPSTASH_REDIS_REST_URL
+ * @param {string} [options.token] - UPSTASH_REDIS_REST_TOKEN
+ * @param {object | null} [options.client] - a stand-in Upstash client, for tests
+ * @param {number} [options.timeoutMs] - a slower call counts as failed
+ * @returns {{ countOneMore: (key: string, ttlSeconds: number) => Promise<number> }} without a URL or token it
+ *   always throws
  */
-function withTimeout(promise, timeoutMs) {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`quá ${timeoutMs}ms`)), timeoutMs);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+export function createRedisCounter({ url, token, client = null, timeoutMs = TIMEOUT_MS }) {
+  const redis = client || (url && token ? new Redis({ url, token, retry: { retries: 1 } }) : null);
+
+  return {
+    /**
+     * Adds one to a key and (re)sets its expiry, in one transaction so no key is left without one.
+     * @param {string} key - e.g. "chat:day:2026-12-24"
+     * @param {number} ttlSeconds - lifetime from this call
+     * @returns {Promise<number>} the count after adding; throws when Redis is not set up, fails or is slow
+     */
+    async countOneMore(key, ttlSeconds) {
+      if (!redis) throw new Error('UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN is missing');
+      const [count] = await withTimeout(redis.multi().incr(key).expire(key, ttlSeconds).exec(), timeoutMs);
+      return count;
+    },
+  };
 }

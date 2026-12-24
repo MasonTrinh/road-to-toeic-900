@@ -7,10 +7,11 @@ const GRID_PARTS = [5, 6];
 
 /**
  * The question cards of one group, one AnswerOption per choice. Part 5 and 6 lay options out 2x2.
- * @param {{questions: object[], part?: number, letters?: string[], resultOf: Function, onPick: Function, practice?: boolean, disabled?: boolean}} props - Cards and callbacks.
+ * @param {{questions: object[], part?: number, letters?: string[], resultOf: Function, onPick: Function, practice?: boolean, disabled?: boolean, renderBelow?: Function}} props -
+ *   Cards and callbacks; `renderBelow(question)` adds something at the bottom of a card.
  * @returns {JSX.Element[]} One section per question.
  */
-export function QuestionCards({ questions, part, letters, resultOf, onPick, practice = false, disabled }) {
+export function QuestionCards({ questions, part, letters, resultOf, onPick, practice = false, disabled, renderBelow }) {
   return questions.map((q, i) => {
     const result = resultOf(q, i);
     const solved = practice && result?.correct;
@@ -58,6 +59,7 @@ export function QuestionCards({ questions, part, letters, resultOf, onPick, prac
                 : null}
           </small>
         )}
+        {renderBelow?.(q)}
       </section>
     );
   });

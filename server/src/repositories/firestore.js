@@ -12,6 +12,7 @@ export const FIRESTORE_COLLECTION = {
   vocabulary: 'vocabulary',
   customers: 'customer',
   apiKeys: 'apiKeys',
+  chats: 'chat', // help-chat conversations, server only
   progress: 'progress',
   savedWords: 'words', // a progress collection: `progress/{uid}/words`
 };

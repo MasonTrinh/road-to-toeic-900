@@ -87,3 +87,27 @@ environment's Python executable.
 
 The older macOS generator remains available with `npm run voice-vocab -- --macos day-10`.
 It uses Samantha (US) and Daniel (UK) and updates the vocabulary library directly.
+
+## Angry chicken voice
+
+The lines are in `packages/shared/angryChicken/lines.js`; the recording of a line is `mascot/voice/<line ID>.mp3` in the
+media dataset. `scripts/voice-chicken.mjs` needs `ffmpeg`, the `hf` CLI, `GEMINI_API_KEY` and `HF_TOKEN` in `.env.local`.
+
+```bash
+npm run voice-chicken                # preview, sends nothing
+npm run voice-chicken -- --record    # record the missing lines
+npm run voice-chicken -- --upload    # upload the good ones and check their URLs
+```
+
+The speech model's free tier allows 10 requests a day (measured 2026-12-24); the full set of 207 lines takes 6 (at most 35 lines each).
+A rate limit stops the run; run the same command after the reset (expected about 15:00 Vietnam time). Raw answers,
+good files and `report.json` stay in `.cache/chicken-voice/`. A line whose transcription does not match goes to
+`rejected/` and is never uploaded: listen to it and move it to `mp3/` to accept it, or run `--record` again.
+`--recut` cuts the good files again from the saved answers, without a new speech request. Each file is trimmed to its
+sound and gets 150 ms of silence before it and 100 ms after it. A clip that starts inside a word is rejected. When the
+split put a boundary at the wrong silence, add `"startShifts": { "<line ID>": -1 }` to that answer's `.wav.json` (the
+line takes one speech piece from the line before) and run `--recut`; only the lines that changed are transcribed again.
+A clip also fails when it holds words of the line read before or after it. `--record --redo=<id,id>` records only those
+lines again (their old files move to `replaced/`); `--redo=all` redoes the set, and after a stop you go on with `--record`
+alone. `--model=<name>` picks another speech model for one run. Never use `npm run push-assets` for
+these files.

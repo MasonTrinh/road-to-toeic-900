@@ -15,6 +15,7 @@ for reusable UI and TOEIC classifications.
 | `listening/` | Listening sets: multiple-choice and dictation |
 | `questions/` | Shared question practice screen, cards and question grouping |
 | `exercises/` | Grammar, reading and sentence rewriting |
+| `chicken/` | The angry chicken that reacts to answers, its recorded voice and the help chat |
 | `exam/` | Exam selection, timed runs, grading and review |
 | `customer/`, `leaderboard/` | The learner's saved preferences and per-day percent (device copy, cloud merge, batched save); score calculation and rankings |
 | `extension/` | The browser extension guide and the learner's API key |

@@ -9,5 +9,7 @@ export const STORAGE_KEYS = {
   customer: 'toeic900:customer', // this device's copy of the learner's Phase and lesson percents (features/customer)
   autoNext: 'toeic900:auto-next', // listening setting: seconds before moving on
   autoReplay: 'toeic900:auto-replay', // listening setting: replay the audio automatically
+  chickenHeat: 'toeic900:chicken:heat', // angry chicken setting: 0 off, 1 to 3 how rude
+  chickenVoice: 'toeic900:chicken:voice', // angry chicken setting: play the recorded lines
   blocksBest: 'toeic900:blocks:best', // best score of the block puzzle game
 };

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ResultChicken } from '@/features/chicken/components/ResultChicken';
+import { useTimedGame } from '@/features/chicken/state/timedGame';
 import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 import { BOARD_SIZE as N, emptyBoard, makeTray, hasMove, canPlace, placeBlock, addLockedCells } from '../rules/blockRules';
@@ -27,16 +29,17 @@ const fresh = () => {
 
 /**
  * Word blocks: fill a line, then answer a word question.
- * @param {{words: object[], accent: string, onHome: () => void, onMiss: (word: object) => void, onAnswer?: (correct: boolean) => void}} props -
- *   The words, the voice, what leaving, a wrong answer and any answer do.
+ * @param {{words: object[], accent: string, onHome: () => void, onMiss: (word: object) => void,
+ *   onAnswer?: (correct: boolean) => void, isStudySession?: boolean}} props - `isStudySession`: a game, not a demo.
  * @returns {JSX.Element} The game.
  */
-export function BlockPuzzle({ words, accent, onHome, onMiss, onAnswer }) {
+export function BlockPuzzle({ words, accent, onHome, onMiss, onAnswer, isStudySession = false }) {
   const [game, setGame] = useState(fresh),
     live = useRef(game),
     boardRef = useRef(null),
     drag = useRef(null),
     ghost = useRef(null);
+  useTimedGame(isStudySession && game.phase !== 'over');
   const [selected, setSelected] = useState(null),
     [hover, setHover] = useState(null),
     [dragging, setDragging] = useState(null),
@@ -355,6 +358,7 @@ export function BlockPuzzle({ words, accent, onHome, onMiss, onAnswer }) {
               <p>
                 Your score: {game.score}
               </p>
+              {isStudySession && <ResultChicken situation="setDone" />}
               <button type="button" className="arcade-primary" onClick={reset}>
                 Play again
               </button>

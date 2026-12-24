@@ -29,7 +29,7 @@ Example: a guest opens Phase 2, then signs in with a Google account that is new 
 
 If the Google account already exists, `linkWithPopup` fails with `credential-already-in-use` or `email-already-in-use`. The app then signs in with the credential from that error, without a second popup, and the UID changes.
 
-**Sign out:** `clearLocal()` removes local progress, then Firebase signs out, then `watchUser` makes a new anonymous user. `CustomerProvider` then forgets the Phase and percents.
+**Sign out:** tasks registered with `runBeforeSignOut()` (`web/features/auth/beforeSignOut.js`, e.g. a chat delete still in its Undo time) finish first, for at most 2 seconds. Then `clearLocal()` removes local progress, then Firebase signs out, then `watchUser` makes a new anonymous user. `CustomerProvider` then forgets the Phase and percents.
 
 ## Rules
 
