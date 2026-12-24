@@ -99,7 +99,7 @@ npm run voice-chicken -- --record    # record the missing lines
 npm run voice-chicken -- --upload    # upload the good ones and check their URLs
 ```
 
-The speech model's free tier allows 10 requests a day (measured 2026-12-24); the full set of 207 lines takes 6 (at most 35 lines each).
+The speech model's free tier allows 10 requests a day (measured 2026-12-24); the full set of 170 lines takes 6 (one level per request, at most 35 lines each).
 A rate limit stops the run; run the same command after the reset (expected about 15:00 Vietnam time). Raw answers,
 good files and `report.json` stay in `.cache/chicken-voice/`. A line whose transcription does not match goes to
 `rejected/` and is never uploaded: listen to it and move it to `mp3/` to accept it, or run `--record` again.

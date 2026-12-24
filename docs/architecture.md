@@ -7,20 +7,20 @@ How the pieces fit and who may call whom. Folder-level detail lives next to the 
 
 | Piece | Folder | Runs on | Talks to |
 | --- | --- | --- | --- |
-| Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only). Its own server side holds only the `/dev` zone (login and page; the theme itself is the API's `/app/v1/theme`) |
-| API server (Fastify) | `server/` | Vercel project `server`, Root Directory `server` (one Node function) | Firestore (Admin SDK), Gemini, Google's token keys |
+| Web app (Next.js) | `web/` | Vercel project, Root Directory `web` | API `/app/v1`, Firebase Auth (sign-in only), Hugging Face (media). Its own server side never touches the database: it holds the `/dev` zone (login and page), and reads two things from the API, the active event for every page of the `(site)` layout (`/app/v1/theme`) and the room for the [link preview](features/share.md#link-preview) of `/shared/<roomId>`. The landing page and its `/sample-news` are built once, with no function |
+| API server (Fastify) | `server/` | Vercel project `server`, Root Directory `server` (one Node function) | Firestore (Admin SDK), Upstash Redis ([cache](redis-content-cache.md) and limit counters), Gemini, dictionaryapi.dev (pronunciation), Google's token keys |
 | Shared rules | `packages/shared/` | inside web, server and scripts | nothing (pure functions) |
 | Browser extension | `extension/` | learner's Chrome | API `/public/v1` (API key in `X-Api-Key`) |
 | Content tooling | `scripts/`, `content/` (private) | owner's machine | Firestore (publish), Hugging Face (media) |
 
 ## One request, end to end
 
-Example: a signed-in learner opens the home page.
+Example: a signed-in learner opens the lesson list, `/lessons` (`/` is the static [landing page](features/landing.md) and calls no API).
 
 1. The browser loads the page from the web project (`road-to-toeic-900.meanhoang.io.vn`).
 2. `web/adapters/resources/content.js` calls `GET /app/v1/days` through `web/adapters/client.js` (the screen reads it with `useResource`),
    Content is open, so no ID token is sent (calls made with `signedIn: true` add it).
-3. Fastify route → controller → service → `server/src/repositories/` reads Firestore.
+3. Fastify route → controller → service → `server/src/repositories/` reads memory, then Redis, then Firestore.
 4. The answer carries an `ETag`; the next visit gets `304` when nothing changed.
 5. Lesson media (audio, images) load straight from the Hugging Face dataset, not through the API.
 
@@ -57,7 +57,8 @@ docs/              product, architecture, data, features, how-to, decisions
 
 One npm workspace (`web`, `server`, `packages/shared`); run every command from the root.
 `.env.local` sits at the root and is read by the web, the server and the scripts.
-A future landing or docs site goes in a new top-level folder `site/` with its own Vercel project.
+The landing page is part of `web/` (`web/app/(landing)/`, [decision 0014](decisions/0014-landing-page-at-the-home-address.md)).
+A future docs site goes in a new top-level folder `site/` with its own Vercel project.
 
 ## Known access gaps
 
