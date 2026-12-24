@@ -21,6 +21,20 @@
 
 .room-page { display: grid; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; }
 .room-page .chick-bubble { font-size: 17px; }
+
+/* The board fits the screen and only its list scrolls. The page scrolls only when the screen is too short for three rows.
+   Four classes: it must win over the room help-chat.css leaves at the end of a page. */
+.shell .shell-main .app-shell:has(> .room-page-board) { display: flex; flex-direction: column; height: calc(100dvh - var(--bar-h)); padding-bottom: 20px; }
+.room-page-board { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.room-page-board > * { flex: none; }
+.room-page-board > .card.room-board { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.room-page-board > .card.room-board:has(li:nth-child(4)) { min-height: 290px; }
+.room-board header { flex: none; }
+.room-board ol { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* A phone has no gutter for the help chat's face: keep the last lines above it. */
+@media (max-width: 700px) {
+  body:has(.help-chat-fab) .shell .shell-main .app-shell:has(> .room-page-board) { padding-bottom: 80px; }
+}
 .room-start { display: grid; gap: 12px; }
 .room-start h1, .room-start p { margin: 0; }
 .room-start h1, .room-board h1 { font-size: 20px; line-height: 1.3; }

@@ -14,7 +14,8 @@ is on one board.
    cannot do it), the save icon downloads it, "Open the board" goes to the room. The room is made when the sheet opens.
 4. A friend opens `/shared/<roomId>`: who played, a name or "Sign in with Google", then the questions, then the board.
    "See the scores first" shows names and scores only. Someone who already played on this device sees the board at once.
-5. On the board: "Invite more friends", "Share my result", and after a test just taken "Review my mistakes".
+5. The board fits the screen: only the list of players scrolls, opened at the reader's own row.
+6. On the board: "Invite more friends", "Share my result", and after a test just taken "Review my mistakes".
 
 ## Rules
 
