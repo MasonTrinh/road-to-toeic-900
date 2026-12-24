@@ -82,6 +82,17 @@ A follow-up question also costs 1 read, for the context the AI gets.
 With the chat's daily cap of 200 questions that is at most 200 writes and 400 reads a day from asking (200 of them
 for context).
 
+[Rooms](data-model.md) cost: creating one is 1 write; joining is 1 write and 1 read inside the transaction (plus 1 read
+when the room is not cached); a repeated send or a full or missing room at most 1 read. Opening a room is served from
+Redis for 60 seconds (replaced on create and join), so one link reloaded in a loop costs about 1 Firestore read a
+minute. **Remaining gap:** a missing room is not cached and opening is not rate-limited, so requests for unknown ids
+still cost 1 read each against the 50,000 a day, and every open costs a Redis command.
+
+Creates and joins are capped at 2,000 a day for the site (10% of the 20,000 free writes) and 200 a day per learner,
+else per IP (`PROVISIONAL`; a class behind one Wi-Fi shares it). Each create or join is up to 6 Redis commands for the
+limits (`INCR` and `EXPIRE` for the caller's minute, the caller's day and the site's day) and 1 to 2 for the cached
+room. A room holds at most 50 results, a few KB.
+
 Tokens of one chat call: the site guide measured 4,538 (2026-12-24, before the answers on price and account deletion and
 the audio speeds were added; the rules and TOEIC facts sent with it were not measured). The context of a follow-up adds
 about 162 typically; 473 measured for three full-length exchanges of one sample text.

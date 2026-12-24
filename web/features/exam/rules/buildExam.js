@@ -123,6 +123,20 @@ export function paperSummary(form) {
 }
 
 /**
+ * The attempt of a test that was just handed in.
+ * @param {object} paper - from buildPaper
+ * @param {?string} learner - name of the account
+ * @param {(string|null)[]} picked - one per question, in order
+ * @returns {object} the attempt with its answers and `correct`
+ */
+export function finishedAttempt(paper, learner, picked) {
+  const attempt = newAttempt(paper, learner);
+  attempt.answers = attempt.answers.map((answer, index) => ({ ...answer, picked: picked[index] }));
+  attempt.correct = attempt.answers.filter((answer) => answer.picked === answer.answer).length;
+  return attempt;
+}
+
+/**
  * An attempt to save. It is built at submit time and its id is that ISO time: two
  * devices can hardly collide to the millisecond, so merging them is a union of ids.
  */

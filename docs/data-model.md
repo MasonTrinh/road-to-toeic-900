@@ -113,6 +113,24 @@ chat/{chatId}  { uid, title, messages: [{ question, kind, opener, answer }], cre
 - Nothing expires: a document stays until the learner deletes it. `scripts/backup-firestore.mjs` backs up every
   collection, so backups hold these conversations too.
 
+### Shared rooms (server only)
+
+```
+rooms/{autoId}  { createdAt, content, players: { {playerId}: { name, isOwner, result, playedAt } } }
+content  { kind: 'question', place, questionId, part }
+         { kind: 'set', place, questionIds, count, part }           questionIds [] when place is set
+         { kind: 'exam', form, part, sections: [{ label, count }] }
+result   { picked }  |  { results: "1011" }  |  { scores: [90, 80] }     of the content's kind
+```
+
+- One document per shared result, at most 50 players. Times are ISO-8601 text.
+- Only the API server reads and writes it: `firestore.rules` give the browser no access. Anyone with the link reads the
+  room through the API, which keeps a copy of the document in Redis (`content:room/{id}`) for 60 seconds.
+- The right answer is never stored. `playerId` is a short sha256 of the room id and the learnerId (a guest: the random
+  `guestKey` of the browser); neither of those, nor an email, is stored or answered.
+- A player's first result stays. A guest who later signs in counts as another player.
+- Nothing expires and no screen deletes a room.
+
 ## 3. Checks
 
 - `npm run test:content-library` checks IDs, references and orphaned items.

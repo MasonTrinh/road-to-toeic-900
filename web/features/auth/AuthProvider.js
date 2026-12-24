@@ -9,6 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { isConfigured } from '@/features/auth/firebase';
 import { signInWithGoogle, signOutUser, watchUser } from '@/features/auth/authService';
 import { clearLocal } from '@/features/progress/localStore';
+import { forgetRooms } from '@/features/share/state/roomMemory';
 import { isCancelled, messageFor } from './authErrors';
 import { finishBeforeSignOut } from './beforeSignOut';
 
@@ -68,6 +69,7 @@ export function AuthProvider({ children }) {
       // Clear before signing out: the new anonymous session created right after
       // must not inherit the progress of the account just left.
       clearLocal();
+      forgetRooms();
       await signOutUser();
     } catch (e) {
       setError(messageFor(e));

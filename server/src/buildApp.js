@@ -13,6 +13,7 @@ import { registerAppProgressRoutes } from './routes/app/progressRoutes.js';
 import { registerAppCustomerRoutes } from './routes/app/customerRoutes.js';
 import { registerAppThemeRoutes } from './routes/app/themeRoutes.js';
 import { registerAppChickenRoutes } from './routes/app/chickenRoutes.js';
+import { registerAppRoomRoutes } from './routes/app/roomRoutes.js';
 import { registerPublicWordRoutes } from './routes/public/wordRoutes.js';
 import { allowWebAppOrigins } from './middleware/allowWebAppOrigins.js';
 import { createRealDependencies } from './dependencies.js';
@@ -77,5 +78,6 @@ export async function registerMiddlewareAndRoutes(
   await app.register(registerAppCustomerRoutes, { prefix: '/app/v1' });
   await app.register(registerAppThemeRoutes, { prefix: '/app/v1' });
   await app.register(registerAppChickenRoutes, { prefix: '/app/v1' });
+  await app.register(registerAppRoomRoutes, { prefix: '/app/v1' });
   return app;
 }

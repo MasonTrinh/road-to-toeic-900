@@ -38,6 +38,15 @@ export async function fetchPracticeSets(part, count) {
   return (await api(`/practice-questions?part=${part}&count=${count}`)).sets;
 }
 
+/**
+ * One raw test document.
+ * @param {string} form - "2023-test-3"
+ * @returns {Promise<object>} the paper; throws ApiError (404 when there is no such test)
+ */
+export async function fetchExamDoc(form) {
+  return api(`/exams/${encodeURIComponent(form)}`);
+}
+
 /** All raw test documents. */
 export async function fetchExamDocs() {
   return (await api('/exams')).exams;

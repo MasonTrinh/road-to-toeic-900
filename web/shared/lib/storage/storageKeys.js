@@ -12,5 +12,6 @@ export const STORAGE_KEYS = {
   practiceSize: 'toeic900:practice:size', // Practice by Part: questions per round
   chickenHeat: 'toeic900:chicken:heat', // angry chicken setting: 0 off, 1 to 3 how rude
   chickenVoice: 'toeic900:chicken:voice', // angry chicken setting: play the recorded lines
+  rooms: 'toeic900:rooms', // shared links: this browser's guest key and name, the rooms it made or played in
   blocksBest: 'toeic900:blocks:best', // best score of the block puzzle game
 };

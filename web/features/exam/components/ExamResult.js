@@ -19,24 +19,10 @@ import { Progress } from '@/shared/ui/atoms/Progress';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { ExamQuestion } from './ExamQuestion';
+import { ShareButton } from '@/features/share/components/ShareButton';
+import { examShare } from '@/features/share/rules/practiceShare';
 import { partTitle } from '../rules/parts';
-
-/** Splits the answers by the section boundaries saved in the attempt. */
-function bySection(attempt) {
-  const out = [];
-  let at = 0;
-  for (const s of attempt.sections || [{ label: attempt.label, count: attempt.total }]) {
-    const slice = attempt.answers.slice(at, at + s.count);
-    out.push({
-      ...s,
-      answers: slice,
-      from: at,
-      correct: slice.filter((a) => a.picked === a.answer).length,
-    });
-    at += s.count;
-  }
-  return out;
-}
+import { sectionScores } from '../rules/sectionScores';
 
 /** Score per Part, in test order. Answers with no recorded Part (old attempts) are skipped. */
 function byPart(attempt) {
@@ -51,12 +37,18 @@ function byPart(attempt) {
   return [...out.values()].sort((x, y) => x.part - y.part);
 }
 
-export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
+/**
+ * The score of an attempt and every question of it.
+ * @param {{attempt: object, questions?: object[], onAgain?: () => void, onBack: () => void, roomId?: string}} props -
+ *   without `onAgain` there is one button, back to the board of the room `roomId`
+ * @returns {JSX.Element} The result.
+ */
+export function ExamResult({ attempt, questions = [], onAgain, onBack, roomId }) {
   const [selected, setSelected] = useState(null);
   const [page, setPage] = useState(0);
   const pageSize = 9;
   const question = selected && questions.find((q) => q.id === selected.id);
-  const sections = bySection(attempt);
+  const sections = sectionScores(attempt);
   const parts = byPart(attempt);
   const correct = attempt.answers.filter((a) => a.picked === a.answer).length;
   const blank = attempt.answers.filter((a) => !a.picked).length;
@@ -64,7 +56,12 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
   return (
     <div className="exam-result">
       <div className="exam-result-summary">
-        <ResultChicken situation={examSituation(attempt.answers)} />
+        <ResultChicken
+          situation={examSituation(attempt.answers)}
+          renderAction={(bubble) => (
+            <ShareButton share={examShare(attempt, sections)} bubble={bubble} label="Share my result" roomId={roomId} />
+          )}
+        />
         <Card className="exam-score">
           <span className="eyebrow">
             {attempt.label}
@@ -206,10 +203,18 @@ export function ExamResult({ attempt, questions = [], onAgain, onBack }) {
       </Modal>
 
       <div className="exam-actions">
-        <Button variant="primary" onClick={onAgain}>
-          Retake test
-        </Button>
-        <Button onClick={onBack}>Choose another test</Button>
+        {onAgain ? (
+          <>
+            <Button variant="primary" onClick={onAgain}>
+              Retake test
+            </Button>
+            <Button onClick={onBack}>Choose another test</Button>
+          </>
+        ) : (
+          <Button variant="primary" onClick={onBack}>
+            Back to the board
+          </Button>
+        )}
       </div>
     </div>
   );

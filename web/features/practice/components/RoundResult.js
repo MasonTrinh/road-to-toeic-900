@@ -1,6 +1,8 @@
 'use client';
 
 import { ResultChicken } from '@/features/chicken/components/ResultChicken';
+import { ShareButton } from '@/features/share/components/ShareButton';
+import { setShare } from '@/features/share/rules/practiceShare';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -14,19 +16,24 @@ const BADGE_OF_OUTCOME = {
 
 /**
  * The score of a round, its questions and what to do next.
- * @param {{title: string, questions: object[], results: object, onRepeatWrong: Function, onNewQuestions: Function}} props
+ * @param {{part: number, title: string, questions: object[], results: object, onRepeatWrong: Function, onNewQuestions: Function}} props
  * @returns {JSX.Element} The result.
  */
-export function RoundResult({ title, questions, results, onRepeatWrong, onNewQuestions }) {
+export function RoundResult({ part, title, questions, results, onRepeatWrong, onNewQuestions }) {
   const outcomes = questions.map((question) => firstOutcome(question, results));
   const rightCount = outcomes.filter((outcome) => outcome === 'right').length;
   const wrongCount = outcomes.filter((outcome) => outcome === 'wrong').length;
   const blankCount = outcomes.filter((outcome) => outcome === 'blank').length;
 
+  const share = setShare({ questions, resultOf: (question) => results[question.id], place: null, part });
+
   return (
     <div className="exam-result practice-result">
       <div className="exam-result-summary">
-        <ResultChicken situation={rightCount === questions.length ? 'examPerfect' : 'setDone'} />
+        <ResultChicken
+          situation={rightCount === questions.length ? 'examPerfect' : 'setDone'}
+          renderAction={(bubble) => <ShareButton share={share} bubble={bubble} label="Share my result" />}
+        />
         <Card className="exam-score">
           <span className="eyebrow">{title}</span>
           <b className="exam-score-big">

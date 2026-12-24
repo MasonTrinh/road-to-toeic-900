@@ -31,7 +31,11 @@ registerHooks({
     if (!url.startsWith(WEB.href)) return nextLoad(url, context);
     const source = String(nextLoad(url, { ...context, format: 'module' }).source);
     const { code } = swc.transformSync(source, {
-      jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } }, target: 'es2022' },
+      jsc: {
+        parser: { syntax: 'ecmascript', jsx: true },
+        transform: { react: { runtime: 'automatic' } },
+        target: 'es2022',
+      },
       module: { type: 'es6' },
     });
     return { format: 'module', source: code, shortCircuit: true };
@@ -43,6 +47,7 @@ const { renderToString } = await import('react-dom/server');
 const { PracticeSet } = await import('../web/features/questions/PracticeSet.js');
 const { DictationField } = await import('../web/features/listening/DictationField.js');
 const { MatchGame } = await import('../web/features/game/match/MatchGame.js');
+const { APP_GUIDE } = await import('../packages/shared/appGuide/index.js');
 const { SCENES } = await import('../web/features/landing/previews/scenes.js');
 const { PracticeSession } = await import('../web/features/game/practice/PracticeSession.js');
 
@@ -64,15 +69,41 @@ const sets = {
   'listening set': { id: 'day-1-hw1', part: 2, title: 'Set', questions: [question] },
 };
 for (const [name, set] of Object.entries(sets))
-  render(name, PracticeSet, { day: { no: 1, title: 'Day', exercises: [], listening: [] }, set, base: '/day/day-1/exercises', letters: ['A', 'B', 'C', 'D'] });
+  render(name, PracticeSet, {
+    day: { no: 1, title: 'Day', exercises: [], listening: [] },
+    set,
+    base: '/day/day-1/exercises',
+    letters: ['A', 'B', 'C', 'D'],
+  });
 const round = { crumbs: [], results: {}, onAnswer() {}, onFinish() {} };
-render('random round', PracticeSet, { set: { id: 'practice-5', part: 5, title: 'Part 5', questions: [question] }, round });
-render('dictation', DictationField, { answer: 'a line', value: '', onChange() {}, minHeight: 40, isStudySession: true });
+render('random round', PracticeSet, {
+  set: { id: 'practice-5', part: 5, title: 'Part 5', questions: [question] },
+  round,
+});
+render('dictation', DictationField, {
+  answer: 'a line',
+  value: '',
+  onChange() {},
+  minHeight: 40,
+  isStudySession: true,
+});
 
-const words = ['apple', 'bread', 'chair', 'desk'].map((word) => ({ id: word, word, meaningVi: word + ' vi', voice: {} }));
+const words = ['apple', 'bread', 'chair', 'desk'].map((word) => ({
+  id: word,
+  word,
+  meaningVi: word + ' vi',
+  voice: {},
+}));
 render('match game', MatchGame, { words, accent: 'us', isStudySession: true, onMiss() {}, onHome() {} });
 for (const id of ['spell', 'gaps', 'meaning', 'sprint'])
-  render(id + ' game', PracticeSession, { mode: { id, title: id, tag: id }, words, accent: 'us', onMiss() {}, onHome() {} });
+  render(id + ' game', PracticeSession, {
+    mode: { id, title: id, tag: id },
+    words,
+    accent: 'us',
+    onMiss() {},
+    onHome() {},
+  });
+for (const { id } of APP_GUIDE) assert.ok(SCENES[id], `landing preview: feature "${id}" has none, the page would crash`);
 for (const { caption, mood, line } of SCENES['angry-chicken'].steps)
   assert.ok(line || mood === 'kind', `landing preview: the chicken says nothing at "${caption}"`);
 console.log('✓ every screen with the chicken renders: sets (also without answers), dictation, match and typing games');

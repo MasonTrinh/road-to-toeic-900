@@ -13,6 +13,7 @@ export const FIRESTORE_COLLECTION = {
   customers: 'customer',
   apiKeys: 'apiKeys',
   chats: 'chat', // help-chat conversations, server only
+  rooms: 'rooms', // shared results and their players, server only
   progress: 'progress',
   savedWords: 'words', // a progress collection: `progress/{uid}/words`
 };

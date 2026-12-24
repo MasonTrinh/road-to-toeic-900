@@ -20,7 +20,7 @@ import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { ExamPicker } from './components/ExamPicker';
 import { ExamResult } from './components/ExamResult';
 import { ExamRunning } from './components/ExamRunning';
-import { buildPaper, newAttempt, paperSummary } from './rules/buildExam';
+import { buildPaper, finishedAttempt, paperSummary } from './rules/buildExam';
 import { useExamContent } from './state/useExamContent';
 
 // Each submitted attempt is saved in progress.exams under attempt.id.
@@ -57,12 +57,10 @@ export function ExamScreen() {
 
   const finish = useCallback(
     (picked) => {
-      const a = newAttempt(paper, learner);
-      a.answers = a.answers.map((x, i) => ({ ...x, picked: picked[i] }));
-      a.correct = a.answers.filter((x) => x.picked === x.answer).length;
-      saveAttempt(a);
+      const finished = finishedAttempt(paper, learner, picked);
+      saveAttempt(finished);
       setReviewQuestions(paper.sections.flatMap((s) => s.questions));
-      setAttempt(a);
+      setAttempt(finished);
       setPaper(null);
     },
     [paper, saveAttempt, learner],
@@ -119,7 +117,9 @@ export function ExamScreen() {
       )}
       <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       <Callout style={{ marginTop: 'var(--space-5)' }}>
-        {'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'}
+        {
+          'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'
+        }
       </Callout>
     </>
   );

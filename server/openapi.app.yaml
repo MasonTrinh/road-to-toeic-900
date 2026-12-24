@@ -243,6 +243,71 @@ paths:
         "204": {description: Deleted}
         "401": {$ref: "#/components/responses/Error"}
         "404": {$ref: "#/components/responses/Error"}
+  /app/v1/rooms:
+    post:
+      summary: Share a question, set or exam result; the caller becomes the room's owner
+      operationId: createRoom
+      description: "Sign-in is optional; a token that is sent but not valid is 401. A guest owner is named \"Room owner\", a signed-in one by the account. Content and result must fit each other (400). 429 carries code: room_caller_minute_limit (50 creates and joins a minute per learner, else per IP), room_caller_day_limit (200 per learner, else per IP, per UTC day) or room_site_day_limit (2,000 for the whole site per UTC day). 503 when they cannot be counted."
+      security: [{}, {firebaseToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content, result, guestKey]
+              additionalProperties: false
+              properties:
+                content: {$ref: "#/components/schemas/RoomContent"}
+                result: {$ref: "#/components/schemas/RoomResult"}
+                guestKey: {$ref: "#/components/schemas/GuestKey"}
+      responses:
+        "201": {$ref: "#/components/responses/RoomAndPlayer"}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "429": {$ref: "#/components/responses/Error"}
+        "503": {$ref: "#/components/responses/Error"}
+  /app/v1/rooms/{roomId}:
+    parameters:
+      - {name: roomId, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9]{1,40}$"}}
+    get:
+      summary: One room and its board
+      operationId: readRoom
+      description: "Served from the server's shared cache, replaced on every create and join, at most 60 seconds old."
+      security: [{}, {firebaseToken: []}]
+      responses:
+        "200": {description: "Cache-Control: no-store", content: {application/json: {schema: {type: object, required: [room], properties: {room: {$ref: "#/components/schemas/Room"}}}}}}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /app/v1/rooms/{roomId}/players:
+    parameters:
+      - {name: roomId, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9]{1,40}$"}}
+    post:
+      summary: Put my result on the board of a room
+      operationId: joinRoom
+      description: "Sign-in is optional; a token that is sent but not valid is 401. Signed in, the name comes from the account and `name` is ignored; a guest needs a name (400 when empty once cleaned to letters, digits and spaces, cut to 24). A player already in the room is answered 200 and nothing is written: the first result stays. 409 code room_full at 50 players. 429 and 503 as for POST /app/v1/rooms."
+      security: [{}, {firebaseToken: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result, guestKey]
+              additionalProperties: false
+              properties:
+                result: {$ref: "#/components/schemas/RoomResult"}
+                guestKey: {$ref: "#/components/schemas/GuestKey"}
+                name: {type: string, maxLength: 200}
+      responses:
+        "200": {$ref: "#/components/responses/RoomAndPlayer"}
+        "400": {$ref: "#/components/responses/Error"}
+        "401": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
+        "429": {$ref: "#/components/responses/Error"}
+        "503": {$ref: "#/components/responses/Error"}
   /healthz:
     get:
       summary: Is the server alive (uptime checks)
@@ -257,10 +322,66 @@ components:
       scheme: bearer
   responses:
     Error:
-      description: "Every error has the field error, holding the message; the chat's 429 also has code"
+      description: "Every error has the field error, holding the message; the chat's 429 and the room's 409 and 429 also have code"
       content:
         application/json:
           schema:
             type: object
             required: [error]
             properties: {error: {type: string}, code: {type: string}}
+    RoomAndPlayer:
+      description: "The room as it now stands, and the caller's id in it"
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [room, playerId]
+            properties:
+              room: {$ref: "#/components/schemas/Room"}
+              playerId: {type: string}
+  schemas:
+    GuestKey:
+      type: string
+      format: uuid
+      description: "Random, kept by the browser; a repeated send with it is one player. Never answered back"
+    RoomContent:
+      description: "What was shared. Never the right answer. `part` 1-7 or null (null when left out). `place` null = questions of a test paper, found by their ids"
+      oneOf:
+        - type: object
+          required: [kind, place, questionId]
+          additionalProperties: false
+          properties: {kind: {type: string, enum: [question]}, place: {type: string, nullable: true}, questionId: {type: string}, part: {type: integer, nullable: true}}
+        - type: object
+          required: [kind, place, questionIds, count]
+          additionalProperties: false
+          properties: {kind: {type: string, enum: [set]}, place: {type: string, nullable: true}, questionIds: {type: array, maxItems: 24, description: "Empty when place is set, else count ids", items: {type: string}}, count: {type: integer, minimum: 1, maximum: 200}, part: {type: integer, nullable: true}}
+        - type: object
+          required: [kind, form, sections]
+          additionalProperties: false
+          properties: {kind: {type: string, enum: [exam]}, form: {type: string}, part: {type: integer, nullable: true}, sections: {type: array, minItems: 1, maxItems: 2, items: {type: object, required: [label, count], additionalProperties: false, properties: {label: {type: string, maxLength: 60}, count: {type: integer, minimum: 1, maximum: 200}}}}}
+    RoomResult:
+      description: "Of the same kind as the content"
+      oneOf:
+        - {type: object, required: [picked], additionalProperties: false, properties: {picked: {type: string, nullable: true, description: "First wrong letter A-D; null = right"}}}
+        - {type: object, required: [results], additionalProperties: false, properties: {results: {type: string, description: "One digit 0 or 1 per question"}}}
+        - {type: object, required: [scores], additionalProperties: false, properties: {scores: {type: array, description: "Right answers per section, each at most its count", items: {type: integer}}}}
+    Room:
+      type: object
+      required: [id, createdAt, content, players]
+      properties:
+        id: {type: string}
+        createdAt: {type: string}
+        content: {$ref: "#/components/schemas/RoomContent"}
+        players:
+          type: array
+          maxItems: 50
+          description: "In the order they played"
+          items:
+            type: object
+            required: [id, name, isOwner, result, playedAt]
+            properties:
+              id: {type: string}
+              name: {type: string}
+              isOwner: {type: boolean}
+              result: {$ref: "#/components/schemas/RoomResult"}
+              playedAt: {type: string}

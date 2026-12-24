@@ -1,4 +1,4 @@
-import { HEAT, SPOKEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
+import { HEAT, ROOM_LINES, SPOKEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -23,7 +23,53 @@ const SAMPLE_RESULT = [
 const CHICKEN_QUESTION = EXAM_QUESTIONS[2];
 const CHICKEN_LETTERS = ['A', 'B']; // the right answer and one wrong: all four would be too small to read
 
+const SHARED_LINE = SPOKEN_LINES.wrongAny[HEAT.GRUMPY]['wrong-1-6'];
+const SAMPLE_SCORES = [
+  { who: 'You', score: '4/5' },
+  { who: 'Linh', score: '3/5' },
+];
+
 export const PRACTICE_SCENES = {
+  share: {
+    tone: 'peach',
+    steps: [
+      { ms: PACE.read, caption: 'Share what the chicken said', target: '.share-btn' },
+      { ms: PACE.step, caption: 'Send your friend a link', target: '.share-btn', isCopied: true },
+      { ms: PACE.read, caption: 'Everyone on one board', hasBoard: true, isTelling: true },
+    ],
+    draw: ({ isCopied, hasBoard }) => (
+      <div className="sc-pane sc-chicken">
+        <ChickBubble
+          mood={hasBoard ? 'smug' : 'angry'}
+          text={hasBoard ? ROOM_LINES.won : SHARED_LINE}
+          lang="vi"
+          action={
+            !hasBoard && (
+              <Button size="sm" className="share-btn" variant={isCopied ? 'success' : 'default'}>
+                {isCopied ? 'Copied ✓' : 'Share'}
+              </Button>
+            )
+          }
+        />
+        {hasBoard && (
+          <div className="card room-board">
+            <ol>
+              {SAMPLE_SCORES.map(({ who, score }, index) => (
+                <li key={who} className="room-row">
+                  <span className="room-rank">{index + 1}</span>
+                  <span className="room-avatar" data-c={index} aria-hidden="true">
+                    {who[0]}
+                  </span>
+                  <b>{who}</b>
+                  <strong>{score}</strong>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    ),
+  },
   'angry-chicken': {
     tone: 'rose',
     // Real lines, the mildest heat only: anyone can open the welcome page.
