@@ -12,6 +12,10 @@ One route, `/exam` ([page](../../web/app/%28site%29/exam/page.js)), with stages 
 2. **Running** ([ExamRunning](../../web/features/exam/components/ExamRunning.js)): clock, question map, tape or Part label, question stage, Previous / Next, and a separate button that ends the section.
 3. **Results** ([ExamResult](../../web/features/exam/components/ExamResult.js)): correct counts in total, by section and by Part, plus review of wrong and blank questions.
 
+## Angry chicken
+
+Nothing during a running exam. The result screen shows one line from the [angry chicken](angry-chicken.md).
+
 ## How it works
 
 Example: a learner takes all of one test.

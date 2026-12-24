@@ -7,7 +7,7 @@ Lesson listening only: the full test tape is in [exam-room](exam-room.md).
 
 - `/day/{slug}/listen` ([route](../../web/app/%28site%29/day/[slug]/listen/page.js)): one card per set, with correct / total, or a "no answer key" badge and a note.
 - `/day/{slug}/listen/{setId}` ([route](../../web/app/%28site%29/day/[slug]/listen/[setId]/page.js)): audio player, Transcript button, question navigator, then answer buttons or a dictation box. A Dictation switch sits in the player row.
-- Settings, General tab: "Auto replay" and "Auto next question" ([GeneralTab](../../web/features/settings/tabs/GeneralTab.js)).
+- Settings, General tab: "Auto replay" and "Auto next question" ([GeneralTab](../../web/features/settings/tabs/GeneralTab.js)); the same tab holds the two [angry chicken](angry-chicken.md) rows.
 
 ## How it works
 
@@ -17,6 +17,8 @@ Example: a learner opens `/day/day-1/listen/p11`, the set with id `d1-p11`.
 2. [ListenSetScreen](../../web/features/listening/ListenSetScreen.js) finds the set whose `setPathFromId(id)` is `p11` ([setPath.js](../../packages/shared/setPath.js)). It asks [listeningRules](../../web/features/listening/listeningRules.js) for the letters and the mode.
 3. [PracticeSet](../../web/features/questions/PracticeSet.js) (shared with [exercises](exercises.md)) splits the set into groups ([groups.js](../../web/features/questions/groups.js)) and shows one group, with [AudioPlayer](../../web/shared/ui/molecules/AudioPlayer.js). The browser loads the MP3 straight from the Hugging Face URL in the content.
 4. The learner taps B. `pick()` compares it with `q.answer` and calls `answer()` from [progressActions](../../web/features/progress/progressActions.js). That writes `listen[questionId] = { picked, correct, tries }` to the local store, and to the cloud when signed in ([progress-sync](progress-sync.md)).
+A graded answer also goes to the [angry chicken](angry-chicken.md), which reacts under the card; in dictation it reacts to a wrong **Check** under the box.
+
 5. If every graded question of the group is now right and auto next is on, the screen moves on after the delay.
 6. With the Dictation switch on, [DictationPanel](../../web/features/listening/DictationPanel.js) replaces the buttons. Each keystroke saves `dictation[questionId] = [text]`. **Check** runs `checkLine` in [dictation.js](../../web/features/listening/dictation.js) in the browser. No server grading.
 

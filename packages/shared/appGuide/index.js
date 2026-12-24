@@ -1,6 +1,6 @@
 // The app guide: what each feature does, in plain words. ONE source, two readers:
 //   1. the landing page (/) renders it;
-//   2. an assistant inside the app (planned, not built) will get guideForAssistant() as its facts.
+//   2. the help chat (server/src/integrations/gemini.js) gets guideForAssistant() as its facts.
 // Call the product a website in these texts, never an app: readers took "app" to mean a download.
 // `checks` is not for readers: scripts/test-app-guide.mjs compares it with the code. How to edit: docs/features/landing.md
 import { STUDY_FEATURES } from './study.js';

@@ -10,6 +10,7 @@ the page in the same change.
 | Lessons, phases, theory | [lessons](lessons.md) |
 | Grammar, reading, rewrite exercises | [exercises](exercises.md) |
 | Listening and dictation | [listening](listening.md) |
+| Angry chicken on wrong answers | [angry-chicken](angry-chicken.md) |
 | Vocabulary | [vocabulary](vocabulary.md) |
 | Vocabulary games | [games](games.md) |
 | Exam room | [exam-room](exam-room.md) |
