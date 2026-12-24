@@ -87,7 +87,9 @@ function fakeGemini() {
 }
 
 /** Chat AI stand-in: always gives `aiAnswer`. Counts calls. */
-export function fakeChatAi(aiAnswer = { kind: 'vocabulary', guideIds: [], answer: 'Một câu trả lời.' }) {
+export function fakeChatAi(
+  aiAnswer = { kind: 'language', guideIds: [], factIds: [], nearestGuideIds: [], answer: 'Một câu trả lời.' },
+) {
   const ask = async () => {
     ask.calls += 1;
     return aiAnswer;

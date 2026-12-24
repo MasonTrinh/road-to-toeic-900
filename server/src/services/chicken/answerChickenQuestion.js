@@ -1,18 +1,22 @@
-// Help chat: distress first, then the limits, one AI call, then the exchange is saved. Nothing typed is logged, and
-// an exchange answered as distress is never stored.
+// Help chat: distress first, then the learner's limit, a reply by code where no AI is needed, the site's limits, one
+// AI call, then the exchange is saved. Nothing typed is logged. An exchange answered as distress is never stored, and
+// neither is a reply by code: those would be writes outside the site's daily cap.
 
 import {
   CHAT_QUESTIONS_PER_DAY,
   CHAT_QUESTIONS_PER_MINUTE,
   CHAT_SITE_QUESTIONS_PER_MINUTE,
   chatReplyFor,
+  codeReplyFor,
   distressReply,
   learnerMinuteCounter,
   siteDayCounter,
   siteMinuteCounter,
 } from '../../rules/chickenRules.js';
+import { codeReplyKindOf } from '../../rules/chatCodeReplyRules.js';
 import { soundsDistressed } from '../../rules/distressRules.js';
 import { httpError } from '../../utils/httpError.js';
+import { readEarlierExchanges } from './readEarlierExchanges.js';
 import { saveChatExchange } from './saveChatExchange.js';
 
 /**
@@ -33,8 +37,13 @@ export async function answerChickenQuestion(dependencies, learnerId, chatRequest
   const trimmedQuestion = question.trim();
   if (!trimmedQuestion) throw httpError(400, 'Ask something.');
   if (soundsDistressed(trimmedQuestion)) return { ...distressReply(), chatId };
-  await recordQuestionWithinLimits(dependencies, learnerId);
-  const aiAnswer = await dependencies.askGeminiToAnswerChatQuestion(trimmedQuestion);
+  const askedAt = dependencies.now();
+  await recordLearnerQuestionWithinLimit(dependencies.chatCounter, learnerId, askedAt);
+  const codeReplyKind = codeReplyKindOf(trimmedQuestion);
+  if (codeReplyKind) return { ...codeReplyFor(codeReplyKind, { heat, isGentle }), chatId };
+  await recordSiteQuestionWithinLimits(dependencies.chatCounter, askedAt);
+  const earlier = await readEarlierExchanges(dependencies, { learnerId, chatId }, log);
+  const aiAnswer = await dependencies.askGeminiToAnswerChatQuestion(trimmedQuestion, earlier);
   const reply = chatReplyFor(aiAnswer, { heat, isGentle });
   if (reply.kind === 'distress') return { ...reply, chatId };
   const savedChatId = await saveChatExchange(
@@ -46,16 +55,24 @@ export async function answerChickenQuestion(dependencies, learnerId, chatRequest
 }
 
 /**
- * Counts this question for the learner, the site's minute and the site's day, in that order, and refuses it at the
- * first limit it is over.
- * @param {Dependencies} dependencies - uses chatCounter, now
+ * Counts this message for the learner's minute, and refuses it over the limit.
+ * @param {{ countOneMore: Function }} chatCounter - the Redis counter
  * @param {string} learnerId - the signed-in learner
+ * @param {string} askedAt - ISO-8601 time
  * @returns {Promise<void>} throws 429 with a code, or 503 when the count cannot be kept
  */
-async function recordQuestionWithinLimits({ chatCounter, now }, learnerId) {
-  const askedAt = now();
+async function recordLearnerQuestionWithinLimit(chatCounter, learnerId, askedAt) {
   if ((await countOrClose(chatCounter, learnerMinuteCounter(learnerId, askedAt))) > CHAT_QUESTIONS_PER_MINUTE)
     throw limitReached('Too many questions. Try again in a minute.', 'chat_learner_minute_limit');
+}
+
+/**
+ * Counts a question for the AI in the site's minute, then the site's day, and refuses it at the first limit it is over.
+ * @param {{ countOneMore: Function }} chatCounter - the Redis counter
+ * @param {string} askedAt - ISO-8601 time
+ * @returns {Promise<void>} throws 429 with a code, or 503 when the count cannot be kept
+ */
+async function recordSiteQuestionWithinLimits(chatCounter, askedAt) {
   if ((await countOrClose(chatCounter, siteMinuteCounter(askedAt))) > CHAT_SITE_QUESTIONS_PER_MINUTE)
     throw limitReached('The chat is busy. Try again in a minute.', 'chat_site_minute_limit');
   if ((await countOrClose(chatCounter, siteDayCounter(askedAt))) > CHAT_QUESTIONS_PER_DAY)

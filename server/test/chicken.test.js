@@ -5,7 +5,13 @@ import { buildApp } from '../src/buildApp.js';
 import { config } from '../src/config.js';
 import { askGeminiToAnswerChatQuestion } from '../src/integrations/gemini.js';
 import { createRedisCounter } from '../src/integrations/redis.js';
-import { CHAT_LINES, GENTLE_UNKNOWN_LINE, HEAT, KIND_MESSAGE } from '../../packages/shared/angryChicken/lines.js';
+import {
+  CHAT_LINES,
+  GENTLE_LINES,
+  GENTLE_UNKNOWN_LINE,
+  HEAT,
+  KIND_MESSAGE,
+} from '../../packages/shared/angryChicken/lines.js';
 import { testApp } from './helpers.js';
 import { authHeader, fakeChatAi, fakeChatCounter, fakeDependencies } from './fakes.js';
 
@@ -19,9 +25,10 @@ const ask = (app, body = {}, headers = authHeader) =>
   });
 
 const replyFor = async (aiAnswer, body) => {
-  const app = await testApp({ askGeminiToAnswerChatQuestion: fakeChatAi(aiAnswer) });
-  // The conversation id is chatHistory.test.js's subject.
-  const { chatId, ...reply } = (await ask(app, body)).json();
+  const full = { factIds: [], nearestGuideIds: [], ...aiAnswer };
+  const app = await testApp({ askGeminiToAnswerChatQuestion: fakeChatAi(full) });
+  // The conversation id is chatHistory.test.js's subject, the suggestions chickenDeadEnd.test.js's.
+  const { chatId, suggestions, ...reply } = (await ask(app, body)).json();
   return reply;
 };
 
@@ -33,8 +40,8 @@ test('a site answer with a real guide entry gets an opener of the asked heat', a
   assert.ok(CHAT_LINES.opener[HEAT.SNAPPY].includes(reply.opener));
 });
 
-test('a vocabulary answer needs no guide entry; a gentle chat has no opener', async () => {
-  const aiAnswer = { kind: 'vocabulary', guideIds: [], answer: '"agenda" là chương trình họp.' };
+test('a language answer needs no guide entry; a gentle chat has no opener', async () => {
+  const aiAnswer = { kind: 'language', guideIds: [], answer: '"agenda" là chương trình họp.' };
   assert.equal((await replyFor(aiAnswer)).kind, 'answer');
   const gentle = await replyFor(aiAnswer, { isGentle: true });
   assert.deepEqual([gentle.opener, gentle.isGentle], ['', true]);
@@ -52,9 +59,9 @@ test('ACC: a site answer with no valid guide entry becomes the unknown line', as
   }
 });
 
-test('other and an empty answer are unknown; refusal gets the refusal line; gentle replaces both', async () => {
-  assert.equal((await replyFor({ kind: 'other', guideIds: [], answer: 'Trời đẹp.' })).kind, 'unknown');
-  assert.equal((await replyFor({ kind: 'vocabulary', guideIds: [], answer: ' ' })).kind, 'unknown');
+test('unknown and an empty answer are unknown; refusal gets the refusal line; gentle replaces both', async () => {
+  assert.equal((await replyFor({ kind: 'unknown', guideIds: [], answer: 'Trời đẹp.' })).kind, 'unknown');
+  assert.equal((await replyFor({ kind: 'language', guideIds: [], answer: ' ' })).kind, 'unknown');
   const refusal = await replyFor({ kind: 'refusal', guideIds: [], answer: 'đm' }, { heat: HEAT.SWEARING });
   assert.deepEqual(refusal, {
     kind: 'refusal',
@@ -62,18 +69,18 @@ test('other and an empty answer are unknown; refusal gets the refusal line; gent
     answer: CHAT_LINES.refusal[HEAT.SWEARING][0],
     isGentle: false,
   });
-  for (const kind of ['other', 'refusal'])
-    assert.equal((await replyFor({ kind, guideIds: [], answer: '' }, { isGentle: true })).answer, GENTLE_UNKNOWN_LINE);
+  for (const kind of ['unknown', 'refusal'])
+    assert.equal((await replyFor({ kind, guideIds: [], answer: '' }, { isGentle: true })).answer, GENTLE_LINES[kind]);
 });
 
 test('ACC: a banned word in the answer becomes the unknown line', async () => {
-  const reply = await replyFor({ kind: 'vocabulary', guideIds: [], answer: 'Đồ mù, mẹ mày.' });
+  const reply = await replyFor({ kind: 'language', guideIds: [], answer: 'Đồ mù, mẹ mày.' });
   assert.deepEqual([reply.kind, reply.answer], ['unknown', CHAT_LINES.unknown[HEAT.SNAPPY][0]]);
-  const decomposed = await replyFor({ kind: 'vocabulary', guideIds: [], answer: 'Mẹ mày.'.normalize('NFD') });
+  const decomposed = await replyFor({ kind: 'language', guideIds: [], answer: 'Mẹ mày.'.normalize('NFD') });
   assert.equal(decomposed.kind, 'unknown');
 });
 
-const vocabulary = (answer) => replyFor({ kind: 'vocabulary', guideIds: [], answer });
+const language = (answer) => replyFor({ kind: 'language', guideIds: [], answer });
 
 test('ordinary dictionary words that are on the banned list can be explained', async () => {
   for (const answer of [
@@ -84,18 +91,18 @@ test('ordinary dictionary words that are on the banned list can be explained', a
     '"kill" nghĩa là giết.',
     '"break down" là hỏng.',
   ])
-    assert.equal((await vocabulary(answer)).kind, 'answer', answer);
+    assert.equal((await language(answer)).kind, 'answer', answer);
 });
 
 test('the same words as an insult, or in a site answer, are still blocked; so are capitals and no accents', async () => {
   for (const answer of ['Đồ khuyết tật.', 'thằng thần kinh', 'MẸ MÀY', 'du ma', 'me may', 'Đồ down.'])
-    assert.equal((await vocabulary(answer)).kind, 'unknown', answer);
+    assert.equal((await language(answer)).kind, 'unknown', answer);
   const site = await replyFor({ kind: 'site', guideIds: ['exam-room'], answer: 'Khuyết tật.' });
   assert.equal(site.kind, 'unknown');
 });
 
 test('a swear word written by the AI never reaches level 1 or a gentle chat', async () => {
-  const aiAnswer = { kind: 'vocabulary', guideIds: [], answer: 'Đéo có nghĩa đó.' };
+  const aiAnswer = { kind: 'language', guideIds: [], answer: 'Đéo có nghĩa đó.' };
   const atHeat = (heat, isGentle = false) => replyFor(aiAnswer, { heat, isGentle });
   const grumpy = await atHeat(HEAT.GRUMPY);
   assert.deepEqual([grumpy.kind, grumpy.answer], ['unknown', CHAT_LINES.unknown[HEAT.GRUMPY][0]]);
@@ -108,7 +115,7 @@ test('a swear word written by the AI never reaches level 1 or a gentle chat', as
 
 test('at level 1 the AI may still explain "monkey" and "monster"', async () => {
   for (const answer of ['"monkey" là con khỉ.', '"monster" là quái vật.']) {
-    const reply = await replyFor({ kind: 'vocabulary', guideIds: [], answer }, { heat: HEAT.GRUMPY });
+    const reply = await replyFor({ kind: 'language', guideIds: [], answer }, { heat: HEAT.GRUMPY });
     assert.equal(reply.kind, 'answer', answer);
   }
 });
@@ -125,7 +132,7 @@ test('ordinary words and compounds in a vocabulary answer are kept at level 1 an
     '"spill" là làm rơi vãi.',
   ])
     for (const isGentle of [false, true]) {
-      const reply = await replyFor({ kind: 'vocabulary', guideIds: [], answer }, { heat: HEAT.GRUMPY, isGentle });
+      const reply = await replyFor({ kind: 'language', guideIds: [], answer }, { heat: HEAT.GRUMPY, isGentle });
       assert.equal(reply.kind, 'answer', `${isGentle} ${answer}`);
     }
 });
@@ -133,7 +140,7 @@ test('ordinary words and compounds in a vocabulary answer are kept at level 1 an
 test('real swearing and family insults stay blocked beside those words', async () => {
   for (const answer of ['Quái thật.', 'Khốn nạn.', 'Đái vào.', 'Vãi.', 'mẹ mày', 'do mu', 'Đụ mẹ bạn.'])
     for (const isGentle of [false, true]) {
-      const reply = await replyFor({ kind: 'vocabulary', guideIds: [], answer }, { heat: HEAT.GRUMPY, isGentle });
+      const reply = await replyFor({ kind: 'language', guideIds: [], answer }, { heat: HEAT.GRUMPY, isGentle });
       assert.equal(reply.kind, 'unknown', `${isGentle} ${answer}`);
     }
 });
@@ -187,7 +194,7 @@ test('ACC: a distress phrase gets KIND_MESSAGE; the AI is not called, nothing is
     const response = await ask(app, { question, heat: HEAT.SWEARING });
     assert.deepEqual(
       response.json(),
-      { kind: 'distress', opener: '', answer: KIND_MESSAGE, isGentle: true, chatId: null },
+      { kind: 'distress', opener: '', answer: KIND_MESSAGE, isGentle: true, suggestions: [], chatId: null },
       question,
     );
     assert.equal(askAi.calls, 0, question);
@@ -213,7 +220,7 @@ test('ACC: nothing from the chat reaches the log, for distress, an answer or a f
   const lines = [];
   const app = await buildApp({
     dependencies: fakeDependencies({
-      askGeminiToAnswerChatQuestion: fakeChatAi({ kind: 'vocabulary', guideIds: [], answer: 'SECRET-ANSWER' }),
+      askGeminiToAnswerChatQuestion: fakeChatAi({ kind: 'language', guideIds: [], answer: 'SECRET-ANSWER' }),
     }),
     logger: { stream: { write: (line) => lines.push(line) } },
   });
@@ -374,7 +381,7 @@ test('the question goes to Gemini as data, apart from the instructions; heat is 
   let sent;
   const response = await askThroughFetch(async (url, options) => {
     sent = JSON.parse(options.body);
-    return geminiSays('{"kind":"other","guideIds":[],"answer":""}')();
+    return geminiSays('{"kind":"unknown","guideIds":[],"factIds":[],"nearestGuideIds":[],"answer":""}')();
   });
   assert.equal(response.statusCode, 200);
   assert.deepEqual(JSON.parse(sent.contents[0].parts[0].text), { question: 'Pause được không?' });

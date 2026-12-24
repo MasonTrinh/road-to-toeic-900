@@ -86,11 +86,14 @@ must stay below it; prefer `GET /app/v1/exams/{form}` as papers are added.
 ## Help chat (`POST /app/v1/chicken/questions`)
 
 Signed-in learners only. Order: distress phrases ([distressRules.js](src/rules/distressRules.js), answered with a
-prewritten message, even over a limit) → limits counted in Redis (`chat:minute:…` 10 per learner,
-`chat:site-minute:…` 7 for the site, `chat:day:…`) → one Gemini call
-→ [chickenRules.js](src/rules/chickenRules.js) turns it into the reply. Without Redis (`UPSTASH_*` empty or failing)
+prewritten message, even over a limit) → the learner's limit (`chat:minute:…` 10) → a greeting, thanks, "what can you
+do" or gibberish is answered by [chatCodeReplyRules.js](src/rules/chatCodeReplyRules.js) (no AI call, no site count, no
+save) → the site's limits (`chat:site-minute:…` 7, `chat:day:…`) → the last 3 exchanges of the chat sent, if it is the
+learner's own ([readEarlierExchanges.js](src/services/chicken/readEarlierExchanges.js); a failed or slow read gives
+none) → one Gemini call → [chickenRules.js](src/rules/chickenRules.js) turns it into the reply and its `suggestions`.
+The limits are counted in Redis. Without Redis (`UPSTASH_*` empty or failing)
 the chat answers 503, also on a developer machine. Nothing typed is logged.
-Each exchange except a distress one is saved in `chat/{chatId}` ([data model](../docs/data-model.md)); the history
+Each exchange the AI answered, except a distress one, is saved in `chat/{chatId}` ([data model](../docs/data-model.md)); the history
 routes are `GET /app/v1/chicken/chats`, `GET` and `DELETE /app/v1/chicken/chats/:id`. Before changing the prompt or
 the model, run [chatRealAiCheck.js](test/chatRealAiCheck.js) with a `GEMINI_API_KEY`; it spends quota.
 

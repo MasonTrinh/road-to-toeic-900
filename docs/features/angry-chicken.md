@@ -64,12 +64,13 @@ Another screen uses it like this: `const chicken = useAngryChicken()`, then `chi
 ## Help chat
 
 A round button with the chicken's face floats at the bottom right. It opens a card over the page (no backdrop, the page
-stays as it was and can be used): questions about the website or a simple English word, answered in Vietnamese with a
-rude opening line. Labels are English; the name "Help chat" is never shown, it is only the screen reader label.
+stays as it was and can be used): questions about the website, an English word or grammar, how to study for TOEIC and a
+few facts about the test, answered in Vietnamese with a rude line. Labels are English; the name "Help chat" is never shown, it is only the screen reader label.
 
 | Case | What happens |
 | --- | --- |
 | Signed in | a greeting and suggested questions while empty, a box of up to 300 characters; one question at a time |
+| A reply that needs a next step | up to 3 question buttons under the last chicken message; a tap sends one. Gone while an answer is on the way; a reopened chat has none |
 | Guest | a sign-in prompt instead of the box |
 | Open, close | the card grows out of the face and folds back into it, a little faster; a press mid-way turns it back. A closed card takes no click or focus. Reduce motion: instant |
 | Expand | the card grows taller and wider; only its frame moves, the text is laid out once |
@@ -91,6 +92,27 @@ rude opening line. Labels are English; the name "Help chat" is never shown, it i
 
 The open card may cover parts of the page; minimise it to reach them.
 
+### What it replies
+
+No reply is a dead end. Every line of ours has the three heats and a gentle form (no insult, "mình/bạn"), in
+[helpChat.js](../../packages/shared/angryChicken/lines/helpChat.js).
+
+| The message | Reply |
+| --- | --- |
+| Only a greeting, thanks, "what can you do" or "help", or gibberish (no letter or digit, or a run of neighbouring keys such as `asdfgh`) | a line of ours, without the AI ([chatCodeReplyRules.js](../../server/src/rules/chatCodeReplyRules.js)); not saved. Thanks has no buttons |
+| About the website, a word or grammar, how to study, a fact of the test | a rude opener and the AI's answer. A website or study answer must name a guide entry, a test answer a fact of [toeicFacts.js](../../packages/shared/toeicFacts.js) (each read on an ETS page) |
+| Too vague | a rude line and one question back |
+| "Why is this answer wrong?" without the question typed | asks for the question, the choices and the picked answer |
+| Something is broken, or a complaint | steps to try, or where to turn the chicken down. The contact sentence appears only when `OWNER_CONTACT_EMAIL` in [contact.js](../../packages/shared/contact.js) is filled; it is empty now |
+| Fees, test dates and other details of sitting the test | says it does not know and names IIG Việt Nam's site |
+| Off topic, a try at changing its rules, not in the guide | says so, with question buttons |
+
+The buttons under a reply are picked by the server, never written by the AI: the guide's own questions (`chatQuestionVi`
+of each [appGuide](../../packages/shared/appGuide/index.js) entry) and, among the starters, one fixed word question
+(`"reluctant" nghĩa là gì?`) that is not from the guide. The starter questions of an empty chat are written in the web
+([chatConversation.js](../../web/features/chicken/rules/chatConversation.js)). To follow up ("and one more example"), the AI reads the last 3
+exchanges of the saved chat, cut to 300 characters each, as data.
+
 [HelpChat](../../web/features/chicken/components/HelpChat.js) is mounted by
 [AppShell](../../web/features/navigation/AppShell.js);
 [useHelpChat](../../web/features/chicken/state/useHelpChat.js) holds the conversation,
@@ -109,7 +131,7 @@ The API saves every exchange of a signed-in learner in `chat/{chatId}`, except o
 ([data model](../data-model.md)). The learner can list the 20 latest, open and delete them. A conversation deleted
 while its answer is on the way stays deleted.
 
-The AI's own words follow the lines' rules: no banned word at any level, no swear word at level 1 or in a gentle chat;
+Replies by code are not saved. The AI's own words follow the lines' rules: no banned word at any level, no swear word at level 1 or in a gentle chat;
 otherwise the "unknown" line replaces the answer.
 
 ## Lines: which file is used when

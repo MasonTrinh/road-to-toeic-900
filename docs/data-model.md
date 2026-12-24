@@ -102,6 +102,7 @@ chat/{chatId}  { uid, title, messages: [{ question, kind, opener, answer }], cre
 - Only the API server reads and writes it: `firestore.rules` give the browser no access. A learner lists, opens and
   deletes their own; someone else's id answers 404.
 - An exchange answered as distress is never stored, question included.
+- Replies by code (greeting, thanks, "what can you do", gibberish) are not stored; neither are a reply's `suggestions`.
 - Only a question without a `chatId` creates a document. With the id of a deleted or foreign conversation nothing is
   saved and the answer says `chatId: null`, so an answer on its way cannot bring back what was just deleted.
 - A reply waits at most 3 seconds for its save. After that it goes out with the `chatId` that was sent (or null). The

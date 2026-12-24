@@ -2,6 +2,7 @@ export const ACCOUNT_FEATURES = [
   {
     id: 'progress-sync',
     name: 'Progress on every device',
+    chatQuestionVi: 'Đổi máy thì có mất bài đã học không?',
     group: 'account',
     summary: 'Start as a guest. Sign in with Google when you want to switch devices.',
     whatItDoes:
@@ -20,6 +21,8 @@ export const ACCOUNT_FEATURES = [
     ],
     questions: [
       { q: 'Do I need an account to start?', a: 'No. Open a lesson and begin.' },
+      { q: 'Does it cost money?', a: 'No. The website is free to use.' },
+      { q: 'How do I delete my account?', a: 'There is no delete-account button on the website.' },
       {
         q: 'Do I have to install anything?',
         a: 'No. It is a website, so it runs in your browser on a phone or a computer. Only the optional Chrome extension is installed.',
@@ -47,6 +50,7 @@ export const ACCOUNT_FEATURES = [
   {
     id: 'leaderboard',
     name: 'Leaderboard',
+    chatQuestionVi: 'Điểm Leaderboard tính thế nào?',
     group: 'account',
     summary: 'See how much work you have put in next to other learners.',
     whatItDoes:
@@ -73,6 +77,7 @@ export const ACCOUNT_FEATURES = [
   {
     id: 'appearance',
     name: 'Colours and dark mode',
+    chatQuestionVi: 'Đổi màu giao diện ở đâu?',
     group: 'account',
     summary: 'Five colour palettes. Light or dark follows your device.',
     whatItDoes:
