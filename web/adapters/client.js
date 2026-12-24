@@ -32,6 +32,6 @@ export async function api(path, { method = 'GET', body, signedIn = false } = {})
     throw new ApiError(0, `Network error: ${e.message}`);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data.error || `HTTP ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status, data.error || `HTTP ${res.status}`, data.code);
   return data;
 }

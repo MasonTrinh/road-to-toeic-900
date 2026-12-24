@@ -1,0 +1,63 @@
+/* The help chat (features/chicken/components/HelpChat): a face floating bottom right and a card over the page.
+   --help-chat-lift is the height of the bar it must not cover. */
+:root { --help-chat-gap:16px; --help-chat-lift:0px; }
+body:has(.arcade-next-slot) { --help-chat-lift:128px; }
+body:has(.screen-footer) { --help-chat-lift:calc(var(--foot-h) + env(safe-area-inset-bottom)); }
+
+.help-chat-fab, .help-chat { position:fixed; z-index:35; right:var(--help-chat-gap); }
+.help-chat-fab { bottom:calc(var(--help-chat-lift) + var(--help-chat-gap)); width:56px; height:56px; padding:6px; border:1px solid var(--border); border-radius:50%; background:var(--surface); box-shadow:var(--shadow-lg); cursor:pointer; }
+/* Never on a control. A wide page keeps a gutter for the face, also while the card is open so nothing shifts. A phone has
+   no room for one: the face tucks into the edge while a control is under it (state/useIsOverControl). */
+.help-chat-fab { transition:transform var(--motion-quick) var(--ease-sheet), opacity var(--motion-quick) var(--ease); }
+.help-chat-fab[data-tucked] { transform:translateX(calc(100% + var(--help-chat-gap) - 16px)); }
+.help-chat-fab.is-handed-over { opacity:0; transform:scale(.6); pointer-events:none; }
+/* Saved chats, inside the card. */
+.help-chat-history { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-2) var(--space-4) var(--space-3); }
+.help-chat-history > * { flex:none; }
+.help-chat-rows { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-2); } /* minmax: a long title is cut, not widening the card */
+.help-chat-rows li { display:flex; align-items:center; gap:var(--space-2); padding:0 var(--space-3) 0 0; border:1px solid var(--border); border-radius:16px; }
+.help-chat-rows li[data-current] { border-color:var(--brand); }
+.help-chat-row { flex:1; min-width:0; min-height:48px; padding:0 var(--space-3); border:0; background:none; color:inherit; font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+.help-chat-row span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.help-chat-row[aria-busy='true'] { color:var(--text-muted); }
+.help-chat-head .icon-btn[aria-pressed='true'] { border-color:var(--brand); color:var(--brand); }
+@media (min-width:701px) {
+  body:has(.help-chat-fab, .help-chat) .shell .app-shell { padding-right:88px; }
+  body:has(.help-chat-fab, .help-chat) .screen-footer { padding-right:88px; }
+}
+/* Room at the end of a page, so its last lines can scroll out from under the face. */
+body:has(.help-chat-fab) .app-shell:not(:has(> .screen-layout)) { padding-bottom:calc(var(--help-chat-lift) + 96px); }
+body:has(.help-chat-fab) .screen-body { padding-bottom:80px; }
+
+/* The card grows out of the face at its bottom right corner and folds back into it, a little faster. Its size is the
+   frame's; the sheet inside takes the final size at once, so expanding reflows the text only once. */
+.help-chat { --help-chat-bottom:max(calc(var(--help-chat-lift) + var(--help-chat-gap)), calc(var(--help-chat-keyboard, 0px) + 8px)); --help-chat-width:min(380px, calc(100vw - 2 * var(--help-chat-gap))); --help-chat-height:min(560px, calc(100dvh - var(--help-chat-bottom) - 72px)); bottom:var(--help-chat-bottom); box-sizing:border-box; width:var(--help-chat-width); height:var(--help-chat-height); overflow:clip; border:1px solid var(--border); border-radius:28px; background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); transform-origin:calc(100% - 28px) calc(100% - 28px); visibility:hidden; opacity:0; transform:scale(.15); transition:transform var(--motion-quick) var(--ease-sheet), opacity var(--motion-quick) var(--ease), visibility 0s linear var(--motion-quick); }
+.help-chat.is-open { visibility:visible; opacity:1; transform:none; transition:transform var(--motion-medium) var(--ease-sheet), opacity var(--motion-quick) var(--ease), width var(--motion-medium) var(--ease-sheet), height var(--motion-medium) var(--ease-sheet); }
+.help-chat[data-expanded] { --help-chat-width:min(640px, calc(100vw - 2 * var(--help-chat-gap))); --help-chat-height:calc(100dvh - var(--help-chat-bottom) - 12px); }
+.help-chat:not(.is-open) { pointer-events:none; }
+.help-chat:focus { outline:none; }
+.help-chat-sheet { position:absolute; right:0; bottom:0; width:calc(var(--help-chat-width) - 2px); height:calc(var(--help-chat-height) - 2px); display:flex; flex-direction:column; }
+.help-chat-head { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-3); }
+.help-chat-title { display:flex; margin-right:auto; padding:5px; border-radius:50%; background:var(--surface-sunken); }
+.help-chat-face { display:block; width:30px; }
+.help-chat-head .icon-btn, .help-chat-form .icon-btn { flex:none; border-radius:50%; }
+.help-chat-log { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-2) var(--space-4) var(--space-3); }
+.help-chat-welcome { flex:none; margin:auto 0; display:grid; gap:var(--space-4); }
+.help-chat-welcome p { margin:0; font-size:17px; font-weight:600; line-height:1.45; }
+.help-chat-suggestions { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); }
+.help-chat-suggestions .btn { height:auto; text-align:left; border-radius:999px; }
+.help-chat-message { flex:none; max-width:88%; margin:0; padding:10px 14px; border-radius:18px; border-bottom-left-radius:4px; align-self:flex-start; background:var(--surface-sunken); font-size:15px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.help-chat-message b { display:block; margin-bottom:var(--space-1); }
+.help-chat-message[data-from='learner'] { align-self:flex-end; background:var(--brand); color:var(--text-on-brand); border-radius:18px; border-bottom-right-radius:4px; }
+.help-chat-message[data-kind] { background:var(--success-surface); }
+.help-chat-message[data-waiting] { color:var(--text-muted); }
+.help-chat-message[data-failed] { border:1px solid var(--danger); }
+.help-chat-form { flex:none; display:flex; align-items:center; gap:var(--space-2); margin:0 var(--space-3) var(--space-3); padding:5px 6px 5px 6px; border:1px solid var(--border-strong); border-radius:999px; background:var(--bg); }
+.help-chat-form:focus-within { border-color:var(--brand); }
+.help-chat-form .input { flex:1; min-width:0; border:0; background:transparent; box-shadow:none; font-size:16px; } /* 16px: iOS does not zoom in on focus */
+.help-chat-guest { flex:1; min-height:0; overflow-y:auto; display:grid; align-content:center; justify-items:start; gap:var(--space-3); padding:var(--space-4); }
+.help-chat-guest p { margin:0; }
+
+/* No transition at all, not just a short one: a child still "changing" from hidden could not take the focus. */
+@media (prefers-reduced-motion: reduce) { .help-chat, .help-chat *, .help-chat-fab { transition:none !important; } }
+@media (max-width:700px) { :root { --help-chat-gap:12px; } }

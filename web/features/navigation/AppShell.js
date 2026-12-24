@@ -17,6 +17,7 @@ import { isWorkPath } from './currentRoute';
 import { WorkScreenContext } from './workScreen';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
+import { HelpChat } from '@/features/chicken/components/HelpChat';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
 
 /** True at the widths where the drawer is pinned. */
@@ -104,6 +105,7 @@ export function AppShell({ children, initialPalette }) {
           <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
         </main>
         <SelectionLookup />
+        <HelpChat isExamRunning={examRunning} />
       </div>
       <ScreenTransition />
     </div>
