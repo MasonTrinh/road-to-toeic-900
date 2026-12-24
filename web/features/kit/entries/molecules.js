@@ -61,7 +61,10 @@ export const MOLECULES_ENTRIES = [
         '<ChickFace mood="angry" />',
       ),
     ],
-    [['mood', "'angry' | 'grumpy' | 'smug' | 'kind'", "'kind'", 'The face drawn over the picture.']],
+    [
+      ['mood', "'angry' | 'grumpy' | 'smug' | 'kind'", "'kind'", 'The face drawn over the picture.'],
+      ['picture', 'imported image', '', 'Another pose with its own face; nothing is drawn over it.'],
+    ],
   ),
   entry(
     'chick-bubble',
@@ -79,6 +82,7 @@ export const MOLECULES_ENTRIES = [
     ],
     [
       ['mood', 'same as ChickFace', "'kind'", 'Angry also colours the bubble red.'],
+      ['picture', 'imported image', '', 'As in ChickFace.'],
       ['text', 'string', '', 'The words. Without it only the chicken shows.'],
       ['lang', 'string', '', 'Language of the words.'],
       ['onTap', 'function', '', 'The chicken was tapped.'],

@@ -50,14 +50,15 @@ const FACES = {
 
 /**
  * The chicken in one of four moods. It fills the width of its container.
- * @param {{mood?: 'angry'|'grumpy'|'smug'|'kind'}} props - `kind` is the picture as it is.
+ * @param {{mood?: 'angry'|'grumpy'|'smug'|'kind', picture?: object}} props - `kind` is the picture as it is. `picture`, an
+ *   imported image with its own face, replaces the drawn mood.
  * @returns {JSX.Element} The face; decoration only.
  */
-export function ChickFace({ mood = 'kind' }) {
+export function ChickFace({ mood = 'kind', picture }) {
   return (
     <span className="chick-face" data-mood={mood} aria-hidden="true">
-      <ChickArt />
-      <svg viewBox="0 0 491 480">{FACES[mood]}</svg>
+      <ChickArt picture={picture} />
+      {!picture && <svg viewBox="0 0 491 480">{FACES[mood]}</svg>}
     </span>
   );
 }

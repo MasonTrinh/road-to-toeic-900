@@ -11,10 +11,12 @@ import {
 } from '@road-to-toeic/shared/angryChicken/reactions.js';
 import { useChickenHeat, useChickenVoice } from '@/features/settings/chickenSettings';
 import { createVoicePlayer } from '../rules/voice';
+import { createFaceBag } from '../rules/wrongAnswerFaces';
 import { silenceChickenUntilReload, useIsChickenSilenced } from './chickenSilence';
 
 // Shared by every screen: a line does not repeat just because the learner opened the next set.
 const lines = createLineStore(createLineChooser());
+const faces = createFaceBag();
 const voice = createVoicePlayer(() => new Audio());
 
 /**
@@ -42,6 +44,11 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
     if (!isVoiceOn || isSilenced || heat === CHICKEN_OFF || !upcomingNow) return;
     upcomingNow.split(',').forEach((situation) => voice.prepare(lines.peek(situation, heat).id));
   }, [upcomingNow, isVoiceOn, isSilenced, heat, reaction]);
+
+  // The next face is downloaded while the question is on screen, so it shows at once.
+  useEffect(() => {
+    if (!isSilenced && heat !== CHICKEN_OFF && upcomingNow) new Image().src = faces.peek().src;
+  }, [upcomingNow, isSilenced, heat, reaction]);
 
   // A new heat (chosen in Settings) re-words the line that is up.
   useEffect(() => {
@@ -92,7 +99,8 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
    */
   function react(situation, place) {
     const line = situation && !isSilenced && lines.take(situation, heat);
-    const next = line ? { situation, place, heat, line } : null;
+    const isAngry = line && chickenAppearance({ situation, line, isAudioPlaying: false }).mood === 'angry';
+    const next = line ? { situation, place, heat, line, face: isAngry ? faces.take() : undefined } : null;
     setReaction(next);
     speak(next); // inside the tap that answered: phones only allow sound from there
   }
@@ -134,7 +142,9 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
    */
   function bubbleFor(place) {
     if (isSilenced || heat === CHICKEN_OFF || reaction?.place !== place) return null;
-    return { ...chickenAppearance({ ...reaction, isAudioPlaying }), onTap: () => speak(reaction) };
+    const appearance = chickenAppearance({ ...reaction, isAudioPlaying });
+    const picture = appearance.mood === 'angry' ? reaction.face : undefined;
+    return { ...appearance, picture, onTap: () => speak(reaction) };
   }
 
   return { react, reactToAnswer, dismiss, startOver, bubbleFor, silenceUntilReload: silenceChickenUntilReload };

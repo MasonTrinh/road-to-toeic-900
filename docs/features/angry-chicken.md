@@ -9,7 +9,7 @@ chicken says the line again.
 
 | Moment | Face | Line |
 | --- | --- | --- |
-| Wrong answer | angry, shaking | an insult |
+| Wrong answer | one of 24 pictures, shaking | an insult |
 | Third wrong answer in a row | grumpy | a study tip, once; the next wrong answer is insulted again |
 | Right after a wrong answer on that question | smug | sarcastic praise |
 | Every question of the set answered right | smug | "set done" |
@@ -46,6 +46,10 @@ their screen passes `isStudySession`. The feature's own preview card shows two r
    the memory lasts until the page is reloaded.
 3. [ChickenReaction](../../web/features/chicken/components/ChickenReaction.js) shows it with `ChickBubble` and
    [ChickFace](../../web/shared/ui/molecules/ChickFace.js) from the [UI kit](../ui-kit.md).
+   At a wrong answer the face is a picture from `web/public/brand/chick-faces/`, handed out by
+   [wrongAnswerFaces.js](../../web/features/chicken/rules/wrongAnswerFaces.js): none repeats until all were shown, and the
+   next one is downloaded while the question is on screen. The other
+   moments keep the drawn faces. Add a face: a transparent 240 x 235 webp in that folder and its import in that file.
 4. With the voice on, [voice.js](../../web/features/chicken/rules/voice.js) plays `mascot/voice/<line id>.mp3` from
    the media CDN. A missing or blocked recording is silent.
 5. So that the voice starts with the answer, the lines the next answers could need (two wrong answers, praise, the set
