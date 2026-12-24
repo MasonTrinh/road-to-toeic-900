@@ -16,6 +16,8 @@
 }
 @media(min-width:1081px) and (min-height:600px) {
   .question-stage .question-material.card { --document-tabs-top:0px; max-height:none; overflow:visible; }
+  /* Cancels the 3px top padding of .exam-main, where text would show above the tabs. */
+  .exam-main .question-stage .question-material.card { --document-tabs-top:-3px; }
   .question-stage .question-material .document-figure img { max-height:calc(100dvh - 330px); }
   /* A photo card shrinks to the room left in the column, so the whole photo shows without scrolling. */
   .question-stage .question-material.card:has(> .document-figure img) { display:flex; flex-direction:column; flex:1 1 0; gap:8px; overflow:hidden; }
@@ -111,5 +113,5 @@
   .question-stage.tab-passage .question-cards { display:none; }
   .question-stage.tab-questions .question-material { display:none; }
   .exam-main .question-context { position:static; }
-  .exam-main .question-stage .question-material.card { --document-tabs-top:0px; }
+  .exam-main .question-stage .question-material.card { --document-tabs-top:-3px; }
 }
