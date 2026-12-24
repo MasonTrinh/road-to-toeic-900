@@ -34,6 +34,8 @@ A chick walks along and says what to do, so the page shows little text. The same
   without waiting for React. The page text never waits for it. The CSS numbers repeat `PERCH` in
   [chickPlaces](../../web/features/landing/rules/chickPlaces.js): change both, or the chick jumps when React takes over.
   [useChickGuide](../../web/features/landing/state/useChickGuide.js) moves it to the element with `data-perch` being read and says its `data-say`.
+- **How it flies.** A spring ([chickFlight](../../web/features/landing/rules/chickFlight.js)) pulls it from where it is to the current
+  place. Scrolling on in mid-air only changes the target, so a fast scroll never makes it skip.
 
 ## Rules
 

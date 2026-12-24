@@ -11,7 +11,6 @@ const FEET_OVERLAP = 3; // px the feet sink into the edge they stand on
 const INSIDE_FLOOR = 18; // px between the feet and the bottom of the box
 const ROAD = { size: 92, belowReadingLine: 60, gapBelowTitle: 34, bend: 0.18, end: 8 }; // clean-code-ok: px, by eye
 const WALKED_OFFSET = 50; // px below the reading line where the filled road ends: under the chick's feet
-const HOP = { frames: 16, low: 70, extra: 110, distancePerPx: 4 }; // clean-code-ok: hop height in px
 
 /**
  * The perch being read now: the last one whose top has passed the reading line.
@@ -44,25 +43,6 @@ export function paintWalkedRoad(page) {
     const box = stop.getBoundingClientRect();
     const share = (innerHeight * READING_LINE + WALKED_OFFSET - box.top) / box.height;
     stop.style.setProperty('--walked', Math.min(1, Math.max(0, share)));
-  });
-}
-
-/**
- * Keyframes of a hop between two places. A long scroll starts it at the edge of the window, so its arrival is seen.
- * @param {{x: number, y: number, size: number}} before - Last place.
- * @param {{x: number, y: number, size: number}} next - New place.
- * @param {number} scrolled - Page pixels above the window.
- * @returns {{transform: string, width: string}[]} Keyframes along an arc.
- */
-export function hopFrames(before, next, scrolled) {
-  const startY = Math.min(Math.max(before.y, scrolled - before.size * TALL), scrolled + innerHeight);
-  const height = HOP.low + Math.min(HOP.extra, Math.abs(next.x - before.x) / HOP.distancePerPx);
-  return Array.from({ length: HOP.frames + 1 }, (_, index) => {
-    const share = index / HOP.frames;
-    const lift = 2 * 2 * height * share * (1 - share);
-    const x = before.x + (next.x - before.x) * share; // clean-code-ok: a coordinate
-    const y = startY + (next.y - startY) * share - lift; // clean-code-ok: a coordinate
-    return { transform: `translate(${x}px, ${y}px)`, width: `${before.size + (next.size - before.size) * share}px` };
   });
 }
 

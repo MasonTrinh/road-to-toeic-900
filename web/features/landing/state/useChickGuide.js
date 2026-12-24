@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { showChickOncePictureIsReady } from '../rules/chickArrival';
-import { currentPerch, hopFrames, paintWalkedRoad, placeOf } from '../rules/chickPlaces';
+import { flyOn, takeOff } from '../rules/chickFlight';
+import { currentPerch, paintWalkedRoad, placeOf } from '../rules/chickPlaces';
 import { CHICK_FIRST_LINE } from '../rules/sampleContent';
 import { CHICK_EVENT, wantsLessMotion } from './chickEvents';
 
-const HOP_TIMING = { duration: 720, easing: 'cubic-bezier(.4,.1,.5,1)' }; // clean-code-ok: animation timing
 const LAND_TIMING = { duration: 360, easing: 'ease-out' }; // clean-code-ok: animation timing
 const REMARK_MS = 2400; // how long a short remark replaces the guiding line
 const REACTION_MS = 900;
@@ -34,7 +34,8 @@ export function useChickGuide() {
     const guide = root.current;
     const page = guide.closest('.lp');
     let place = null;
-    let hop = null;
+    let flight = null; // null while the chick stands
+    let flightFrame = 0;
     let frame = 0;
     let remark = 0;
     let calm = 0;
@@ -63,8 +64,9 @@ export function useChickGuide() {
       guide.dataset.side = place.side;
       if (!remark) setLine(place.perch.dataset.say);
       const isSamePlace = !before || (before.perch === place.perch && before.side === place.side);
-      if (!isSamePlace && !wantsLessMotion()) jump(before);
-      else if (hop?.playState !== 'running') put(place);
+      if (flight) return; // it already flies to `place`, wherever that is now
+      if (!isSamePlace && !wantsLessMotion()) fly(before);
+      else put(place);
     }
 
     /**
@@ -77,26 +79,39 @@ export function useChickGuide() {
     }
 
     /**
-     * Hops from the last place to the current one.
+     * Flies from the last place to the current one, and follows when that changes on the way.
      * @param {object} before - The last place.
      * @returns {void}
      */
-    function jump(before) {
-      const { perch, side } = place;
-      const frames = hopFrames(before, place, -page.getBoundingClientRect().top);
-      hop?.cancel();
-      put(place);
+    function fly(before) {
+      flight = takeOff(before);
       setState('fly');
-      hop = guide.animate(frames, HOP_TIMING);
-      hop.onfinish = () => {
-        setState('');
-        put(place);
-        const squash = [{ transform: 'scale(1.18,.78)' }, { transform: 'scale(.92,1.1)' }, { transform: 'none' }];
-        body.current.animate(squash, LAND_TIMING);
-        if (side !== 'right')
-          perch.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '0 0' }], LAND_TIMING);
-        if (perch.dataset.perch === 'cards') setCarriedWord('');
-      };
+      let last = performance.now();
+      flightFrame = requestAnimationFrame(function nextFrame() {
+        const now = performance.now();
+        const top = -page.getBoundingClientRect().top;
+        flight = flyOn(flight, place, { top, bottom: top + innerHeight }, (now - last) / 1000); // clean-code-ok: ms to s
+        last = now;
+        if (flight.hasArrived) return land();
+        put(flight);
+        flightFrame = requestAnimationFrame(nextFrame);
+      });
+    }
+
+    /**
+     * Ends a flight: the chick squashes and the card under it gives way.
+     * @returns {void}
+     */
+    function land() {
+      flight = null;
+      setState('');
+      put(place);
+      const squash = [{ transform: 'scale(1.18,.78)' }, { transform: 'scale(.92,1.1)' }, { transform: 'none' }];
+      body.current.animate(squash, LAND_TIMING);
+      const { perch, side } = place;
+      if (side !== 'right')
+        perch.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '0 0' }], LAND_TIMING);
+      if (perch.dataset.perch === 'cards') setCarriedWord('');
     }
 
     /**
@@ -161,6 +176,7 @@ export function useChickGuide() {
       resized.disconnect();
       said.disconnect();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(flightFrame);
       [remark, calm, rest].forEach(clearTimeout);
     };
   }, []);
