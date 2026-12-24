@@ -121,6 +121,9 @@ export function LandingScreen() {
               you inspired while you learn.
             </p>
             <p>For us, English is a bridge, not a barrier.</p>
+            <Button variant="primary" href="/lessons">
+              Come with me
+            </Button>
           </div>
           <div
             className="lp-about-art lp-tone-peach"
