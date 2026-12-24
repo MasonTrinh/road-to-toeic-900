@@ -1843,6 +1843,25 @@ th {
   );
 }
 
+/* Your own row under the top three: a plain number that may have several digits. */
+.board-row.is-below-top {
+  margin-top: var(--space-2);
+}
+.board-row.is-below-top .board-rank {
+  width: auto;
+  min-width: 32px;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.board-row.is-below-top .board-bar {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--brand) 16%, transparent),
+    color-mix(in srgb, var(--brand) 4%, transparent)
+  );
+}
+
 /* Your own row: dashed brand border. Text is not bolded, which would compete with
    the leader, and the leader is the board's main content. The dashes are enough to
    find yourself without stealing the spotlight. */

@@ -46,12 +46,11 @@ export async function handleUpdateCustomerPreferences(request) {
 /**
  * POST /app/v1/customers/{customerId}/score: counts the learner's score and puts it on the board.
  * @param {import('fastify').FastifyRequest} request - `caller` is the signed-in learner `{ learnerId, email, name, picture }`
- * @returns {Promise<{ score: number }>} the score that was published
+ * @returns {Promise<{ score: number, rank: number }>} the score that was published and the learner's rank, from 1
  */
 export async function handlePublishCustomerScore(request) {
   const dependencies = request.server.dependencies;
   const signedInLearner = request.caller;
 
-  const score = await publishLearnerScore(dependencies, signedInLearner);
-  return { score };
+  return publishLearnerScore(dependencies, signedInLearner);
 }

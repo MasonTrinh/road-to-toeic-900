@@ -50,10 +50,10 @@ export const ACCOUNT_FEATURES = [
     group: 'account',
     summary: 'See how much work you have put in next to other learners.',
     whatItDoes:
-      'One point for each lesson word you know and each question you have answered correctly in practice. The board shows the top 3 learners.',
+      'One point for each lesson word you know and each question you have answered correctly in practice. The board shows the top 3 learners, and your own rank below them.',
     howToUse: ['Open Lessons.', 'Choose Leaderboard next to the Phases.'],
     where: [{ label: 'Lessons → Leaderboard', route: '/lessons' }],
-    signIn: { needed: 'partly', note: 'Anyone can look. Sign in with Google to appear on it.' },
+    signIn: { needed: 'partly', note: 'Anyone can look. Sign in with Google to get a rank.' },
     limits: [
       'Your Google name and photo are visible to everyone on the board.',
       'Exam results, dictation, stars and saved words do not add points.',

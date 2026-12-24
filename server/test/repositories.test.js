@@ -43,6 +43,20 @@ test('customers: one doc with its id as uid, a list sorted as asked, a merge tha
       ['limit', 10],
     ],
   ]);
+  await repository.countCustomerDocumentsSortedBefore({
+    orderBy: 'score',
+    direction: 'desc',
+    value: 3,
+    learnerId: 'u1',
+  });
+  assert.deepEqual(store.queries.at(-1), [
+    'customer',
+    [
+      ['orderBy', 'score', 'desc'],
+      ['orderBy', FieldPath.documentId(), 'desc'],
+      ['endBefore', 3, 'u1'],
+    ],
+  ]);
   await repository.mergeCustomerFields('u1', { set: { lastPhase: 3 }, remove: ['palette'] });
   const [, path, data, options] = store.writes[0];
   assert.equal(path, 'customer/u1');
@@ -147,6 +161,7 @@ function firestore(docs = {}) {
       where: step('where'),
       orderBy: step('orderBy'),
       startAfter: step('startAfter'),
+      endBefore: step('endBefore'),
       limit: step('limit'),
       select: step('select'),
       async get() {
@@ -154,7 +169,12 @@ function firestore(docs = {}) {
         const snapshots = found().map(snapshot);
         return { docs: snapshots, empty: snapshots.length === 0 };
       },
-      count: () => ({ get: async () => ({ data: () => ({ count: found().length }) }) }),
+      count: () => ({
+        get: async () => {
+          store.queries.push([path, steps]);
+          return { data: () => ({ count: found().length }) };
+        },
+      }),
     };
   };
   const doc = (path) => ({
