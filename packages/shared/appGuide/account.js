@@ -50,7 +50,7 @@ export const ACCOUNT_FEATURES = [
     group: 'account',
     summary: 'See how much work you have put in next to other learners.',
     whatItDoes:
-      'One point for each lesson word you know and each question you have answered correctly in practice. The board shows the top 20 learners.',
+      'One point for each lesson word you know and each question you have answered correctly in practice. The board shows the top 3 learners.',
     howToUse: ['Open Lessons.', 'Choose Leaderboard next to the Phases.'],
     where: [{ label: 'Lessons → Leaderboard', route: '/lessons' }],
     signIn: { needed: 'partly', note: 'Anyone can look. Sign in with Google to appear on it.' },
@@ -67,7 +67,7 @@ export const ACCOUNT_FEATURES = [
       docs: 'leaderboard',
       files: ['packages/shared/score.js', 'web/features/leaderboard/useLeaderboard.js'],
       labels: [{ file: 'web/features/leaderboard/LeaderboardButton.js', text: 'Leaderboard' }],
-      numbers: [{ file: 'server/src/rules/leaderboardRules.js', name: 'LEADERBOARD_ROW_COUNT', value: 20 }], // clean-code-ok: compared with the code by test:app-guide
+      numbers: [{ file: 'server/src/rules/leaderboardRules.js', name: 'LEADERBOARD_ROW_COUNT', value: 3 }], // clean-code-ok: compared with the code by test:app-guide
     },
   },
   {

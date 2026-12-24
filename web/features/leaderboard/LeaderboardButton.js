@@ -10,8 +10,8 @@ import { Modal } from '@/shared/ui/organisms/Modal';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLeaderboard } from './useLeaderboard';
 
-/** Medals for the top three, numbers for the rest. */
-const rankMark = (i) => ['🥇', '🥈', '🥉'][i] || i + 1;
+/** One medal per row: the server sends the top three only (LEADERBOARD_ROW_COUNT). */
+const MEDALS = ['🥇', '🥈', '🥉'];
 
 /**
  * One row. The higher the rank, the more visual weight: bigger avatar and score,
@@ -22,13 +22,11 @@ const rankMark = (i) => ['🥇', '🥈', '🥉'][i] || i + 1;
  * glance, without subtracting in your head.
  */
 function Row({ entry, rank, isMe, pct }) {
-  const tier = rank < 3 ? ` is-top is-top${rank + 1}` : '';
-
   return (
-    <li className={`board-row${tier}${isMe ? ' is-me' : ''}`}>
+    <li className={`board-row is-top${rank + 1}${isMe ? ' is-me' : ''}`}>
       <span className="board-bar" style={{ width: `${pct}%` }} aria-hidden="true" />
 
-      <span className="board-rank">{rankMark(rank)}</span>
+      <span className="board-rank">{MEDALS[rank]}</span>
 
       {entry.photo ? (
         <img className="board-avatar" src={entry.photo} alt="" referrerPolicy="no-referrer" />
