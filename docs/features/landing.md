@@ -35,6 +35,8 @@ A chick walks along and says what to do, so the page shows little text. The same
 - Say "website" or "lessons", not "app": readers took "app" to mean a download. `npm run test:app-guide` rejects the word.
 - A new or changed feature: update its entry in `appGuide`, its preview in [previews](../../web/features/landing/previews/scenes.js), and its page here.
   `test:app-guide` fails when a route, a button label, a file or a number in the guide no longer matches the code.
+- A preview tells its feature at rest too: the step marked `isTelling` must not be an empty box. The angry chicken's preview says
+  real lines of the mildest level only, because anyone can open this page.
 - "Reduce motion" stops the previews, the extension tour and the entrances; everything stays usable.
 
 ## Known gaps

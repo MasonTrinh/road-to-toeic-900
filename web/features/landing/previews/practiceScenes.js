@@ -1,6 +1,8 @@
+import { HEAT, SPOKEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { AnswerOption } from '@/shared/ui/molecules/AnswerOption';
 import { ChickBubble } from '@/shared/ui/molecules/ChickBubble';
 import { QuestionCards } from '@/features/questions/QuestionCards';
 import { EXAM_QUESTIONS, LISTENING_QUESTION } from '../rules/sampleContent';
@@ -18,18 +20,43 @@ const SAMPLE_RESULT = [
   { label: 'Part 7', percent: 71 }, // clean-code-ok: a sample
 ]; // clean-code-ok: sample result, labelled as one
 
+const CHICKEN_QUESTION = EXAM_QUESTIONS[2];
+const CHICKEN_LETTERS = ['A', 'B']; // the right answer and one wrong: all four would be too small to read
+
 export const PRACTICE_SCENES = {
   'angry-chicken': {
     tone: 'rose',
-    // Faces only: nobody who only reads the welcome page gets insulted.
+    // Real lines, the mildest heat only: anyone can open the welcome page.
     steps: [
-      { ms: PACE.step, caption: 'Answer a question', mood: 'kind' },
-      { ms: PACE.read, caption: 'Wrong? It gets angry', mood: 'angry', isTelling: true },
-      { ms: PACE.step, caption: 'Right at last', mood: 'smug' },
+      { ms: PACE.step, caption: 'Answer a question', target: '.answer-option:nth-of-type(2)', mood: 'kind' },
+      {
+        ms: PACE.read,
+        caption: 'Wrong? It gets angry',
+        target: '.answer-option:nth-of-type(1)',
+        picked: 'B',
+        mood: 'angry',
+        line: SPOKEN_LINES.wrongAny[HEAT.GRUMPY]['wrong-1-6'],
+        isTelling: true,
+      },
+      {
+        ms: PACE.read,
+        caption: 'Right at last',
+        picked: 'A',
+        mood: 'smug',
+        line: SPOKEN_LINES.right[HEAT.GRUMPY]['right-1-2'],
+      },
     ],
-    draw: ({ mood }) => (
-      <div className="sc-pane">
-        <ChickBubble mood={mood} />
+    draw: ({ picked, mood, line }) => (
+      <div className="sc-pane sc-chicken">
+        <p className="sc-text">{CHICKEN_QUESTION.text}</p>
+        <div className="sc-options">
+          {CHICKEN_LETTERS.map((letter) => (
+            <AnswerOption key={letter} letter={letter} state={answerState(letter, picked)}>
+              {CHICKEN_QUESTION.options[letter]}
+            </AnswerOption>
+          ))}
+        </div>
+        <ChickBubble mood={mood} text={line} lang="vi" />
       </div>
     ),
   },
@@ -160,6 +187,17 @@ export const PRACTICE_SCENES = {
     ),
   },
 };
+
+/**
+ * How a choice of the angry chicken's question looks.
+ * @param {string} letter - The choice, e.g. 'B'.
+ * @param {string} [picked] - The chosen letter, if any yet.
+ * @returns {'default'|'correct'|'wrong'} The state of its AnswerOption.
+ */
+function answerState(letter, picked) {
+  if (letter !== picked) return 'default';
+  return picked === CHICKEN_QUESTION.answer ? 'correct' : 'wrong';
+}
 
 /**
  * An answered question as the practice screens describe it.

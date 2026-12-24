@@ -88,9 +88,10 @@ function SegmentedDemo() {
 
 /**
  * Pick-one AnswerOption list for the kit page.
+ * @param {{selectedLook?: 'filled'|'outlined'}} props - How the picked one looks.
  * @returns {JSX.Element} The demo.
  */
-function AnswerOptionDemo() {
+function AnswerOptionDemo({ selectedLook }) {
   const [picked, setPicked] = useState('B');
   return (
     <div style={{ display: 'grid', gap: 'var(--space-2)', width: '100%' }}>
@@ -99,6 +100,7 @@ function AnswerOptionDemo() {
           key={letter}
           letter={letter}
           state={picked === letter ? 'selected' : 'default'}
+          selectedLook={selectedLook}
           onClick={() => setPicked(letter)}
         >
           Option text {letter}
@@ -144,6 +146,11 @@ export const PRACTICE_ENTRIES = [
         '<AnswerOption letter="A" state="selected" onClick={pick}>Text</AnswerOption>',
       ),
       example(
+        'Pick one, outlined',
+        () => <AnswerOptionDemo selectedLook="outlined" />,
+        '<AnswerOption letter="A" state="selected" selectedLook="outlined" onClick={pick}>Text</AnswerOption>',
+      ),
+      example(
         'Graded',
         () => (
           <div style={{ display: 'grid', gap: 'var(--space-2)', width: '100%' }}>
@@ -168,6 +175,12 @@ export const PRACTICE_ENTRIES = [
         "'default' | 'selected' | 'correct' | 'wrong'",
         "'default'",
         'Look; aria-pressed is true unless default.',
+      ],
+      [
+        'selectedLook',
+        "'filled' | 'outlined'",
+        "'filled'",
+        'Selected state only: the whole cell in the brand colour, or just its border.',
       ],
       ['disabled', 'boolean', 'false', 'Not clickable.'],
       ['onClick', 'function', '', 'Picked.'],

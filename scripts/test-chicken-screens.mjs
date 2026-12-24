@@ -42,6 +42,7 @@ const { renderToString } = await import('react-dom/server');
 const { PracticeSet } = await import('../web/features/questions/PracticeSet.js');
 const { DictationField } = await import('../web/features/listening/DictationField.js');
 const { MatchGame } = await import('../web/features/game/match/MatchGame.js');
+const { SCENES } = await import('../web/features/landing/previews/scenes.js');
 const { PracticeSession } = await import('../web/features/game/practice/PracticeSession.js');
 
 /**
@@ -71,6 +72,8 @@ const words = ['apple', 'bread', 'chair', 'desk'].map((word) => ({ id: word, wor
 render('match game', MatchGame, { words, accent: 'us', isStudySession: true, onMiss() {}, onHome() {} });
 for (const id of ['spell', 'gaps', 'meaning', 'sprint'])
   render(id + ' game', PracticeSession, { mode: { id, title: id, tag: id }, words, accent: 'us', onMiss() {}, onHome() {} });
+for (const { caption, mood, line } of SCENES['angry-chicken'].steps)
+  assert.ok(line || mood === 'kind', `landing preview: the chicken says nothing at "${caption}"`);
 console.log('✓ every screen with the chicken renders: sets (also without answers), dictation, match and typing games');
 
 /**

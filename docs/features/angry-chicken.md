@@ -34,7 +34,8 @@ Exercise, reading and multiple choice listening sets work as above. Elsewhere:
 | Exam result | one line: perfect when every answer is right, else "with mistakes" (a blank is a mistake) |
 
 The landing page demos of the games and dictation have no chicken: the games and the dictation box take part only when
-their screen passes `isStudySession`.
+their screen passes `isStudySession`. The feature's own preview card shows two real lines of level 1, picked by ID in
+[practiceScenes.js](../../web/features/landing/previews/practiceScenes.js): replace them there when dropping those lines.
 
 ## How it works
 

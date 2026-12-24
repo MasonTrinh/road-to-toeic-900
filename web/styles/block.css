@@ -21,6 +21,7 @@
 :is(.answer-option[data-state='selected'], .home-phase.is-active, .palette-choice.is-selected, .exam-option.is-picked) {
   box-shadow: 0 var(--edge) 0 var(--brand-border);
 }
+.answer-option[data-state='selected'][data-selected-look='filled'] { box-shadow: 0 var(--edge) 0 var(--control-edge); }
 :is(.answer-option[data-state='correct'], .option.is-correct, .qnav-chip.ok) {
   box-shadow: 0 var(--edge) 0 color-mix(in srgb, var(--success) 50%, var(--border));
 }
