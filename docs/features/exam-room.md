@@ -1,7 +1,8 @@
 # Exam room
 
 Full TOEIC Listening & Reading papers (200 questions, Parts 1-7), or one Part at a time, under exam rules.
-It belongs to no lesson: a paper is taken whole from one source test, and exam questions never appear in lesson practice.
+It belongs to no lesson: a paper is taken whole from one source test, and exam questions never appear in lessons.
+[Practice by Part](practice-by-part.md) draws from the same papers.
 
 ## What the learner sees
 
@@ -10,7 +11,7 @@ One route, `/exam` ([page](../../web/app/%28site%29/exam/page.js)), with stages 
 
 1. **Picker** ([ExamPicker](../../web/features/exam/components/ExamPicker.js)): test cards with search and a year filter, then one test's card with "Take full test" and "Take this part".
 2. **Running** ([ExamRunning](../../web/features/exam/components/ExamRunning.js)): clock, question map, tape or Part label, question stage, Previous / Next, and a separate button that ends the section.
-3. **Results** ([ExamResult](../../web/features/exam/components/ExamResult.js)): correct counts in total, by section and by Part, plus review of wrong and blank questions.
+3. **Results** ([ExamResult](../../web/features/exam/components/ExamResult.js)): correct counts in total, by section and by Part (each with a "Practise" link to [Practice by Part](practice-by-part.md)), plus review of wrong and blank questions.
 
 ## Angry chicken
 

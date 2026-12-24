@@ -91,7 +91,9 @@ export function AppShell({ children, initialPalette }) {
           </Link>
           <span className="workspace-context">
             {inLesson
-                ? 'Lesson navigation'
+              ? 'Lesson navigation'
+              : pathname.startsWith('/practice')
+                ? 'Practice by Part'
                 : pathname.startsWith('/exam')
                   ? 'Exam room'
                   : pathname.startsWith('/vocabulary')

@@ -19,6 +19,7 @@ export function fakeDependencies(overrides = {}) {
     chatRepository: fakeChatRepository(),
     findPronunciationAudioUrls: fakeFindPronunciationAudioUrls,
     now: () => NOW,
+    random: Math.random,
     apiKeyRepository: fakeApiKeyRepository(),
     wordRepository: fakeWordRepository(),
     contentRepository: fakeContentRepository(),
@@ -161,6 +162,9 @@ export function fakeContentRepository() {
     },
     async listExamDocuments() {
       return [{ form: 'ets-1' }];
+    },
+    async listExamForms() {
+      return ['ets-1'];
     },
     async readExamDocument(form) {
       return form === 'ets-1'

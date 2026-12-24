@@ -41,7 +41,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
     }
   }, [open, loading, activeSlug]);
 
-  // Folding into the icon rail keeps the three main links, so they must be in view while it folds.
+  // Folding into the icon rail keeps the main links, so they must be in view while it folds.
   useEffect(() => {
     if (!open) body.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [open]);
@@ -79,6 +79,15 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
           >
             <Icon name="home" />
             Lessons
+          </Link>
+          <Link
+            href="/practice"
+            onClick={onNavigate}
+            className={`nav-link ${currentPath.startsWith('/practice') ? 'is-current' : ''}`}
+            aria-current={currentPath.startsWith('/practice') ? 'page' : undefined}
+          >
+            <Icon name="pen" />
+            Practice by Part
           </Link>
           <Link
             href="/exam"

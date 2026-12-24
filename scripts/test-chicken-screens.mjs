@@ -63,6 +63,8 @@ const sets = {
 };
 for (const [name, set] of Object.entries(sets))
   render(name, PracticeSet, { day: { no: 1, title: 'Day', exercises: [], listening: [] }, set, base: '/day/day-1/exercises', letters: ['A', 'B', 'C', 'D'] });
+const round = { crumbs: [], results: {}, onAnswer() {}, onFinish() {} };
+render('random round', PracticeSet, { set: { id: 'practice-5', part: 5, title: 'Part 5', questions: [question] }, round });
 render('dictation', DictationField, { answer: 'a line', value: '', onChange() {}, minHeight: 40, isStudySession: true });
 
 const words = ['apple', 'bread', 'chair', 'desk'].map((word) => ({ id: word, word, meaningVi: word + ' vi', voice: {} }));

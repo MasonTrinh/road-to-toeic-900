@@ -29,6 +29,7 @@ of every screen matters more than scale.
 | Lessons | List of days (`/lessons`) grouped in Phases; a day has theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
 | Vocabulary | Flashcards, lookup table, games (listen and type, matching, meaning choice, blocks, blast, sprint) | `web/features/vocabulary/`, `game/` |
 | Listening | Multiple-choice sets with audio, dictation | `web/features/listening/` |
+| Practice by Part | Random questions of one Part (1-7), no clock, marked at once | `web/features/practice/` |
 | Exam room | Full 200-question tests (Parts 1-7) or single Parts, timed, graded, reviewable | `web/features/exam/` |
 | Words | Select text in the app or on any website (browser extension) to look a word up with Gemini and save it | `web/features/words/`, `extension/` |
 | Leaderboard | Score from progress, ranked | `web/features/leaderboard/`, `packages/shared/score.js` |

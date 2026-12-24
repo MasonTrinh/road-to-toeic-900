@@ -13,6 +13,7 @@ the page in the same change.
 | Angry chicken on wrong answers | [angry-chicken](angry-chicken.md) |
 | Vocabulary | [vocabulary](vocabulary.md) |
 | Vocabulary games | [games](games.md) |
+| Practice by Part | [practice-by-part](practice-by-part.md) |
 | Exam room | [exam-room](exam-room.md) |
 | Word lookup and browser extension | [word-lookup](word-lookup.md) |
 | Progress and sync | [progress-sync](progress-sync.md) |

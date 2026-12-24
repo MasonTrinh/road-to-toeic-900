@@ -1,4 +1,4 @@
-// The outside world the server talks to, in one object, so tests can replace it. `now` is the clock (ISO text).
+// The outside world the server talks to, in one object, so tests can replace it. `now` is the clock (ISO text), `random` the dice.
 
 import { getAdminFirestore } from './integrations/firebaseAdmin.js';
 import { verifyFirebaseIdToken } from './integrations/idToken.js';
@@ -17,7 +17,7 @@ import { themeRepository } from './repositories/themeRepository.js';
 /**
  * The real outside world: Firestore repositories (content and theme behind the shared Redis cache), the
  * sign-in token check, Gemini, the chat's Redis counter, the dictionary and the clock. Tests pass fakes of the same shape instead.
- * @returns {{ verifyFirebaseIdToken: Function, now: () => string, askGeminiToExplainWord: Function,
+ * @returns {{ verifyFirebaseIdToken: Function, now: () => string, random: () => number, askGeminiToExplainWord: Function,
  *   findPronunciationAudioUrls: Function, askGeminiToAnswerChatQuestion: Function, chatCounter: { countOneMore: Function },
  *   chatRepository: object, apiKeyRepository: object, wordRepository: object, contentRepository: object,
  *   customerRepository: object, progressRepository: object, themeRepository: object }} `now()` gives ISO-8601 text
@@ -28,6 +28,7 @@ export function createRealDependencies() {
   return {
     verifyFirebaseIdToken,
     now: () => new Date().toISOString(),
+    random: Math.random,
     askGeminiToExplainWord,
     findPronunciationAudioUrls,
     askGeminiToAnswerChatQuestion,

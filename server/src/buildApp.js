@@ -8,6 +8,7 @@ import { registerHealthRoutes } from './routes/healthRoutes.js';
 import { registerAppApiKeyRoutes } from './routes/app/apiKeyRoutes.js';
 import { registerAppWordRoutes } from './routes/app/wordRoutes.js';
 import { registerAppContentRoutes } from './routes/app/contentRoutes.js';
+import { registerAppPracticeRoutes } from './routes/app/practiceRoutes.js';
 import { registerAppProgressRoutes } from './routes/app/progressRoutes.js';
 import { registerAppCustomerRoutes } from './routes/app/customerRoutes.js';
 import { registerAppThemeRoutes } from './routes/app/themeRoutes.js';
@@ -71,6 +72,7 @@ export async function registerMiddlewareAndRoutes(
   await app.register(registerAppApiKeyRoutes, { prefix: '/app/v1' });
   await app.register(registerAppWordRoutes, { prefix: '/app/v1' });
   await app.register(registerAppContentRoutes, { prefix: '/app/v1' });
+  await app.register(registerAppPracticeRoutes, { prefix: '/app/v1' });
   await app.register(registerAppProgressRoutes, { prefix: '/app/v1' });
   await app.register(registerAppCustomerRoutes, { prefix: '/app/v1' });
   await app.register(registerAppThemeRoutes, { prefix: '/app/v1' });

@@ -61,6 +61,15 @@ paths:
       security: []
       parameters: [{name: form, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}]
       responses: {"200": {description: The paper}, "304": {description: Not modified}, "404": {$ref: "#/components/responses/Error"}}
+  /app/v1/practice-questions:
+    get:
+      summary: Random questions of one TOEIC Part, drawn from the test papers; new ones on every call
+      operationId: drawPracticeQuestions
+      security: []
+      parameters:
+        - {name: part, in: query, required: true, schema: {type: integer, minimum: 1, maximum: 7}}
+        - {name: count, in: query, required: true, description: "At least this many: a recording or passage keeps all its questions", schema: {type: integer, minimum: 1, maximum: 20}}
+      responses: {"200": {description: "sets: array of question sets, shaped as in a test paper. Cache-Control: no-store"}, "400": {$ref: "#/components/responses/Error"}}
   /app/v1/vocabulary:
     get:
       summary: One page of the words, in id order

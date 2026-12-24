@@ -98,6 +98,44 @@ export const PRACTICE_FEATURES = [
     },
   },
   {
+    id: 'practice-by-part',
+    name: 'Practice by Part',
+    group: 'practice',
+    summary: 'Pick the TOEIC Part you want to work on and get random questions.',
+    whatItDoes:
+      'Choose any Part from 1 to 7 and a round of 10 or 20 questions. The questions are drawn at random from the full tests. There is no clock, and every answer is marked at once. At the end you see how many you got right first time.',
+    howToUse: [
+      'Open Practice by Part and choose 10 or 20 questions.',
+      'Press "Practise" beside a Part.',
+      'At the end, practise the wrong ones again or get new questions.',
+    ],
+    where: [{ label: 'Practice by Part', route: '/practice' }],
+    signIn: { needed: 'no', note: 'Without an account, answers stay in this browser only.' },
+    limits: [
+      'A recording or passage keeps all its questions, so a round can have a few more than you chose.',
+      'Leaving or reloading the page during a round starts a new one.',
+      'The recordings and pictures keep the question numbers of the original test.',
+      'The questions come from the Exam room tests, so you may meet one again there.',
+    ],
+    questions: [
+      {
+        q: 'How do I know which Part I am weak at?',
+        a: 'Take a full test in the Exam room: the result shows each Part, with a Practise button beside it.',
+      },
+      { q: 'Is there a time limit?', a: 'No. Take as long as you need and replay the audio as often as you like.' },
+    ],
+    related: ['exam-room', 'listening-practice', 'grammar-and-reading'],
+    checks: {
+      docs: 'practice-by-part',
+      files: ['web/features/practice/PracticeScreen.js', 'web/features/practice/PracticeRoundScreen.js'],
+      labels: [
+        { file: 'web/features/practice/PracticeScreen.js', text: 'Practise' },
+        { file: 'web/features/practice/components/RoundResult.js', text: 'Practise the wrong ones' },
+      ],
+      numbers: [],
+    },
+  },
+  {
     id: 'exam-room',
     name: 'Exam room',
     group: 'practice',
@@ -168,7 +206,10 @@ export const PRACTICE_FEATURES = [
     questions: [
       { q: 'How do I make it stop?', a: 'In Settings, set Angry chicken to Off.' },
       { q: 'How do I mute it?', a: 'In Settings, turn Chicken voice off. The words still show.' },
-      { q: 'Is my chat saved?', a: 'Yes, to your account. Open Chat history in the chat card to continue or delete one.' },
+      {
+        q: 'Is my chat saved?',
+        a: 'Yes, to your account. Open Chat history in the chat card to continue or delete one.',
+      },
       { q: 'Why does it say nothing when I am right?', a: 'It stays quiet when you are right on the first try.' },
     ],
     related: ['listening-practice', 'grammar-and-reading'],
