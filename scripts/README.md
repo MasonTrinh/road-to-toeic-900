@@ -25,10 +25,16 @@ The order and the warnings are in [publishing](../docs/how-to/publishing.md).
 | `npm run import-exam` | Build the ETS full test from its source | local | |
 | `node scripts/import-exam-thaylong.mjs` | Import a review export as a paper | local | |
 | `npm run voice-exam` | Listening audio for a paper | local | |
+| `npm run voice-chicken -- --record` | The angry chicken's lines, recorded, cut and checked (10 speech requests a day, one transcription request a line) | local (`.cache/chicken-voice/`) | no flag |
+| `npm run voice-chicken -- --upload` | Upload only the good chicken recordings to `mascot/voice/` | **remote** | no flag |
 | `npm run push-assets` | Upload media to Hugging Face and rewrite references | **remote** | |
 | `npm run push-content` | Publish lessons | **remote** | `--dry` |
 | `npm run push-exam` | Publish exam papers, delete those with no local file | **remote** | `--dry` |
 | `npm run backup` | Export Firestore and `content/` to `.cache/` | local (contains learner data) | |
+
+**After adding lines to the angry chicken** run `npm run voice-chicken -- --record`, then
+`npm run voice-chicken -- --upload`. Only the new IDs (and lines whose text changed) are recorded; `npm run voice-chicken`
+alone previews them. This holds on the machine that has `.cache/chicken-voice/`: without that folder every line counts as new.
 
 ## One-off migrations (write by default, preview with `--dry`)
 

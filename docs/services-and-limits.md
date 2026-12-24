@@ -71,6 +71,15 @@ that is about 16,000 a day. If the free commands run out and Redis answers with 
 (`UPSTASH_*` empty or failing = no cache), which then spends the Firestore free reads above. A big rise in visitors hits
 Redis first, then Firestore.
 
+The help chat also counts its limits here: up to 6 commands a question (`INCR` and `EXPIRE` for the learner's minute,
+the site's minute and the site's day). Unlike the content cache, the chat closes (503) when Redis cannot count.
+
+Saved chat conversations cost Firestore: a first question is 1 write; a later one 1 read and 1 write (a
+transaction, repeated if two writes collide); the history list at most 20 reads (only when history is opened);
+opening one conversation 1 read; deleting 1 read and 1 delete. A distress question, or one a limit refused, is not
+saved and costs nothing.
+With the chat's daily cap of 200 questions that is at most 200 writes and 200 reads a day from asking.
+
 ## Hugging Face dataset (audio and images served to browsers)
 
 | Item | Free | PRO ($9 per month) |
@@ -81,29 +90,32 @@ Redis first, then Firestore.
 | Download bandwidth | **not stated** | not stated |
 
 Source: [storage limits](https://huggingface.co/docs/hub/storage-limits), [pricing](https://huggingface.co/pricing).
+
+With "Chicken voice" on, the [angry chicken](features/angry-chicken.md) downloads lines before they are needed: up to
+four when a screen opens, then about one or two per answer, some never played (about 20 KB each).
 Using a dataset as a media CDN is not what the service is for; there is no promise about speed or uptime for it.
 If audio becomes slow or is blocked, move the files to Cloudflare R2 or Vercel Blob and change `MEDIA_BASE`
 (`web/shared/lib/media.js`) plus the URLs already stored in content (`push-assets` only rewrites local `/assets/...` references, not existing CDN URLs).
 
-## Google Gemini API (word lookup, model `gemini-3.5-flash-lite`)
+## Google Gemini API (word lookup and help chat, model `gemini-3.5-flash-lite`)
 
 | Item | Free tier | Paid tier |
 | --- | --- | --- |
 | Price (Flash-Lite, per 1M tokens) | no charge | input about $0.30, output about $2.50 (one page; another page lists older, lower prices) |
-| Requests per minute and per day | **no current figure found**: the rate-limit page now describes spend-based limits and lists the free tier as "N/A" | tiers by spend |
+| Requests per minute and per day | **15 a minute** per project and model for `gemini-3.5-flash-lite` (read from a 429 body on 2026-12-24, not from a page); the daily figure is not known | tiers by spend |
 | Data use | free-tier prompts may be used to improve Google's products | not used |
 
 Sources: [pricing](https://ai.google.dev/gemini-api/docs/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
 The lookup route without an API key is limited to 10 calls a minute per IP (`server/src/middleware/limitWordLookupsPerMinute.js`), so one visitor cannot
-burn the quota alone. Users' selected words are sent to Google on the free tier: say so in the
-privacy text if the app is opened to the public.
+burn the quota alone. Users' selected words and help-chat questions are sent to Google on the free
+tier: say so in the privacy text if the app is opened to the public.
 
 ## Limits that shape the code
 
 | Limit | Source | Effect in code |
 | --- | --- | --- |
 | Request and response body 4.5 MB | Vercel Functions | `REQUEST_LIMIT_BYTES` 4,500,000 for progress batch; the web splits batches; `GET /app/v1/exams` must stay under it |
-| Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/limitWordLookupsPerMinute.js` (not measured yet) |
+| Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/limitWordLookupsPerMinute.js`; the help chat shares the quota and has `CHAT_QUESTIONS_PER_MINUTE`, `CHAT_SITE_QUESTIONS_PER_MINUTE` (half of the measured 15) and `CHAT_QUESTIONS_PER_DAY` in `server/src/rules/chickenRules.js` (the others are not measured) |
 | No paid Google Cloud | owner's decision | no Cloud Run, no Cloud Functions; [decision 0002](decisions/0002-host-api-on-vercel.md) |
 
 ## Others

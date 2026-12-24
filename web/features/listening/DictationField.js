@@ -1,9 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { dictationSituation } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
+import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Switch } from '@/shared/ui/atoms/Switch';
 import { checkLine, fullLine } from './dictation';
+import { usePageAudioPlaying } from './usePageAudioPlaying';
+
+const CHICKEN_PLACE = 'dictation';
 
 /**
  * A graded dictation box.
@@ -16,20 +22,51 @@ import { checkLine, fullLine } from './dictation';
  *
  * Typing on removes the highlights (they describe the checked text, not the current one),
  * but a revealed answer stays: it is needed to finish typing.
+ *
+ * @param {{answer: string, value: string, onChange: Function, minHeight: number, isStudySession?: boolean}} props -
+ *   The sentence to hear, the typed text, its writer and the box height. `isStudySession`: a learner's own exercise,
+ *   not a demo, so the chicken takes part.
+ * @returns {JSX.Element} The box.
  */
-export function DictationField({ answer, value, onChange, minHeight }) {
+export function DictationField({ answer, value, onChange, minHeight, isStudySession = false }) {
   const [checked, setChecked] = useState(null); // { text, result } | null
   const [gaveUp, setGaveUp] = useState(false);
 
   const stale = !checked || checked.text !== value;
   const result = checked?.result;
+  const done = !stale && result.status === 'correct';
 
-  const check = () => setChecked({ text: value, result: checkLine(value, answer) });
+  const chicken = useAngryChicken({
+    isAudioPlaying: usePageAudioPlaying(),
+    upcoming: () => (isStudySession && !done ? ['dictation', 'right'] : []),
+  });
+  const hadWrongAnswer = useRef(false);
+
+  /**
+   * Grades the typed text. Checking the same text again says nothing new.
+   * @returns {void}
+   */
+  function check() {
+    const graded = checkLine(value, answer);
+    if (isStudySession && checked?.text !== value) tellChicken(graded.status);
+    setChecked({ text: value, result: graded });
+  }
+
+  /**
+   * Passes one grade on to the angry chicken.
+   * @param {'empty'|'wrong'|'correct'} status - of the typed text
+   * @returns {void}
+   */
+  function tellChicken(status) {
+    chicken.react(dictationSituation({ status, hadWrongAnswer: hadWrongAnswer.current }), CHICKEN_PLACE);
+    if (status === 'wrong') hadWrongAnswer.current = true;
+  }
+
+  const bubble = chicken.bubbleFor(CHICKEN_PLACE);
 
   const typed = value.trim().split(/\s+/).filter(Boolean);
   const marks = stale ? typed.map((w) => ({ text: w, ok: true })) : result.typed;
   const reveal = gaveUp ? fullLine(answer) : result?.reveal;
-  const done = !stale && result.status === 'correct';
 
   // Showing the full sentence is a TOGGLE, not one-way: a mistaken flip can be undone,
   // returning to the current partial reveal instead of losing everything.
@@ -95,6 +132,8 @@ export function DictationField({ answer, value, onChange, minHeight }) {
           ))}
         </p>
       )}
+
+      {bubble && <ChickenReaction {...bubble} />}
     </div>
   );
 }

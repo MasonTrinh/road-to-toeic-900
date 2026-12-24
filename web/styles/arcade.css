@@ -265,3 +265,25 @@
 @media (min-width: 1024px) {
   .arcade-response.is-typing { justify-content: center; }
 }
+
+/* The angry chicken in a game and on a result screen. In a game's answer box it stands where the encouraging sentence
+   stood, in one row with a fixed height: face only (audio plays) and face with line take the same room. */
+.arcade-reveal.has-chicken { min-height: 164px; }
+.arcade-reveal.has-chicken.is-wrong { padding: 6px 8px; }
+.arcade-reveal.has-chicken.is-wrong > div { gap: 2px; }
+.arcade-reveal.has-chicken.is-wrong strong { font-size: 22px; }
+.arcade-reveal.has-chicken.is-wrong .arcade-spelling-diff { margin-top: 0; }
+.arcade-chick { width: 100%; min-height: 52px; justify-content: center; margin-top: 2px; text-align: left; }
+.arcade-chick .chick-says, .arcade-match-chick .chick-says { grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 0 10px; margin: 0; }
+.arcade-chick .chick-tap, .arcade-match-chick .chick-tap { width: 40px; }
+.arcade-chick .chick-bubble, .arcade-match-chick .chick-bubble { padding: 5px 10px; font-size: 13px; line-height: 1.35; }
+.arcade-chick .chick-bubble::after, .arcade-match-chick .chick-bubble::after { bottom: calc(50% - 6px); }
+.arcade-match-instructions.has-chicken { margin: 12px 0 10px; gap: 4px 12px; }
+.arcade-match-chick { display: flex; align-items: center; min-width: 0; min-height: 52px; }
+.arcade-match-chick .chick-says { grid-template-columns: 40px minmax(0, 520px); width: 100%; }
+@media (min-width: 640px) {
+  .arcade-match-chick { flex: 1; }
+}
+.result-chick { display: flex; justify-content: center; margin: 12px 0; text-align: left; }
+.result-chick .chick-says { grid-template-columns: 76px minmax(0, max-content); max-width: 100%; }
+.result-chick .chick-bubble { color: var(--text); } /* Word blast colours every paragraph for its dark sky */

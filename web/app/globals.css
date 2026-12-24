@@ -40,6 +40,7 @@
 /* Last on purpose: entrance, exit and slide motion overrides the component transitions above. */
 @import '../styles/motion.css';
 @import '../styles/chick.css';
+@import '../styles/help-chat.css';
 
 @import '../styles/exam-catalog.css';
 @import '../styles/layouts.css';

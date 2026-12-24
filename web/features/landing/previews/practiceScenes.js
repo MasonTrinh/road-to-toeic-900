@@ -1,6 +1,7 @@
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
+import { ChickBubble } from '@/shared/ui/molecules/ChickBubble';
 import { QuestionCards } from '@/features/questions/QuestionCards';
 import { EXAM_QUESTIONS, LISTENING_QUESTION } from '../rules/sampleContent';
 import { PACE, ignore } from './pace';
@@ -18,6 +19,20 @@ const SAMPLE_RESULT = [
 ]; // clean-code-ok: sample result, labelled as one
 
 export const PRACTICE_SCENES = {
+  'angry-chicken': {
+    tone: 'rose',
+    // Faces only: nobody who only reads the welcome page gets insulted.
+    steps: [
+      { ms: PACE.step, caption: 'Answer a question', mood: 'kind' },
+      { ms: PACE.read, caption: 'Wrong? It gets angry', mood: 'angry', isTelling: true },
+      { ms: PACE.step, caption: 'Right at last', mood: 'smug' },
+    ],
+    draw: ({ mood }) => (
+      <div className="sc-pane">
+        <ChickBubble mood={mood} />
+      </div>
+    ),
+  },
   'listening-practice': {
     tone: 'mint',
     steps: [

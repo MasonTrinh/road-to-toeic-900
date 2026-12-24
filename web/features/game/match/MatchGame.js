@@ -1,16 +1,24 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
+import { ResultChicken } from '@/features/chicken/components/ResultChicken';
+import { useGameChicken } from '../useGameChicken';
 import { makeMatchBoard, matchPair } from '../rules/practice';
 import { GameArt } from '../components/GameArt';
 
+const INSTRUCTIONS = 'Pick a word and its meaning. Make every pair disappear.';
+
+const LAST_CARDS = 4; // two pairs: the last answer that can still be wrong
+
 /**
  * Match the cards: pair each word with its meaning.
- * @param {{words: object[], accent: string, onHome: () => void, onMiss: (word: object) => void, onFinish?: () => void}} props -
- *   The words, the voice, what leaving, a wrong pair and a cleared board do.
+ * @param {{words: object[], accent: string, onHome: () => void, onMiss: (word: object) => void, onFinish?: () => void,
+ *   isStudySession?: boolean}} props - The words, the voice, what leaving, a wrong pair and a cleared board do.
+ *   `isStudySession`: a learner's own game, not a demo, so the chicken takes part.
  * @returns {JSX.Element} The game.
  */
-export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
+export function MatchGame({ words, accent, onHome, onMiss, onFinish, isStudySession = false }) {
   const [board, setBoard] = useState(() => makeMatchBoard(words));
   const [selected, setSelected] = useState(null);
   const [matched, setMatched] = useState([]);
@@ -23,11 +31,14 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
   const timeout = useRef(null);
   const audio = useRef(null);
   const locked = useRef(false);
+  const isNearEnd = board.length - matched.length <= LAST_CARDS;
+  const chicken = useGameChicken({ isEnabled: isStudySession, isNearEnd });
   const complete = board.length > 0 && matched.length === board.length;
 
   useEffect(() => {
     const player = new Audio();
     audio.current = player;
+    player.onended = player.onerror = () => chicken.setWordPlaying(false);
     return () => {
       clearTimeout(timeout.current);
       player.pause();
@@ -43,6 +54,8 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
   function startAgain() {
     clearTimeout(timeout.current);
     audio.current?.pause();
+    chicken.setWordPlaying(false);
+    chicken.startOver();
     setBoard(makeMatchBoard(words));
     setSelected(null);
     setMatched([]);
@@ -57,13 +70,17 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
   function pronounce(word) {
     const player = audio.current;
     const src = word.voice?.[accent] || word.voice?.us || word.voice?.uk;
-    if (!player || !src) return;
+    if (!player || !src) return false;
     player.pause();
     player.src = src;
     setAudioError(false);
+    chicken.setWordPlaying(true);
     player.play().catch(() => {
-      if (player.src.endsWith(src)) setAudioError(true);
+      if (!player.src.endsWith(src)) return; // another card took the player over
+      setAudioError(true);
+      chicken.setWordPlaying(false);
     });
+    return true;
   }
   function choose(card) {
     if (locked.current || matched.includes(card.id) || complete) return;
@@ -71,7 +88,7 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
       started.current = Date.now();
       setRunning(true);
     }
-    if (card.side === 'en') pronounce(card.word);
+    const isAudioStarting = card.side === 'en' && pronounce(card.word);
     if (selected?.id === card.id) {
       setSelected(null);
       return;
@@ -85,6 +102,7 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
     const correct = matchPair(selected, card);
     const ids = [selected.id, card.id];
     setFeedback({ correct, ids });
+    chicken.answer({ isCorrect: correct, isAudioStarting });
     if (!correct) {
       setMistakes((n) => n + 1);
       onMiss(selected.word);
@@ -119,6 +137,7 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
         <span className="arcade-eyebrow">BOARD CLEARED</span>
         <h1>A perfect pair. Again and again.</h1>
         <p>Every match makes these words a little more familiar.</p>
+        {isStudySession && <ResultChicken situation="setDone" />}
         <div className="arcade-result-stats">
           <div>
             <strong>
@@ -161,8 +180,15 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
           {elapsed.toFixed(1)}s
         </span>
       </header>
-      <div className="arcade-match-instructions">
-        <p>Pick a word and its meaning. Make every pair disappear.</p>
+      <div className={`arcade-match-instructions ${chicken.isOn ? 'has-chicken' : ''}`}>
+        {/* Above the tiles, so it shows without scrolling; its room is kept, so the tiles never move. */}
+        {chicken.isOn ? (
+          <div className="arcade-match-chick">
+            {chicken.bubble ? <ChickenReaction {...chicken.bubble} /> : <p>{INSTRUCTIONS}</p>}
+          </div>
+        ) : (
+          <p>{INSTRUCTIONS}</p>
+        )}
         <span>
           {matched.length / 2} / {board.length / 2} pairs
         </span>

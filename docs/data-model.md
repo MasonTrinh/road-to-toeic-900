@@ -92,6 +92,26 @@ Per **entry**: the entry with the newer `at` wins; on a tie the JSON is compared
 
 **Adding a collection:** add it to `COLLECTIONS` in `packages/shared/progress/shape.js`. The API reads and writes with the Admin SDK, so `firestore.rules` do not gate the sync; keep their list in step for direct browser access.
 
+### Help chat conversations (server only)
+
+```
+chat/{chatId}  { uid, title, messages: [{ question, kind, opener, answer }], createdAt, updatedAt, uidAndUpdatedAt }
+```
+
+- One document per conversation. `title` is the first saved question, cut to 60 characters. Times are ISO-8601 text.
+- Only the API server reads and writes it: `firestore.rules` give the browser no access. A learner lists, opens and
+  deletes their own; someone else's id answers 404.
+- An exchange answered as distress is never stored, question included.
+- Only a question without a `chatId` creates a document. With the id of a deleted or foreign conversation nothing is
+  saved and the answer says `chatId: null`, so an answer on its way cannot bring back what was just deleted.
+- A reply waits at most 3 seconds for its save. After that it goes out with the `chatId` that was sent (or null). The
+  write may still land: into an existing conversation, or as a new one in the history.
+- `uidAndUpdatedAt` is `"<uid>|<updatedAt>"`. The history list (20 latest) ranges and sorts on this one field, so
+  Firestore's automatic index is enough and no composite index is deployed. Do not exempt it from indexing.
+- A conversation keeps its latest 50 exchanges and at most 2,000 characters of each answer, well under 1 MiB.
+- Nothing expires: a document stays until the learner deletes it. `scripts/backup-firestore.mjs` backs up every
+  collection, so backups hold these conversations too.
+
 ## 3. Checks
 
 - `npm run test:content-library` checks IDs, references and orphaned items.

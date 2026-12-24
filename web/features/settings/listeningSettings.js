@@ -5,7 +5,15 @@ import { loadText, saveText } from '@/shared/lib/storage/browserStorage';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 
 // Listening practice settings, stored locally.
-function storedSetting(key, choices, fallback) {
+
+/**
+ * One device-only setting.
+ * @param {string} key - a value of STORAGE_KEYS
+ * @param {Array<number|boolean>} choices - the allowed values
+ * @param {number|boolean} fallback - used when nothing readable is stored, and on the server
+ * @returns {[Function, Function]} The setter and the hook that reads it.
+ */
+export function storedSetting(key, choices, fallback) {
   const listeners = new Set();
   let current = null;
 

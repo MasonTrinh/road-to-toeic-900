@@ -28,6 +28,8 @@ Example: a learner answers a Part 7 question at `/day/day-17/exercises/<setId>`.
 7. [progressActions](../../web/features/progress/progressActions.js) adds 1 to `tries` and writes `{ picked, correct, tries }` to the `listen` bucket in `localStorage`.
 8. A signed-in learner's change is pushed after 1.2 s: [ProgressProvider](../../web/features/progress/ProgressProvider.js) → [progress adapter](../../web/adapters/resources/progress.js) → `POST /app/v1/progress/batch` → [service](../../server/src/services/progress/pushProgressChanges.js) → [repository](../../server/src/repositories/progressRepository.js) → `progress/{uid}/answers/{questionId}`. See [progress sync](progress-sync.md).
 
+A choice answer also goes to the [angry chicken](angry-chicken.md), which reacts under the card.
+
 A rewrite set takes steps 1-3, then renders `RewriteCard`. It saves nothing.
 
 ## Rules

@@ -18,6 +18,11 @@ Six short games that drill a word list by ear and by meaning. A miss sends the w
 | Word blast (`blast`) | [WordBlast](../../web/features/game/blast/WordBlast.js) | up to 10 words |
 | 60-second sprint (`sprint`) | PracticeSession | all eligible words, 60 s |
 
+## Angry chicken
+
+The untimed games react to wrong answers and every game has one line on its result screen; the sprint, Word blast and
+Word blocks are silent while they run and hide the help chat. Details: [angry chicken](angry-chicken.md).
+
 ## How it works
 
 Example: a signed-in learner misspells one word in "Listen & type" for one lesson.

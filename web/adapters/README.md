@@ -10,7 +10,7 @@ Read this before adding a call.
 | --- | --- | --- |
 | `../adapters/client.js` | The **one door**: `api(path, { method, body, signedIn })`. Adds the sign-in token, throws `ApiError` on any failure | never: there is one |
 | `../adapters/errors.js` | `ApiError`, `errorKind(error)` (→ which `ErrorScreen`), `errorDetails(error)` (text for support) | a new kind of failure |
-| `resources/` | One file per **kind of data** (`content`, `apiKeys`, `customer`, `progress`, `theme`, `vocabulary`, `words`). Each function is one API route and returns the data or throws | the API gets a new group of routes |
+| `resources/` | One file per **kind of data** (`content`, `apiKeys`, `customer`, `progress`, `theme`, `vocabulary`, `words`, `chicken`). Each function is one API route and returns the data or throws | the API gets a new group of routes |
 | `hooks/` | `useResource` (one request; a paged list is one request per page). It holds loading, error and retry for a screen. They know nothing about any route | the same loading logic appears in a third screen |
 | `helpers/` | Small pure functions with no network and no React (`chunk`, `splitBatches`, `withQuery`, `pullPages`). Safe to test and to reuse | the same piece of code is needed by two resources |
 

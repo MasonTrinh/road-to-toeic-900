@@ -70,6 +70,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
     return (
       <div className="arcade">
         <BlockPuzzle
+          isStudySession
           words={sessionWords}
           accent={accent}
           onHome={home}
@@ -86,7 +87,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
   if (mode?.id === 'match')
     return (
       <div className="arcade">
-        <MatchGame words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} />
+        <MatchGame isStudySession words={sessionWords} accent={accent} onHome={home} onMiss={(word) => setVocab(word.id, 'unknown')} />
       </div>
     );
   if (mode)

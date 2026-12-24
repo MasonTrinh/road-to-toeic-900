@@ -5,8 +5,16 @@
 // show a screen (`errorKind` → ErrorScreen), retry, or ignore it on purpose.
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  /**
+   * One failed call.
+   * @param {number} status - HTTP status, 0 when there was no answer
+   * @param {string} message - what failed, e.g. "HTTP 503"
+   * @param {string} [code] - the server's name for the limit, e.g. "chat_site_day_limit"
+   * @returns {ApiError} the error to throw
+   */
+  constructor(status, message, code = '') {
     super(message);
+    this.code = code; // which limit or rule, when the server says (e.g. "chat_site_day_limit")
     this.name = 'ApiError';
     this.status = status; // 0 = the request never got an answer (offline, API unreachable, not configured)
   }

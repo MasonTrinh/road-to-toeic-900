@@ -1,0 +1,163 @@
+# Angry chicken
+
+A rude mascot that reacts to answers, in Vietnamese ([decision 0015](../decisions/0015-angry-chicken-speaks-vietnamese.md)).
+
+## What the learner sees
+
+Under the answered question card: the chicken and a speech bubble. It covers no answer and holds no control; tapping the
+chicken says the line again.
+
+| Moment | Face | Line |
+| --- | --- | --- |
+| Wrong answer | angry, shaking | an insult |
+| Third wrong answer in a row | grumpy | a study tip, once; the next wrong answer is insulted again |
+| Right after a wrong answer on that question | smug | sarcastic praise |
+| Every question of the set answered right | smug | "set done" |
+| Right on the first try | none | none |
+| Listening audio playing | grumpy, glaring | no text, no voice |
+
+Both choices are in **Settings → General** only: "Angry chicken" (default 1) and "Chicken voice" (default off; a
+learner who turned it on stays on). Both stay on the device (`toeic900:chicken:heat`, `toeic900:chicken:voice`). Off
+leaves the screens as they were without the chicken.
+
+Exercise, reading and multiple choice listening sets work as above. Elsewhere:
+
+| Screen | What the chicken does |
+| --- | --- |
+| Listen & type, Hear the meaning | a wrong answer gets an insult in one row of the answer box, in place of the encouraging sentence ("again" from the second in a row); no study tip, no praise. The card keeps its height |
+| Match the cards | the same, in place of the instruction above the tiles, so it shows without scrolling; it leaves at the next matched pair |
+| Word audio playing in those games | glaring face only; a line answered then is spoken when the audio stops |
+| Dictation | a wrong Check gets a `dictation` line (the same text checked again says nothing); praise once it is right; face only while audio plays |
+| 60-second sprint, Word blast, Word blocks | nothing at all until the result screen |
+| Game result | one "set done" line |
+| Running exam | nothing at all |
+| Exam result | one line: perfect when every answer is right, else "with mistakes" (a blank is a mistake) |
+
+The landing page demos of the games and dictation have no chicken: the games and the dictation box take part only when
+their screen passes `isStudySession`.
+
+## How it works
+
+1. [PracticeSet](../../web/features/questions/PracticeSet.js) grades as before and passes each graded answer to
+   [useAngryChicken](../../web/features/chicken/state/useAngryChicken.js).
+2. [reactions.js](../../packages/shared/angryChicken/reactions.js) (pure) names the situation and draws a line from
+   [lines.js](../../packages/shared/angryChicken/lines.js). A line returns only when every line that fits was used;
+   the memory lasts until the page is reloaded.
+3. [ChickenReaction](../../web/features/chicken/components/ChickenReaction.js) shows it with `ChickBubble` and
+   [ChickFace](../../web/shared/ui/molecules/ChickFace.js) from the [UI kit](../ui-kit.md).
+4. With the voice on, [voice.js](../../web/features/chicken/rules/voice.js) plays `mascot/voice/<line id>.mp3` from
+   the media CDN. A missing or blocked recording is silent.
+5. So that the voice starts with the answer, the lines the next answers could need (two wrong answers, praise, the set
+   result near its end) are drawn and downloaded while the question is on screen. A line is held until it is said, so
+   preparing wastes none. At most 8 recordings stay in memory. If one is not ready, it plays from the CDN as soon as
+   it arrives, unless the learner has moved on. Nothing is fetched with the voice off, in the exam or in timed games;
+   their result line loads when the result shows.
+
+The games go through [useGameChicken](../../web/features/game/useGameChicken.js), result screens through
+[ResultChicken](../../web/features/chicken/components/ResultChicken.js), and dictation learns that audio plays from
+[usePageAudioPlaying](../../web/features/listening/usePageAudioPlaying.js).
+
+Another screen uses it like this: `const chicken = useAngryChicken()`, then `chicken.react(situation, place)` and
+`<ChickenReaction {...chicken.bubbleFor(place)} />` when `bubbleFor` is not null.
+
+## Help chat
+
+A round button with the chicken's face floats at the bottom right. It opens a card over the page (no backdrop, the page
+stays as it was and can be used): questions about the website or a simple English word, answered in Vietnamese with a
+rude opening line. Labels are English; the name "Help chat" is never shown, it is only the screen reader label.
+
+| Case | What happens |
+| --- | --- |
+| Signed in | a greeting and suggested questions while empty, a box of up to 300 characters; one question at a time |
+| Guest | a sign-in prompt instead of the box |
+| Open, close | the card grows out of the face and folds back into it, a little faster; a press mid-way turns it back. A closed card takes no click or focus. Reduce motion: instant |
+| Expand | the card grows taller and wider; only its frame moves, the text is laid out once |
+| Minimise, or Escape inside the card | back to the face; the conversation stays until a reload |
+| Signing in, out or into another account; reload | an empty chat on screen; saved ones are in the history |
+| New chat | an empty chat, cursor in the box; off while the chat is empty. A late answer of the old chat is dropped |
+| What is saved | the server keeps a conversation's last 50 exchanges, gentle ones too; only the distress exchange is not saved |
+| Chat history | the learner's saved chats inside the card, loaded only when opened; picking one continues it |
+| Delete in the history | the row goes at once with **Undo**; the server is told after 5 s (provisional), at the next delete, when the history closes or just before a sign-out. Leaving the page sooner keeps the chat. Deleting the open chat starts a new one. A delete the server refuses brings the row back and says so, also when the history is opened again |
+| A gentle chat reopened | still gentle until a reload or sign-out: the distress exchange is never stored, so only the screen remembers which chats they were |
+| The chat was deleted elsewhere | the answer shows, is not saved, and the next question starts a new conversation |
+| Chicken Off, a running exam or a timed game | no button and no card |
+| A bottom bar on the page | the face and card stand above it |
+| Wider than 700px | the page keeps an 88px gutter on the right for the face, so it covers no control |
+| 700px or narrower | the face slides into the right edge while a button or field is under it; a 16px sliver can be tapped |
+| Phone keyboard open | the card moves above it (measured with `visualViewport`) |
+| Distress message | the kind message and face, no insult for the rest of that chat, and no chicken in lessons until a reload |
+| No answer | a message per failure ([chatErrors.js](../../web/features/chicken/rules/chatErrors.js)); the question goes back into the box |
+
+The open card may cover parts of the page; minimise it to reach them.
+
+[HelpChat](../../web/features/chicken/components/HelpChat.js) is mounted by
+[AppShell](../../web/features/navigation/AppShell.js);
+[useHelpChat](../../web/features/chicken/state/useHelpChat.js) holds the conversation,
+[ChatHistory](../../web/features/chicken/components/ChatHistory.js) lists the saved ones with
+[useChatHistory](../../web/features/chicken/state/useChatHistory.js),
+[chatConversation.js](../../web/features/chicken/rules/chatConversation.js) and
+[overlap.js](../../web/features/chicken/rules/overlap.js) are its pure parts,
+[useIsOverControl](../../web/features/chicken/state/useIsOverControl.js) makes the face step aside, and
+[chicken.js](../../web/adapters/resources/chicken.js) calls `POST /app/v1/chicken/questions`. The server side:
+[server/README.md](../../server/README.md). Text from the server is rendered as text, never as HTML. Checks:
+`npm run test:help-chat` (part of `npm test`).
+
+### Saved conversations (server)
+
+The API saves every exchange of a signed-in learner in `chat/{chatId}`, except one answered as distress
+([data model](../data-model.md)). The learner can list the 20 latest, open and delete them. A conversation deleted
+while its answer is on the way stays deleted.
+
+The AI's own words follow the lines' rules: no banned word at any level, no swear word at level 1 or in a gentle chat;
+otherwise the "unknown" line replaces the answer.
+
+## Lines: which file is used when
+
+All in `packages/shared/angryChicken/lines/`, joined by [lines.js](../../packages/shared/angryChicken/lines.js).
+
+| File | Used when | Wired |
+| --- | --- | --- |
+| `wrongAny.js` | any wrong answer | yes |
+| `wrongReading.js` | wrong answer in a question that is read; joins `wrongAny` | yes |
+| `wrongListening.js` | wrong answer in a question that is heard; joins `wrongAny` | yes |
+| `wrongTrending.js` | trend jokes, joins both of the above; may be emptied or removed | yes |
+| `wrongAgain.js` | from the second wrong answer in a row, joins the wrong lines | yes |
+| `right.js` | right after a wrong answer on that question | yes |
+| `streakReading.js`, `streakListening.js` | the third wrong answer in a row | yes |
+| `setDone.js` | the last right answer of a set (instead of a `right` line); a game result | yes |
+| `dictation.js` | wrong dictation answer | yes |
+| `examWithMistakes.js`, `examPerfect.js` | exam result | yes |
+| `helpChat.js` | the help chat, text only, never recorded | chat |
+| `heat.js` | the three heat numbers | |
+
+**Add a line:** open the file of its situation and add `'<new ID>': '<text>'` under `HEAT.GRUMPY`, `HEAT.SNAPPY` or
+`HEAT.SWEARING`. Then record it with [voice-chicken.mjs](../../scripts/voice-chicken.mjs). The ID is the name of the
+recording: never reuse one, and a changed text gets a new ID. Run `npm run test:angry-chicken`.
+
+**Add a situation:** a new file in `lines/` with the three heats, joined in `lines.js`; then name its pool in
+`LINE_GROUPS` (and its face in `CALM_MOODS` when it is not angry) in
+[reactions.js](../../packages/shared/angryChicken/reactions.js), and call `chicken.react('<pool>', place)` where it
+happens.
+
+## Rules
+
+- The files of `lines/` are data only; `bannedWords.js` and `reactions.js` in `packages/shared/angryChicken/` are the rules.
+- [bannedWords.js](../../packages/shared/angryChicken/bannedWords.js): `ABSOLUTELY_BANNED_PATTERNS` for every heat,
+  `SWEAR_PATTERNS` for heat 1. Family and disability words are matched as insults, not on their own.
+- A group that is missing from `lines.js` counts as empty.
+- A line answered while listening audio played is spoken once, when the audio stops. Auto next question and Retry may cut
+  the voice; Retry also starts the streak again.
+- `silenceUntilReload()` of the hook ([chickenSilence.js](../../web/features/chicken/state/chickenSilence.js)) keeps the
+  chicken quiet everywhere until a reload; for the help chat after a distress message.
+- Never in a running exam or a timed game.
+- [ChickBubble](../../web/shared/ui/molecules/ChickBubble.js) sizes for games and results are in `web/styles/arcade.css`.
+
+## Limits and known gaps
+
+- "Third wrong in a row" counts within one set; the number is provisional.
+- The streak and the line memory are not saved.
+
+## Checks
+
+`npm run test:angry-chicken` for the rules and the player, `npm run test:chicken-screens` to render the screens the
+chicken stands on (both part of `npm test`).

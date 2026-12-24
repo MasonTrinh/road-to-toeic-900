@@ -4,8 +4,9 @@
 
 /**
  * Fastify's error handler: every error leaves as `{ error: <message> }`. A schema failure is 400; an error
- * with `status` keeps it and shows `publicMessage`; anything else is a 500 whose details stay in the log.
- * @param {Error & { validation?: unknown, status?: number, statusCode?: number, publicMessage?: string }} error
+ * with `status` keeps it and shows `publicMessage` (and `code` when it has a `publicCode`); anything else is a 500 whose details stay in the log.
+ * @param {Error & { validation?: unknown, status?: number, statusCode?: number, publicMessage?: string,
+ *   publicCode?: string }} error
  * @param {import('fastify').FastifyRequest} request - its logger records 5xx errors with the URL
  * @param {import('fastify').FastifyReply} reply - sends the answer
  * @returns {import('fastify').FastifyReply} the sent reply
@@ -15,7 +16,8 @@ export function errorHandler(error, request, reply) {
   const status = error.status || error.statusCode || 500;
   if (status >= 500) request.log.error({ err: error, url: request.url }, 'request failed');
   const message = error.publicMessage || (status >= 500 ? 'Server error.' : error.message);
-  return reply.code(status).send({ error: message });
+  const body = error.publicCode ? { error: message, code: error.publicCode } : { error: message };
+  return reply.code(status).send(body);
 }
 
 /**

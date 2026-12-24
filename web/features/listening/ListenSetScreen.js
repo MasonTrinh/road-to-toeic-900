@@ -29,7 +29,7 @@ export function ListenSetScreen({ slug, setId, day }) {
     <PracticeSet key={set.id} day={day} set={set} base={`/day/${slug}/listen`}
       nextSet={day.listening[at + 1]} letters={letters} modeSwitch={modeSwitch}
       renderResponse={usesDictation(set, writing) ? item => (
-        <DictationPanel key={item.id} item={item} slug={slug}
+        <DictationPanel key={item.id} item={item} slug={slug} isStudySession
           value={(ready && progress.dictation[item.id]?.[0]) || ''}
           onChange={value => setDictation(item.id, [value])} />
       ) : null} />

@@ -6,7 +6,7 @@ const codeTests = [
   'docs', 'app-guide', 'architecture', 'ui-kit', 'dev-zone', 'merge', 'progress-shape', 'progress-engine',
   'score', 'google-profile', 'words', 'dictation', 'question-groups', 'block-puzzle', 'blast-motion', 'toeic-types',
   'server', 'saved-cards', 'vocabulary-numbers', 'exam-paper-identity', 'exam-form-rename', 'exam-items', 'set-path', 'set-modes', 'content-cache',
-  'clean-code',
+  'clean-code', 'angry-chicken', 'chicken-screens', 'help-chat',
 ];
 const contentTests = [
   'content-library', 'set-path', 'set-modes', 'cleanup-command', 'progress-shape', 'toeic-types', 'ui-language',

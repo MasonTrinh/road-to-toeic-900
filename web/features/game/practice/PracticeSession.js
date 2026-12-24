@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTimedGame } from '@/features/chicken/state/timedGame';
+import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
+import { useGameChicken } from '../useGameChicken';
 import { makeRound, fillMask, normalizeAnswer, spellingDiff } from '../rules/practice';
 import { ListenButton } from '../components/ListenButton';
 import { PracticeResult } from './PracticeResult';
@@ -26,6 +29,8 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
   const locked = useRef(false);
   const input = useRef(null);
   const sprint = mode.id === 'sprint';
+  const chicken = useGameChicken({ isTimed: sprint, isNearEnd: index + 1 >= round.length });
+  useTimedGame(sprint && !finished);
   const gaps = mode.id === 'gaps';
   const meaning = mode.id === 'meaning';
   const question = round[index];
@@ -85,6 +90,7 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
   });
 
   function restart(missed) {
+    chicken.startOver();
     setRound(makeRound(missed || words, mode.id));
     setIndex(0);
     setTyped('');
@@ -119,11 +125,13 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
     setFeedback(result);
     setResults((previous) => [...previous, result]);
     if (!correct) onMiss(question.word, !meaning);
+    if (!sprint) chicken.answer({ isCorrect: correct }); // a running clock: no chicken before the result
   }
 
   function next() {
     if (advancing.current) return;
     advancing.current = true;
+    chicken.dismiss();
     if (index + 1 >= round.length) {
       setFinished(true);
       return;
@@ -190,8 +198,13 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
             onStop={() => {
               setHeard(false);
             }}
+            onPlayingChange={chicken.setWordPlaying}
           />
-          <div className={`arcade-reveal ${feedback ? (feedback.correct ? 'is-correct' : 'is-wrong') : 'is-idle'}`}>
+          <div
+            className={`arcade-reveal ${feedback ? (feedback.correct ? 'is-correct' : 'is-wrong') : 'is-idle'} ${
+              chicken.isOn && !sprint ? 'has-chicken' : ''
+            }`}
+          >
             {feedback ? (
               <div id="practice-feedback" role="status">
                 <span className="arcade-reveal-chip">{feedback.correct ? 'Correct' : 'Almost'}</span>
@@ -206,7 +219,8 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
                     ))}
                   </div>
                 )}
-                {!feedback.correct && <small>Saved for another practice. You will get there.</small>}
+                {/* The chicken takes this sentence's place, so the box keeps its height. */}
+                {!feedback.correct && !chicken.bubble && <small>Saved for another practice. You will get there.</small>}
                 {feedback.correct && hint && <small>Correct with a hint. Keep going!</small>}
               </div>
             ) : (
@@ -216,6 +230,11 @@ export function PracticeSession({ mode, words, accent, onMiss, onHome }) {
                 </span>
                 {sprint && <p>The clock starts when your first audio plays.</p>}
               </>
+            )}
+            {chicken.bubble && (
+              <div className="arcade-chick">
+                <ChickenReaction {...chicken.bubble} />
+              </div>
             )}
           </div>
         </div>

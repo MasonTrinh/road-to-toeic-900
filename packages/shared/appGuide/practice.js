@@ -135,4 +135,52 @@ export const PRACTICE_FEATURES = [
       numbers: [{ file: 'web/features/exam/rules/parts.js', name: 'READING_SECONDS_PER_QUESTION', value: 45 }], // clean-code-ok: compared with the code by test:app-guide
     },
   },
+  {
+    id: 'angry-chicken',
+    name: 'Angry chicken',
+    group: 'practice',
+    summary: 'A rude chicken that tells you off in Vietnamese when you answer wrong.',
+    whatItDoes:
+      'Under the question you just answered, a chicken says a short line in Vietnamese: it insults a wrong answer, gives a study tip after the third wrong answer in a row, and praises you, sarcastically, when you get there or finish the set. It reacts in grammar, reading and listening sets, in dictation, on wrong answers in the untimed word games, and on game and exam results. It is silent while an exam or a timed game (60-second sprint, Word blast, Word blocks) is running, and speaks when the result shows. While listening audio plays it only glares. The round chicken button at the bottom right opens a small chat card over the page, where you type a question about the website or a simple English word: the chicken answers in Vietnamese, with a rude opening line. It is an AI and can be wrong.',
+    howToUse: [
+      'Open a lesson and choose a question or listening set, then answer.',
+      'To hear the lines, switch Chicken voice on in Settings, General, and tap the chicken to hear one again.',
+      'In Settings, set Angry chicken to 1, 2 or 3, or Off.',
+      'To ask something, sign in with Google, tap the round chicken at the bottom right, type and send. New chat starts over, Chat history opens or deletes saved ones, Expand makes the card bigger, minimise puts it away.',
+    ],
+    where: [
+      { label: 'Lesson → exercises, reading and listening sets', route: '/day/[slug]/exercises' },
+      { label: 'Lesson → listening, including dictation', route: '/day/[slug]/listen' },
+      { label: 'Lesson → vocabulary games', route: '/day/[slug]/game' },
+      { label: 'Exam room → the result', route: '/exam' },
+      { label: 'Settings → General', route: '/lessons' },
+    ],
+    signIn: { needed: 'partly', note: 'The reactions work for anyone. Sign in with Google to chat with the chicken.' },
+    limits: [
+      'Chat with the chicken: text only, up to 300 characters a question, with a shared limit per minute and per day.',
+      'Chats are saved to your account and can be deleted from Chat history. Do not share personal details.',
+      'No chat button during an exam or a timed game, or when Angry chicken is Off.',
+      'Level 1 has no swear words. Level 3 swears.',
+      'The voice is off until you turn Chicken voice on in Settings, General. A line without a recording shows as text only.',
+      'No chicken while an exam, the 60-second sprint, Word blast or Word blocks is running.',
+      'The choice stays on this device only.',
+    ],
+    questions: [
+      { q: 'How do I make it stop?', a: 'In Settings, set Angry chicken to Off.' },
+      { q: 'How do I mute it?', a: 'In Settings, turn Chicken voice off. The words still show.' },
+      { q: 'Is my chat saved?', a: 'Yes, to your account. Open Chat history in the chat card to continue or delete one.' },
+      { q: 'Why does it say nothing when I am right?', a: 'It stays quiet when you are right on the first try.' },
+    ],
+    related: ['listening-practice', 'grammar-and-reading'],
+    checks: {
+      docs: 'angry-chicken',
+      files: ['web/features/chicken/state/useAngryChicken.js', 'web/features/questions/PracticeSet.js'],
+      labels: [
+        { file: 'web/features/settings/tabs/GeneralTab.js', text: 'Angry chicken' },
+        { file: 'web/features/settings/tabs/GeneralTab.js', text: 'Chicken voice' },
+        { file: 'web/features/chicken/components/HelpChat.js', text: 'Help chat' },
+      ],
+      numbers: [{ file: 'packages/shared/angryChicken/reactions.js', name: 'WRONG_STREAK_FOR_ADVICE', value: 3 }], // clean-code-ok: compared with the code by test:app-guide
+    },
+  },
 ];

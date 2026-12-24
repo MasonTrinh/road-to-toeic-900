@@ -10,6 +10,7 @@ import { isConfigured } from '@/features/auth/firebase';
 import { signInWithGoogle, signOutUser, watchUser } from '@/features/auth/authService';
 import { clearLocal } from '@/features/progress/localStore';
 import { isCancelled, messageFor } from './authErrors';
+import { finishBeforeSignOut } from './beforeSignOut';
 
 const AuthContext = createContext(null);
 
@@ -63,6 +64,7 @@ export function AuthProvider({ children }) {
     setBusy('out');
     setError(null);
     try {
+      await finishBeforeSignOut();
       // Clear before signing out: the new anonymous session created right after
       // must not inherit the progress of the account just left.
       clearLocal();

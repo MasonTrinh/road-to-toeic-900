@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProgress } from '@/features/progress/ProgressProvider';
+import { upcomingSituations } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
+import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
 import { useAutoNext, useAutoReplay } from '@/features/settings/listeningSettings';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -77,6 +80,8 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   const saved = (q) => (ready ? progress.listen[q.id] : null);
   const resultOf = (q) => retry?.[q.id] ?? saved(q);
   const graded = questions.filter((q) => q.answer);
+  // Below `graded` and `resultOf`: the hook calls upcomingLines while this screen renders.
+  const chicken = useAngryChicken({ isAudioPlaying: playing, upcoming: upcomingLines });
   const correct = graded.filter((q) => resultOf(q)?.correct).length;
 
   /** Navigator items: current, then wrong, then correct (all answered right), else todo. */
@@ -103,6 +108,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
   }, [movingNext, delay, playing, index]);
 
   function go(i, auto = false) {
+    chicken.dismiss();
     setIndex(i);
     setRetry(null);
     setSolvedNow(false);
@@ -117,8 +123,67 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
     // Replaying a solved question must never erase earned progress.
     if (!saved(q)?.correct) answer(q.id, picked, correct);
     if (retry) setRetry({ ...retry, [q.id]: { picked, correct, tries: retry[q.id].tries + 1 } });
+    if (correct !== null) tellChicken(q, correct, prev);
     // Only the answer just given triggers it: revisiting a solved question does not advance.
     if (correct && group.src && graded.every((other) => other === q || resultOf(other)?.correct)) setSolvedNow(true);
+  }
+
+  /**
+   * What the next answer on this screen could make the chicken say.
+   * @param {number} wrongStreak - wrong answers in a row so far
+   * @returns {string[]} situations; none once the screen is solved
+   */
+  function upcomingLines(wrongStreak) {
+    const open = graded.filter(isUnsolved);
+    if (!open.length) return [];
+    const left = set.questions.filter((question) => question.answer && isUnsolved(question));
+    return upcomingSituations({ wrongStreak, isListening: isListeningSet(), isNearEnd: left.length <= open.length });
+  }
+
+  /**
+   * Whether a question still waits for its right answer.
+   * @param {object} question - of this set
+   * @returns {boolean} true until it is answered right
+   */
+  function isUnsolved(question) {
+    return !resultOf(question)?.correct;
+  }
+
+  /**
+   * Whether this set is heard rather than read.
+   * @returns {boolean} true in a listening exercise
+   */
+  function isListeningSet() {
+    return Boolean(group.src) || base.endsWith('/listen');
+  }
+
+  /**
+   * Passes one graded answer on to the angry chicken.
+   * @param {object} question - the answered question
+   * @param {boolean} isCorrect - whether the pick was right
+   * @param {?object} previous - the result this question had before the pick
+   * @returns {void}
+   */
+  function tellChicken(question, isCorrect, previous) {
+    chicken.reactToAnswer({
+      place: question.id,
+      isCorrect,
+      hadWrongAnswer: previous?.correct === false,
+      isListening: isListeningSet(),
+      isSetFinished:
+        isCorrect &&
+        set.questions.every((other) => !other.answer || other.id === question.id || resultOf(other)?.correct),
+    });
+  }
+
+  /**
+   * The chicken under one question card.
+   * @param {object} question - the card's question
+   * @returns {?JSX.Element} the reaction, when the chicken stands there
+   */
+  function chickenUnder(question) {
+    const bubble = chicken.bubbleFor(question.id);
+    return bubble && <ChickenReaction {...bubble} />;
   }
 
   // Player row spans the full work width above the stage (not inside the left column).
@@ -159,6 +224,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
         <Button
           variant="quiet"
           onClick={() => {
+            chicken.startOver();
             setSolvedNow(false);
             setRetry(Object.fromEntries(questions.map((q) => [q.id, { tries: 0 }])));
           }}
@@ -227,6 +293,7 @@ export function PracticeSet({ day, set, base, nextSet, letters, modeSwitch, rend
             disabled={!ready}
             resultOf={resultOf}
             onPick={pick}
+            renderBelow={chickenUnder}
           />
         )}
       </QuestionStage>
