@@ -16,6 +16,8 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 10. Check at 390px and 1280px widths.
 11. Entrance, exit and slide motion lives in `web/styles/motion.css` (cards in `.lesson-grid` / `.activity-grid` rise in by themselves).
     A highlight that slides between tabs uses `useSlidingHighlight`, content that slides in on change uses `useSlideIn`.
+    Changing screens is covered by `ScreenTransition` in the app shell (the brand colour and the running chick, `web/styles/chick.css`): do not add a
+    page entrance of your own. The new screen still needs its skeleton, which shows as soon as the cover lifts.
     Never animate `transform` on a wrapper that holds a `position: fixed` bar.
 
 ## What you need → what to use
@@ -38,6 +40,6 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |
-| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |
+| Decoration, not for function | `LearningArt`, `StudyArt`, `RoadArt`, `ChickArt`, `ScreenCover`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |
 
 `npm run test:ui-kit` blocks: a new component missing from the kit or this file, a plain `<select>`, color codes in JS, hand-made buttons.

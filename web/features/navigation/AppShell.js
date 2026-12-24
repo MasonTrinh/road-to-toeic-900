@@ -1,8 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { useSlideIn } from '@/shared/ui/hooks/useSlideIn';
+import { useEffect, useState } from 'react';
 import { MidAutumnScene } from '@/shared/ui/organisms/MidAutumnScene';
 import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
@@ -13,14 +12,12 @@ import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
 import { NavRail } from './NavRail';
+import { ScreenTransition } from './ScreenTransition';
 import { isWorkPath } from './currentRoute';
 import { WorkScreenContext } from './workScreen';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
-
-/** How far in px and how long in ms a new page slides in from the right. */
-const PAGE_SLIDE = { distance: 48, duration: 420 };
 
 /** True at the widths where the drawer is pinned. */
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
@@ -35,8 +32,6 @@ export function AppShell({ children, initialPalette }) {
   const event = useActiveEvent();
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
-  const page = useRef(null);
-  useSlideIn({ targets: () => [page.current], key: pathname, holdsFixed: true, ...PAGE_SLIDE });
 
   const [open, setOpen] = useState(false);
   const [examRunning, setExamRunning] = useState(false);
@@ -104,12 +99,13 @@ export function AppShell({ children, initialPalette }) {
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />
         </div>
-        <main className="app-shell" ref={page}>
+        <main className="app-shell">
           {/* The running exam shares /exam with the list, so it reports itself (useWorkScreen). */}
           <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
         </main>
         <SelectionLookup />
       </div>
+      <ScreenTransition />
     </div>
   );
 }
