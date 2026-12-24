@@ -17,9 +17,6 @@ import { useLeaveCover } from './state/useLeaveCover';
 import { useReveal } from './state/useReveal';
 import { useSampleLearning } from './state/useSampleLearning';
 
-const NO_PROMISE =
-  '900 is the goal, not a promise. Results show how many answers were correct, because ETS publishes no table to turn them into a score.';
-
 /**
  * The landing page: a road of live demos that share the visitor's words, the extension, the palettes, every feature and
  * a short "about". The chick walks along and explains, so there is little text on screen.
@@ -79,7 +76,6 @@ export function LandingScreen() {
               </Button>
               <Button href="#features">See all features</Button>
             </div>
-            <p className="caption">Runs in your browser. Nothing to install, no account needed to start.</p>
           </div>
           <div className="lp-hero-demo">
             <ChickGuide />
@@ -120,8 +116,11 @@ export function LandingScreen() {
         <section id="about" className="lp-about">
           <div>
             <RevealTitle>{'About Road to TOEIC 900'}</RevealTitle>
-            <p>It began as one learner’s own study website, built from class notes and recordings.</p>
-            <p>{NO_PROMISE}</p>
+            <p>
+              We made this website to help you raise your TOEIC listening and reading score the easy way, and to keep
+              you inspired while you learn.
+            </p>
+            <p>For us, English is a bridge, not a barrier.</p>
           </div>
           <div
             className="lp-about-art lp-tone-peach"

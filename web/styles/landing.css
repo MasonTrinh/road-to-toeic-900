@@ -19,7 +19,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .lp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--space-8); align-items: start; padding-block: var(--space-8) var(--space-7); }
 .lp-hero-copy { display: grid; gap: var(--space-5); padding-top: var(--space-5); }
 .lp-hero-copy > p:not(.caption) { font-size: 18px; color: var(--text-muted); max-width: 46ch; }
-.lp-hero-copy .caption { margin-top: calc(var(--space-3) * -1); }
 .lp-mail { padding: var(--space-5); }
 .lp-mail-head { display: flex; gap: var(--space-3); align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
 .lp-mail-head .lp-milestone { position: static; translate: none; }
