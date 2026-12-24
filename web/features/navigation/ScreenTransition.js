@@ -1,44 +1,53 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
+import { screenChangeLevel } from './screenChangeLevel';
 
 const MIN_COVER_MS = 900; // the chick needs this long to run in, even when the next screen is ready at once
 const LIFT_MS = 360; // same as cover-lift in styles/chick.css
 const GIVE_UP_MS = 10000; // PROVISIONAL: lifts the cover if the next screen never arrives, so nobody is stuck behind it
+const FADE = { duration: 210, easing: 'ease-out' }; // same length as --motion-quick in styles/motion.css
 
 /**
- * Covers the window with the running chick every time the learner goes to another screen. It starts on the press of a
- * link, or when the path has already changed (Back, Forward), and lifts once the new path is drawn. A screen that is
- * still loading its data then shows its own skeleton. "Reduce motion" shows no cover.
- * @returns {JSX.Element} The cover, hidden until the screen changes.
+ * Shows a screen change as strongly as its level says (screenChangeLevel.js): the running chick over the window, a quick
+ * fade of the new screen, or nothing. The chick starts on the press of a link and lifts once the new path is drawn. A
+ * screen that is still loading its data then shows its own skeleton. "Reduce motion" shows neither.
+ * @param {{screen: {current: HTMLElement}}} props - Ref of the element that holds the screen, the part that fades in.
+ * @returns {JSX.Element} The cover, hidden until a change shows the chick.
  */
-export function ScreenTransition() {
+export function ScreenTransition({ screen }) {
   const pathname = usePathname();
   const [cover, setCover] = useState(null); // { from, startedAt, leaving }
   const drawnPath = useRef(pathname);
+  const pressedPath = useRef(null); // where the last pressed link goes; Back and Forward press none
 
   useEffect(() => {
     /**
-     * Starts the cover when a link to another screen is pressed.
+     * Remembers a pressed link to another screen, and starts the cover when that change shows the chick.
      * @param {MouseEvent} event - A click, after next/link has handled it.
      * @returns {void}
      */
-    function coverOnLink(event) {
+    function noteLinkPress(event) {
       const link = event.target.closest?.('a[href]');
-      if (!link || !opensAnotherScreen(event, link) || wantsLessMotion()) return;
+      if (!link || !opensAnotherScreen(event, link)) return;
+      pressedPath.current = new URL(link.href).pathname;
+      const level = screenChangeLevel(location.pathname, pressedPath.current, true);
+      if (level !== 'chick' || wantsLessMotion()) return;
       const box = link.getBoundingClientRect();
       setCover(newCover({ x: box.left + box.width / 2, y: box.top + box.height / 2 }));
     }
-    window.addEventListener('click', coverOnLink);
-    return () => window.removeEventListener('click', coverOnLink);
+    window.addEventListener('click', noteLinkPress);
+    return () => window.removeEventListener('click', noteLinkPress);
   }, []);
 
   useLayoutEffect(() => {
     if (drawnPath.current === pathname) return;
+    const level = screenChangeLevel(drawnPath.current, pathname, pressedPath.current === pathname);
     drawnPath.current = pathname;
-    if (wantsLessMotion()) return;
-    setCover((current) => ({ ...(current ?? newCover({ x: innerWidth / 2, y: innerHeight / 2 })), arrived: true }));
-  }, [pathname]);
+    pressedPath.current = null;
+    setCover((current) => current && { ...current, arrived: true });
+    if (level === 'fade' && !wantsLessMotion()) screen.current.animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+  }, [pathname, screen]);
 
   useEffect(() => {
     if (!cover) return undefined;

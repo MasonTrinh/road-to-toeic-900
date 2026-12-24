@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MidAutumnScene } from '@/shared/ui/organisms/MidAutumnScene';
 import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
@@ -32,6 +32,7 @@ export function AppShell({ children, initialPalette }) {
   const event = useActiveEvent();
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
+  const screen = useRef(null);
 
   const [open, setOpen] = useState(false);
   const [examRunning, setExamRunning] = useState(false);
@@ -99,13 +100,13 @@ export function AppShell({ children, initialPalette }) {
           <AccountMenu />
           <SettingsDialog initialPalette={initialPalette} />
         </div>
-        <main className="app-shell">
+        <main className="app-shell" ref={screen}>
           {/* The running exam shares /exam with the list, so it reports itself (useWorkScreen). */}
           <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
         </main>
         <SelectionLookup />
       </div>
-      <ScreenTransition />
+      <ScreenTransition screen={screen} />
     </div>
   );
 }
