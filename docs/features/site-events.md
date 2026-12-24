@@ -14,7 +14,7 @@ Owner and tool routes:
 | Route | What it is |
 |---|---|
 | [`/dev`](../../web/app/%28dev%29/dev/page.js) | Password form, then a theme picker with a live preview and a Save button. Has its own shell, `noindex` |
-| [`/preview/<event>`](../../web/app/%28preview%29/preview/%5Bevent%5D/layout.js) | The home page with the event forced by the URL (`/preview/tet`, `/preview/none`). No password, `noindex` |
+| [`/preview/<event>`](../../web/app/%28preview%29/preview/%5Bevent%5D/layout.js) | The lesson list with the event forced by the URL (`/preview/tet`, `/preview/none`). No password, `noindex` |
 
 ## How it works
 
@@ -93,7 +93,7 @@ Rendering and CSS:
 - Looks like: `/dev` can mark the wrong event "live" when the API read fails. It shows `DEFAULT_EVENT` as current, and Save is disabled for that option.
 - Password guessing is only slowed per request (600 ms). There is no attempt count or lockout, and parallel requests are not limited.
 - There is no sign-out button or route for the Dev zone.
-- The preview covers the home page only. A link clicked inside the frame goes to a real route, which shows the saved event.
+- The preview covers the lesson list only. A link clicked inside the frame goes to a real route, which shows the saved event.
 - Events do not start or end by date. The owner switches them by hand.
 - Tests cover the token, the event list and the API theme routes. The web adapter, the Dev routes and the scenes have no test.
 

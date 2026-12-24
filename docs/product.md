@@ -5,20 +5,21 @@ code disagree, the code is the current behaviour; fix whichever is wrong.
 
 ## Goal
 
-Road to TOEIC 900 is the owner's own study app for reaching **900 on the TOEIC Listening & Reading test**.
-It turns one course's class sessions (PDF + audio, private material) into lessons that can be
-practised on a phone or a laptop, plus full timed tests and a personal word list.
+Road to TOEIC 900 helps learners reach **900 on the TOEIC Listening & Reading test**.
+It turns one course's class sessions (PDF + audio) into lessons that can be practised on a phone or a laptop,
+plus full timed tests and a personal word list.
 
-The app is personal: content belongs to its author and is never published openly
-(see the note in the [README](../README.md#a-note-on-the-material)). Few people use it; speed
-of every screen matters more than scale.
+It is open to everyone: a [landing page](features/landing.md) introduces it, lessons need no sign-in, and learners
+invite friends with a [room link](features/share.md). The lesson content still belongs to its original author
+(see the note in the [README](../README.md#a-note-on-the-material)). Speed of every screen matters more than scale;
+the free plans set how much use it can take ([services and limits](services-and-limits.md)).
 
 ## Who uses it
 
 | User | How they sign in | What they keep |
 | --- | --- | --- |
-| Guest | Anonymous Firebase user, automatic | Progress in `localStorage` only |
-| Learner | Google sign-in (links the guest UID when it can) | Progress, saved words, profile and score in Firestore, through the API |
+| Guest | Anonymous Firebase user, automatic | Progress in `localStorage` only; a result sent to a room is on the server |
+| Learner | Google sign-in (links the guest UID when it can) | Progress, saved words, help chats, profile and score in Firestore, through the API |
 | Owner | Same as a learner, plus the `/dev` zone (`DEV_ZONE_PASSWORD`) | Site-wide events and themes |
 
 ## What it does today
@@ -31,9 +32,12 @@ of every screen matters more than scale.
 | Listening | Multiple-choice sets with audio, dictation | `web/features/listening/` |
 | Practice by Part | Random questions of one Part (1-7), no clock, marked at once | `web/features/practice/` |
 | Exam room | Full 200-question tests (Parts 1-7) or single Parts, timed, graded, reviewable | `web/features/exam/` |
+| Angry chicken | Insults wrong answers in Vietnamese, with an optional voice; can be turned off | `web/features/chicken/`, `packages/shared/angryChicken/` |
+| Help chat | The chicken answers questions about the website, English and the test; needs Google sign-in ([how](features/angry-chicken.md#help-chat)) | `web/features/chicken/`, `server/src/services/chicken/` |
+| Play with friends | A story picture of the result and a link to a room (`/shared/<roomId>`) with the same questions and one board | `web/features/share/`, `server/src/services/room/` |
 | Words | Select text in the app or on any website (browser extension) to look a word up with Gemini and save it | `web/features/words/`, `extension/` |
 | Leaderboard | Score from progress, ranked | `web/features/leaderboard/`, `packages/shared/score.js` |
-| Settings | Palettes and two listening settings (the UI is English only; sign-in is in the top bar) | `web/features/settings/`, `appearance/` |
+| Settings | Palettes, two listening settings, the angry chicken and its voice, links to the extension guide and the landing page (the UI is English only; sign-in is in the top bar) | `web/features/settings/`, `appearance/` |
 
 Lessons are numbered by `no` but identified by `slug` (`day-25` shows as Day 24): see the
 [data model](data-model.md).
@@ -42,8 +46,9 @@ Lessons are numbered by `no` but identified by `slug` (`day-25` shows as Day 24)
 
 What is decided (December 2026):
 
-1. **One API for every client.** The web, the extension and any later app (mobile, a landing/docs
-   site under `site/`) get data only from the API server. How it is built: [server guide](../server/README.md).
+1. **One API for every client.** The web, the extension and any later client (mobile, a docs site
+   under `site/`) get data only from the API server. The landing page is part of the web app and loads no data. How the API is built:
+   [server guide](../server/README.md).
 2. **Free hosting.** Vercel Hobby for web and API, Firebase free tier. Paid services (Cloud Run,
    billing on Google Cloud) were refused by the owner; a change that needs money is a question for the owner.
 3. **Fast over clever.** Plain JavaScript, Fastify, layered folders, no GraphQL, no DDD
@@ -53,14 +58,15 @@ What is decided (December 2026):
 
 ## Out of scope
 
-- Publishing course material openly, selling access, or SEO for lesson pages.
+- Selling course material or access to it, or publishing it as files.
+- Showing a question or an answer in a shared picture.
+- SEO for lesson pages.
 - Features that need a paid plan without the owner's approval.
 
 ## Open questions (ask the owner, do not assume)
 
 - Target date for the 900 score, and which study plan (days per week) the app should support.
-- Whether people other than the owner should be invited, which decides how much to invest in
-  sign-up, privacy and access rules.
+- How much to invest in sign-up, privacy and access rules, now that anyone can use the site.
 - What the next large feature is after the migration.
 
 ## Glossary

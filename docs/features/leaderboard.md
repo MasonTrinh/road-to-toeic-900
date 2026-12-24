@@ -5,7 +5,7 @@ It sits behind a button, so it does not compete with starting to study.
 
 ## What the learner sees
 
-- Home page (`/`, [HomeScreen](../../web/features/lesson/HomeScreen.js)): a "🏆 Leaderboard" button at the end of the Phase tabs. There is no leaderboard route.
+- Lesson list (`/lessons`, [HomeScreen](../../web/features/lesson/HomeScreen.js)): a "🏆 Leaderboard" button at the end of the Phase tabs. There is no leaderboard route.
 - The button opens a modal ([LeaderboardButton](../../web/features/leaderboard/LeaderboardButton.js)) with the top 3 learners: medal, photo or initial, name, score.
 - Rank 1 is the biggest. Each row has a bar showing its score relative to the leader.
 - Your own row says "· you". A signed-in learner ranked below 3 sees their own row under the top 3, with their rank number instead of a medal. It appears once their score has been published on this visit. A guest can read the board and sees a note asking to sign in with Google.
@@ -14,10 +14,10 @@ It sits behind a button, so it does not compete with starting to study.
 
 ## How it works
 
-Example: Lan is signed in with Google, marks 3 lesson words as known, answers 2 questions correctly, then opens the home page.
+Example: Lan is signed in with Google, marks 3 lesson words as known, answers 2 questions correctly, then opens the lesson list.
 
 1. Each action goes into progress: localStorage at once, then the API ([progress sync](progress-sync.md)) into `progress/{uid}/vocabulary` and `progress/{uid}/answers`.
-2. On the home page, [useLeaderboard](../../web/features/leaderboard/useLeaderboard.js) waits for `synced` from [ProgressProvider](../../web/features/progress/ProgressProvider.js), then 1500 ms (`SETTLE`).
+2. On the lesson list, [useLeaderboard](../../web/features/leaderboard/useLeaderboard.js) waits for `synced` from [ProgressProvider](../../web/features/progress/ProgressProvider.js), then 1500 ms (`SETTLE`).
 3. It calls `publishScore(uid)` in [adapters/resources/customer.js](../../web/adapters/resources/customer.js): `POST /app/v1/customers/{uid}/score` with the ID token and no body.
 4. [authenticateSignedInLearner](../../server/src/middleware/authenticateSignedInLearner.js) verifies the token. [customerController](../../server/src/controllers/customerController.js) calls [publishLearnerScore](../../server/src/services/customer/publishLearnerScore.js).
 5. The service asks [progressRepository](../../server/src/repositories/progressRepository.js) for the ids of vocabulary docs with `status == 'known'`, and a count of answer docs with `correct == true`.
@@ -41,7 +41,7 @@ Score (`scoreOfProgress`):
 When it is published:
 
 - Only when Firebase is configured, the learner is not anonymous, and the first sync of the session succeeded.
-- Only while the home page button is mounted. Studying elsewhere does not publish until the learner returns home.
+- Only while the button on the lesson list is mounted. Studying elsewhere does not publish until the learner returns to the list.
 - Once per mount, and again if `uid`, `synced`, `name`, `photo` or `email` change. A progress change alone does not publish.
 - The modal does not need to be open.
 - Skipped when the browser has neither a name nor an email.
@@ -50,7 +50,7 @@ When it is published:
 Name and photo:
 
 - Both come from the verified ID token (`name`, `picture`), never from the request body.
-- An account upgraded from a guest session has neither of its own. [googleProfile](../../web/features/auth/googleProfile.js) copies them from the Google sign-in data to the account and renews the token: right after linking, and on the next visit for older accounts. The row is corrected the next time that learner loads the home page.
+- An account upgraded from a guest session has neither of its own. [googleProfile](../../web/features/auth/googleProfile.js) copies them from the Google sign-in data to the account and renews the token: right after linking, and on the next visit for older accounts. The row is corrected the next time that learner loads the lesson list.
 - Name: trimmed token name, else the email part before `@`, else `Guest learner`. Cut at 60 characters (`DISPLAY_NAME_MAX_LENGTH`).
 - Photo: the token picture or `null`.
 
@@ -76,17 +76,17 @@ Top list:
 | Absolute score | A percentage would rank one finished lesson above 80% of two (`score.js`) | Early starters stay ahead | Percentage |
 | Unweighted points | Nothing shows a hard question is worth two words (`score.js`) | All work looks equal | Weights |
 | Server counts the score | The browser cannot send a fake number (commit `a688c57`) | Extra reads per publish; progress itself is still client-written | Trust a client score |
-| Publish from the home page after sync and a delay | An early write records a low score after switching devices (`useLeaderboard.js`) | The board lags behind study | Publish on each progress write |
+| Publish from the lesson list after sync and a delay | An early write records a low score after switching devices (`useLeaderboard.js`) | The board lags behind study | Publish on each progress write |
 | Narrow public `customer` doc, progress kept private | The board needs only names and scores (`firestore.rules`, commit `70e1257`) | A second copy of the score | Rank from `/progress` |
 | Preferences in the same public doc | They are not sensitive (`firestore.rules`) | Anyone can read them | Separate collection |
-| Behind a button | The home page is for studying, and unopened boards cost no read (`LeaderboardButton.js`) | Less visible | Table on the home page |
+| Behind a button | The lesson list is for studying, and unopened boards cost no read (`LeaderboardButton.js`) | Less visible | Table on the lesson list |
 | Guests not listed | No name, and each browser gets a new uid (`useLeaderboard.js`) | Guests cannot compete | List anonymous uids |
 
 ## Limits and known gaps
 
-- Not cheat-proof. The rules above allow direct score writes, and the next publish only overwrites them if that learner loads the home page.
+- Not cheat-proof. The rules above allow direct score writes, and the next publish only overwrites them if that learner loads the lesson list.
 - Also not cheat-proof through the API: progress writes accept any item id and `correct: true` without checking lesson content ([progressSchema](../../server/src/schemas/progressSchema.js)).
-- Publishing reads every known-word doc (ids only, still billed) and runs two counts (correct answers, customers ahead), on each home page visit. See [services and limits](../services-and-limits.md).
+- Publishing reads every known-word doc (ids only, still billed) and runs two counts (correct answers, customers ahead), on each visit to the lesson list. See [services and limits](../services-and-limits.md).
 - `/customers/top` has no server cache: each open queries Firestore for up to 3 docs.
 - Looks like: the email prefix becomes public when the token has no name.
 - Looks like: a score can miss the latest answers. The publish does not wait for pending progress writes, and `synced` stays true after a later write fails.

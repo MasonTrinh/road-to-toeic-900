@@ -8,7 +8,7 @@ This covers the palettes, the Settings dialog and the design tokens.
 
 - A gear button in the top bar of the app opens one dialog ([SettingsDialog.js](../../web/features/settings/SettingsDialog.js)). It has no route of its own.
   The title, the close button and the tabs stay in view; only the list below them scrolls, and changing tab starts it at the top.
-- **General** tab: two listening settings (see [listening](listening.md)) and a link to `/guides/extension`.
+- **General** tab, six rows: Auto replay and Auto next question (see [listening](listening.md)), Angry chicken and Chicken voice (see [angry chicken](angry-chicken.md)), Translate on any website (opens `/guides/extension`), About this website (opens the [landing page](landing.md)).
 - **Appearance** tab: five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
 - Light or dark follows the operating system. There is no switch for it.
 - All text is English, written directly in the components.

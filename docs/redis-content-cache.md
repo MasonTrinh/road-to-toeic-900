@@ -9,6 +9,13 @@ The decision itself is [0006](decisions/0006-redis-content-cache.md). Settings a
 | --- | --- |
 | `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam-forms`, `exam/<form>`, `vocabulary/after/...`, `vocabulary/ids/...`, `vocabulary/text/...` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
 
+Two more values use the same Redis under `content:` but skip the instance memory, and a write replaces them at once:
+
+- `theme`, the active [site event](features/site-events.md), 7 days.
+- `room/<id>`, a [shared room](features/share.md), 60 seconds, so a link opened many times costs about one Firestore read a minute. Its answer is `no-store` in the browser.
+
+The limits of the help chat and of room writes are counted in the same database, outside this cache ([services and limits](services-and-limits.md#upstash-redis-content-cache-free-database)).
+
 Progress already syncs only what is newer than a cursor ([data model](data-model.md)); caching it would show learners stale answers.
 
 ## Three levels
@@ -54,7 +61,7 @@ Redis is cleared at the end of `push-content` (the lesson keys and every `vocabu
 | Task | How |
 | --- | --- |
 | Turn it on | Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` on the `server` Vercel project and in `.env.local`, redeploy the server ([deploy runbook](how-to/deploy.md)) |
-| Turn it off | Remove the two variables and redeploy; nothing else changes |
+| Turn it off | Remove the two variables and redeploy. Reads go to Firestore; the help chat and making or joining a room close (503), because they count their limits in Redis |
 | See what is cached | Upstash console → the database → Data Browser, keys start with `content:` |
 | Force fresh content | Run `npm run push-content -- <slug>` again, or delete the key in the Data Browser |
 | Check the code | `npm run test:server` (Redis levels, fallbacks), `npm run test:content-cache` (what publishing clears) |

@@ -1,6 +1,6 @@
 # Lessons
 
-The home list of lessons, a lesson's overview and theory screen, and the navigation between them.
+The list of lessons, a lesson's overview and theory screen, and the navigation between them.
 It also covers how lesson content is loaded and cached, and how the percent per lesson is kept.
 
 ## What the learner sees
@@ -21,7 +21,7 @@ Example: a signed-in learner opens the lesson list, picks lesson 21 (`day-21`) a
 1. [SiteDocument](../../web/features/navigation/SiteDocument.js) mounts the providers (auth, progress, customer) around `AppShell`.
 2. `HomeScreen` and [NavDrawer](../../web/features/navigation/NavDrawer.js) call [useDayIndex](../../web/features/lesson/state/useDayIndex.js). `fetchDayIndex` in [loadLesson](../../web/features/lesson/state/loadLesson.js) shares one request between them.
 3. It calls `GET /app/v1/days` ([content.js](../../web/adapters/resources/content.js)) → [contentRoutes](../../server/src/routes/app/contentRoutes.js) → [contentController](../../server/src/controllers/contentController.js) → [listAllDays](../../server/src/services/content/listAllDays.js) → [contentRepository](../../server/src/repositories/contentRepository.js) → memory, Redis, then Firestore `days`.
-4. Each [DayRow](../../web/features/lesson/components/DayRow.js) draws its bar from `dayPercent['day-21']` ([CustomerProvider](../../web/features/customer/CustomerProvider.js)). No lesson content is loaded for the home page.
+4. Each [DayRow](../../web/features/lesson/components/DayRow.js) draws its bar from `dayPercent['day-21']` ([CustomerProvider](../../web/features/customer/CustomerProvider.js)). No lesson content is loaded for the list.
 5. Opening the card mounts the [day layout](../../web/app/%28site%29/day/%5Bslug%5D/layout.js), so [DayProvider](../../web/features/lesson/state/DayProvider.js) calls `fetchDay('day-21')` once for all screens of the lesson.
 6. `GET /app/v1/days/day-21/bundle` → [getDayBundleBySlug](../../server/src/services/content/getDayBundleBySlug.js): `bundles/day-21`, else the older `days/day-21` and its `collections/*`, else 404.
 7. [assemble](../../web/features/lesson/rules/schema.js) turns the files into one object: `grammar`, `theory`, `vocabulary`, `listening`, `exercises` and `has(name)`.
@@ -78,7 +78,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 
 | Choice | Why | Cost | Alternative |
 | --- | --- | --- | --- |
-| Home reads the light list and a saved percent | It loaded every bundle of the open Phase, about 2.5 MB for Phase 3 (git `6283714`) | Bars can be old or 0 until a lesson is opened | Load bundles and compute on the home page |
+| The lesson list reads light data and a saved percent | It loaded every bundle of the open Phase, about 2.5 MB for Phase 3 (git `6283714`) | Bars can be old or 0 until a lesson is opened | Load bundles and compute on the list |
 | One bundle document per lesson | Read cost follows lessons opened, not item count ([data model](../data-model.md)) | Derived copy to republish; publish rejects over 900,000 bytes | Read each item |
 | Content never shipped inside the web app | A bundle would expose answers and transcripts (comment in `content.js`) | No network, no lessons | Static JSON in the build |
 | Redis behind instance memory | Free Firestore reads ran out ([0006](../decisions/0006-redis-content-cache.md)) | Another service; changes take up to about 2 minutes to show | CDN versioning, browser cache |
@@ -93,7 +93,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 - The overview's card list is its own JSX. [activities.js](../../web/features/lesson/rules/activities.js) calls itself the one source, but only the drawer reads it. Change both.
 - The two screens name the exercise activity differently: the overview checks for a set with `part === 7`, the drawer and home use `exerciseLabel`.
 - Looks like: the "Start exercises" button on the last theory page can never appear. It needs `day.has('translation')`, a collection `loadLesson` does not fetch, and there is no `/day/<slug>/grammar` route. The last page shows a disabled "Next page".
-- Looks like: if the lesson list fails, a retry on the home page does not refill the drawer. Each `useDayIndex` holds its own error, and the drawer shows an empty list with no message.
+- Looks like: if the lesson list fails, a retry on that screen does not refill the drawer. Each `useDayIndex` holds its own error, and the drawer shows an empty list with no message.
 - Looks like: with exactly 10, 20, 30… lessons, the "Next lesson" card sits in the full Phase although its number belongs to the next one.
 - The theory URL opened on a lesson with no theory shows no chapter and "1 / 0".
 - A lesson removed from the list stays cached in Redis: see [Redis content cache](../redis-content-cache.md).
