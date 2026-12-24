@@ -12,14 +12,15 @@ address people type and search engines show, but a learner who types it wants to
 1. Landing page at `/welcome`, `/` stays the lesson list. New visitors rarely find it.
 2. Both at `/`, a cookie decides which one is drawn. One address shows two pages, which is hard to link to and to cache.
 3. Landing page at `/`, lesson list at `/lessons`, and a cookie sends learners from `/` to `/lessons`.
+4. Landing page at `/` for everyone, lesson list at `/lessons`, no redirect.
 
 ## Decision
 
-Option 3 (the owner's choice). Each page has one address. The landing page is static, and the redirect is a rule in
-`web/next.config.mjs`, so no server function runs for it.
+Option 4 (the owner's choice). Option 3 was live for a few hours in v1.4.0: opening `/` and landing on another page felt
+like a fault. Now each address always shows the same page.
 
 ## Consequences
 
-- Links to the lesson list use `/lessons`. A bookmark of `/` keeps working for learners through the redirect.
-- A learner on a new device sees the landing page once.
-- `/?tour=1` shows the landing page to a learner.
+- Links to the lesson list use `/lessons`. The logo and the menu inside the lessons lead there.
+- A learner with a bookmark of `/` presses "Start learning", or bookmarks `/lessons`.
+- The landing page is static, so opening `/` runs no server function.

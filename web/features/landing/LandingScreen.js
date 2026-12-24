@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { loadText } from '@/shared/lib/storage/browserStorage';
-import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
+import { useRef } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
 import { ChickGuide } from './components/ChickGuide';
@@ -14,7 +12,6 @@ import { ExtensionDemo } from './demos/ExtensionDemo';
 import { LookupDemo } from './demos/LookupDemo';
 import { PaletteDemo } from './demos/PaletteDemo';
 import { wordOfId } from './rules/sampleContent';
-import { LESSONS_HREF, asksForTour } from './rules/visitor';
 import { flyWord, tellChick } from './state/chickEvents';
 import { useLeaveCover } from './state/useLeaveCover';
 import { useReveal } from './state/useReveal';
@@ -33,7 +30,6 @@ export function LandingScreen() {
   const learning = useSampleLearning();
   const pressedAt = useLeaveCover(page);
   useReveal(page);
-  useSendLearnerToLessons();
 
   /**
    * Saves a word of the email: it flies to the chick, which carries it to the flashcards.
@@ -64,7 +60,7 @@ export function LandingScreen() {
           <a href="#features">Features</a>
           <a href="#about">About</a>
         </nav>
-        <Button size="sm" href={LESSONS_HREF}>
+        <Button size="sm" href="/lessons">
           Start learning
         </Button>
       </header>
@@ -78,7 +74,7 @@ export function LandingScreen() {
               short test.
             </p>
             <div className="row">
-              <Button variant="primary" href={LESSONS_HREF}>
+              <Button variant="primary" href="/lessons">
                 Start learning
               </Button>
               <Button href="#features">See all features</Button>
@@ -142,15 +138,4 @@ export function LandingScreen() {
       <ScreenCover from={pressedAt} />
     </div>
   );
-}
-
-/**
- * Sends a learner from before the landing page existed on to the lessons: they have progress on this device, but not the
- * cookie next.config.mjs looks for. The lessons then write that cookie, so this happens once.
- * @returns {void}
- */
-function useSendLearnerToLessons() {
-  useEffect(() => {
-    if (!asksForTour() && loadText(STORAGE_KEYS.progress)) window.location.replace(LESSONS_HREF);
-  }, []);
 }

@@ -1,14 +1,13 @@
 # Landing page
 
-The page a new visitor gets at the home address: samples to try, what every feature does, and a short "about".
-Learners go past it to the lessons.
+The page at the home address, for everyone: samples to try, what every feature does, and a short "about".
+The lessons start at `/lessons`.
 
 ## What the visitor sees
 
 | Route | Screen |
 | --- | --- |
 | [`/`](../../web/app/%28landing%29/page.js) | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
-| `/?tour=1` | The same page, also for a learner (Settings → General → Take the tour) |
 | [`/sample-news`](../../web/app/%28landing%29/sample-news/route.js) | The page inside the extension demo, built once from `extension/` and hidden from search engines |
 
 1. An email with tappable words, then four stops that use the saved words again: flashcards, two games, a recording, a short test.
@@ -19,9 +18,8 @@ A chick walks along and says what to do, so the page shows little text. The same
 
 ## How it works
 
-- **Who sees it.** Opening any lesson screen writes the cookie `toeic900-learner` ([visitor.js](../../web/features/landing/rules/visitor.js),
-  called by [AppShell](../../web/features/navigation/AppShell.js)). [next.config.mjs](../../web/next.config.mjs) sends `/` with that cookie to `/lessons`.
-  Someone with progress on the device but no cookie yet is sent on by the page itself, once. Why: [decision 0014](../decisions/0014-landing-page-at-the-home-address.md).
+- **Who sees it.** Everyone who opens `/`, learners too: nothing redirects. Learners use `/lessons`, where the logo and the menu
+  lead; Settings → General → Take the tour comes back here. Why: [decision 0014](../decisions/0014-landing-page-at-the-home-address.md).
 - **The demos** are the lessons' own components with [sample content](../../web/features/landing/rules/sampleContent.js). What the visitor
   does stays in the page ([useSampleLearning](../../web/features/landing/state/useSampleLearning.js)). Two choices do carry over: the palette and the best score of Word blocks.
 - **The extension demo** runs the real `extension/content.js`. Only `chrome.runtime` is replaced, by [tour.js](../../web/features/landing/sampleNews/tour.js).
