@@ -39,8 +39,9 @@
   .screen-layout { flex:1; min-height:0; }
   .screen-body { flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; }
   .screen-body > .split-pane { height:100%; grid-template-rows:minmax(0,1fr); align-items:stretch; }
-  .screen-body .split-aside { position:static; display:flex; flex-direction:column; min-height:0; overflow:auto; }
-  .screen-body .split-aside > .card { flex:0 1 auto; min-height:160px; max-height:none; }
+  .screen-body .split-aside { position:static; display:flex; flex-direction:column; min-height:0; overflow:auto; padding-bottom:6px; }
+  /* The column scrolls, never the card: a card allowed to shrink ends before its text does. */
+  .screen-body .split-aside > .card { flex:none; min-height:160px; max-height:none; }
   .screen-body .split-main { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:0 4px 6px 0; }
 }
 @media(max-width:1080px) {

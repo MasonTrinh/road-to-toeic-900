@@ -66,6 +66,7 @@ A rewrite set takes steps 1-3, then renders `RewriteCard`. It saves nothing.
 
 **Layout and passages**
 - A group with a passage, photo or graphic gets two columns. Up to 1080px a passage group has "Passage | Questions" tabs; both stay mounted, and each new group opens on Passage.
+- From 1081px wide and 600px high the left column scrolls and the passage card is as tall as its text. In a shorter window the card scrolls inside itself; up to 1080px the page scrolls. The Document tabs stick to the top in all three, below the top bar (`--bar-h`) when the page scrolls.
 - Parts 5 and 6 lay options out 2x2.
 - `passage.documents[]` is used as is. Otherwise `passage.text` is split on lines of 3+ `—`. A table needs 2+ consecutive ` | ` lines with equal, non-empty cells ([documents](../../web/features/exercises/documents.js), [format](../data-model.md)).
 

@@ -94,6 +94,8 @@
   --rail-w: 56px;
   --drawer-w: 236px;
   --foot-h: 64px;
+  /* Sticky top bar; 60px on phones (workspace.css). */
+  --bar-h: 64px;
 }
 
 /* =============================================================================
