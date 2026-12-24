@@ -7,6 +7,7 @@ for reusable UI and TOEIC classifications.
 | Feature | What it owns |
 | --- | --- |
 | `auth/` | Who is studying: anonymous or Google, Google linking and sign-out |
+| `landing/` | The page new visitors get at `/`: live samples, the feature guide, who is sent on to the lessons |
 | `lesson/` | A lesson: where it is loaded from, how it is assembled, the home and overview screens |
 | `progress/` | Progress: localStorage and sync through the API |
 | `vocabulary/` | Flashcards, the lookup table, and the filters behind both |

@@ -5,6 +5,7 @@
 import { Button } from '@/shared/ui/atoms/Button';
 import { Select } from '@/shared/ui/atoms/Select';
 import { Switch } from '@/shared/ui/atoms/Switch';
+import { TOUR_HREF } from '@/features/landing/rules/visitor';
 import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from '../listeningSettings';
 
 // Other settings, one per row: name on the left, control on the right.
@@ -47,6 +48,15 @@ export function GeneralTab({ onNavigate }) {
         </div>
         <Button href="/guides/extension" onClick={onNavigate}>
           See the guide
+        </Button>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>About this website</strong>
+          <small>The welcome page: what you can do here, with samples to try.</small>
+        </div>
+        <Button href={TOUR_HREF} onClick={onNavigate}>
+          Take the tour
         </Button>
       </div>
     </div>

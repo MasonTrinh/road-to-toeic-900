@@ -1,0 +1,17 @@
+/* The mascot (shared/ui/molecules/ChickArt) and the cover it runs across when the screen changes (ScreenCover).
+   "Reduce motion": no cover is shown at all (features/navigation/ScreenTransition.js). */
+.chick-art { display: block; width: 100%; height: auto; transform-origin: 50% 100%; animation: chick-breathe 2.6s ease-in-out infinite; }
+@keyframes chick-breathe { 50% { transform: scale(1.025, .965); } }
+
+/* The brand colour grows out of the pressed link, stays while the next screen is prepared, then lifts like a curtain. */
+.screen-cover { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; overflow: hidden; background: var(--brand); animation: cover-open 380ms cubic-bezier(.6,0,.2,1); }
+/* Showing it again restarts its animations. */
+.screen-cover[hidden] { display: none; }
+@keyframes cover-open { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+.screen-cover[data-leaving] { animation: cover-lift 360ms cubic-bezier(.6,0,.8,.3) forwards; }
+@keyframes cover-lift { to { transform: translateY(-100%); } }
+.screen-cover-run { width: 170px; animation: cover-run 700ms cubic-bezier(.2,.7,.4,1) both; }
+@keyframes cover-run { from { transform: translateX(-70vw); } }
+.screen-cover[data-leaving] .screen-cover-run { transform: translateX(60vw); transition: transform 360ms ease-in; }
+.screen-cover-hop { animation: cover-hop 260ms ease-in-out infinite alternate; }
+@keyframes cover-hop { from { transform: rotate(-7deg); } to { transform: translateY(-26px) rotate(7deg); } }

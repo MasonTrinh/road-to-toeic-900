@@ -10,7 +10,7 @@ const filesIn = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true
   .flatMap((e) => (e.isDirectory() ? filesIn(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
 
 // Decorative art: listed in the doc, no need to show on /kit.
-const DECOR = ['LearningArt', 'StudyArt', 'RoadArt', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene', 'ChristmasScene', 'TetScene'];
+const DECOR = ['LearningArt', 'StudyArt', 'RoadArt', 'ChickArt', 'ScreenCover', 'LottiePiece', 'MidAutumnScene', 'WomenDayScene', 'HaGiangScene', 'ChristmasScene', 'TetScene'];
 // Exceptions with a reason. Do not add here to dodge the test.
 const HEX_ALLOWED = [
   'web/features/appearance/palettes.js', // this is where the palettes are declared

@@ -1,0 +1,54 @@
+# Landing page
+
+The page a new visitor gets at the home address: samples to try, what every feature does, and a short "about".
+Learners go past it to the lessons.
+
+## What the visitor sees
+
+| Route | Screen |
+| --- | --- |
+| [`/`](../../web/app/%28landing%29/page.js) | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
+| `/?tour=1` | The same page, also for a learner (Settings → General → Take the tour) |
+| [`/sample-news`](../../web/app/%28landing%29/sample-news/route.js) | The page inside the extension demo, built once from `extension/` and hidden from search engines |
+
+1. An email with tappable words, then four stops that use the saved words again: flashcards, two games, a recording, a short test.
+2. The browser extension on a sample news page. It saves one word after another for as long as it is on screen.
+3. The palettes, every feature with a looping preview, and "about".
+
+A chick walks along and says what to do, so the page shows little text. The same guidance is in the page for screen readers.
+
+## How it works
+
+- **Who sees it.** Opening any lesson screen writes the cookie `toeic900-learner` ([visitor.js](../../web/features/landing/rules/visitor.js),
+  called by [AppShell](../../web/features/navigation/AppShell.js)). [next.config.mjs](../../web/next.config.mjs) sends `/` with that cookie to `/lessons`.
+  Someone with progress on the device but no cookie yet is sent on by the page itself, once. Why: [decision 0014](../decisions/0014-landing-page-at-the-home-address.md).
+- **The demos** are the lessons' own components with [sample content](../../web/features/landing/rules/sampleContent.js). What the visitor
+  does stays in the page ([useSampleLearning](../../web/features/landing/state/useSampleLearning.js)). Two choices do carry over: the palette and the best score of Word blocks.
+- **The extension demo** runs the real `extension/content.js`. Only `chrome.runtime` is replaced, by [tour.js](../../web/features/landing/sampleNews/tour.js).
+  [useExtensionTour](../../web/features/landing/state/useExtensionTour.js) plays it; a touch stops it, and it goes on 5 seconds later.
+- **The feature texts** come from [packages/shared/appGuide](../../packages/shared/appGuide/index.js). It is the one source for this page and for a
+  later assistant (`guideForAssistant()`, not built).
+- **The chick** is a picture in the `mascot/` folder of the media dataset ([ChickArt](../../web/shared/ui/molecules/ChickArt.js)).
+  [useChickGuide](../../web/features/landing/state/useChickGuide.js) moves it to the element with `data-perch` being read and says its `data-say`.
+
+## Rules
+
+- Sample content is written for this page. Never course material, never invented user numbers, reviews or scores.
+- Say "website" or "lessons", not "app": readers took "app" to mean a download. `npm run test:app-guide` rejects the word.
+- A new or changed feature: update its entry in `appGuide`, its preview in [previews](../../web/features/landing/previews/scenes.js), and its page here.
+  `test:app-guide` fails when a route, a button label, a file or a number in the guide no longer matches the code.
+- "Reduce motion" stops the previews, the extension tour and the entrances; everything stays usable.
+
+## Known gaps
+
+- Site events (Christmas, Tet…) do not dress this page: it is static.
+- The footer no longer says that the website is not endorsed by ETS (the owner's choice).
+
+## Where to change what
+
+| To change | Edit |
+| --- | --- |
+| Words, sentences, questions | `rules/sampleContent.js`; recordings are in `landing/` of the media dataset |
+| Order of the sections, "about" | `LandingScreen.js`, `components/WordRoad.js` |
+| Links and profiles in the footer | `components/LandingFooter.js` |
+| Looks | `web/styles/landing.css`, `landing-motion.css` (chick, entrances), `landing-previews.css` |

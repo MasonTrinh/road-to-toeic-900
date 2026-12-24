@@ -89,6 +89,7 @@ const ART = {
 };
 
 /**
+ * The screen shown when something went wrong, with the next step for each kind of problem.
  * @param {'404'|'offline'|'server'|'signedout'|'slow'|'crash'} kind
  * @param {() => void} [onRetry] "Try again". Without it the screen offers Reload (crash) or nothing.
  * @param {() => void} [onSignIn] "Sign in with Google" for kind `signedout`.
@@ -96,8 +97,9 @@ const ART = {
  * @param {string} [details] Text for support (errorDetails()). Shown under "Details for support" with a Copy button.
  * @param {boolean} [compact] Inside a screen instead of a whole page: no tall margins.
  * @param {string} [homeHref] Where "Go to my lessons" goes.
+ * @returns {JSX.Element} The screen.
  */
-export function ErrorScreen({ kind = 'crash', onRetry, onSignIn, onBack, details, compact = false, homeHref = '/' }) {
+export function ErrorScreen({ kind = 'crash', onRetry, onSignIn, onBack, details, compact = false, homeHref = '/lessons' }) {
   const copy = errorCopyOf(kind);
   const art = ART[kind] || ART.crash;
   const back = onBack || (() => window.history.back());

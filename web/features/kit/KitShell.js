@@ -39,7 +39,7 @@ export function KitShell({ initialPalette, children }) {
             </option>
           ))}
         </Select>
-        <a href="/" className="kit-back">
+        <a href="/lessons" className="kit-back">
           Open app ↗
         </a>
       </header>

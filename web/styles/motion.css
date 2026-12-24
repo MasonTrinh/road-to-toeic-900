@@ -23,7 +23,7 @@
   to { opacity: 0; }
 }
 
-/* A page sliding in from the right must not add a sideways scrollbar. */
+/* Content sliding in from the right must not add a sideways scrollbar. */
 .shell-main { overflow-x: clip; }
 .app-shell { position: relative; }
 

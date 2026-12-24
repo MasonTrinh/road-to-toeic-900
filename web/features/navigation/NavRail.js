@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 
 const ITEMS = [
-  { href: '/', icon: 'home', label: 'Lessons', exact: true },
+  { href: '/lessons', icon: 'home', label: 'Lessons', exact: true },
   { href: '/exam', icon: 'exam', label: 'Exam room', exact: false },
   { href: '/vocabulary', icon: 'book', label: 'Vocabulary', exact: false },
 ];

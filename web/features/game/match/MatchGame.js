@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { makeMatchBoard, matchPair } from '../rules/practice';
 import { GameArt } from '../components/GameArt';
 
-export function MatchGame({ words, accent, onHome, onMiss }) {
+/**
+ * Match the cards: pair each word with its meaning.
+ * @param {{words: object[], accent: string, onHome: () => void, onMiss: (word: object) => void, onFinish?: () => void}} props -
+ *   The words, the voice, what leaving, a wrong pair and a cleared board do.
+ * @returns {JSX.Element} The game.
+ */
+export function MatchGame({ words, accent, onHome, onMiss, onFinish }) {
   const [board, setBoard] = useState(() => makeMatchBoard(words));
   const [selected, setSelected] = useState(null);
   const [matched, setMatched] = useState([]);
@@ -93,6 +99,7 @@ export function MatchGame({ words, accent, onHome, onMiss }) {
             setElapsed((Date.now() - started.current) / 1000);
             setRunning(false);
             audio.current?.pause();
+            onFinish?.();
           }
         }
         setFeedback(null);
