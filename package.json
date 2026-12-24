@@ -20,6 +20,7 @@
     "check:content": "node scripts/check.mjs --content",
     "doc-sync": "node scripts/doc-sync.mjs",
     "test:app-guide": "node scripts/test-app-guide.mjs",
+    "test:share": "node scripts/test-share.mjs",
     "test:angry-chicken": "node scripts/test-angry-chicken.mjs",
     "test:chicken-screens": "node scripts/test-chicken-screens.mjs",
     "test:help-chat": "node scripts/test-help-chat.mjs",

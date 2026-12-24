@@ -12,7 +12,7 @@ export const IS_CHICKEN_VOICE_ON_BY_DEFAULT = false;
 export const WRONG_STREAK_FOR_ADVICE = 3; // clean-code-ok: this line names the number
 
 /** Situation -> the groups of lines.js it draws from. */
-const LINE_GROUPS = {
+export const LINE_GROUPS = {
   wrong: ['wrongAny'],
   wrongReading: ['wrongAny', 'wrongReading', 'wrongTrending'],
   wrongReadingAgain: ['wrongAny', 'wrongReading', 'wrongTrending', 'wrongAgain'],

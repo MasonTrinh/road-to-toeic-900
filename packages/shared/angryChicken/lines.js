@@ -20,6 +20,7 @@ import { examWithMistakes } from './lines/examWithMistakes.js';
 import { examPerfect } from './lines/examPerfect.js';
 
 export { HEAT } from './lines/heat.js';
+export { FRIEND_DARES, FRIEND_VERDICTS, NAMELESS_SENDER, STORY_INVITATIONS } from './lines/friendLink.js';
 export {
   CHAT_LINES,
   CONTACT_SENTENCES,
