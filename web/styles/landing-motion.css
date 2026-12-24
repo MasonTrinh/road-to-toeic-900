@@ -4,7 +4,13 @@
 .lp-top::before { background-color: var(--page); transition: background-color 900ms; }
 .lp[data-mood='mint'] { --wash: #33a07c; } .lp[data-mood='sky'] { --wash: #4a86d8; } .lp[data-mood='peach'] { --wash: #e08a4f; } .lp[data-mood='rose'] { --wash: #d05c85; } .lp[data-mood='lilac'] { --wash: #8b67d6; } .lp[data-mood='lemon'] { --wash: #c7a92c; }
 
-.lp-guide { position: absolute; left: 0; top: 0; z-index: 6; cursor: pointer; }
+/* Before React places it, the chick stands on the first card by CSS alone. Same numbers as PERCH and FEET_OVERLAP in
+   features/landing/rules/chickPlaces.js, so nothing moves when React takes over. */
+.lp-guide { --size: 96px; position: absolute; z-index: 6; align-self: flex-end; width: var(--size); margin: calc(3px - var(--size) * 480 / 491) 46px 0 0; cursor: pointer; }
+.lp-guide[data-placed] { left: 0; top: 0; margin: 0; }
+/* The chick and its bubble come in together, when the picture is ready (rules/chickArrival.js). */
+.lp-guide:not([data-here]) { visibility: hidden; } .lp-guide:not([data-here]) .lp-say { animation: none; }
+[data-here='enter'] .chick-art { animation: lp-arrive 420ms cubic-bezier(.2,1.6,.4,1), chick-breathe 2.6s ease-in-out 420ms infinite; } @keyframes lp-arrive { from { opacity: 0; transform: scale(.4); } }
 .lp-guide-body { transform-origin: 50% 100%; }
 [data-state='cheer'] .lp-guide-body { animation: ck-jump 420ms cubic-bezier(.3,0,.4,1) 2; } @keyframes ck-jump { 0%, 100% { transform: scale(1.12, .84); } 45% { transform: translateY(-34px) scale(.95, 1.08); } }
 [data-state='oops'] .lp-guide-body { animation: ck-no 520ms ease-in-out; } @keyframes ck-no { 20%, 60% { transform: rotate(-11deg); } 40%, 80% { transform: rotate(11deg); } }
@@ -40,12 +46,13 @@
 [data-side='right'] .lp-say { left: calc(100% + 14px); bottom: 46%; transform-origin: 0 80%; } [data-side='right'] .lp-say::after { left: -8.5px; bottom: 15px; rotate: 135deg; }
 [data-side='top'] .lp-say { left: 50%; bottom: calc(100% + 16px); margin-left: -125px; width: 250px; text-align: center; transform-origin: 50% 100%; } [data-side='top'] .lp-say::after { left: calc(50% - 7px); bottom: -8.5px; rotate: 45deg; }
 @keyframes lp-say { from { opacity: 0; transform: scale(.4); } }
+[data-here='stay'] .lp-say[data-first] { animation: none; }
 [data-state='fly'] .lp-say { visibility: hidden; }
 .lp-ext { margin-top: 128px; } .lp-wide-head { margin-bottom: 0; } .lp main > .lp-band { margin-top: 150px; }
 .lp-feature-grid { margin-top: 104px; } .lp-group > h3 { margin-bottom: -74px; }
 .lp-stop { min-height: 470px; } .lp-features-head { margin-bottom: 36px; }
 @media (max-width: 1080px) { .lp-demo { padding-top: 118px; } .lp-stop { grid-template-rows: auto 1fr; } }
-@media (max-width: 640px) { .lp-say { font-size: 14px; padding: 9px 13px; } [data-side='left'] .lp-say { max-width: 232px; right: calc(100% + 9px); bottom: 34%; } .lp-demo { padding-top: 100px; } .lp-plate { padding: 9px; } .lp-plate .clip-player { padding-inline: 6px; } .lp-plate .clip-player * { letter-spacing: -.02em; } .lp-stop { min-height: 0; } .lp-ext { margin-top: 104px; } .lp-feature-grid { margin-top: 0; padding-top: 4px; } .lp-group > h3 { margin-bottom: 104px; } .lp-hero-demo { padding-top: 92px; } }
+@media (max-width: 640px) { .lp-guide { --size: 68px; margin-right: 22px; } .lp-say { font-size: 14px; padding: 9px 13px; } [data-side='left'] .lp-say { max-width: 232px; right: calc(100% + 9px); bottom: 34%; } .lp-demo { padding-top: 100px; } .lp-plate { padding: 9px; } .lp-plate .clip-player { padding-inline: 6px; } .lp-plate .clip-player * { letter-spacing: -.02em; } .lp-stop { min-height: 0; } .lp-ext { margin-top: 104px; } .lp-feature-grid { margin-top: 0; padding-top: 4px; } .lp-group > h3 { margin-bottom: 104px; } .lp-hero-demo { padding-top: 92px; } }
 @media (prefers-reduced-motion: reduce) { .lp *, .lp-cursor { animation: none !important; transition: none !important; } }
 /* Wide screens: heading, demo and note fit in one window. The chick stands on the right corner, beside the heading. */
 @media (min-width: 1081px) {

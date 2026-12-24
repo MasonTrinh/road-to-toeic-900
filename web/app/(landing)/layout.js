@@ -4,6 +4,7 @@ import '@/styles/landing-previews.css';
 import '@/styles/landing-motion.css';
 import { PALETTES, PALETTE_COOKIE, paletteOf } from '@/features/appearance/palettes';
 import { themeColorOf } from '@/features/event/events';
+import { showChickOncePictureIsReady } from '@/features/landing/rules/chickArrival';
 
 const TITLE = 'Road to TOEIC 900: practise listening, reading and words';
 const DESCRIPTION =
@@ -37,6 +38,8 @@ const PAINT_PALETTE = `(function () {
   var saved = document.cookie.match(/(?:^|; )${PALETTE_COOKIE}=([a-z]+)/);
   if (saved && ${PALETTE_IDS}.indexOf(saved[1]) > -1) document.documentElement.dataset.palette = saved[1];
 })()`;
+// The chick does not wait for React either.
+const SHOW_CHICK = `(${showChickOncePictureIsReady})()`;
 
 /**
  * The document of the landing page: no sign-in, no data and no navigation menu, so it loads fast.
@@ -49,7 +52,10 @@ export default function LandingLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: PAINT_PALETTE }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <script dangerouslySetInnerHTML={{ __html: SHOW_CHICK }} />
+      </body>
     </html>
   );
 }

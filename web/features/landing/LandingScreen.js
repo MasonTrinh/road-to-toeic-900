@@ -82,6 +82,7 @@ export function LandingScreen() {
             <p className="caption">Runs in your browser. Nothing to install, no account needed to start.</p>
           </div>
           <div className="lp-hero-demo">
+            <ChickGuide />
             <LookupDemo done={learning.done[1]} saved={learning.saved} onSave={saveFromEmail} />
           </div>
         </section>
@@ -134,7 +135,6 @@ export function LandingScreen() {
       </main>
 
       <LandingFooter />
-      <ChickGuide />
       <ScreenCover from={pressedAt} />
     </div>
   );

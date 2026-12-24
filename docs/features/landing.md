@@ -26,7 +26,13 @@ A chick walks along and says what to do, so the page shows little text. The same
   [useExtensionTour](../../web/features/landing/state/useExtensionTour.js) plays it; a touch stops it, and it goes on 5 seconds later.
 - **The feature texts** come from [packages/shared/appGuide](../../packages/shared/appGuide/index.js). It is the one source for this page and for a
   later assistant (`guideForAssistant()`, not built).
-- **The chick** is a picture in the `mascot/` folder of the media dataset ([ChickArt](../../web/shared/ui/molecules/ChickArt.js)).
+- **The chick** is `web/public/brand/chick-hello.webp` ([ChickArt](../../web/shared/ui/molecules/ChickArt.js)). It is in the repository, not
+  in the media dataset, because Hugging Face forbids caching: every visit downloaded it again, in 0.6 to 10 seconds. Import it, do
+  not link `/brand/...`: only an imported file gets an address that browsers keep for a year.
+- **How the chick comes in.** The server's HTML already holds the chick and its first line, standing on the first card by CSS alone.
+  [showChickOncePictureIsReady](../../web/features/landing/rules/chickArrival.js) shows both together once the picture can be drawn,
+  without waiting for React. The page text never waits for it. The CSS numbers repeat `PERCH` in
+  [chickPlaces](../../web/features/landing/rules/chickPlaces.js): change both, or the chick jumps when React takes over.
   [useChickGuide](../../web/features/landing/state/useChickGuide.js) moves it to the element with `data-perch` being read and says its `data-say`.
 
 ## Rules

@@ -27,6 +27,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (url === 'stub:progress') return { format: 'module', source: PROGRESS_STUB, shortCircuit: true };
     if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+    if (url.endsWith('.webp')) return { format: 'module', source: 'export default {}', shortCircuit: true };
     if (!url.startsWith(WEB.href)) return nextLoad(url, context);
     const source = String(nextLoad(url, { ...context, format: 'module' }).source);
     const { code } = swc.transformSync(source, {

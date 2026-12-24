@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { showChickOncePictureIsReady } from '../rules/chickArrival';
 import { currentPerch, hopFrames, paintWalkedRoad, placeOf } from '../rules/chickPlaces';
+import { CHICK_FIRST_LINE } from '../rules/sampleContent';
 import { CHICK_EVENT, wantsLessMotion } from './chickEvents';
 
 const HOP_TIMING = { duration: 720, easing: 'cubic-bezier(.4,.1,.5,1)' }; // clean-code-ok: animation timing
@@ -23,8 +25,10 @@ export function useChickGuide() {
   const root = useRef(null);
   const body = useRef(null);
   const [state, setState] = useState('');
-  const [line, setLine] = useState('');
+  const [line, setLine] = useState(CHICK_FIRST_LINE);
   const [carriedWord, setCarriedWord] = useState('');
+
+  useLayoutEffect(showChickOncePictureIsReady, []);
 
   useEffect(() => {
     const guide = root.current;
@@ -42,6 +46,7 @@ export function useChickGuide() {
      * @returns {void}
      */
     function put({ x, y, size }) {
+      guide.dataset.placed = '';
       guide.style.transform = `translate(${x}px, ${y}px)`;
       guide.style.width = `${size}px`;
     }

@@ -118,7 +118,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .lp-plate .btn-danger { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); } .lp-plate .clip-player { background: var(--surface); } .lp-plate .clip-player span { color: var(--text); }
 .lp-plate { padding: var(--space-5); border-radius: 28px; }
 
-.lp-hero-demo { position: relative; padding-top: 100px; }
+/* Not positioned: the chick inside it is placed from the corner of .lp. */
+.lp-hero-demo { display: flex; flex-direction: column; padding-top: 100px; }
 .lp-hero-demo .card { position: relative; }
 .lp-about .lp-about-art { display: grid; place-items: end center; border-radius: 28px; padding: 28px 28px 0; overflow: hidden; }
 
