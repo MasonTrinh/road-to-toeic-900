@@ -3,12 +3,12 @@ import chickImage from '@/public/brand/chick-hello.webp';
 
 /**
  * The mascot: a round chick in a graduation cap. It fills the width of its container and breathes (styles/chick.css).
- * @param {{isUrgent?: boolean, picture?: {src: string, width: number, height: number}}} props - `isUrgent` asks the browser
+ * @param {{isUrgent?: boolean, picture?: ?{src: string, width: number, height: number}}} props - `isUrgent` asks the browser
  *   for the picture before the scripts: it is on the first screen. `picture` is an imported image of another pose.
  * @returns {JSX.Element} The picture; decoration only.
  */
-export function ChickArt({ isUrgent = false, picture = chickImage }) {
-  const { src, width, height } = picture;
+export function ChickArt({ isUrgent = false, picture }) {
+  const { src, width, height } = picture ?? chickImage;
   const priority = isUrgent ? 'high' : undefined;
   return (
     <img
@@ -17,6 +17,7 @@ export function ChickArt({ isUrgent = false, picture = chickImage }) {
       width={width}
       height={height}
       fetchPriority={priority}
+      decoding={picture ? 'sync' : undefined} // drawn in the same frame as the words
       alt=""
       draggable="false"
     />

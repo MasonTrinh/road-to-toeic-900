@@ -45,9 +45,9 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
     upcomingNow.split(',').forEach((situation) => voice.prepare(lines.peek(situation, heat).id));
   }, [upcomingNow, isVoiceOn, isSilenced, heat, reaction]);
 
-  // The next face is downloaded while the question is on screen, so it shows at once.
+  // The next faces are downloaded while the question is on screen, so they show at once.
   useEffect(() => {
-    if (!isSilenced && heat !== CHICKEN_OFF && upcomingNow) new Image().src = faces.peek().src;
+    if (!isSilenced && heat !== CHICKEN_OFF && upcomingNow) faces.prepare();
   }, [upcomingNow, isSilenced, heat, reaction]);
 
   // A new heat (chosen in Settings) re-words the line that is up.
@@ -100,7 +100,7 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
   function react(situation, place) {
     const line = situation && !isSilenced && lines.take(situation, heat);
     const isAngry = line && chickenAppearance({ situation, line, isAudioPlaying: false }).mood === 'angry';
-    const next = line ? { situation, place, heat, line, face: isAngry ? faces.take() : undefined } : null;
+    const next = line ? { situation, place, heat, line, face: isAngry ? faces.take() : null } : null;
     setReaction(next);
     speak(next); // inside the tap that answered: phones only allow sound from there
   }
@@ -143,7 +143,7 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
   function bubbleFor(place) {
     if (isSilenced || heat === CHICKEN_OFF || reaction?.place !== place) return null;
     const appearance = chickenAppearance({ ...reaction, isAudioPlaying });
-    const picture = appearance.mood === 'angry' ? reaction.face : undefined;
+    const picture = appearance.mood === 'angry' ? reaction.face : null;
     return { ...appearance, picture, onTap: () => speak(reaction) };
   }
 

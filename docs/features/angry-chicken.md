@@ -47,8 +47,9 @@ their screen passes `isStudySession`. The feature's own preview card shows two r
 3. [ChickenReaction](../../web/features/chicken/components/ChickenReaction.js) shows it with `ChickBubble` and
    [ChickFace](../../web/shared/ui/molecules/ChickFace.js) from the [UI kit](../ui-kit.md).
    At a wrong answer the face is a picture from `web/public/brand/chick-faces/`, handed out by
-   [wrongAnswerFaces.js](../../web/features/chicken/rules/wrongAnswerFaces.js): none repeats until all were shown, and the
-   next one is downloaded while the question is on screen. The other
+   [wrongAnswerFaces.js](../../web/features/chicken/rules/wrongAnswerFaces.js): none repeats until all were shown. The
+   next three are downloaded while the question is on screen, and only a face that is completely ready is shown: if none
+   is, the drawn angry face stands in. The other
    moments keep the drawn faces. Add a face: a transparent 240 x 235 webp in that folder and its import in that file.
 4. With the voice on, [voice.js](../../web/features/chicken/rules/voice.js) plays `mascot/voice/<line id>.mp3` from
    the media CDN. A missing or blocked recording is silent.

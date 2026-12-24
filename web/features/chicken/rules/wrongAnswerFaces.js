@@ -51,38 +51,64 @@ const WRONG_ANSWER_FACES = [
   wandSmack,
 ];
 
+const FACES_AHEAD = 3; // so quick wrong answers in a row find theirs downloaded; about 10 KB each
+
 /**
- * Hands out the faces like a shuffled bag: one comes back only when all were shown.
+ * Hands out the faces like a shuffled bag: one comes back only when all were shown. A face is handed out only when it
+ * can be drawn whole at once, so none appears late or bit by bit.
+ * @param {(face: {src: string}) => Promise<void>} [load] - Resolves when the picture is ready to draw.
  * @param {{src: string}[]} [faces] - The pictures.
  * @param {() => number} [random] - 0 <= n < 1, like Math.random.
- * @returns {{peek: () => {src: string}, take: () => {src: string}}} `peek` is the face shown next, so that it can be
- *   downloaded; `take` shows it.
+ * @returns {{prepare: () => void, take: () => ?{src: string}}} `prepare` downloads the next faces; `take` gives one to
+ *   show now, null when none is ready.
  */
-export function createFaceBag(faces = WRONG_ANSWER_FACES, random = Math.random) {
+export function createFaceBag(load = loadPicture, faces = WRONG_ANSWER_FACES, random = Math.random) {
+  const readyFaces = new Set();
   let unused = [...faces];
-  let next = null;
-  let lastTaken = null;
+  let upcoming = [];
 
   /**
-   * Draws the next face once and keeps it until it is taken.
-   * @returns {{src: string}} The face.
+   * Draws the next faces and downloads those not here yet; a failed one is tried again at the next call.
+   * @returns {void}
    */
-  function peek() {
-    if (next) return next;
-    if (!unused.length) unused = faces.filter((face) => face !== lastTaken);
-    [next] = unused.splice(Math.floor(random() * unused.length), 1);
-    return next;
+  function prepare() {
+    while (upcoming.length < FACES_AHEAD) {
+      if (!unused.length) unused = faces.filter((face) => !upcoming.includes(face));
+      upcoming.push(...unused.splice(Math.floor(random() * unused.length), 1));
+    }
+    upcoming
+      .filter((face) => !readyFaces.has(face))
+      .forEach((face) =>
+        load(face).then(
+          () => readyFaces.add(face),
+          () => console.warn('A chicken face did not load:', face.src),
+        ),
+      );
   }
 
   /**
-   * Uses the next face up.
-   * @returns {{src: string}} The face to show now.
+   * Uses up the first face that is ready.
+   * @returns {?{src: string}} The face; null shows the drawn angry one instead.
    */
   function take() {
-    lastTaken = peek();
-    next = null;
-    return lastTaken;
+    const face = upcoming.find((candidate) => readyFaces.has(candidate));
+    upcoming = upcoming.filter((candidate) => candidate !== face);
+    return face ?? null;
   }
 
-  return { peek, take };
+  return { prepare, take };
+}
+
+const keptPictures = new Map(); // a picture nobody holds may be dropped from memory and drawn late
+
+/**
+ * Downloads and decodes a picture, and keeps it.
+ * @param {{src: string}} face - The imported image.
+ * @returns {Promise<void>} Rejects when it cannot be loaded.
+ */
+function loadPicture({ src }) {
+  const picture = keptPictures.get(src) ?? new Image();
+  keptPictures.set(src, picture);
+  picture.src = src;
+  return picture.decode();
 }
