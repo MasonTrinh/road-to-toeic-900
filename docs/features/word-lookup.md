@@ -58,7 +58,7 @@ Selection and text:
 - Id: `my-` + the word in lowercase, other characters turned into `-` (`wordId`). Route pattern: `WORD_ID_PATTERN`.
 - Sentence: split on `.!?`, the first one containing the text, cut to `MAX_SENTENCE` (400). The server accepts up to `SENT_SENTENCE_MAX_LENGTH` (2000), then cuts. No sentence: the word itself.
 - The app ignores selections in inputs, `nav`, `.workspace-bar`, dialogs and the card. It waits 300 ms and hides the button on scroll.
-- The extension ignores editable fields and does not run on the app's own domains or localhost.
+- The extension ignores editable fields and does not run on the app's two production domains (`exclude_matches`). It runs on localhost, any port, except on the app's own screens there (`APP_SHELL` in `content.js`).
 
 Access and limits:
 
