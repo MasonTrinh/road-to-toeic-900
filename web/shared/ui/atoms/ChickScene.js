@@ -1,6 +1,8 @@
 'use client';
 
 import { keepPicture, previewProps } from '@/shared/lib/pictures';
+import { pictureOnPage } from '@/shared/lib/sketchPictures';
+import { useDrawnPicture } from '@/shared/lib/pictureStyle';
 // Imported, not linked by address: the build names each file, so browsers keep it for a year.
 import asleep from '@/public/brand/chick-faces/asleep.webp';
 import dizzy from '@/public/brand/chick-faces/dizzy.webp';
@@ -69,11 +71,12 @@ const SCENES = {
  * @returns {JSX.Element} The picture.
  */
 export function ChickScene({ pose, className = '' }) {
-  const { src, width, height } = SCENES[pose];
+  const picture = useDrawnPicture(SCENES[pose]);
+  const { src, width, height } = picture;
   return (
     <img
       key={pose} // another pose starts with its own preview
-      {...previewProps(SCENES[pose])}
+      {...previewProps(picture)}
       className={`learning-art chick-scene ${className}`}
       src={src}
       width={width}
@@ -92,7 +95,7 @@ export function ChickScene({ pose, className = '' }) {
  * @returns {Promise<void>} When it can be drawn, or has failed: its screen asks for it again.
  */
 export function keepChickScene(pose, priority) {
-  return keepPicture(SCENES[pose], priority).catch(() =>
+  return keepPicture(pictureOnPage(SCENES[pose]), priority).catch(() =>
     console.warn('A chicken picture was not downloaded ahead:', pose),
   );
 }

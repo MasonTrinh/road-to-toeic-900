@@ -1,0 +1,147 @@
+/* The landing page in the Whiteboard design (features/landing/BoardLanding.js). After tile-landing.css, whose rules for the
+   demos count here too; the looks of cards, answers, games and player are in whiteboard-work.css. */
+.board-lp { background:var(--bg); }
+.board-lp .tile-bar-start { min-height:44px; }
+@media (min-width:821px) { .board-lp .tile-bar { display:grid; grid-template-columns:1fr auto 1fr; } .board-lp .tile-bar-start { justify-self:end; } }
+.board-page { width:min(1240px,100% - 64px); margin-inline:auto; }
+.board-lead { max-width:36em; color:var(--text-muted); font-size:20px; line-height:1.45; text-wrap:pretty; }
+.board-lead a { color:var(--wb-accent); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
+.board-lp h2 { font-size:clamp(28px,2.6vw,36px); line-height:1.18; }
+.board-lp mark { position:relative; z-index:0; display:inline-block; padding:0 .18em; background:none; color:inherit; font-family:var(--wb-hand); font-weight:600; letter-spacing:-.01em; }
+.board-lp mark::before { content:''; position:absolute; inset:.02em -.02em -.02em; z-index:-1; border-radius:.18em .32em .14em .26em/.3em .16em .34em .14em; background:var(--wb-green); rotate:-.7deg; }
+.board-glue { white-space:nowrap; }
+
+/* The demos keep the small buttons of a lesson; a first visit deserves targets a thumb hits. */
+.board-lp :is(.icon-btn,.clip-player .play) { min-width:44px; min-height:44px; }
+.board-lp :is(.btn-sm,.tile-logo,.lp-foot .lp-brand) { min-height:44px; }
+.board-lp .lp-foot .lp-brand { display:inline-flex; align-items:center; }
+
+/* ------------------------------------------------------------ first screen */
+.board-hero { position:relative; display:grid; justify-items:center; gap:20px; padding:84px 0; text-align:center; }
+.board-lp h1 { max-width:13.5em; font-size:clamp(43px,5.7vw,82px); line-height:1.12; letter-spacing:-.028em; }
+.board-hero .board-lead { font-size:23px; }
+.board-hero .row { justify-content:center; margin-top:8px; }
+.board-hero .btn { min-height:48px; padding-inline:24px; font-size:18px; }
+.board-stickers { display:contents; }
+.board-lp .board-sticker { position:absolute; z-index:2; min-height:48px; padding:12px 20px 14px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--wb-yellow); color:var(--text); font:600 21px/1.05 var(--wb-hand); cursor:grab; touch-action:none; user-select:none; }
+.board-sticker:active { cursor:grabbing; }
+.board-sticker:nth-child(1) { left:1%; top:46px; rotate:-5deg; }
+.board-sticker:nth-child(2) { right:1%; top:32px; rotate:4deg; background:var(--wb-red); }
+.board-sticker:nth-child(3) { left:3%; bottom:19%; rotate:3deg; background:var(--wb-blue); }
+.board-sticker:nth-child(4) { right:5%; bottom:24%; rotate:-4deg; background:var(--wb-violet); }
+.board-note { position:absolute; left:calc(3% + 130px); bottom:22px; display:flex; gap:6px; max-width:270px; color:var(--text-muted); font:400 18px/1.3 var(--wb-hand); text-align:left; }
+.board-note svg { flex:none; width:46px; height:42px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+.board-dare { padding:34px 48px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; }
+.board-dare .tile-dare { display:grid; grid-template-columns:330px minmax(0,1fr); gap:22px 44px; }
+.board-dare .tile-dare-chick { display:contents; }
+.board-dare .big-chick { grid-column:1; grid-row:1 / 3; align-self:center; width:min(100%,270px); height:auto; margin-inline:auto; }
+.board-dare .tile-dare-ask { grid-column:2; grid-row:1; align-self:end; gap:22px; }
+.board-dare .tile-dare-ask > p { font-size:clamp(22px,2.2vw,30px); font-weight:600; line-height:1.3; }
+.board-dare .tile-dare-ask > div { gap:14px; }
+.board-dare .answer-option[data-state] .answer-option-key { background:none; color:inherit; }
+.board-dare .tile-dare-chick > p { grid-column:2; grid-row:2; align-self:start; min-height:1.3em; font:600 23px/1.3 var(--wb-hand); }
+
+/* ------------------------------------------------------------ the line of stops */
+.board-steps { margin-top:120px; }
+.board-step { position:relative; display:grid; grid-template-columns:76px minmax(0,1fr); gap:34px; padding-bottom:104px; }
+.board-step::before { content:''; position:absolute; left:37px; top:76px; bottom:0; border-left:2px dashed var(--wb-hair); }
+.board-step:last-child::before { display:none; }
+.board-face { position:relative; display:grid; place-items:center; width:76px; height:76px; overflow:hidden; border:1.5px solid var(--wb-pen); border-radius:50% 48% 52% 49%/49% 52% 48% 51%; background:var(--bg); }
+.board-face .chick-scene { width:58px; height:58px; object-fit:contain; }
+.board-step-in { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; min-width:0; }
+.board-tag { font-size:18px; line-height:1.5; }
+.board-step-in > .board-lead { margin-bottom:22px; }
+.board-say { margin-top:16px; font:500 20px/1.3 var(--wb-hand); }
+
+/* The word opens beside the email. */
+.board-lp .lp-mail { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:30px; align-items:start; }
+.board-lp .lp-mail-text { margin:0; padding:26px 32px; border:1px solid transparent; border-image:var(--wb-frame); font-size:clamp(20px,1.9vw,25px); line-height:1.9; }
+.board-lp .lp-word { min-height:0; padding:4px 7px; border:0; border-radius:7px 10px 6px 9px; background:var(--wb-yellow); color:var(--text); font-weight:600; line-height:1.3; }
+.board-lp .lp-word:hover { background:var(--wb-blue); }
+.board-lp .lp-word[aria-pressed='true'] { background:var(--wb-accent); color:var(--wb-on-accent); }
+.board-lp .lp-lookup { min-height:0; padding:22px 26px; border:1px solid transparent; border-image:var(--wb-frame); background:none; }
+.board-lp .lp-lookup .word-meaning { font:600 21px/1.35 var(--wb-hand); }
+
+.board-lp .lp-cards { max-width:620px; }
+.board-lp .lp-cards .flashcard { width:100%; }
+.board-lp .lp-listen { max-width:860px; padding:26px 28px; border:1px solid transparent; border-image:var(--wb-frame); }
+.board-lp .lp-listen .card { padding:4px 0 0; border-image:none; }
+.board-lp .lp-exam-card, .board-lp .lp-exam { padding:26px 28px; border:1px solid transparent; border-image:var(--wb-frame); }
+.board-lp .lp-exam .card { padding:0; border-image:none; }
+.board-lp .lp-clock { font:600 40px/1 var(--wb-hand); }
+.board-lp .lp-game { max-width:860px; min-height:560px; margin-inline:0; padding:26px 28px; border:1px solid transparent; border-image:var(--wb-frame); }
+
+.board-lp .lp-ext { grid-template-columns:minmax(0,1fr) 320px; gap:30px; }
+.board-lp .lp-browser { border:0; border-radius:12px; box-shadow:var(--wb-lift); }
+.board-lp .lp-mywords { align-self:start; border:1px solid transparent; border-image:var(--wb-frame); box-shadow:none; }
+
+.board-lp .lp-features { grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; }
+.board-lp .lp-features-head { margin-bottom:0; }
+.board-lp .lp-group { padding:26px 28px; border:1px solid transparent; border-image:var(--wb-frame); }
+.board-lp .lp-group:last-child { grid-column:1 / -1; }
+.board-lp .lp-group { align-self:stretch; }
+.board-lp .lp-group > h3 { width:fit-content; margin:0 0 10px; padding:3px 12px 5px; border-radius:9px 12px 8px 11px; background:var(--wb-blue); color:var(--text); font:600 21px/1.3 var(--wb-hand); }
+.board-lp .lp-group:nth-child(3) > h3 { background:var(--wb-yellow); }
+.board-lp .lp-group:nth-child(4) > h3 { background:var(--wb-red); }
+.board-lp .lp-feature-grid { margin-inline:-12px; }
+.board-lp .lp-feature:is(*,:last-child) { border-radius:10px; }
+.board-lp .lp-feature:is(*,:last-child) > .lp-feature-text { padding:9px 12px; }
+.board-lp .lp-feature:is(*,:last-child) .lp-feature-text > span { color:var(--text-muted); font-size:17px; }
+.board-lp .lp-feature:hover { background:var(--wb-tint); }
+.board-lp .lp-feature[aria-expanded='true'] { background:var(--wb-accent-tint); }
+.board-lp .lp-feature[aria-expanded='true'] .lp-feature-text > span { color:var(--text); }
+.board-lp .lp-detail { grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)); border:0; border-radius:12px; background:var(--wb-tint); color:var(--text); }
+.board-lp .lp-palettes { margin-top:0; }
+.board-lp .lp-palettes .palette-choice { border:1px solid transparent; border-image:var(--wb-frame); box-shadow:none; }
+.board-lp .lp-palettes .palette-choice.is-selected { background:var(--wb-accent-tint); }
+
+.board-end { display:grid; justify-items:center; gap:16px; padding-bottom:90px; text-align:center; }
+.board-end .chick-scene { width:220px; height:auto; }
+.board-lp .board-end h2 { font-size:clamp(34px,4vw,54px); }
+.board-end mark::before { background:var(--wb-blue); }
+.board-end .btn { min-height:48px; padding-inline:24px; font-size:18px; }
+
+.board-lp .lp-foot { width:min(1240px,100% - 64px); margin-inline:auto; border-top:1.5px solid var(--wb-hair); color:var(--text-muted); }
+.board-lp .lp-foot h2 { color:var(--text); font-family:inherit; font-size:17px; }
+.board-lp .lp-foot .lp-brand.lp-brand { color:var(--text); font:700 34px/1.1 var(--wb-hand); text-transform:lowercase; }
+.board-lp .lp-foot li a:hover { color:var(--wb-accent); }
+.lp-flyer { border-radius:9px 12px 8px 11px; font-family:var(--wb-hand); font-size:18px; }
+
+@media (max-width:1180px) {
+  .board-sticker:nth-child(1), .board-sticker:nth-child(2) { top:8px; }
+  .board-lp :is(.lp-mail,.lp-ext) { grid-template-columns:minmax(0,1fr) 260px; }
+  .board-dare .tile-dare { grid-template-columns:240px minmax(0,1fr); }
+}
+@media (max-width:900px) {
+  .board-page, .board-lp .lp-foot { width:calc(100% - 40px); }
+  .board-steps { margin-top:80px; }
+  .board-step { grid-template-columns:52px minmax(0,1fr); gap:16px; padding-bottom:72px; }
+  .board-step::before { left:25px; top:52px; }
+  .board-face { width:52px; height:52px; }
+  .board-face .chick-scene { width:40px; height:40px; }
+  .board-lp :is(.lp-mail,.lp-ext,.lp-features) { grid-template-columns:minmax(0,1fr); gap:22px; }
+}
+@media (max-width:720px) {
+  .board-page, .board-lp .lp-foot { width:calc(100% - 32px); }
+  /* The words stand in two rows under the buttons, with the note below. */
+  .board-hero { gap:18px; padding:28px 0 44px; }
+  .board-hero .board-lead { font-size:19px; }
+  .board-stickers { display:grid; grid-template-columns:1fr 1fr; gap:14px 12px; width:100%; margin-top:14px; }
+  .board-lp .board-sticker.board-sticker { position:relative; inset:auto; font-size:20px; }
+  .board-note { position:static; max-width:none; font-size:17px; }
+  .board-note svg { height:34px; rotate:90deg; }
+  .board-dare { padding:18px 18px 24px; }
+  .board-dare .tile-dare { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .board-dare .big-chick { grid-row:auto; width:190px; }
+  .board-dare :is(.tile-dare-ask,.tile-dare-chick > p) { grid-column:1; grid-row:auto; }
+  .board-dare .big-chick { order:-1; }
+  .board-dare .tile-dare-chick > p { order:1; min-height:2.6em; }
+  .board-step { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .board-step::before { display:none; }
+  .board-lead { font-size:18px; }
+  .board-lp .lp-mail-text { padding:18px; line-height:2.3; }
+  .board-lp .lp-word { padding-block:7px; }
+  .board-lp :is(.lp-game,.lp-listen,.lp-exam-card,.lp-exam,.lp-group) { padding:20px 16px; }
+}
+@media (hover:none) { .board-lp .board-sticker { touch-action:pan-y; } }

@@ -2,14 +2,14 @@
 
 The learner picks the design and the colour palette, and the app remembers both. The app is in English only: there is no
 language setting and no translation layer ([decision 0012](../decisions/0012-english-only-ui.md)).
-This covers the three designs, the palettes, the Settings dialog and the design tokens.
+This covers the four designs, the palettes, the Settings dialog and the design tokens.
 
 ## What the learner sees
 
 - A gear button in the top bar of the app opens one dialog ([SettingsDialog.js](../../web/features/settings/SettingsDialog.js)). It has no route of its own.
   The title, the close button and the tabs stay in view; only the list below them scrolls, and changing tab starts it at the top.
 - **General** tab, six rows: Auto replay and Auto next question (see [listening](listening.md)), Angry chicken and Chicken voice (see [angry chicken](angry-chicken.md)), Translate on any website (opens `/guides/extension`), About this website (opens the [landing page](landing.md)).
-- **Appearance** tab: the design (Classic, the default, Neobrutalism or Playful Pop), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
+- **Appearance** tab: the design (Whiteboard, the default, Classic, Neobrutalism or Playful Pop), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
 - Light or dark follows the operating system. There is no switch for it.
 - All text is English, written directly in the components.
 
@@ -25,9 +25,10 @@ Example: a signed-in learner opens Settings and picks Ocean blue.
 
 ## The designs
 
-| Design | Id | Look | Heading font |
+| Design | Id | Look | Font |
 | --- | --- | --- | --- |
-| Classic (default) | `classic` | the original one: side drawer, 3D blocks, site events | the system font |
+| Whiteboard (default) | `whiteboard` | white, boxes drawn by a shaky pen, pale markers, sketched chicken | Source Sans 3, handwriting in Shantell Sans |
+| Classic | `classic` | the original one: side drawer, 3D blocks, site events | the system font |
 | Neobrutalism | `neo` | square boxes, thick lines, solid shadows | Dela Gothic One |
 | Playful Pop | `pop` | big round tiles in flat colours, no lines, no shadows | Paytone One |
 
@@ -45,37 +46,48 @@ Why it is built this way: [decision 0020](../decisions/0020-two-designs-side-by-
    [PopMenu](../../web/features/navigation/PopMenu.js). The page keeps its place in the tree, so the typed search stays.
    The Settings dialog closes, because its button moved; the focus goes to the new one.
 
-**Markup is shared, looks are not.** The two new designs draw the same tile components:
+A visitor who has picked none gets `DEFAULT_DESIGN`, Whiteboard ([decision 0021](../decisions/0021-whiteboard-is-the-default-design.md)). The default is
+not saved as a choice, neither in the cookie nor in the account.
+
+**Markup is shared, looks are not.** Neobrutalism and Playful Pop draw the same tile components:
 [TileMenu](../../web/features/navigation/TileMenu.js), [TileLessonList](../../web/features/lesson/components/TileLessonList.js)
-and [TileDayOverview](../../web/features/lesson/components/TileDayOverview.js). Each design has two stylesheets over them:
+and [TileDayOverview](../../web/features/lesson/components/TileDayOverview.js). Whiteboard
+shares the menu and has its own [BoardLessonList](../../web/features/lesson/components/BoardLessonList.js), all Phases as one path, and
+[BoardDayOverview](../../web/features/lesson/components/BoardDayOverview.js), a mind map. The stylesheets:
 
 | File | Holds |
 | --- | --- |
 | [neo.css](../../web/styles/neo.css), [pop.css](../../web/styles/pop.css) | font, token values, shared controls, menu, lesson list, page of a lesson |
 | [neo-screens.css](../../web/styles/neo-screens.css), [pop-screens.css](../../web/styles/pop-screens.css) | the screens all designs share: questions, words, theory, games, exam, room, errors, guide, chat |
+| [whiteboard.css](../../web/styles/whiteboard.css) | fonts, token values, drawn frames, shared controls, menu, chat |
+| [whiteboard-lessons.css](../../web/styles/whiteboard-lessons.css), [whiteboard-work.css](../../web/styles/whiteboard-work.css), [whiteboard-rooms.css](../../web/styles/whiteboard-rooms.css) | lesson list and page; questions, words, theory, games; practice, exam, room, guide, dialogs |
 
-- [NeoMenu](../../web/features/navigation/NeoMenu.js) and `PopMenu` are `TileMenu` plus the import of their styles, so the
+- [NeoMenu](../../web/features/navigation/NeoMenu.js) `PopMenu` and `WhiteboardMenu` are `TileMenu` plus the import of their styles, so the
   styles download only with their design. The first HTML already links them: no flash.
-- After a switch the styles of both new designs can be on the page. Scope every rule with `[data-design='…']`.
+- After a switch the styles of several designs can be on the page. Scope every rule with `[data-design='…']`.
 - `useDesign()` gives the id, for a screen with a layout of its own: `AppShell`,
   [HomeScreen](../../web/features/lesson/HomeScreen.js), [DayOverviewScreen](../../web/features/lesson/DayOverviewScreen.js)
   and the tile components. All layouts of a screen draw the same data. A difference in looks goes into the stylesheet.
 - The classic design has no attribute. A rule for it is an ordinary rule.
+- Whiteboard boxes get their frame from `border-image:var(--wb-frame)` on a 1px border; the frame pictures are tokens, one per
+  colour, light and dark. Handwriting (`--wb-hand`) is only for numbers, marked words and the chicken.
+- Whiteboard shows every chicken picture as a marker sketch: components ask [useDrawnPicture](../../web/shared/lib/pictureStyle.js).
+  A new or changed picture needs `node scripts/draw-sketch-pictures.mjs` and a line in [sketchPictures.js](../../web/shared/lib/sketchPictures.js).
 - In Playful Pop the page takes the colour of the work (`body:has(…)` in `pop.css`): flashcards yellow, reading and
   exercises orange, listening the palette colour, games blue, a running exam pink. Text straight on the page uses `--page-ink`.
 - Main links: [mainLinks.js](../../web/features/navigation/mainLinks.js), drawn by [TileLinks](../../web/features/navigation/TileLinks.js), also on the landing page. On a phone they are a bar at the bottom, hidden on work
   screens, which have a bar of their own there. The logo links to `/`.
 - The chat button is the shared one; the stylesheet lays it over the room `TileMenu` keeps. With the chicken Off the room goes too.
-- The palette sets one colour of each: `--neo-main` (the main block) and `--pop-cap`.
-- Fonts are self-hosted, SIL OFL, headings only. Each licence is beside its font: `web/public/fonts/OFL-*.txt`.
+- The palette sets one colour of each: `--neo-main` (the main block), `--pop-cap` and `--wb-accent`.
+- Fonts are self-hosted, SIL OFL; headings only, except in Whiteboard. Each licence is beside its font: `web/public/fonts/OFL-*.txt`.
 - **The landing page `/`** is static, one page per design with its own root layout and the canonical address `/`.
   `rewrites().beforeFiles` in [next.config.mjs](../../web/next.config.mjs) reads the design cookie and picks the page
-  (`/home-neo`, `/home-pop`), so there is no flash, and the classic page and its caching stay as they were. See [landing page](landing.md).
+  (`/home-neo`, `/home-pop`, the classic page for `classic`, else `/home-whiteboard`), so there is no flash. See [landing page](landing.md).
 - No new design on `/kit`, `/dev`, `/preview` and in the Chrome extension: they are always classic.
 
-### How to add a fourth design
+### How to add a design
 
-1. Add it to `DESIGNS` in `designs.js`: id, label, address bar colours, heading font.
+1. Add it to `DESIGNS` in `designs.js`: id, label, address bar colours, fonts.
 2. Put the font in `web/public/fonts/` with its licence. It needs Vietnamese letters.
 3. Write `web/styles/<id>.css` and `<id>-screens.css`, every rule scoped to `[data-design='<id>']`. Start from the tokens, light
    and dark, and one main colour per palette.
@@ -127,10 +139,10 @@ Saving
 | To change X | Files | Check to run |
 | --- | --- | --- |
 | Add or edit UI text | the component (plain English, no translation step) | `npm run build` |
-| Change the look of a new design | `web/styles/neo*.css` or `pop*.css`; the colours are in the first block of `neo.css` and `pop.css`, light and dark | view `/lessons` and the screen in all designs at 390px and 1280px |
+| Change the look of a new design | `web/styles/whiteboard*.css`, `neo*.css` or `pop*.css`; the colours are in the first block of `whiteboard.css`, `neo.css` and `pop.css`, light and dark | view `/lessons` and the screen in all designs at 390px and 1280px |
 | Change the menu, lesson list or lesson page of the new designs | `TileMenu.js`, `TileLessonList.js`, `TileDayOverview.js` | view both new designs at 390px and 1280px |
-| Add a design | [the steps above](#how-to-add-a-fourth-design) | `npm test`, `npm run build` |
-| Add a palette | `palettes.js`, `web/styles/appearance.css`, `--neo-main` in `neo.css`, `--pop-cap` in `pop.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
+| Add a design | [the steps above](#how-to-add-a-design) | `npm test`, `npm run build` |
+| Add a palette | `palettes.js`, `web/styles/appearance.css`, `--neo-main` in `neo.css`, `--pop-cap` in `pop.css`, `--wb-accent` in `whiteboard.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
 | Change a colour, spacing or radius | `web/styles/tokens.css` (both dark blocks); palette ramps in `appearance.css` | `npm run test:ui-kit`, view `/kit` in light and dark |
 | Change the Settings dialog | `web/features/settings/`, styles in `appearance.css` and `components.css` | `npm test`, check at 390px and 1280px |
 | Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, `customerSchema.js` | `npm run test:cloud-preferences`, `npm run test:server` |

@@ -13,12 +13,13 @@ import { RoadArt } from '@/shared/ui/molecules/RoadArt';
 import { DayRow } from './components/DayRow';
 import { LessonListSkeleton } from './components/LessonListSkeleton';
 import { useDesign } from '@/features/appearance/DesignProvider';
-import { CLASSIC } from '@/features/appearance/designs';
+import { CLASSIC, WHITEBOARD } from '@/features/appearance/designs';
 import { phaseRangeText } from './rules/phases';
 import { useLessonList } from './state/useLessonList';
 import { useSlidingHighlight } from '@/shared/ui/hooks/useSlidingHighlight';
 
-// Its own download: a learner on the classic design never fetches it.
+// Downloads of their own: a learner on the classic design never fetches them.
+const BoardLessonList = dynamic(() => import('./components/BoardLessonList').then((file) => file.BoardLessonList));
 const TileLessonList = dynamic(() => import('./components/TileLessonList').then((file) => file.TileLessonList));
 
 /**
@@ -40,7 +41,9 @@ function Stat({ value, label, loading }) {
  */
 export function HomeScreen() {
   const list = useLessonList();
-  return useDesign() === CLASSIC ? <ClassicLessonList list={list} /> : <TileLessonList list={list} />;
+  const design = useDesign();
+  if (design === WHITEBOARD) return <BoardLessonList list={list} />;
+  return design === CLASSIC ? <ClassicLessonList list={list} /> : <TileLessonList list={list} />;
 }
 
 /**

@@ -15,7 +15,7 @@ The source lives on disk: `content/library/*` (items) + `content/days/*` (ordere
 | `days/{slug}` | Light metadata + counts, used by the home page | App |
 | `days/{slug}/collections/{name}` | Per-part data in the older format | App, when the bundle is missing |
 | `meta/theme` | The event currently active site-wide | The API server (`GET`/`PUT /app/v1/theme`), see [site events](features/site-events.md) |
-| `customer/{uid}` | Name, photo, score, Phase, palette, `design` (`classic`, `neo` or `pop`) and `dayPercent` (percent done per lesson, `{"day-21": 8}`) | Anyone can read it, preferences included. The owner updates it |
+| `customer/{uid}` | Name, photo, score, Phase, palette, `design` (`whiteboard`, `classic`, `neo` or `pop`) and `dayPercent` (percent done per lesson, `{"day-21": 8}`) | Anyone can read it, preferences included. The owner updates it |
 | `exam/{form}` | One document per 200-question exam paper: the bundle, built from the items below | App |
 | `listening/{setId}` `exercises/{setId}` with `exam` | One document per question set of an exam paper (Parts 1-4 in `listening`, 5-7 in `exercises`), `exam: <form>`, no day | For queries only, the app does not read them |
 | `examManifests/{form}` | Ordered set ids of one paper + `sourceHash` | Scripts (`push-exam`) |

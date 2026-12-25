@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useDesign } from '@/features/appearance/DesignProvider';
-import { CLASSIC } from '@/features/appearance/designs';
+import { CLASSIC, WHITEBOARD } from '@/features/appearance/designs';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { summarize } from '@/features/lesson/rules/summarize';
 import { Badge } from '@/shared/ui/atoms/Badge';
@@ -14,7 +14,8 @@ import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { overviewActivities } from './rules/overview';
 
-// Its own download, as TileLessonList.
+// Downloads of their own, as TileLessonList.
+const BoardDayOverview = dynamic(() => import('./components/BoardDayOverview').then((file) => file.BoardDayOverview));
 const TileDayOverview = dynamic(() => import('./components/TileDayOverview').then((file) => file.TileDayOverview));
 const WHOLE = 100; // percent
 
@@ -30,7 +31,10 @@ export function DayOverviewScreen({ slug, day }) {
   const activities = overviewActivities(slug, day, s);
   const percent = ready ? s.percent : 0;
 
-  if (design !== CLASSIC) return <TileDayOverview day={day} activities={activities} percent={percent} ready={ready} />;
+  if (design !== CLASSIC) {
+    const Overview = design === WHITEBOARD ? BoardDayOverview : TileDayOverview;
+    return <Overview day={day} activities={activities} percent={percent} ready={ready} />;
+  }
 
   return (
     <>

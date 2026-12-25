@@ -8,7 +8,7 @@ import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
 import { ChristmasScene } from '@/shared/ui/organisms/ChristmasScene';
 import { TetScene } from '@/shared/ui/organisms/TetScene';
 import { useDesign } from '@/features/appearance/DesignProvider';
-import { NEO, POP } from '@/features/appearance/designs';
+import { NEO, POP, WHITEBOARD } from '@/features/appearance/designs';
 import { useActiveEvent } from '@/features/event/EventProvider';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -29,6 +29,7 @@ import { SelectionLookup } from '@/features/words/SelectionLookup';
 
 // Downloads of their own, styles included: a learner on the classic design never fetches them.
 const TILE_MENUS = {
+  [WHITEBOARD]: dynamic(() => import('./WhiteboardMenu').then((file) => file.WhiteboardMenu)),
   [NEO]: dynamic(() => import('./NeoMenu').then((file) => file.NeoMenu)),
   [POP]: dynamic(() => import('./PopMenu').then((file) => file.PopMenu)),
 };

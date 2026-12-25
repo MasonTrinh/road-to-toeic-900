@@ -7,9 +7,10 @@ The lessons start at `/lessons`.
 
 | Route | Screen |
 | --- | --- |
-| [`/`](../../web/app/%28landing%29/page.js) | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
+| `/` for a visitor who has picked no design | [BoardLanding](../../web/features/landing/BoardLanding.js), the Whiteboard page ([route](../../web/app/%28landing-whiteboard%29/home-whiteboard/page.js)): static, and the one search engines read |
+| [`/`](../../web/app/%28landing%29/page.js) with the cookie `classic` | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
 | [`/sample-news`](../../web/app/%28landing%29/sample-news/route.js) | The page inside the extension demo, built once from `extension/` and hidden from search engines |
-| `/` with the design cookie | [TileLanding](../../web/features/landing/TileLanding.js), the page of the other designs: static too, one address per design ([neo](../../web/app/%28landing-neo%29/home-neo/page.js), [pop](../../web/app/%28landing-pop%29/home-pop/page.js)) |
+| `/` with the cookie `neo` or `pop` | [TileLanding](../../web/features/landing/TileLanding.js), the page of those two designs: static too, one address per design ([neo](../../web/app/%28landing-neo%29/home-neo/page.js), [pop](../../web/app/%28landing-pop%29/home-pop/page.js)) |
 
 The classic page:
 
@@ -19,7 +20,14 @@ The classic page:
 
 A chick walks along and says what to do, so the page shows little text. The same guidance is in the page for screen readers.
 
-## The page of the other designs
+## The Whiteboard page
+
+- It opens with four words on stickers ([WordStickers](../../web/features/landing/components/WordStickers.js)): a press, or Enter, shows the
+  Vietnamese meaning; dragging only moves them. Below stands the question to get wrong.
+- Then the same demos as everywhere ([useDemoSteps](../../web/features/landing/state/useDemoSteps.js) holds what they share with the tile page).
+- Words: [boardLandingTexts.js](../../web/features/landing/rules/boardLandingTexts.js). Looks: [whiteboard-landing.css](../../web/styles/whiteboard-landing.css).
+
+## The page of Neobrutalism and Playful Pop
 
 A visitor whose device has the design Neobrutalism or Playful Pop ([appearance](appearance.md)) sees another page at `/`.
 

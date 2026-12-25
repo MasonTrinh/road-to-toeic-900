@@ -92,8 +92,8 @@
 .paint-choice:hover .paint-bucket, .paint-choice.is-selected .paint-bucket { transform:rotate(-6deg) translateY(-2px); }
 @media(max-width:480px) { .paint-options { gap:2px; } .paint-choice { padding-inline:2px; font-size:12px; } }
 @media(prefers-reduced-motion:reduce) { .paint-bucket, .painter-paint { transition:none; } }
-/* Settings → Appearance: the two designs, each drawn small in its own colours whatever the current one is. */
-.design-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:18px 0 0; padding:0; border:0; }
+/* Settings → Appearance: the designs, each drawn small in its own colours whatever the current one is. */
+.design-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:18px 0 0; padding:0; border:0; }
 .design-options legend { margin-bottom:8px; font-size:14px; font-weight:600; }
 .design-options p { grid-column:1 / -1; margin:0; color:var(--danger); }
 .design-choice { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:8px; border:2px solid var(--border); border-radius:var(--radius-lg); font-size:13px; font-weight:600; line-height:1.3; cursor:pointer; }
@@ -104,6 +104,10 @@
 .design-picture i { border-radius:4px; background:#fff; border:1px solid #cbbfdd; }
 .design-picture i:first-child { grid-row:1 / -1; }
 .design-picture i:nth-child(2) { background:#7250ac; }
+.design-picture.is-whiteboard { grid-template-columns:1fr 1fr; gap:6px; background:#fff; box-shadow:inset 0 0 0 1px #d9d7e6; }
+.design-picture.is-whiteboard i { border:1.5px solid #25223f; border-radius:3px 5px 4px 6px; }
+.design-picture.is-whiteboard i:nth-child(2) { background:#ffe58a; rotate:-3deg; }
+.design-picture.is-whiteboard i:last-child { background:#b5dcff; rotate:2deg; }
 .design-picture.is-neo { grid-template-columns:1fr 1fr; grid-template-rows:7px 1fr; border-radius:0; background:#e8efe3; }
 .design-picture.is-neo i { border:2px solid #17141c; border-radius:0; }
 .design-picture.is-neo i:first-child { grid-row:auto; grid-column:1 / -1; }

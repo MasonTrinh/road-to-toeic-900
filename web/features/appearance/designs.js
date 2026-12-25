@@ -1,36 +1,50 @@
-// The designs of the app. "Classic" is the default and has no mark on the page. The others are skins over the same screens
-// (styles/neo*.css, styles/pop*.css); they share a menu, a lesson list, a lesson page and a landing page made of tiles.
+// The designs of the app. "Whiteboard" is the default. "Classic" has no mark on the page; the others are skins over the same
+// screens (styles/whiteboard*.css, styles/neo*.css, styles/pop*.css) with a menu and a landing page made of tiles.
 
 export const DESIGN_COOKIE = 'toeic900-design';
+export const WHITEBOARD = 'whiteboard';
 export const CLASSIC = 'classic';
 export const NEO = 'neo';
 export const POP = 'pop';
-/** `barColor`: the mobile address bar, the colour at the top of the page. `font`: the headings (styles/<id>.css). */
+/** `barColor`: the mobile address bar, the colour at the top of the page. `fonts`: what the first screen
+ *  needs beside the font of the classic design (styles/<id>.css). */
 export const DESIGNS = [
+  {
+    id: WHITEBOARD,
+    label: 'Whiteboard',
+    barColor: { light: '#ffffff', dark: '#17161d' },
+    fonts: [
+      { family: 'Source Sans 3', file: '/fonts/SourceSans3-latin.woff2' },
+      { family: 'Shantell Sans', file: '/fonts/ShantellSans-latin.woff2' },
+    ],
+  },
   { id: CLASSIC, label: 'Classic' },
   {
     id: NEO,
     label: 'Neobrutalism',
     barColor: { light: '#ffffff', dark: '#4c4657' },
-    font: { family: 'Dela Gothic One', file: '/fonts/DelaGothicOne-latin.woff2' },
+    fonts: [{ family: 'Dela Gothic One', file: '/fonts/DelaGothicOne-latin.woff2' }],
   },
   {
     id: POP,
     label: 'Playful Pop',
     barColor: { light: '#fff0cf', dark: '#1d0c31' },
-    font: { family: 'Paytone One', file: '/fonts/PaytoneOne-latin.woff2' },
+    fonts: [{ family: 'Paytone One', file: '/fonts/PaytoneOne-latin.woff2' }],
   },
 ];
+
+/** What a visitor sees who has never picked one. */
+export const DEFAULT_DESIGN = WHITEBOARD;
 
 const YEAR_SECONDS = 31536000;
 
 /**
  * The design to draw for a stored value.
  * @param {?string} value - The cookie, e.g. "neo"; missing or unknown on most devices.
- * @returns {{id: string, label: string, barColor?: object, font?: object}} One of DESIGNS, the classic one when in doubt.
+ * @returns {{id: string, label: string, barColor?: object, fonts?: object[]}} One of DESIGNS, the default when in doubt.
  */
 export function designOf(value) {
-  return DESIGNS.find(({ id }) => id === value) || DESIGNS[0];
+  return DESIGNS.find(({ id }) => id === value) || DESIGNS.find(({ id }) => id === DEFAULT_DESIGN);
 }
 
 /**

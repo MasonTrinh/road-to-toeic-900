@@ -1,0 +1,222 @@
+/* The Whiteboard design away from the lessons: practice, the exam room, the share room, dialogs, errors, the guide, chat.
+   The same markup and logic as the classic design, only another skin. Loaded with whiteboard.css
+   (features/navigation/WhiteboardMenu.js). Order: notes of the Parts → tests → running exam → result → share room →
+   errors → guide → settings → leaderboard → chat → widths. */
+
+/* The hand-written line beside the chicken is wider than the one in the other fonts. */
+@media (min-width:701px) { [data-design='whiteboard'] .page-head.has-chick .subtitle { max-width:calc(100% - 450px); } }
+
+/* --------------------------------------------------- notes of the Parts */
+/* Two labelled frames; every Part is a note stuck inside: blue is heard, yellow is read. */
+[data-design='whiteboard'] .practice-parts { grid-template-columns:4fr 3fr; gap:30px; margin-top:68px; }
+[data-design='whiteboard'] :is(.practice-parts > .card,.paper .paper-sections) { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:26px; margin:0; padding:30px; border:1.5px solid var(--wb-hair); border-image:none; border-radius:14px; background:none; counter-reset:part; --wb-note:var(--wb-blue); }
+[data-design='whiteboard'] :is(.practice-parts > .card:nth-child(2),.paper .paper-sections + .paper-sections) { counter-reset:part 4; --wb-note:var(--wb-yellow); }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .exam-group-art { position:absolute; bottom:calc(100% + 4px); left:4px; display:flex; align-items:flex-end; gap:8px; width:auto; height:auto; min-height:0; margin:0; padding:0; background:none; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .exam-group-art .learning-art { width:auto; height:46px; margin:0; }
+[data-design='whiteboard'] .exam-group-art .exam-group-title { margin:0; color:var(--text); font-size:20px; font-weight:650; line-height:1.3; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section { counter-increment:part; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:1fr auto; align-items:start; gap:14px; min-height:188px; padding:20px; border:0; border-radius:2px 2px 26px 2px / 2px 2px 8px 2px; background:var(--wb-note); color:var(--text); box-shadow:0 10px 14px -8px #25223f4d; transition:rotate .15s; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section:nth-child(even) { rotate:-1deg; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section:nth-child(3n) { rotate:1.2deg; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section:is(:hover,:focus-within) { rotate:0deg; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section:last-child:nth-child(even) { grid-column:1 / -1; }
+[data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section::before { content:counter(part) / ''; font:600 54px/1 var(--wb-hand); }
+[data-design='whiteboard'] .paper .paper-sections:not(:has(> .paper-section:nth-child(4))) > .paper-section::before { content:none; } /* not every Part: the count would lie */
+[data-design='whiteboard'] .paper .paper-sections:not(:has(> .paper-section:nth-child(4))) > .paper-section { grid-template-columns:minmax(0,1fr); }
+[data-design='whiteboard'] .paper-section .exam-row-head { display:grid; justify-items:start; gap:6px; margin:0; color:inherit; font-size:20px; line-height:1.25; }
+[data-design='whiteboard'] .paper-section .exam-row-head b { font-size:20px; font-weight:650; }
+[data-design='whiteboard'] .paper-section .caption { margin:4px 0 0; color:var(--text); font-size:16px; line-height:1.35; }
+[data-design='whiteboard'] .paper-section .badge { padding:0; background:none; color:var(--text); font-size:16px; font-weight:400; white-space:normal; }
+[data-design='whiteboard'] .paper-section .btn { grid-column:1 / -1; justify-self:end; min-height:44px; padding:8px 20px; border-color:transparent; background:var(--bg); font-size:16px; }
+[data-design='whiteboard'] .practice-size .caption { font-size:17px; }
+
+/* ----------------------------------------------------------------- tests */
+[data-design='whiteboard'] .exam-catalog-toolbar { max-width:760px; }
+[data-design='whiteboard'] .exam-catalog-toolbar .caption { font-size:16px; }
+[data-design='whiteboard'] .exam-catalog-toolbar :is(.input,.select-trigger) { height:48px; min-height:48px; }
+[data-design='whiteboard'] .exam-catalog-toolbar-skeleton { height:72px; }
+[data-design='whiteboard'] .exam-catalog-grid { gap:18px; }
+[data-design='whiteboard'] .exam-catalog-card { gap:6px; padding:20px; }
+[data-design='whiteboard'] .exam-catalog-card:nth-child(even) { border-image:var(--wb-frame-b); }
+[data-design='whiteboard'] .exam-catalog-card:is(:hover,:focus-within) { background:var(--wb-hatch),var(--wb-yellow); }
+[data-design='whiteboard'] .exam-catalog-card:is(:hover,:focus-within) .caption { color:var(--text); }
+[data-design='whiteboard'] .exam-catalog-card h2 { font:600 27px/1.15 var(--wb-hand); letter-spacing:-.01em; }
+[data-design='whiteboard'] .exam-catalog-card .badge { padding:0; background:none; color:inherit; font-size:16px; font-weight:400; }
+[data-design='whiteboard'] .exam-catalog-card .caption { font-size:16px; }
+[data-design='whiteboard'] .exam-catalog-card > .btn { align-self:flex-start; justify-content:center; gap:8px; min-height:44px; margin-top:auto; padding:8px 18px; font-size:16px; }
+
+[data-design='whiteboard'] .paper.card { padding:0; border:0; border-image:none; background:none; }
+[data-design='whiteboard'] .paper-head { align-items:flex-end; gap:16px 40px; margin-bottom:16px; }
+[data-design='whiteboard'] .paper-head .paper-title { font-size:clamp(32px,4vw,48px); line-height:1.1; }
+[data-design='whiteboard'] .paper-head .caption { font-size:18px; }
+[data-design='whiteboard'] .paper-head .btn { min-height:46px; padding:0 24px; font-size:17px; }
+[data-design='whiteboard'] .paper .paper-sections { margin-top:76px; }
+@media (min-width:1101px) {
+  [data-design='whiteboard'] .paper.card:has(.paper-sections + .paper-sections) { display:grid; grid-template-columns:4fr 3fr; column-gap:30px; }
+  [data-design='whiteboard'] .paper.card > :not(.paper-sections) { grid-column:1 / -1; }
+  [data-design='whiteboard'] .paper.card > .paper-sections { grid-column:auto; }
+}
+
+/* ---------------------------------------------------------- running exam */
+/* The page itself does not scroll: the clock and the questions stay in view. */
+[data-design='whiteboard'] body .shell .app-shell.app-shell:has(.exam-run) { padding-top:16px; padding-bottom:0; }
+[data-design='whiteboard'] .exam-run.exam-run { height:calc(100dvh - var(--bar-h) - 16px); min-height:420px; }
+[data-design='whiteboard'] .exam-run .exam-bar { gap:14px; border:0; border-image:none; background:none; box-shadow:none; }
+[data-design='whiteboard'] .exam-run .exam-bar-label { font-weight:600; }
+[data-design='whiteboard'] .exam-clock { color:var(--text); font:600 27px/1 var(--wb-hand); font-variant-numeric:tabular-nums; }
+[data-design='whiteboard'] .exam-clock.is-low { color:var(--danger); }
+[data-design='whiteboard'] .exam-run .exam-bar .caption { font-size:16px; }
+[data-design='whiteboard'] .exam-run .exam-controls { border-radius:16px; }
+[data-design='whiteboard'] .exam-run .question-label { color:var(--text); }
+[data-design='whiteboard'] .exam-photo { border-radius:6px; background:#fff; }
+
+[data-design='whiteboard'] .qnav-chips { gap:4px; }
+[data-design='whiteboard'] .qnav-chip { min-width:42px; height:42px; border:0; border-radius:10px; background:none; color:var(--text); box-shadow:none; font-size:16px; font-weight:500; }
+[data-design='whiteboard'] .qnav-chip:hover { background:var(--wb-tint); }
+[data-design='whiteboard'] .qnav-chip.ans { background:var(--wb-blue); }
+[data-design='whiteboard'] .qnav-chip.ok { background:var(--wb-green); }
+[data-design='whiteboard'] .qnav-chip.bad { background:var(--wb-red); }
+[data-design='whiteboard'] .qnav-chip.on { outline:2px solid var(--wb-accent); outline-offset:-2px; font-weight:700; }
+[data-design='whiteboard'] .qnav-strip i { border-radius:3px; background:var(--wb-hair); }
+[data-design='whiteboard'] .qnav-strip i.ok { background:var(--success); }
+[data-design='whiteboard'] .qnav-strip i.bad { background:var(--danger); }
+[data-design='whiteboard'] .qnav-strip i:is(.ans,.on) { background:var(--wb-accent); }
+[data-design='whiteboard'] .qnav-map { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .qnav-map .qnav-chip { min-width:0; height:40px; font-size:15px; }
+[data-design='whiteboard'] .qnav-map .qnav-chip:not(.ans,.ok,.bad) { background:var(--wb-tint); }
+[data-design='whiteboard'] :is(.qnav-legend,.qnav-group) { color:var(--text-muted); font-size:15px; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .qnav-legend i { border:0; border-radius:4px; background:var(--wb-tint); }
+[data-design='whiteboard'] .qnav-legend i.ans { background:var(--wb-blue); }
+[data-design='whiteboard'] .qnav-legend i.on { background:var(--wb-tint); outline:2px solid var(--wb-accent); }
+[data-design='whiteboard'] .pager { border:0; border-radius:11px; }
+
+/* ---------------------------------------------------------------- result */
+[data-design='whiteboard'] :is(.exam-result,.practice-result) .eyebrow { color:var(--text); font-size:19px; font-weight:650; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .exam-score-big { color:var(--text); font:600 clamp(60px,7vw,92px)/1.05 var(--wb-hand); letter-spacing:-.03em; }
+[data-design='whiteboard'] .exam-score > .progress { align-self:stretch; }
+[data-design='whiteboard'] :is(.exam-result,.practice-result) .caption { font-size:16px; }
+[data-design='whiteboard'] .exam-section-num { font-size:16px; }
+[data-design='whiteboard'] .exam-review-row { padding-inline:14px; border:1.5px solid var(--wb-hair); border-radius:10px; background:none; color:var(--text); font-size:16px; }
+[data-design='whiteboard'] .exam-review-no { font:600 18px/1 var(--wb-hand); }
+[data-design='whiteboard'] .exam-review-row .badge { flex:none; }
+[data-design='whiteboard'] button.exam-review-row { background:var(--wb-tint); }
+[data-design='whiteboard'] button.exam-review-row:hover { border-color:var(--wb-accent); }
+[data-design='whiteboard'] .exam-option-review { padding-inline:18px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:none; }
+[data-design='whiteboard'] .exam-option-review.is-correct { border-image:var(--wb-frame-ok); background:var(--wb-green); }
+[data-design='whiteboard'] .exam-option-review.is-wrong { border-image:var(--wb-frame-bad); background:none; }
+[data-design='whiteboard'] .exam-option-review .exam-option-letter { color:var(--text); font:600 20px/1 var(--wb-hand); }
+[data-design='whiteboard'] .exam-option-review .badge { background:var(--bg); color:var(--text); }
+
+/* ------------------------------------------------------------ share room */
+[data-design='whiteboard'] :is(.room-board h1,.room-start h1) { font-size:28px; }
+[data-design='whiteboard'] .card.room-start { padding:28px 30px; }
+[data-design='whiteboard'] .room-board header { padding:22px 24px 16px; }
+[data-design='whiteboard'] :is(.room-board header p,.room-count) { color:var(--text-muted); font-size:16px; }
+[data-design='whiteboard'] .room-form label { font-size:16px; }
+[data-design='whiteboard'] .room-form .input { min-height:48px; }
+[data-design='whiteboard'] .room-row { margin-inline:14px; padding-inline:10px; border-color:var(--wb-hair); }
+[data-design='whiteboard'] .room-row[data-you] { border-radius:9px; background:var(--wb-yellow); }
+[data-design='whiteboard'] .room-row :is(small,.room-parts) { font-size:15px; }
+[data-design='whiteboard'] .room-row[data-you] :is(small,.room-rank,.room-parts) { color:inherit; }
+[data-design='whiteboard'] .room-rank { font:600 18px/1 var(--wb-hand); }
+[data-design='whiteboard'] .room-row strong { font:600 26px/1.1 var(--wb-hand); }
+@media (min-width:720px) { [data-design='whiteboard'] .room-row.room-row:has(.room-parts) { grid-template-columns:22px 34px minmax(0,1fr) auto 96px; } }
+[data-design='whiteboard'] .room-avatar { border-color:var(--bg); }
+[data-design='whiteboard'] .room-marks i { border:1.3px solid var(--wb-pen); border-radius:4px 6px 3px 5px / 5px 3px 6px 4px; background:var(--wb-red); color:var(--text); }
+[data-design='whiteboard'] .room-marks i[data-right='true'] { background:var(--wb-green); }
+[data-design='whiteboard'] .share-preview { border-radius:12px; box-shadow:var(--wb-lift); }
+[data-design='whiteboard'] :is(.share-lead,.share-problem) { font-size:16px; }
+
+/* ---------------------------------------------------------------- errors */
+[data-design='whiteboard'] .error-screen { max-width:980px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .error-screen h1 { font-size:clamp(32px,4vw,48px); }
+[data-design='whiteboard'] .error-code { color:var(--wb-accent); font:600 20px/1.2 var(--wb-hand); letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .error-lead { font-size:18px; }
+[data-design='whiteboard'] .error-details { border-color:var(--wb-hair); font-size:16px; }
+[data-design='whiteboard'] .error-details summary { min-height:44px; align-content:center; }
+[data-design='whiteboard'] .inline-error { border:1px solid transparent; border-image:var(--wb-frame-bad); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .inline-error span { font-size:16px; }
+
+/* ----------------------------------------------------------------- guide */
+[data-design='whiteboard'] .guide-steps { max-width:none; gap:26px; }
+[data-design='whiteboard'] .guide-step { gap:34px; padding:26px 30px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .guide-step:nth-child(even) { border-image:var(--wb-frame-b); }
+[data-design='whiteboard'] .guide-step-text { gap:12px; }
+[data-design='whiteboard'] .guide-step-text h2 { font-size:25px; }
+[data-design='whiteboard'] .guide-step-text h2::before { width:auto; height:auto; margin-right:14px; background:none; color:var(--wb-accent); font:600 50px/1 var(--wb-hand); vertical-align:-7px; }
+[data-design='whiteboard'] .guide-step-text :is(p,ol,ul,li) { font-size:17px; }
+[data-design='whiteboard'] :is(.guide-note,.api-key p,.api-key small,.api-key-field) { font-size:16px; }
+[data-design='whiteboard'] .copy-address code { padding:10px 14px; border:0; border-radius:9px; background:var(--wb-tint); font-size:16px; }
+
+/* -------------------------------------------------------------- settings */
+[data-design='whiteboard'] .settings-dialog { border-radius:18px; }
+[data-design='whiteboard'] .settings-heading h2 { font-size:28px; }
+[data-design='whiteboard'] .settings-tab { font-size:16px; }
+[data-design='whiteboard'] :is(.setting-row strong,.setting-row .select-trigger) { font-size:17px; }
+[data-design='whiteboard'] :is(.setting-row small,.settings-dialog p,.settings-dialog legend,.settings-dialog .painter .chick-line) { font-size:16px; line-height:1.4; }
+[data-design='whiteboard'] .design-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+[data-design='whiteboard'] .design-choice { flex-direction:row; justify-content:flex-start; gap:12px; min-height:62px; padding:8px 10px; text-align:left; }
+[data-design='whiteboard'] :is(.design-choice,.paint-choice) { border:2px solid transparent; border-radius:12px; background:none; font-size:16px; font-weight:500; }
+[data-design='whiteboard'] :is(.design-choice,.paint-choice):hover { background:var(--wb-tint); }
+[data-design='whiteboard'] :is(.design-choice,.paint-choice).is-selected { border-color:var(--wb-accent); background:none; font-weight:600; }
+[data-design='whiteboard'] :is(.design-choice,.paint-choice):has(input:focus-visible) { outline:3px solid var(--wb-accent); outline-offset:2px; }
+[data-design='whiteboard'] .paint-choice { font-size:14px; }
+
+/* The chicken sits on the edge of a dialog and speaks over the dimmed page. */
+[data-design='whiteboard'] .chick-perch .chick-line.chick-line, [data-design='whiteboard'] .chick-perch .chick-bubble.chick-bubble { padding:6px 14px; border-radius:10px; background:var(--bg); }
+
+/* ----------------------------------------------------------- leaderboard */
+/* The gap between the scores is marker behind the name. */
+[data-design='whiteboard'] .modal-head strong { font-size:25px; font-weight:650; }
+[data-design='whiteboard'] .board { gap:12px; }
+[data-design='whiteboard'] .board-row.board-row { min-height:62px; padding:10px 18px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:none; box-shadow:none; }
+[data-design='whiteboard'] .board-row.board-row .board-bar { inset-block:2px; left:2px; max-width:calc(100% - 4px); border-radius:8px; background:var(--wb-hatch),var(--wb-tint); }
+[data-design='whiteboard'] .board-row.is-top1 .board-bar.board-bar { background:var(--wb-hatch),var(--wb-yellow); }
+[data-design='whiteboard'] .board-row.is-top2 .board-bar.board-bar { background:var(--wb-hatch),var(--wb-blue); }
+[data-design='whiteboard'] .board-row.is-top3 .board-bar.board-bar { background:var(--wb-hatch),var(--wb-red); }
+[data-design='whiteboard'] .board-row.is-me .board-name { font-weight:650; }
+[data-design='whiteboard'] .board-row .board-rank { font-family:var(--wb-hand); font-weight:600; }
+[data-design='whiteboard'] .board-row :is(.board-you,.board-score small) { color:var(--text); font-size:15px; }
+[data-design='whiteboard'] .board-row .board-score b { font:600 26px/1.1 var(--wb-hand); }
+
+/* ------------------------------------------------------------------ chat */
+[data-design='whiteboard'] .help-chat-welcome p { font-weight:500; }
+[data-design='whiteboard'] .help-chat-message { border-radius:12px 12px 12px 4px; background:var(--wb-tint); font-size:16px; }
+[data-design='whiteboard'] .help-chat-message[data-from='learner'] { border-radius:12px 12px 4px; background:var(--wb-accent-tint); color:var(--text); }
+[data-design='whiteboard'] .help-chat-message[data-kind] { background:var(--wb-green); }
+[data-design='whiteboard'] .help-chat-message[data-failed] { border:1.5px solid var(--danger); background:none; }
+[data-design='whiteboard'] .help-chat-form { border:1.5px solid var(--wb-pen); border-radius:12px; background:var(--bg); }
+[data-design='whiteboard'] .help-chat-form:focus-within { border-color:var(--wb-accent); box-shadow:0 0 0 1.5px var(--wb-accent); }
+[data-design='whiteboard'] .help-chat-form .input:focus-visible { outline:0; } /* the box around it shows the focus */
+[data-design='whiteboard'] .help-chat-form .input.input { min-height:0; border:0; border-image:none; background:none; }
+[data-design='whiteboard'] :is(.help-chat-head,.help-chat-form) .icon-btn { width:44px; height:44px; border:0; border-radius:11px; background:none; color:var(--text); }
+[data-design='whiteboard'] :is(.help-chat-head,.help-chat-form) .icon-btn:hover:not(:disabled) { background:var(--wb-tint); }
+[data-design='whiteboard'] .help-chat-head .icon-btn[aria-pressed='true'] { background:var(--wb-accent-tint); color:var(--text); }
+[data-design='whiteboard'] .help-chat-form .icon-btn[type='submit']:not(:disabled) { background:var(--wb-accent); color:var(--wb-on-accent); }
+[data-design='whiteboard'] .help-chat-title { padding:0; background:none; }
+[data-design='whiteboard'] .help-chat-face { width:40px; }
+[data-design='whiteboard'] .help-chat-rows li { border:1.5px solid var(--wb-hair); border-radius:10px; background:none; }
+[data-design='whiteboard'] .help-chat-rows li[data-current] { border-color:var(--wb-accent); }
+[data-design='whiteboard'] .help-chat-row { font-size:16px; }
+
+/* ---------------------------------------------------------------- widths */
+[data-design='whiteboard'] :is(.exam-picker,.copy-address,.exam-run .qnav,.api-key,.help-chat-suggestions) .btn { min-height:44px; }
+[data-design='whiteboard'] .exam-run .pager-step { display:grid; place-items:center; line-height:1; min-width:44px; min-height:44px; }
+@media (max-width:1100px) {
+  [data-design='whiteboard'] .practice-parts { grid-template-columns:minmax(0,1fr); gap:78px; }
+  [data-design='whiteboard'] .paper.card { display:block; }
+}
+@media (max-width:820px) {
+  [data-design='whiteboard'] .paper-head { flex-wrap:wrap; flex-direction:row; align-items:flex-end; justify-content:space-between; text-align:left; }
+  [data-design='whiteboard'] .practice-parts { margin-top:62px; }
+}
+@media (max-width:560px) {
+  [data-design='whiteboard'] :is(.practice-parts > .card,.paper .paper-sections) { grid-template-columns:minmax(0,1fr); gap:18px; padding:16px; }
+  [data-design='whiteboard'] :is(.practice-parts,.paper) .paper-section { min-height:0; padding:16px 16px 18px; }
+  [data-design='whiteboard'] .exam-run .exam-bar .caption { font-size:14px; }
+  [data-design='whiteboard'] .exam-clock { font-size:22px; }
+  [data-design='whiteboard'] .guide-step { gap:16px; padding:18px; }
+  [data-design='whiteboard'] .settings-dialog { --dialog-pad:18px; }
+  [data-design='whiteboard'] .design-choice { flex-direction:column; justify-content:center; gap:4px; padding:8px 6px; text-align:center; }
+  [data-design='whiteboard'] .board-row.board-row { gap:10px; padding:8px 12px; }
+}
+@media (prefers-reduced-motion:reduce) { [data-design='whiteboard'] .paper-section { transition:none; } }

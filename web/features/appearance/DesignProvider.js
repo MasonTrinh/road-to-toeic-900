@@ -3,7 +3,8 @@
 // The design the server drew the page with, passed down so that the browser never disagrees with it.
 
 import { createContext, useContext } from 'react';
-import { CLASSIC } from './designs';
+import { PictureStyleProvider } from '@/shared/lib/pictureStyle';
+import { CLASSIC, WHITEBOARD } from './designs';
 
 const DesignContext = createContext(CLASSIC);
 
@@ -13,7 +14,11 @@ const DesignContext = createContext(CLASSIC);
  * @returns {JSX.Element} The provider.
  */
 export function DesignProvider({ design, children }) {
-  return <DesignContext.Provider value={design}>{children}</DesignContext.Provider>;
+  return (
+    <DesignContext.Provider value={design}>
+      <PictureStyleProvider isSketch={design === WHITEBOARD}>{children}</PictureStyleProvider>
+    </DesignContext.Provider>
+  );
 }
 
 /**
