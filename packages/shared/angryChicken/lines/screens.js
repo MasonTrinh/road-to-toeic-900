@@ -11,6 +11,7 @@ export const SCREEN_LINES = {
   exam: 'Vào thi là tao im. Tự lo đi.',
   extension: 'Gặp từ lạ ở đâu, tao soi ở đó.',
   leaderboard: 'Cúp này tao giữ hộ. Giỏi thì lấy.',
+  appearance: 'Chọn màu đi, tao quét cho.',
   notFound: 'Lạc rồi. Bản đồ tao cũng cầm ngược.',
   offline: 'Ai rút dây mạng của tao đấy?',
   server: 'Lần này lỗi do tao. Đợi tí.',

@@ -21,6 +21,7 @@ import sprintGame from '@/public/brand/chick-scenes/game-sprint.webp';
 import letter from '@/public/brand/chick-scenes/letter.webp';
 import listening from '@/public/brand/chick-scenes/listening.webp';
 import lookup from '@/public/brand/chick-scenes/lookup.webp';
+import painter from '@/public/brand/chick-scenes/painter.webp';
 import photo from '@/public/brand/chick-scenes/photo.webp';
 import push from '@/public/brand/chick-scenes/push.webp';
 import quiz from '@/public/brand/chick-scenes/quiz.webp';
@@ -44,6 +45,7 @@ const SCENES = {
   letter,
   listening,
   lookup,
+  painter,
   photo,
   push,
   quiz,
