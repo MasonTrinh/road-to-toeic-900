@@ -21,9 +21,9 @@ Nothing during a running exam. The result screen shows one line from the [angry 
 
 Example: a learner takes all of one test.
 
-1. `ExamScreen` calls [useExamContent](../../web/features/exam/state/useExamContent.js), which calls `fetchExamDocs` in [content.js](../../web/adapters/resources/content.js): `GET /app/v1/exams`. No sign-in is needed.
-2. [handleListExams](../../server/src/controllers/contentController.js) → [listAllExams](../../server/src/services/content/listAllExams.js) → [contentRepository](../../server/src/repositories/contentRepository.js) `listExamDocuments`: every `exam/{form}` document, through instance memory, Redis, then Firestore.
-3. The web keeps only usable papers and sorts them by `no`. `paperSummary` gives each card its counts and times.
+1. `ExamScreen` calls `useExamList` in [useExamContent](../../web/features/exam/state/useExamContent.js): `GET /app/v1/exam-summaries`, the number, year, counts and times of every test and no question (44 KB for 56 tests, 1.9 KB compressed). No sign-in is needed. Search, the year filter and the pages of 8 work on this list, so it is one request. [ExamPickerSkeleton](../../web/features/exam/components/ExamPickerSkeleton.js) holds the place until it arrives.
+2. [listExamSummaries](../../server/src/services/content/listExamSummaries.js) makes the list from every `exam/{form}` document with `usablePaperSummaries` in [paper.js](../../packages/shared/exam/paper.js): only usable papers, sorted by `no`. The list is cached in instance memory and Redis ([content cache](../redis-content-cache.md)); only a miss reads the papers.
+3. Opening a test asks for its paper, `GET /app/v1/exams/{form}` (`useOpenedPaper`, about 24 KB compressed). The start buttons are disabled until it is there ("Getting the test…"), so the clock and the tape start on the learner's press. A failed read shows "Try again" above the card.
 4. "Take full test" calls `buildPaper(form, null)` in [buildExam.js](../../web/features/exam/rules/buildExam.js). It flattens the sets into questions (each carries its audio, passage, graphic and choices) and makes a Listening and a Reading section.
 5. [useExamRun](../../web/features/exam/state/useExamRun.js) holds the current index and the picks. [useTape](../../web/features/exam/state/useTape.js) plays the clips; [useSectionClock](../../web/features/exam/state/useSectionClock.js) counts down.
 6. The last clip ends → Reading starts. Reading time runs out, or the learner confirms "Submit test" → `onDone(picked)`.
@@ -36,7 +36,7 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 ## Rules
 
 **Which papers show**
-- `schemaVersion` must be 2 (`SCHEMA_VERSION`) and every question must have an `answer` (`isCompleteForm`). Others are skipped silently.
+- `schemaVersion` must be 2 (`SCHEMA_VERSION`) and every question must have an `answer` (`isCompleteForm`). Others are left out of the list by the server, silently.
 - The title is `Test {no}`, built from `no`. The picker shows 8 per page (`PAGE_SIZE`); search ignores case and Vietnamese accents.
 
 **Sections and clock**
@@ -60,7 +60,7 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 - A pick equal to `answer` is correct. Blank is wrong. No 10-990 score: ETS publishes no conversion table.
 - Sets without `choices` take them from the option keys, else A-D. Part 2 sets carry A-C (checked by `test:exam`).
 - Review opens only wrong or blank questions, with a replayable audio and the transcript. Results page 9 rows at a time.
-- "Retake test" repeats the same paper and Part; `startedAt` as React `key` resets all run state.
+- "Retake test" repeats the same paper and Part from memory, without a request; `startedAt` as React `key` resets all run state.
 - The picker shows "Last attempt" per paper for the full test and for each Part separately.
 
 **Saved attempt**
@@ -79,7 +79,7 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 | One screen, not three routes | A URL change mid-test would let Back lose the attempt (ExamScreen comment) | No link to a paper or result; a running test is not restorable | A route per stage |
 | Whole papers only, no mixing | "Test 1" is the same for everyone, so scores compare (ExamScreen, parts.js comments) | No custom or random tests | Draw from a question pool |
 | Papers served by the API, not bundled or in git | A bundle exposes questions and answers to anyone who downloads the JS (useExamContent comment) | Needs a fetch; answers still reach the browser in the response | Server-side grading |
-| One request returns every paper | Not recorded | Response grows with each paper | List summaries, then `GET /exams/:form` (exists, unused by the web) |
+| A list without questions, then one paper when it is opened ([decision 0019](../decisions/0019-exam-list-without-questions.md)) | The list used to carry all 56 papers: 5.1 MB, 1.35 MB compressed | A short wait after opening a test on a slow network; two requests | Pages of full papers (about 200 KB each, and search needs every row) |
 | Set items plus a whole-paper bundle | One read per paper, and sets stay queryable (decision 0011) | Two copies; ~5,800 writes on a first full push (decision 0011) | Bundle only, or item per question |
 | Listening clock follows the tape | A clock would hit 0 early from load gaps and cut the last pause (useSectionClock comment) | A stuck clip stalls the section | Clock ends Listening |
 | Correct counts, no scaled score | ETS publishes no table (ExamResult comment) | No 10-990 estimate | An estimated table |
@@ -93,14 +93,15 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 - `push-exam` does not check for missing answers; such a paper publishes and then never shows.
 - Looks like: a clip that fails to load stalls Listening. `Tape` has `onEnded` but no `onError`, and the listening clock reaching 0 ends nothing. The end-section button still works.
 - Looks like: signing in or out during a test restarts the section clock. `update` in ProgressProvider depends on `online`, and `finish` on `learner`; either gives a new `onTimeUp`, which is a dependency of the clock effect.
-- Looks like: `GET /app/v1/exams` may outgrow the 4.5 MB Vercel body cap ([infrastructure](../infrastructure.md)). A paper is roughly 100 KB of JSON and decision 0011 counts 56. The server compresses answers; the real response size was not measured.
+- `GET /app/v1/exams` (every full paper) is only there for browser tabs opened before the list changed. Remove it once the logs show no calls.
 
 ## Where to change what
 
 | To change X | Files | Check to run |
 | --- | --- | --- |
-| Part facts, reading time, which papers are complete | [parts.js](../../packages/shared/exam/parts.js), [TOEIC constants](../../packages/shared/toeic/parts.js) | `npm run test:exam` (needs private papers), `npm run test:toeic-types` |
-| Paper assembly, summary, attempt shape | [buildExam.js](../../web/features/exam/rules/buildExam.js) | `npm run test:exam`; for the attempt also `npm run test:progress-shape`, `npm run test:merge` |
+| Part facts, reading time, which papers are complete | [parts.js](../../packages/shared/exam/parts.js), [paper.js](../../packages/shared/exam/paper.js), [TOEIC constants](../../packages/shared/toeic/parts.js) | `npm run test:exam` (needs private papers), `npm run test:toeic-types` |
+| Section times, the list's summary | [paper.js](../../packages/shared/exam/paper.js) (web and server). After a deploy that changes it, delete the Redis key `content:exam-summaries`: the old list stays up to 7 days | `npm run test:exam-summary` |
+| Paper assembly, attempt shape | [buildExam.js](../../web/features/exam/rules/buildExam.js) | `npm run test:exam`; for the attempt also `npm run test:progress-shape`, `npm run test:merge` |
 | Sections, clock, tape, navigation | [state/](../../web/features/exam/state/useExamRun.js), [ExamRunning](../../web/features/exam/components/ExamRunning.js), [ExamQuestion](../../web/features/exam/components/ExamQuestion.js) (`Tape`) | `npm run build`, then try one Part of each side by hand |
 | Picker, results, review | [components/](../../web/features/exam/components/ExamPicker.js) | `npm run build` |
 | Shared question cards and layout | [QuestionCards](../../web/features/questions/QuestionCards.js), [QuestionStage](../../web/features/questions/QuestionStage.js) (also used by [listening](listening.md) and [exercises](exercises.md)) | `npm test`, `npm run build` |
