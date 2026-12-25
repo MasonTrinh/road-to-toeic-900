@@ -84,8 +84,12 @@ export function LeaderboardButton() {
         <ChickScene pose="trophy" className="leaderboard-icon" /> Leaderboard
       </Button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Leaderboard">
-        <ChickSays pose="trophy" line={anonymous ? 'leaderboardGuest' : 'leaderboard'} place="right" />
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Leaderboard"
+        perch={<ChickSays pose="trophy" line={anonymous ? 'leaderboardGuest' : 'leaderboard'} place="right" />}
+      >
         {loading ? (
           <div className="stack">
             <Skeleton height={44} />

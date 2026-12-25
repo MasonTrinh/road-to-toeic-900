@@ -2,25 +2,21 @@
 
 // Settings → Appearance: the colour palette.
 
-import { useState } from 'react';
-import { PALETTES, applyPalette, currentPalette } from '@/features/appearance/palettes';
+import { PALETTES, applyPalette } from '@/features/appearance/palettes';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 import { PaintBucket } from './PaintBucket';
-import { PainterChick } from './PainterChick';
 
-export function AppearanceTab({ initialPalette }) {
+export function AppearanceTab({ selected, onSelect }) {
   const { savePreference } = useCustomer();
-  const [selected, setSelected] = useState(() => currentPalette() || initialPalette);
 
   function choose(id) {
-    setSelected(id);
+    onSelect(id);
     applyPalette(id);
     savePreference({ palette: id });
   }
 
   return (
     <>
-      <PainterChick color={PALETTES.find((palette) => palette.id === selected)?.color} />
       <p>Choose your colors. Changes are saved on this device.</p>
       <fieldset className="paint-options">
         <legend className="visually-hidden">Color palette</legend>
