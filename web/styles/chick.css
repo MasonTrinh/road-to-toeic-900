@@ -56,11 +56,10 @@ html:not([data-chicken-off]) .chick-line-plain { position:absolute; width:1px; h
 .is-right > .chick-line::after, .road-words .is-right::after { left:-7px; top:calc(50% - 5px); rotate:45deg; }
 .chick-with-line .chick-scene { width:150px; height:140px; }
 :is(.word-card, .api-key) .chick-with-line .chick-scene { flex:none; width:84px; height:84px; }
-/* The chicken standing on the top edge of a dialog (Modal's `perch`, SettingsDialog), which leaves it --perch of room. */
+/* The chicken standing on the top edge of a dialog (Modal's `perch`), which leaves it --perch of room. */
 :root { --perch:132px; }
 .chick-perch { position:absolute; left:16px; right:16px; bottom:calc(100% - 4px); display:flex; justify-content:center; pointer-events:none; }
 .chick-perch .chick-with-line .chick-scene { flex:none; width:auto; height:120px; }
-.settings-dialog .chick-perch .chick-line { margin:0; color:var(--text); font-size:14px; line-height:1.4; }
 .modal:has(> .chick-perch) { position:relative; margin-top:calc(var(--perch) - 16px); max-height:min(640px,calc(100dvh - var(--perch) - 16px)); }
 .road-words { overflow:visible; }
 .road-words .chick-line { padding:6px 10px; font-size:11.5px; }

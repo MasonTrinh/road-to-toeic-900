@@ -14,6 +14,7 @@ import {
   useChickenVoice,
 } from '../chickenSettings';
 import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from '../listeningSettings';
+import { HeatChick } from './HeatChick';
 
 // Other settings, one per row: name on the left, control on the right.
 export function GeneralTab({ onNavigate }) {
@@ -24,6 +25,7 @@ export function GeneralTab({ onNavigate }) {
 
   return (
     <div className="setting-list">
+      <HeatChick heat={heat} />
       <div className="setting-row">
         <div>
           <strong>Angry chicken</strong>

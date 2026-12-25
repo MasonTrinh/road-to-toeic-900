@@ -3,14 +3,11 @@
 // One Settings dialog: a General tab for listening settings and an Appearance tab for the palette.
 
 import { useRef, useState } from 'react';
-import { currentPalette } from '@/features/appearance/palettes';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { IconButton } from '@/shared/ui/atoms/IconButton';
 import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
 import { AppearanceTab } from './tabs/AppearanceTab';
 import { GeneralTab } from './tabs/GeneralTab';
-import { HeatChick } from './tabs/HeatChick';
-import { PainterChick } from './tabs/PainterChick';
 
 const TABS = [
   { id: 'general', label: 'General' },
@@ -21,8 +18,8 @@ export function SettingsDialog({ initialPalette }) {
   const dialog = useRef(null);
   const tabs = useRef([]);
   const [tab, setTab] = useState('general');
-  // Read again on each open: the cloud may have changed the applied palette.
-  const [palette, setPalette] = useState(initialPalette);
+  // Remount the palette tab on each open so it reads the applied palette (cloud may have changed it).
+  const [opened, setOpened] = useState(0);
   const drag = useSheetDrag(() => dialog.current.close());
 
   function onTabKeyDown(event, index) {
@@ -40,7 +37,7 @@ export function SettingsDialog({ initialPalette }) {
         aria-label="Settings"
         aria-haspopup="dialog"
         onClick={() => {
-          setPalette(currentPalette() || initialPalette);
+          setOpened((n) => n + 1);
           dialog.current.style.removeProperty('--drag');
           dialog.current.showModal();
         }}
@@ -63,10 +60,6 @@ export function SettingsDialog({ initialPalette }) {
             dialog.current.close();
         }}
       >
-        {/* Stands on the top edge and answers the tab below it. */}
-        <div className="chick-perch">
-          {tab === 'general' ? <HeatChick /> : <PainterChick palette={palette} />}
-        </div>
         <div className="settings-heading" {...drag}>
           <h2 id="settings-title">Settings</h2>
           <IconButton aria-label="Close" onClick={() => dialog.current.close()}>
@@ -99,7 +92,7 @@ export function SettingsDialog({ initialPalette }) {
         {/* The key gives each tab its own panel, so a new tab starts at the top. */}
         <div key={tab} role="tabpanel" id={`settings-panel-${tab}`} aria-labelledby={`settings-tab-${tab}`}>
           {tab === 'general' && <GeneralTab onNavigate={() => dialog.current.close()} />}
-          {tab === 'appearance' && <AppearanceTab selected={palette} onSelect={setPalette} />}
+          {tab === 'appearance' && <AppearanceTab key={opened} initialPalette={initialPalette} />}
         </div>
       </dialog>
     </>

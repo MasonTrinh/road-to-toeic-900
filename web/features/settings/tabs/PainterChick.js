@@ -1,16 +1,14 @@
 import { SCREEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
-import { PALETTES } from '@/features/appearance/palettes';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import paint from '@/public/brand/chick-scenes/painter-paint.webp';
 
 /**
  * The chicken painting with the palette in use: the paint in the picture is a hole, and a layer in that colour
  * shows through it.
- * @param {{palette: string}} props - The id of the chosen palette; the paint has the colour of its bucket.
+ * @param {{color: string}} props - The paint: the chosen palette's colour, as on its bucket.
  * @returns {JSX.Element} The chicken with its line; decoration only.
  */
-export function PainterChick({ palette }) {
-  const color = PALETTES.find((item) => item.id === palette)?.color;
+export function PainterChick({ color }) {
   return (
     <div className="chick-with-line is-right painter" aria-hidden="true">
       <span className="painter-picture">
