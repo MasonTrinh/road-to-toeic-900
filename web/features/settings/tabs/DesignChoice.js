@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react';
 import { useDesign } from '@/features/appearance/DesignProvider';
 import { DESIGNS, saveDesign } from '@/features/appearance/designs';
 import { loadDesign } from '@/features/appearance/loadDesign';
+import { useCustomer } from '@/features/customer/CustomerProvider';
 
 /**
  * Small pictures to choose from. The server draws the page again in the chosen design; the page, its answers and its
@@ -15,6 +16,7 @@ import { loadDesign } from '@/features/appearance/loadDesign';
  */
 export function DesignChoice() {
   const router = useRouter();
+  const { savePreference } = useCustomer();
   const current = useDesign();
   const [chosen, setChosen] = useState(null);
   const [hasFailed, setFailed] = useState(false);
@@ -37,6 +39,7 @@ export function DesignChoice() {
         return;
       }
       saveDesign(id);
+      savePreference({ design: id });
       startSwitch(() => router.refresh());
     });
   };

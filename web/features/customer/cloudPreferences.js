@@ -4,13 +4,15 @@
 // device's value is sent up once. The percent done per lesson has its own rules (useDayPercent.js).
 
 import { validPhase } from '@road-to-toeic/shared/customer.js';
+import { isDesign } from '../appearance/designs.js';
 import { isPalette } from '../appearance/palettes.js';
 
 /**
  * @param {object|null} doc the learner's `customer/{uid}` doc, or null if there is none
- * @param {{ palette: string, phase: number|null, phaseTouched: boolean }} here this device right now
- * @returns {{ apply: { palette?: string, lastPhase?: number }, seed: { palette?: string, lastPhase?: number } }}
- *   `apply` is what to switch on this device, `seed` is what to write to the cloud.
+ * @param {{ palette: string, design: string, phase: number|null, phaseTouched: boolean }} here this device right now
+ * @returns {{ apply: Preferences, seed: Preferences }} `apply` is what to switch on this device (a design only when it
+ *   is another one: it redraws the page), `seed` is what to write to the cloud.
+ * @typedef {{ palette?: string, design?: string, lastPhase?: number }} Preferences
  */
 export function preferencesFromCloud(doc, here) {
   const apply = {};
@@ -18,6 +20,9 @@ export function preferencesFromCloud(doc, here) {
 
   if (doc && isPalette(doc.palette)) apply.palette = doc.palette;
   else seed.palette = here.palette;
+
+  if (!isDesign(doc?.design)) seed.design = here.design;
+  else if (doc.design !== here.design) apply.design = doc.design;
 
   if (doc && validPhase(doc.lastPhase)) {
     if (!here.phaseTouched) apply.lastPhase = doc.lastPhase;

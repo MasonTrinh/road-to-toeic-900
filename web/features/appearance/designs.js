@@ -34,6 +34,24 @@ export function designOf(value) {
 }
 
 /**
+ * Whether a stored value names a design.
+ * @param {?string} value - e.g. "neo"
+ * @returns {boolean} False for a missing or unknown value.
+ */
+export function isDesign(value) {
+  return DESIGNS.some(({ id }) => id === value);
+}
+
+/**
+ * The design this device remembers. The page itself may be drawn in another one: a theme preview is always classic.
+ * @returns {string} An id of DESIGNS.
+ */
+export function savedDesign() {
+  const cookie = document.cookie.split('; ').find((pair) => pair.startsWith(`${DESIGN_COOKIE}=`));
+  return designOf(cookie?.split('=')[1]).id;
+}
+
+/**
  * Remembers the design on this device, in a cookie because the server draws the page with it.
  * @param {string} id - "neo"
  * @returns {void}

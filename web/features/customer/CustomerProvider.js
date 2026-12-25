@@ -1,7 +1,7 @@
 'use client';
 
-// Preferences tied to the LEARNER, not the browser: current Phase, palette and the percent done of
-// each lesson. A signed-in learner keeps them in `customer/{uid}`, so they follow them to another machine; the
+// Preferences tied to the LEARNER, not the browser: current Phase, palette, design and the percent done
+// of each lesson. A signed-in learner keeps them in `customer/{uid}`, so they follow them to another machine; the
 // cloud is the source of truth and wins when the doc arrives (rules: cloudPreferences.js, useDayPercent.js).
 //
 // NOT SIGNED IN (anonymous session): stored on this device only, the cloud is not touched. Each browser creates
@@ -10,12 +10,15 @@
 //
 // Writes are RARE: where the learner makes a choice, plus a one-time seed when the doc lacks a value.
 //   · Phase: `setLastPhase`, on a Phase tab click, only if the value changes
-//   · palette: `savePreference`, from the Settings dialog
+//   · palette and design: `savePreference`, from the Settings dialog
 //   · percent done per lesson: `setDayPercent`, from the open lesson (batched by useDayPercent)
 
+import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { validPhase } from '@road-to-toeic/shared/customer.js';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { saveDesign, savedDesign } from '@/features/appearance/designs';
+import { loadDesign } from '@/features/appearance/loadDesign';
 import { applyPalette, currentPalette, paletteOf } from '@/features/appearance/palettes';
 import { getCustomer, saveCustomer } from '@/adapters/resources/customer';
 import { preferencesFromCloud } from './cloudPreferences';
@@ -25,6 +28,7 @@ import { useDayPercent } from './useDayPercent';
 const CustomerContext = createContext(null);
 
 export function CustomerProvider({ children }) {
+  const router = useRouter();
   const { uid, anonymous, ready: authReady, cloud } = useAuth();
   const signedIn = Boolean(cloud && uid && !anonymous); // only then does anything go to the cloud
 
@@ -59,6 +63,14 @@ export function CustomerProvider({ children }) {
     setLastPhaseState(null);
   }, [forget]);
 
+  const savePreference = useCallback(
+    (patch) => {
+      if (!signedIn) return; // not signed in: this device only
+      save(patch).catch((error) => console.warn('[customer] không ghi được tuỳ chọn:', error.message));
+    },
+    [signedIn, save],
+  );
+
   // Load the learner's doc once we know who it is and they are really signed in. On user change or sign-out,
   // drop the previous learner's Phase and percents first.
   useEffect(() => {
@@ -74,15 +86,37 @@ export function CustomerProvider({ children }) {
     lastUid.current = uid;
 
     let alive = true;
+    const designAtStart = savedDesign();
+    /**
+     * Switches this device to the account's design, once it is downloaded.
+     * @param {string} id - "neo"
+     * @returns {Promise<void>} Rejects without a connection: the page keeps its design.
+     */
+    async function followCloudDesign(id) {
+      await loadDesign(id);
+      if (!alive || savedDesign() !== designAtStart) return; // signed out, or the learner has just picked one here
+      saveDesign(id);
+      router.refresh();
+    }
+
     getCustomer(uid)
       .then((doc) => {
         if (!alive) return;
-        const { apply, seed } = preferencesFromCloud(doc, {
+        const {
+          apply,
+          seed: { design, ...seed },
+        } = preferencesFromCloud(doc, {
           palette: paletteOf(currentPalette()),
+          design: savedDesign(),
           phase: phaseRef.current,
           phaseTouched: phaseTouched.current,
         });
         if (apply.palette) applyPalette(apply.palette);
+        if (apply.design) {
+          followCloudDesign(apply.design).catch((error) =>
+            console.warn('[customer] design not loaded:', error.message),
+          );
+        }
         if (apply.lastPhase) {
           phaseRef.current = apply.lastPhase;
           setLastPhaseState(apply.lastPhase);
@@ -90,6 +124,9 @@ export function CustomerProvider({ children }) {
 
         const onlyHere = mergeCloud(doc?.dayPercent);
         if (Object.keys(onlyHere).length) seed.dayPercent = onlyHere;
+
+        // On its own: an API that does not know the field refuses the whole request it is in.
+        if (design) savePreference({ design });
 
         // New learner (or an old doc without preferences): push this device's values up ONCE.
         if (Object.keys(seed).length) {
@@ -103,21 +140,19 @@ export function CustomerProvider({ children }) {
     return () => {
       alive = false;
     };
-  }, [cloud, authReady, uid, anonymous, save, forgetLearner, mergeCloud, markSaved]);
+  }, [cloud, authReady, uid, anonymous, save, savePreference, router, forgetLearner, mergeCloud, markSaved]);
 
-  const savePreference = useCallback((patch) => {
-    if (!signedIn) return; // not signed in: this device only
-    save(patch).catch((error) => console.warn('[customer] không ghi được tuỳ chọn:', error.message));
-  }, [signedIn, save]);
-
-  const setLastPhase = useCallback((phase) => {
-    if (!validPhase(phase)) return;
-    phaseTouched.current = true;
-    if (phase === phaseRef.current) return; // unchanged, so no write
-    phaseRef.current = phase;
-    setLastPhaseState(phase);
-    savePreference({ lastPhase: phase });
-  }, [savePreference]);
+  const setLastPhase = useCallback(
+    (phase) => {
+      if (!validPhase(phase)) return;
+      phaseTouched.current = true;
+      if (phase === phaseRef.current) return; // unchanged, so no write
+      phaseRef.current = phase;
+      setLastPhaseState(phase);
+      savePreference({ lastPhase: phase });
+    },
+    [savePreference],
+  );
 
   const value = useMemo(
     () => ({ lastPhase, dayPercent, ready: localRead, setLastPhase, setDayPercent, savePreference }),

@@ -3,6 +3,7 @@
 import {
   DAY_PERCENT_DAYS_MAX,
   DAY_SLUG_PATTERN,
+  DESIGNS,
   PALETTES,
   PERCENT_MAX,
   PERCENT_MIN,
@@ -18,6 +19,7 @@ export const updateCustomerPreferencesSchema = {
     properties: {
       lastPhase: { type: 'integer', minimum: PHASE_MIN, maximum: PHASE_MAX },
       palette: { type: 'string', enum: PALETTES },
+      design: { type: 'string', enum: DESIGNS },
       // Percent done per lesson, so the home page needs no lesson content. Only the days sent are changed.
       dayPercent: {
         type: 'object',

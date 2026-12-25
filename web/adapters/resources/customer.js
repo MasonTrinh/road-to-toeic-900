@@ -3,7 +3,7 @@
 // The learner's profile through the API (`customer/{uid}` on the server):
 //
 //   · the public ranking profile: name, photo, score, updatedAt
-//   · preferences: lastPhase (current Phase), palette, dayPercent
+//   · preferences: lastPhase (current Phase), palette, design, dayPercent
 //
 // The browser does not write its score: the server counts it from the learner's progress
 // (POST /customers/{uid}/score), so it cannot be faked. The URL says whose doc, the sign-in token proves
@@ -22,7 +22,7 @@ export async function getCustomer(customerId) {
 }
 
 /**
- * Saves preferences (lastPhase, palette, dayPercent).
+ * Saves preferences (lastPhase, palette, design, dayPercent).
  * @param {string} customerId - the learner's Firebase uid
  * @param {object} patch - only the preferences to change
  * @returns {Promise<void>}

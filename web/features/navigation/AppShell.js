@@ -74,10 +74,13 @@ export function AppShell({ children, initialPalette }) {
     document.documentElement.toggleAttribute('data-chicken-off', isChickenOff);
   }, [isChickenOff]);
 
-  // The Settings dialog goes away with the old menu: put the cursor on the button that opens it again.
+  // The Settings dialog goes away with the old menu: put the cursor on the button that opens it again. A design that
+  // comes from the account must not take the cursor out of an answer.
   const drawnDesign = useRef(design);
   useEffect(() => {
-    if (drawnDesign.current !== design) document.querySelector('.settings-trigger')?.focus({ preventScroll: true });
+    const hasNoFocus = document.activeElement === document.body;
+    if (drawnDesign.current !== design && hasNoFocus)
+      document.querySelector('.settings-trigger')?.focus({ preventScroll: true });
     drawnDesign.current = design;
   }, [design]);
 

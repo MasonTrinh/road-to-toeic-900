@@ -140,7 +140,7 @@ paths:
     get: {summary: The ranking, highest score first (3 rows), operationId: topCustomers, security: [], responses: {"200": {description: "rows: uid, name, photo, score"}}}
   /app/v1/customers/{customerId}:
     parameters: [{name: customerId, in: path, required: true, schema: {type: string}, description: "The Firebase uid; must be the uid of the token, else 403"}]
-    get: {summary: My profile and preferences, operationId: readCustomer, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, palette, dayPercent (those that exist)"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
+    get: {summary: My profile and preferences, operationId: readCustomer, responses: {"200": {description: "name, photo, score, updatedAt, lastPhase, palette, design, dayPercent (those that exist)"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}}
     patch:
       summary: Change my preferences
       operationId: patchCustomer
@@ -155,6 +155,7 @@ paths:
               properties:
                 lastPhase: {type: integer, minimum: 1, maximum: 99}
                 palette: {type: string, enum: [green, blue, violet, rose, amber]}
+                design: {type: string, enum: [classic, neo, pop]}
                 dayPercent: {type: object, additionalProperties: false, minProperties: 1, maxProperties: 99, patternProperties: {"^day-[0-9]{1,3}$": {type: integer, minimum: 0, maximum: 100}}, description: "Percent done per lesson; only the days sent are changed"}
       responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}
   /app/v1/customers/{customerId}/score:
