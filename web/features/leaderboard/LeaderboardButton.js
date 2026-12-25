@@ -65,8 +65,10 @@ function Row({ entry, rank, isMe, pct }) {
  * VIEWING needs no sign-in: the Firestore rules allow public reads. Signing in only
  * gets you A NAME on the board, since an anonymous session has no name and every
  * browser gets a new uid.
+ * @param {{renderTrigger?: (onOpen: () => void) => JSX.Element}} props - Draws something else than the small button.
+ * @returns {?JSX.Element} null without the cloud.
  */
-export function LeaderboardButton() {
+export function LeaderboardButton({ renderTrigger }) {
   const { cloud, anonymous } = useAuth();
   const [open, setOpen] = useState(false);
   const { rows, error, loading, reload, me, myPlace } = useLeaderboard({ enabled: open });
@@ -80,9 +82,13 @@ export function LeaderboardButton() {
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
-        <ChickScene pose="trophy" className="leaderboard-icon" /> Leaderboard
-      </Button>
+      {renderTrigger ? (
+        renderTrigger(() => setOpen(true))
+      ) : (
+        <Button size="sm" onClick={() => setOpen(true)}>
+          <ChickScene pose="trophy" className="leaderboard-icon" /> Leaderboard
+        </Button>
+      )}
 
       <Modal
         open={open}

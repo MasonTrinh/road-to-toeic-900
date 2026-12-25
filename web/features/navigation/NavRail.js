@@ -2,13 +2,7 @@
 
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
-
-const ITEMS = [
-  { href: '/lessons', icon: 'home', label: 'Lessons', exact: true },
-  { href: '/practice', icon: 'pen', label: 'Practice by Part', exact: false },
-  { href: '/exam', icon: 'exam', label: 'Exam room', exact: false },
-  { href: '/vocabulary', icon: 'book', label: 'Vocabulary', exact: false },
-];
+import { MAIN_LINKS, isCurrentLink } from './mainLinks';
 
 /**
  * 56px icon rail shown on wide screens whenever the drawer is closed (CSS decides).
@@ -18,8 +12,8 @@ const ITEMS = [
 export function NavRail({ currentPath }) {
   return (
     <nav className="nav-rail" aria-label="Quick navigation">
-      {ITEMS.map((item) => {
-        const active = item.exact ? currentPath === item.href : currentPath.startsWith(item.href);
+      {MAIN_LINKS.map((item) => {
+        const active = isCurrentLink(item, currentPath);
         return (
           <Link
             key={item.href}

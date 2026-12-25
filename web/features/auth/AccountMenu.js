@@ -19,7 +19,12 @@ function Mark({ children, on }) {
   );
 }
 
-export function AccountMenu() {
+/**
+ * The account corner of the top bar.
+ * @param {{signInLabel?: React.ReactNode}} props - Other words on the sign-in button, for a bar with less room.
+ * @returns {JSX.Element} Who is studying, and the button to sign in or out.
+ */
+export function AccountMenu({ signInLabel = 'Sign in with Google' }) {
   // name/photo/email come from the Google profile AuthProvider builds. Do NOT read
   // user.displayName / user.photoURL: an account upgraded from an anonymous session has both
   // empty; the real profile is in providerData.
@@ -68,7 +73,7 @@ export function AccountMenu() {
 
       {anonymous ? (
         <Button variant="primary" size="sm" onClick={signIn} disabled={Boolean(busy)}>
-          {label || 'Sign in with Google'}
+          {label || signInLabel}
         </Button>
       ) : (
         <Button variant="quiet" size="sm" onClick={signOut} disabled={Boolean(busy)}>

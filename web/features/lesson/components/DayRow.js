@@ -1,6 +1,7 @@
 'use client';
 
 import { useCustomer } from '@/features/customer/CustomerProvider';
+import { lessonCountsText } from '../rules/lessonCounts';
 import { LessonNumberArt } from './LessonNumberArt';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 
@@ -18,7 +19,6 @@ export function DayRow({ day, isNext = false }) {
   const { dayPercent } = useCustomer();
   const percent = dayPercent[day.slug] || 0;
   const isDone = percent >= DONE_PERCENT;
-  const { grammar = 0, vocabulary = 0, exercises = 0, listening = 0 } = day.counts;
 
   return (
     <NavCard
@@ -37,15 +37,7 @@ export function DayRow({ day, isNext = false }) {
           {day.subtitle}
         </>
       }
-      // List only what the lesson has: "0 words" would be noise.
-      meta={[
-        grammar > 0 && `${grammar} structures`,
-        vocabulary > 0 && `${vocabulary} words`,
-        exercises > 0 && `${exercises} ${day.exerciseLabel ? 'reading questions' : 'grammar questions'}`,
-        listening > 0 && `${listening} listening questions`,
-      ]
-        .filter(Boolean)
-        .join(' · ')}
+      meta={lessonCountsText(day)}
       percent={percent}
     />
   );

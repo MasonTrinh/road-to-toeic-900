@@ -19,3 +19,12 @@ export function lessonPhases(days) {
     days: [...lessons].sort((a, b) => a.no - b.no),
   }));
 }
+
+/**
+ * The lessons of a Phase in words.
+ * @param {{days: {no: number}[]}} group - One item of lessonPhases().
+ * @returns {string} "Lessons 1–10", or "Lesson 31" when there is only one.
+ */
+export function phaseRangeText({ days }) {
+  return days.length === 1 ? `Lesson ${days[0].no}` : `Lessons ${days[0].no}–${days.at(-1).no}`;
+}

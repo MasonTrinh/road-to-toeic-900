@@ -11,5 +11,5 @@ export const metadata = { title: 'Theme preview', robots: { index: false, follow
 export default async function PreviewLayout({ children, params }) {
   const found = eventFromKey((await params).event);
   if (!found) notFound();
-  return <SiteDocument event={found.id}>{children}</SiteDocument>;
+  return <SiteDocument event={found.id} isEventPreview>{children}</SiteDocument>;
 }

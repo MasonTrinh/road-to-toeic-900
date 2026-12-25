@@ -14,6 +14,7 @@ const DECOR = ['ChickScene', 'RoadArt', 'ChickArt', 'ScreenCover', 'LottiePiece'
 // Exceptions with a reason. Do not add here to dodge the test.
 const HEX_ALLOWED = [
   'web/features/appearance/palettes.js', // this is where the palettes are declared
+  'web/features/appearance/designs.js', // the mobile address-bar colour must be a literal (it cannot read a CSS variable)
   'web/features/game/blast/WordBlast.js', // the game's SVG art
   'web/features/event/events.js', // the mobile address-bar colour of each event must be a literal (it cannot read a CSS variable)
 ];
