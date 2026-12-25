@@ -21,7 +21,7 @@ import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { ExamQuestion } from './ExamQuestion';
 import { ShareButton } from '@/features/share/components/ShareButton';
 import { examShare } from '@/features/share/rules/practiceShare';
-import { partTitle } from '../rules/parts';
+import { partTitle } from '@road-to-toeic/shared/exam/parts.js';
 import { sectionScores } from '../rules/sectionScores';
 
 /** Score per Part, in test order. Answers with no recorded Part (old attempts) are skipped. */

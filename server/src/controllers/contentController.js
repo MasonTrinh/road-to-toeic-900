@@ -7,6 +7,7 @@ import { getVocabularyPage } from '../services/content/getVocabularyPage.js';
 import { getVocabularyWordsByIds } from '../services/content/getVocabularyWordsByIds.js';
 import { listAllDays } from '../services/content/listAllDays.js';
 import { listAllExams } from '../services/content/listAllExams.js';
+import { listExamSummaries } from '../services/content/listExamSummaries.js';
 
 /**
  * GET /app/v1/days: the metadata of every lesson, for the navigation tree.
@@ -33,7 +34,19 @@ export async function handleGetDayBundle(request) {
 }
 
 /**
- * GET /app/v1/exams: every full test paper, for the exam room's list.
+ * GET /app/v1/exam-summaries: every usable test without its questions, for the exam room's list.
+ * @param {import('fastify').FastifyRequest} request - needs nothing from the request
+ * @returns {Promise<{ exams: object[] }>} `{ exams }`, one summary per test
+ */
+export async function handleListExamSummaries(request) {
+  const dependencies = request.server.dependencies;
+
+  const exams = await listExamSummaries(dependencies);
+  return { exams };
+}
+
+/**
+ * GET /app/v1/exams: every full test paper (over 5 MB). Only web builds from before /exam-summaries call it.
  * @param {import('fastify').FastifyRequest} request - needs nothing from the request
  * @returns {Promise<{ exams: object[] }>} `{ exams }`
  */

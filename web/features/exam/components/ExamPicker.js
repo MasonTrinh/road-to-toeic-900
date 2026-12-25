@@ -17,18 +17,20 @@ import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { LearningArt } from '@/shared/ui/atoms/LearningArt';
 import { Card } from '@/shared/ui/atoms/Card';
-import { SECTIONS } from '../rules/parts';
+import { SECTIONS } from '@road-to-toeic/shared/exam/parts.js';
 import { clock } from '../rules/clock';
 
 /** Tests per page: two rows of four. */
-const PAGE_SIZE = 8;
+export const PAGE_SIZE = 8;
 
 /**
  * Catalog of tests; opening one shows its card. The opened test id lives in the parent so its header can show the way back.
- * @param {{papers: object[], history: object[], selected: string, onSelect: (id: string) => void, onStart: Function}} props
+ * @param {{papers: object[], history: object[], selected: string, paperState: 'ready'|'failed'|'loading',
+ *   onSelect: (id: string) => void, onStart: (only: ?number) => void}} props - `paperState` is about the opened test:
+ *   its questions are read when it is opened, and it can be started once they are there
  * @returns {JSX.Element} The picker.
  */
-export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
+export function ExamPicker({ papers, history, selected, paperState, onSelect, onStart }) {
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
@@ -54,7 +56,7 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
     <div className="exam-picker">
       {paper ? (
         <>
-          <PaperCard paper={paper} history={history} onStart={onStart} />
+          <PaperCard paper={paper} history={history} paperState={paperState} onStart={onStart} />
         </>
       ) : (
         <>
@@ -139,8 +141,15 @@ export function ExamPicker({ papers, history, selected, onSelect, onStart }) {
   );
 }
 
-/** One test: take it all, or one Part at a time. */
-function PaperCard({ paper, history, onStart }) {
+/**
+ * One test: take it all, or one Part at a time. The buttons work once the paper is there, so the press that starts
+ * the test is also the one that lets the browser play its audio.
+ * @param {{paper: object, history: object[], paperState: string, onStart: (only: ?number) => void}} props - `paper` is
+ *   the summary from the list
+ * @returns {JSX.Element} The card.
+ */
+function PaperCard({ paper, history, paperState, onStart }) {
+  const isReady = paperState === 'ready';
   const title = useRef(null);
   useEffect(() => {
     title.current?.focus();
@@ -157,8 +166,8 @@ function PaperCard({ paper, history, onStart }) {
             {paper.total} questions · {clock(paper.seconds)}
           </p>
         </div>
-        <Button variant="primary" size="sm" onClick={() => onStart(paper.id, null)}>
-          Take full test
+        <Button variant="primary" size="sm" disabled={!isReady} onClick={() => onStart(null)}>
+          {paperState === 'loading' ? 'Getting the test…' : 'Take full test'}
         </Button>
       </div>
 
@@ -177,7 +186,7 @@ function PaperCard({ paper, history, onStart }) {
               </span>
             </div>
             {parts.map((p) => (
-              <PartRow key={p.part} part={p} history={history} paperId={paper.id} onStart={onStart} />
+              <PartRow key={p.part} part={p} history={history} paperId={paper.id} isReady={isReady} onStart={onStart} />
             ))}
           </div>
         );
@@ -186,8 +195,13 @@ function PaperCard({ paper, history, onStart }) {
   );
 }
 
-/** One Part of a test, can be taken on its own. */
-function PartRow({ part, history, paperId, onStart }) {
+/**
+ * One Part of a test, can be taken on its own.
+ * @param {{part: object, history: object[], paperId: string, isReady: boolean, onStart: (only: number) => void}} props -
+ *   `isReady` is false until the paper is there
+ * @returns {JSX.Element} The row.
+ */
+function PartRow({ part, history, paperId, isReady, onStart }) {
   return (
     <div className="paper-section">
       <div className="paper-section-main">
@@ -199,7 +213,7 @@ function PartRow({ part, history, paperId, onStart }) {
         </div>
         <LastScore history={history} paperId={paperId} only={part.part} />
       </div>
-      <Button size="sm" onClick={() => onStart(paperId, part.part)}>
+      <Button size="sm" disabled={!isReady} onClick={() => onStart(part.part)}>
         Take this part
       </Button>
     </div>

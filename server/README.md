@@ -62,8 +62,11 @@ Rules needed by both the web and the server live in [`packages/shared/`](../pack
 The project has Root Directory `server` and deploys only through [the deploy runbook](../docs/how-to/deploy.md).
 Vercel finds the entry point `src/server.js` (it calls `listen()`); there is no build command. Do not add `src/app.js`
 or `src/index.js`: Vercel checks those names first. Request and response bodies are capped at 4.5 MB, so
-`POST /app/v1/progress/batch` accepts at most 4,500,000 bytes and `GET /app/v1/exams` (all papers in one answer)
-must stay below it; prefer `GET /app/v1/exams/{form}` as papers are added.
+`POST /app/v1/progress/batch` accepts at most 4,500,000 bytes. Vercel exempts streamed answers from the response cap.
+`GET /app/v1/exams` (all papers in one answer) is 5,143,226 bytes and answered 200 on 2026-12-25, also without
+compression; that it counts as streamed is our reading, not something Vercel confirms. Do not build on it: the web uses
+`GET /app/v1/exam-summaries` for the list and `GET /app/v1/exams/{form}` for one paper. The old route stays only for
+browser tabs opened before that change.
 
 ## Paged progress pull
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { PARTS, SECTIONS } from '@/features/exam/rules/parts';
+import { PARTS, SECTIONS } from '@road-to-toeic/shared/exam/parts.js';
 import { setTaskLabel } from '@/features/questions/setKind';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';

@@ -1,30 +1,4 @@
-// Only adjacent questions of the same set are grouped. A file reused later in the
-// lesson is a separate playback. Sets are matched by Part and audio URL or passage.
-export function questionGroups(questions, part, single = false) {
-  const groups = [];
-  let previousKey;
-  questions.forEach((question, index) => {
-    const current = groups.at(-1);
-    const section = question.part ?? part;
-    const source = [3, 4].includes(section) ? question.audio : question.passage;
-    const key = !single && source && JSON.stringify([section, source]);
-    if (key && key === previousKey) {
-      current.to = index;
-      current.questions.push(question);
-    } else {
-      groups.push({
-        id: question.id,
-        from: index,
-        to: index,
-        src: question.audio,
-        seconds: question.audioSeconds || 0,
-        questions: [question],
-      });
-    }
-    previousKey = key;
-  });
-  return groups;
-}
+export { questionGroups } from '@road-to-toeic/shared/exam/questionGroups.js';
 
 export function questionRange({ questions }) {
   return questions.length === 1 ? questions[0].no : `${questions[0].no}–${questions.at(-1).no}`;

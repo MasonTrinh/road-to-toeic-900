@@ -18,10 +18,11 @@ import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { ExamPicker } from './components/ExamPicker';
+import { ExamPickerSkeleton } from './components/ExamPickerSkeleton';
 import { ExamResult } from './components/ExamResult';
 import { ExamRunning } from './components/ExamRunning';
-import { buildPaper, finishedAttempt, paperSummary } from './rules/buildExam';
-import { useExamContent } from './state/useExamContent';
+import { buildPaper, finishedAttempt } from './rules/buildExam';
+import { useExamList, useOpenedPaper } from './state/useExamContent';
 
 // Each submitted attempt is saved in progress.exams under attempt.id.
 
@@ -29,37 +30,45 @@ import { useExamContent } from './state/useExamContent';
 export function ExamScreen() {
   const { progress, ready, saveAttempt } = useProgress();
   const { name: learner } = useAuth();
-  const { forms, error: formsError, reload: reloadForms } = useExamContent();
+  const { papers, loading: isListLoading, error: listError, reload: reloadList } = useExamList();
 
   const [paper, setPaper] = useState(null); // paper being taken
   const [selected, setSelected] = useState(''); // test opened in the picker
   const [attempt, setAttempt] = useState(null); // attempt just submitted
-  const [reviewQuestions, setReviewQuestions] = useState([]);
-
-  // Each paper is one fixed, complete file, so "Test 1" is the same for every
-  // learner and new papers do not change it, which keeps scores comparable.
-  const papers = useMemo(() => forms.map(paperSummary), [forms]);
+  const [finishedPaper, setFinishedPaper] = useState(null); // its paper: for the review and for a retake
+  const { form, error: formError, reload: reloadForm } = useOpenedPaper(selected);
 
   const selectedPaper = papers.find((item) => item.id === selected);
 
   const history = useMemo(() => Object.values(progress.exams || {}), [progress.exams]);
 
-  /** `only` = null for the whole paper, or a Part number to take that Part alone. */
-  const start = (paperId, only) => {
-    const form = forms.find((f) => f.form === paperId);
-    const built = form ? buildPaper(form, only) : null;
+  /**
+   * Starts the opened test. The picker's buttons wait for its paper, so the clock and the tape start on this press.
+   * @param {?number} only - null for the whole paper, or a Part number to take that Part alone
+   * @returns {void}
+   */
+  const start = (only) => {
+    const built = form && buildPaper(form, only);
     if (built) {
       setSelected('');
-      setAttempt(null);
       setPaper(built);
     }
+  };
+
+  /**
+   * Takes the paper just finished again (the same test and Part), without asking the API for it.
+   * @returns {void}
+   */
+  const retake = () => {
+    setAttempt(null);
+    setPaper({ ...finishedPaper, startedAt: new Date().toISOString() });
   };
 
   const finish = useCallback(
     (picked) => {
       const finished = finishedAttempt(paper, learner, picked);
       saveAttempt(finished);
-      setReviewQuestions(paper.sections.flatMap((s) => s.questions));
+      setFinishedPaper(paper);
       setAttempt(finished);
       setPaper(null);
     },
@@ -88,8 +97,8 @@ export function ExamScreen() {
         />
         <ExamResult
           attempt={attempt}
-          questions={reviewQuestions}
-          onAgain={() => start(attempt.paperId, attempt.only ?? null)}
+          questions={finishedPaper.sections.flatMap((section) => section.questions)}
+          onAgain={retake}
           onBack={() => setAttempt(null)}
         />
       </>
@@ -112,10 +121,33 @@ export function ExamScreen() {
             : 'A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.'
         }
       />
-      {formsError && (
-        <InlineError what="Could not load the tests." kind={errorKind(formsError)} onRetry={reloadForms} />
+      {listError && (
+        <InlineError
+          className="exam-load-error"
+          what="Could not load the tests."
+          kind={errorKind(listError)}
+          onRetry={reloadList}
+        />
       )}
-      <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
+      {formError && (
+        <InlineError
+          className="exam-load-error"
+          what="Could not load this test."
+          kind={errorKind(formError)}
+          onRetry={reloadForm}
+        />
+      )}
+      {isListLoading && <ExamPickerSkeleton />}
+      {!isListLoading && !listError && (
+        <ExamPicker
+          papers={papers}
+          history={history}
+          selected={selected}
+          paperState={paperStateOf(form, formError)}
+          onSelect={setSelected}
+          onStart={start}
+        />
+      )}
       <Callout style={{ marginTop: 'var(--space-5)' }}>
         {
           'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'
@@ -123,4 +155,15 @@ export function ExamScreen() {
       </Callout>
     </>
   );
+}
+
+/**
+ * Whether the opened test can be started.
+ * @param {?object} form - its full paper, null until it is there
+ * @param {?Error} error - why the paper could not be read
+ * @returns {'ready'|'failed'|'loading'} the state the picker shows
+ */
+function paperStateOf(form, error) {
+  if (form) return 'ready';
+  return error ? 'failed' : 'loading';
 }

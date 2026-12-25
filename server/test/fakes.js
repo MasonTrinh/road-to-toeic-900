@@ -173,6 +173,19 @@ const VOCABULARY = [
   { id: 'd1-v03', word: 'invoice' },
 ];
 
+const EXAM_PAPERS = [
+  {
+    form: 'ets-2',
+    no: 2,
+    year: 2024,
+    schemaVersion: 2,
+    sets: [
+      { id: 'ets-2-p5-101', questions: [{ id: 'q101', no: 101, part: 5, answer: 'B', stem: 'A secret ___ stem' }] },
+    ],
+  },
+  { form: 'ets-1', no: 1, schemaVersion: 1, sets: [] },
+];
+
 export function fakeContentRepository() {
   const calls = { days: 0 };
   return {
@@ -189,6 +202,9 @@ export function fakeContentRepository() {
     },
     async listExamDocuments() {
       return [{ form: 'ets-1' }];
+    },
+    async readValueMadeFromExamDocuments(cacheKey, makeFromPapers) {
+      return makeFromPapers(EXAM_PAPERS);
     },
     async listExamForms() {
       return ['ets-1'];
