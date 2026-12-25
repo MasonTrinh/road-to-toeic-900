@@ -92,7 +92,7 @@ service cloud.firestore {
         && (!('palette' in request.resource.data)
             || request.resource.data.palette in ['green', 'blue', 'violet', 'rose', 'amber'])
         && (!('design' in request.resource.data)
-            || request.resource.data.design in ['classic', 'neo', 'pop'])
+            || request.resource.data.design in ['whiteboard', 'classic', 'neo', 'pop'])
         && (!('score' in request.resource.data)
             || (request.resource.data.name is string
                 && request.resource.data.name.size() > 0

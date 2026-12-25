@@ -1,6 +1,6 @@
-import { preload } from 'react-dom';
-import { designOf } from '@/features/appearance/designs';
+import { DesignProvider } from '@/features/appearance/DesignProvider';
 import { paletteOf } from '@/features/appearance/palettes';
+import { preloadFonts } from '@/features/appearance/preloadFonts';
 import { PAINT_PALETTE } from './rules/landingDocument';
 
 /**
@@ -9,13 +9,15 @@ import { PAINT_PALETTE } from './rules/landingDocument';
  * @returns {JSX.Element} The document.
  */
 export function TileLandingDocument({ design, children }) {
-  preload(designOf(design).font.file, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  preloadFonts(design);
   return (
     <html lang="en" data-palette={paletteOf(null)} data-design={design} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PAINT_PALETTE }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <DesignProvider design={design}>{children}</DesignProvider>
+      </body>
     </html>
   );
 }

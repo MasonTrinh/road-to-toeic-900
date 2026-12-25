@@ -79,7 +79,7 @@ export const ACCOUNT_FEATURES = [
     name: 'Colours and dark mode',
     chatQuestionVi: 'Đổi màu giao diện ở đâu?',
     group: 'account',
-    summary: 'Three designs and five colour palettes. Light or dark follows your device.',
+    summary: 'Four designs and five colour palettes. Light or dark follows your device.',
     whatItDoes:
       'Choose a design: Classic, Neobrutalism or Playful Pop. Then choose a palette: Leaf green, Ocean blue, Soft violet, Warm rose or Golden amber. Both choices are remembered on this device, and in your account when you are signed in.',
     howToUse: ['Open Settings with the gear in the top bar.', 'Choose Appearance, then pick a design and a palette.'],

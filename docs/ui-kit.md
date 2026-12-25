@@ -14,7 +14,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 7. Deleting offers undo (`.undo-bar`), not a confirm dialog.
 8. Text for learners is plain English written in the component; there is no `t()` or message catalogue.
 9. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
-10. Check at 390px and 1280px widths, in all three designs ([appearance](features/appearance.md#the-designs)): Settings → Appearance switches. `/kit` shows the classic one only.
+10. Check at 390px and 1280px widths, in all four designs ([appearance](features/appearance.md#the-designs)): Settings → Appearance switches. `/kit` shows the classic one only.
     A rule for one design goes into its own stylesheet, scoped with `[data-design='…']`.
 11. Entrance, exit and slide motion lives in `web/styles/motion.css` (cards in `.lesson-grid` / `.activity-grid` rise in by themselves).
     A highlight that slides between tabs uses `useSlidingHighlight`, content that slides in on change uses `useSlideIn`.

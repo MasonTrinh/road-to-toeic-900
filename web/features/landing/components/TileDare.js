@@ -4,6 +4,7 @@ import sideEye from '@/public/brand/chick-big/side-eye.webp';
 import slowClap from '@/public/brand/chick-big/slow-clap.webp';
 import smirk from '@/public/brand/chick-big/smirk.webp';
 import { keepPicture } from '@/shared/lib/pictures';
+import { pictureOnPage } from '@/shared/lib/sketchPictures';
 import { DARE } from '../rules/tileLandingTexts';
 import { BigChick } from './BigChick';
 
@@ -22,7 +23,7 @@ export function TileDare() {
   // The answer must change the face at once.
   useEffect(() => {
     Object.values(FACES).forEach((face) =>
-      keepPicture(face, 'low').catch(() => console.warn('A chicken picture was not downloaded ahead.')),
+      keepPicture(pictureOnPage(face), 'low').catch(() => console.warn('A chicken picture was not downloaded ahead.')),
     );
   }, []);
 

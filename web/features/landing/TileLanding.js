@@ -1,9 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { POP } from '@/features/appearance/designs';
-import { TileLinks } from '@/features/navigation/TileLinks';
-import chickenMark from '@/public/brand/chicken-mark.webp';
 import shocked from '@/public/brand/chick-big/shocked.webp';
 import smirk from '@/public/brand/chick-big/smirk.webp';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -11,6 +9,7 @@ import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
 import { BigChick } from './components/BigChick';
 import { FeatureGuide } from './components/FeatureGuide';
+import { LandingBar } from './components/LandingBar';
 import { LandingFooter } from './components/LandingFooter';
 import { TileDare } from './components/TileDare';
 import { CardsDemo } from './demos/CardsDemo';
@@ -20,13 +19,10 @@ import { GAME_LINES, GamesDemo } from './demos/GamesDemo';
 import { ListeningDemo } from './demos/ListeningDemo';
 import { LookupDemo } from './demos/LookupDemo';
 import { PaletteDemo } from './demos/PaletteDemo';
-import { wordOfId } from './rules/sampleContent';
 import { SHOUTS, TILE_LANDING_TEXTS } from './rules/tileLandingTexts';
-import { flyWord } from './state/chickEvents';
+import { STEP, useDemoSteps } from './state/useDemoSteps';
 import { useLeaveCover } from './state/useLeaveCover';
 import { useSampleLearning } from './state/useSampleLearning';
-
-const STEP = { email: 1, cards: 2, games: 3, listening: 4, exam: 5 }; // clean-code-ok: numbers on the page
 
 /**
  * The landing page in the designs made of tiles: a question to get wrong, the same live demos as the classic page, the
@@ -43,16 +39,7 @@ export function TileLanding({ design }) {
 
   return (
     <div className="lp tile-lp" ref={page}>
-      <header className="tile-bar">
-        <a href="#top" className="tile-logo">
-          <img src={chickenMark.src} width="40" height="40" alt="" />
-          <span>TOEIC 900</span> {/* // clean-code-ok: product name */}
-        </a>
-        <TileLinks currentPath="/" />
-        <Button variant="primary" href="/lessons" className="tile-bar-start">
-          Start learning
-        </Button>
-      </header>
+      <LandingBar />
 
       <main id="top">
         <div className="tile-page">
@@ -122,43 +109,10 @@ export function TileLanding({ design }) {
  * @param {{design: string, learning: object}} props - The design, and the answer of useSampleLearning().
  * @returns {JSX.Element} The tiles.
  */
-function Steps({ design, learning: { saved, save, words, vocab, setVocab, done, finish } }) {
-  const [game, setGame] = useState('blocks');
-  const [hasMissed, setMissed] = useState(false);
+function Steps({ design, learning }) {
+  const { saved, words, vocab, setVocab, done, finish } = learning;
+  const { game, hasMissed, chooseGame, missWord, saveFromEmail } = useDemoSteps(learning);
   const { steps } = TILE_LANDING_TEXTS[design];
-
-  /**
-   * Saves a word of the email: it flies to the flashcards.
-   * @param {string} id - The sample id.
-   * @param {{x: number, y: number}} from - Where the word starts.
-   * @returns {void}
-   */
-  function saveFromEmail(id, from) {
-    flyWord(wordOfId(id), from, document.querySelector('.tile-step-cards h2'), () => {
-      save(id);
-      finish(STEP.email);
-    });
-  }
-
-  /**
-   * Opens the other game with its own line.
-   * @param {string} name - "match"
-   * @returns {void}
-   */
-  function chooseGame(name) {
-    setGame(name);
-    setMissed(false);
-  }
-
-  /**
-   * A word missed in a game goes back to the flashcards.
-   * @param {string} id - The sample id.
-   * @returns {void}
-   */
-  function missWord(id) {
-    setMissed(true);
-    setVocab(id, 'unknown');
-  }
 
   return (
     <section className="tile-steps" id="try" aria-label="Try it">

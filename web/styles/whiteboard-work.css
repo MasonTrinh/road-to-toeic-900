@@ -1,0 +1,273 @@
+/* The Whiteboard design on the screens a learner works on: the same markup and logic as the classic design, only another
+   skin. Loaded with whiteboard.css (features/navigation/WhiteboardMenu.js) and by the landing page, whose demos use the
+   same components. Order: small parts → cards of a list → questions → words and theory → games → widths. */
+
+/* ----------------------------------------------------------- small parts */
+[data-design='whiteboard'] .page-head h1 { font-size:clamp(34px,4vw,50px); line-height:1.1; letter-spacing:-.02em; }
+[data-design='whiteboard'] .page-head .subtitle { margin-top:8px; color:var(--text-muted); font-size:19px; line-height:1.45; }
+[data-design='whiteboard'] .page-head-compact h1 { font-size:24px; letter-spacing:-.01em; }
+[data-design='whiteboard'] .page-head-meta { font-size:16px; }
+[data-design='whiteboard'] :is(.page-head .eyebrow,.crumbs) { color:var(--text-muted); font-size:16px; font-weight:500; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .crumbs .crumb-link { color:var(--text-muted); font-weight:500; }
+[data-design='whiteboard'] .crumbs .crumb-link:hover { color:var(--wb-accent); }
+[data-design='whiteboard'] .page-head.has-chick h1 { max-width:calc(100% - 420px); }
+
+/* What the chicken says is written on the board, without a balloon around it. */
+[data-design='whiteboard'] :is(.chick-line.chick-line,.chick-bubble.chick-bubble) { border:0; background:none; color:var(--text); box-shadow:none; font-family:var(--wb-hand); font-size:18px; font-weight:600; line-height:1.3; }
+[data-design='whiteboard'] .chick-line.chick-line::before, [data-design='whiteboard'] .chick-line.chick-line::after, [data-design='whiteboard'] .chick-bubble.chick-bubble::after { content:none; }
+
+[data-design='whiteboard'] :is(.input,.textarea,.arcade-answer,.select-trigger) { min-height:48px; border:1.5px solid var(--wb-pen); border-radius:12px 9px 13px 8px/9px 13px 8px 12px; padding-inline:14px; background:var(--bg); color:var(--text); box-shadow:none; font-size:17px; font-weight:400; }
+[data-design='whiteboard'] :is(.input,.textarea,.arcade-answer,.select-trigger):focus { border-color:var(--wb-accent); }
+[data-design='whiteboard'] :is(.input,.textarea,.arcade-answer)::placeholder { color:var(--text-muted); opacity:1; }
+[data-design='whiteboard'] .select-trigger:hover { border-color:var(--wb-accent); }
+[data-design='whiteboard'] .select-sm .select-trigger { min-height:40px; padding-inline:12px; font-size:16px; }
+[data-design='whiteboard'] .icon-btn:where(:not(.settings-trigger,.modal-head *,.settings-heading *)) { border:0; border-radius:10px; background:var(--wb-tint); color:var(--text); box-shadow:none; }
+[data-design='whiteboard'] .icon-btn:where(:not(.settings-trigger,.modal-head *,.settings-heading *)):hover:not(:disabled) { background:var(--wb-accent-tint); }
+[data-design='whiteboard'] .icon-btn.star-toggle { background:none; color:var(--text); }
+[data-design='whiteboard'] .icon-btn.star-toggle:hover:not(:disabled) { background:var(--wb-tint); }
+[data-design='whiteboard'] .star-toggle.is-on svg { fill:#ffcf3d; }
+
+/* A bar coloured in with a marker. */
+[data-design='whiteboard'] :is(.progress-track,.arcade-progress) { height:14px; border:1.3px solid var(--wb-pen); border-radius:8px 10px 7px 9px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .progress-track-sm { height:12px; }
+[data-design='whiteboard'] :is(.progress-fill,.arcade-progress > span) { border-radius:0; background:repeating-linear-gradient(-45deg,var(--wb-accent) 0 4px,color-mix(in srgb,var(--wb-accent) 45%,var(--bg)) 4px 7px); }
+
+[data-design='whiteboard'] :is(.seg,.arcade-filters) { gap:4px; padding:4px; border:0; border-radius:12px; background:var(--wb-tint); }
+[data-design='whiteboard'] :is(.seg-item,.arcade-filters button) { min-height:44px; padding:0 16px; border-radius:9px; color:var(--text); font-size:16px; font-weight:500; }
+[data-design='whiteboard'] :is(.seg-item,.arcade-filters button):hover:not(:disabled) { color:var(--wb-accent); }
+[data-design='whiteboard'] :is(.seg > .seg-item[aria-selected='true'][aria-selected],.arcade-filters button[aria-pressed='true']) { background:var(--bg); color:var(--text); box-shadow:0 1px 4px #25223f2e; font-weight:600; }
+[data-design='whiteboard'] .sliding-highlight { display:none; }
+
+[data-design='whiteboard'] .badge { border:0; border-radius:8px; padding:3px 10px; background:var(--wb-tint); color:var(--text); font-size:14px; font-weight:500; letter-spacing:0; }
+[data-design='whiteboard'] .badge-success { background:var(--wb-green); }
+[data-design='whiteboard'] .badge-danger { background:var(--wb-red); }
+[data-design='whiteboard'] .badge-warning { background:var(--wb-yellow); }
+[data-design='whiteboard'] :is(.badge-brand,.badge-accent) { background:var(--wb-accent-tint); }
+[data-design='whiteboard'] .btn[aria-pressed='true'], [data-design='whiteboard'] .btn[aria-pressed='true']:hover:not(:disabled) { border-color:var(--wb-accent); background:var(--wb-accent-tint); color:var(--text); }
+[data-design='whiteboard'] .caption { font-size:15px; }
+[data-design='whiteboard'] :is(kbd,.arcade-keyboard-hints kbd) { border:1.3px solid var(--border-strong); border-radius:5px 7px 4px 6px; background:var(--bg); color:var(--text); font-family:var(--wb-font); }
+[data-design='whiteboard'] .empty-state { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:none; }
+[data-design='whiteboard'] :is(.card,.modal,.help-chat) .empty-state { border-image:none; background:var(--wb-tint); }
+[data-design='whiteboard'] .game-card-skeleton { border:0; border-radius:10px; }
+
+/* ------------------------------------------------------- cards of a list */
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card) { --marker:var(--wb-yellow); position:relative; padding:0; gap:0; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); color:var(--text); box-shadow:none; transition:none; }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card):nth-child(2n) { border-image:var(--wb-frame-b); }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card):nth-child(3n + 2) { --marker:var(--wb-blue); }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card):nth-child(3n) { --marker:var(--wb-red); }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card):hover:not(:disabled) { transform:none; border-color:transparent; background:var(--wb-hatch),var(--marker); box-shadow:none; }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card):active:not(:disabled) { transform:none; }
+[data-design='whiteboard'] :is(.nav-card-art,.arcade-game-card[data-mode][data-mode] .arcade-card-art) { height:128px; margin:0; background:none; }
+[data-design='whiteboard'] :is(.nav-card-art .learning-art,.arcade-game-card[data-mode][data-mode] .arcade-card-art .chick-scene) { width:auto; height:112px; }
+[data-design='whiteboard'] .nav-card.nav-illustrated:hover .learning-art { transform:none; }
+[data-design='whiteboard'] :is(.nav-art-arrow,.arcade-card-arrow) { display:none; }
+[data-design='whiteboard'] .nav-art-label { top:12px; left:14px; }
+[data-design='whiteboard'] :is(.arcade-game-tag,.nav-art-label .badge) { padding:3px 10px; border-radius:8px; background:var(--wb-tint); color:var(--text); font-size:14px; font-weight:500; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .nav-card.nav-illustrated > .body { gap:6px; padding:12px 20px 20px; }
+[data-design='whiteboard'] .arcade-card-copy { padding:12px 22px 22px; }
+[data-design='whiteboard'] .nav-card.nav-illustrated .title { font-size:19px; font-weight:600; line-height:1.3; }
+[data-design='whiteboard'] .arcade-card-copy h3 { font-size:23px; letter-spacing:-.01em; }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated .meta,.arcade-card-copy p,.arcade-card-meta) { color:var(--text-muted); font-size:16px; font-weight:400; }
+[data-design='whiteboard'] :is(.nav-card.nav-illustrated,.arcade-game-card):hover:not(:disabled) :is(.meta,p,.arcade-card-meta,.caption) { color:var(--text); }
+[data-design='whiteboard'] .nav-card.nav-illustrated .progress-track-sm { height:12px; }
+[data-design='whiteboard'] :is(.activity-grid,.arcade-grid) { gap:26px; }
+
+/* ------------------------------------------------------------- questions */
+[data-design='whiteboard'] :is(.answer-option,.arcade-meaning-option,.block-quiz-options .arcade-meaning-option) { min-height:60px; gap:14px; padding:10px 20px 10px 16px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); color:var(--text); box-shadow:none; font-size:18px; font-weight:400; line-height:1.35; }
+[data-design='whiteboard'] :is(.answer-option,.arcade-meaning-option):nth-child(2n) { border-image:var(--wb-frame-b); }
+[data-design='whiteboard'] :is(.answer-option-key,.arcade-meaning-option > span) { width:26px; height:auto; border:0; border-radius:0; background:none; color:var(--wb-accent); font:600 22px/1 var(--wb-hand); }
+[data-design='whiteboard'] :is(.answer-option,.arcade-meaning-option):hover:not(:disabled) { border-color:transparent; background:var(--wb-tint); color:var(--text); }
+[data-design='whiteboard'] :is(.answer-option,.arcade-meaning-option):active:not(:disabled) { transform:none; }
+/* Both looks of a chosen answer (filled, outlined) are the same block here. */
+[data-design='whiteboard'] .answer-option[data-state='selected'][data-selected-look] { border-color:transparent; background:var(--wb-blue); color:var(--text); box-shadow:none; font-weight:600; }
+[data-design='whiteboard'] :is(.answer-option[data-state='correct'],.arcade .arcade-meaning-option.is-correct,.block-quiz-options .arcade-meaning-option.is-correct) { border-color:transparent; border-image:var(--wb-frame-ok); background:var(--wb-green); color:var(--text); font-weight:600; }
+[data-design='whiteboard'] :is(.answer-option[data-state='wrong'],.arcade .arcade-meaning-option.is-wrong,.block-quiz-options .arcade-meaning-option.is-wrong) { border-color:transparent; border-image:var(--wb-frame-bad); background:var(--bg); color:var(--text-muted); }
+[data-design='whiteboard'] :is(.answer-option:not([data-state='default'])[data-selected-look] .answer-option-key,.arcade-meaning-option:is(.is-correct,.is-wrong) > span) { background:none; color:inherit; }
+/* Crossed out by hand. */
+[data-design='whiteboard'] .answer-option[data-state='wrong'] .answer-option-text { text-decoration:line-through 2.5px var(--danger); }
+[data-design='whiteboard'] .arcade-meaning-option.is-wrong { text-decoration:line-through 2.5px var(--danger); }
+[data-design='whiteboard'] .answer-option [data-tone] { color:inherit; }
+
+[data-design='whiteboard'] .clip-question.card { gap:14px; padding:24px 26px 26px; }
+[data-design='whiteboard'] .clip-options { gap:12px; }
+[data-design='whiteboard'] .question-label { border:0; border-radius:10px; }
+[data-design='whiteboard'] .clip-question h3 { gap:14px; font:600 21px/1.35 var(--wb-font); letter-spacing:-.005em; }
+[data-design='whiteboard'] .clip-question h3 span:first-child { min-width:0; height:auto; padding:0; background:none; color:var(--wb-accent); font:600 30px/1 var(--wb-hand); }
+[data-design='whiteboard'] .clip-question h3 span[data-tone='right'] { color:var(--success); }
+[data-design='whiteboard'] .clip-question h3 span[data-tone='wrong'] { color:var(--danger); }
+[data-design='whiteboard'] :is(.split-aside,.split-main,.question-cards) { gap:20px; }
+[data-design='whiteboard'] :is(.split-aside,.split-main) { padding:4px; } /* room for the frames, which stand a little outside */
+
+[data-design='whiteboard'] .qnav-chips { gap:4px; }
+[data-design='whiteboard'] .qnav-chip { min-width:40px; height:40px; padding:0 8px; border:0; border-radius:10px; background:none; color:var(--text); box-shadow:none; font-size:16px; font-weight:500; }
+[data-design='whiteboard'] .qnav-chip:hover { background:var(--wb-tint); }
+[data-design='whiteboard'] .qnav-chip.ans { background:var(--wb-blue); }
+[data-design='whiteboard'] .qnav-chip.ok { background:var(--wb-green); }
+[data-design='whiteboard'] .qnav-chip.bad { background:var(--wb-red); }
+[data-design='whiteboard'] .qnav-chip.on { outline:2px solid var(--wb-accent); outline-offset:-2px; font-weight:700; }
+[data-design='whiteboard'] .qnav-map .qnav-chip { min-width:0; padding:0; font-size:14px; }
+[data-design='whiteboard'] .qnav-map .qnav-chip:not(.ans,.ok,.bad) { background:var(--wb-tint); }
+[data-design='whiteboard'] .qnav-strip { height:10px; }
+[data-design='whiteboard'] .qnav-strip i { border:1px solid var(--border-strong); border-radius:3px 4px 2px 3px; background:var(--bg); }
+[data-design='whiteboard'] .qnav-strip i.ok { background:var(--wb-green); }
+[data-design='whiteboard'] .qnav-strip i.bad { background:var(--wb-red); }
+[data-design='whiteboard'] .qnav-strip i.ans { background:var(--wb-blue); }
+[data-design='whiteboard'] .qnav-strip i.on { background:var(--wb-accent); }
+[data-design='whiteboard'] .qnav-map { padding:18px; border:0; border-radius:16px; background:var(--bg); box-shadow:var(--wb-lift); }
+[data-design='whiteboard'] :is(.qnav-legend,.qnav-group) { font-size:14px; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .qnav-legend i { border:1px solid var(--border-strong); border-radius:4px; background:var(--wb-tint); }
+[data-design='whiteboard'] .qnav-legend i.ans { background:var(--wb-blue); }
+[data-design='whiteboard'] .qnav-legend i.on { background:var(--bg); outline:2px solid var(--wb-accent); outline-offset:-1px; }
+[data-design='whiteboard'] .pager { border:0; border-radius:14px; background:none; }
+
+/* The bar at the bottom floats, and takes the colour of the answer. */
+[data-design='whiteboard'] .shell { --foot-left:0px; }
+[data-design='whiteboard'] :is(.screen-footer,.exam-run .exam-controls) { inset:auto 20px calc(14px + env(safe-area-inset-bottom)); width:auto; max-width:1240px; height:var(--foot-h); margin-inline:auto; padding:0 16px; border:0; border-radius:16px; background:var(--bg); color:var(--text); box-shadow:var(--wb-lift); }
+[data-design='whiteboard'] .shell .app-shell > .screen-layout { padding-bottom:calc(var(--foot-h) + 28px + env(safe-area-inset-bottom)); }
+@media (min-width:1081px) and (min-height:600px) { [data-design='whiteboard'] .shell .app-shell:has(> .screen-layout) { height:calc(100dvh - var(--bar-h)); } }
+/* Red while the question holds a wrong answer, green once it is right. */
+[data-design='whiteboard'] .screen-layout:has(.clip-question h3 [data-tone='right']) .screen-footer { background:color-mix(in srgb,var(--wb-green) 55%,var(--bg)); }
+[data-design='whiteboard'] .screen-layout:has(.clip-question h3 [data-tone='wrong']) .screen-footer { background:color-mix(in srgb,var(--wb-red) 50%,var(--bg)); }
+[data-design='whiteboard'] .clip-player { border:0; border-radius:0; padding:4px 0; background:none; box-shadow:none; }
+[data-design='whiteboard'] .clip-player :is(.select-trigger,.rewind) { border-color:transparent; background:none; }
+[data-design='whiteboard'] .clip-player :is(.select-trigger,.rewind):hover { background:var(--wb-tint); }
+[data-design='whiteboard'] .track .play { border-radius:50%; background:var(--wb-accent); color:var(--wb-on-accent); }
+[data-design='whiteboard'] .seek-fill { background:var(--wb-accent); }
+[data-design='whiteboard'] .seek-rail { background:var(--wb-hair); }
+[data-design='whiteboard'] .seek-thumb { border:0; background:var(--wb-accent); }
+
+/* ------------------------------------------------------ words and theory */
+[data-design='whiteboard'] .dictation-line { gap:12px; }
+/* The text drawn twice (DictationField) lines up only while both layers have the same border. */
+[data-design='whiteboard'] :is(.dictation-mirror,.dictation-entry) { border-width:1.5px; border-radius:12px 9px 13px 8px/9px 13px 8px 12px; }
+[data-design='whiteboard'] .dictation-field .dictation-mirror[class] { border-color:var(--wb-pen); }
+[data-design='whiteboard'] .dictation-field.is-correct .dictation-mirror[class] { border-color:var(--success); background:var(--wb-green); color:var(--text); }
+[data-design='whiteboard'] .dictation-bad { border-radius:5px; background:var(--wb-red); color:var(--text); }
+[data-design='whiteboard'] :is(.dictation-verdict,.dictation-reveal .is-shown) { font-weight:600; }
+
+[data-design='whiteboard'] .table-wrap { padding:10px 22px; background:none; }
+[data-design='whiteboard'] .vocab-table:not(:has(tbody tr)) { display:none; } /* the line under it says why there are none */
+[data-design='whiteboard'] .table-wrap th { background:none; color:var(--text-muted); font-size:16px; font-weight:500; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .table-wrap td { border-color:var(--wb-hair); }
+[data-design='whiteboard'] .vocab-table table { font-size:17px; }
+[data-design='whiteboard'] .vocab-table tbody tr:hover { background:var(--wb-tint); }
+[data-design='whiteboard'] :is(.vocab-table,.flashcard-face,.word-popup) .ipa { font-family:var(--wb-font); font-size:16px; }
+
+[data-design='whiteboard'] .flashcard-face { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .flashcard-face .word { font:650 clamp(40px,6.5vw,84px)/1.1 var(--wb-font); letter-spacing:-.025em; }
+
+[data-design='whiteboard'] .flashcard-face.back { background:var(--wb-yellow); }
+[data-design='whiteboard'] .flashcard-face.back :is(.meaning,.word) { font:600 clamp(28px,4vw,46px)/1.2 var(--wb-hand); letter-spacing:-.01em; }
+[data-design='whiteboard'] .flashcard-face.back .badge { background:var(--bg); }
+
+[data-design='whiteboard'] .word-meaning { width:fit-content; padding:4px 14px 6px; border-radius:9px 14px 8px 12px; background:var(--wb-yellow); font:600 22px/1.3 var(--wb-hand); }
+[data-design='whiteboard'] .word-example { border-radius:10px; background:var(--wb-tint); font-size:17px; }
+[data-design='whiteboard'] .word-example span { font-size:16px; }
+
+[data-design='whiteboard'] .theory-workspace { grid-template-columns:290px minmax(0,1fr); gap:34px; border:0; border-image:none; background:none; }
+[data-design='whiteboard'] .theory-chapters { padding:4px; border:0; background:none; }
+[data-design='whiteboard'] .theory-chapters button + button { margin-top:2px; }
+[data-design='whiteboard'] .theory-chapters button { min-height:44px; padding:10px 12px; border-radius:10px; background:none; color:var(--text); font-size:17px; font-weight:400; line-height:1.35; }
+[data-design='whiteboard'] .theory-chapters button span { padding-top:0; color:var(--wb-accent); font:600 17px/1.35 var(--wb-hand); }
+[data-design='whiteboard'] .theory-chapters button:hover { background:var(--wb-tint); }
+[data-design='whiteboard'] .theory-chapters button[aria-current] { background:var(--wb-accent-tint); color:var(--text); font-weight:600; }
+[data-design='whiteboard'] .theory-chapters button[aria-current] span { color:var(--text); }
+[data-design='whiteboard'] .theory-chapters button:focus-visible { outline-offset:-3px; }
+[data-design='whiteboard'] .theory-mobile-select { padding:0 0 14px; border:0; }
+[data-design='whiteboard'] .theory-reading { margin:4px; padding:34px 40px; border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); font-size:18px; }
+[data-design='whiteboard'] .theory-reading h2 { font-size:clamp(26px,2.5vw,34px); }
+[data-design='whiteboard'] .theory-reading .card { border:0; border-image:none; }
+[data-design='whiteboard'] .formula { width:fit-content; max-width:100%; border:0; border-radius:9px 14px 8px 12px; background:var(--wb-yellow); color:var(--text); font:600 clamp(20px,2.1vw,28px)/1.3 var(--wb-hand); }
+[data-design='whiteboard'] .theory-reading .pair { border:0; border-radius:9px; background:var(--wb-tint); }
+@media (min-width:821px) { [data-design='whiteboard'] :is(.theory-reading,.theory-chapters) { max-height:calc(100dvh - 330px); min-height:320px; } }
+
+/* ----------------------------------------------------------------- games */
+[data-design='whiteboard'] :is(.arcade-primary,.arcade-secondary) { min-height:48px; border:1.5px solid var(--wb-hair); border-radius:99px; background:var(--bg); color:var(--text); box-shadow:none; font-weight:600; }
+[data-design='whiteboard'] .arcade-primary { border-color:var(--wb-accent); background:var(--wb-accent); color:var(--wb-on-accent); }
+[data-design='whiteboard'] :is(.arcade-primary,.arcade-secondary):hover:not(:disabled) { filter:none; transform:none; }
+[data-design='whiteboard'] .arcade-primary:hover:not(:disabled) { background:var(--brand-hover); }
+[data-design='whiteboard'] .arcade-secondary:hover:not(:disabled) { border-color:var(--wb-accent); color:var(--wb-accent); }
+[data-design='whiteboard'] .arcade :is(.arcade-primary,.arcade-secondary):disabled { border-color:var(--wb-tint); background:var(--wb-tint); color:var(--text-muted); opacity:1; }
+[data-design='whiteboard'] .arcade-exit { width:44px; height:44px; border:0; border-radius:11px; background:var(--wb-tint); color:var(--text); }
+[data-design='whiteboard'] .arcade-exit:hover { background:var(--wb-accent-tint); }
+[data-design='whiteboard'] :is(.arcade-session-top h1,.block-game h1) { font-size:30px; }
+[data-design='whiteboard'] .arcade-eyebrow { color:var(--text-muted); font-size:15px; font-weight:500; letter-spacing:0; text-transform:none; }
+[data-design='whiteboard'] .arcade-counter { border:0; border-radius:10px; padding:8px 14px; background:var(--wb-tint); color:var(--text); font:600 19px/1.2 var(--wb-hand); }
+[data-design='whiteboard'] .arcade-counter.is-urgent { background:var(--wb-red); }
+[data-design='whiteboard'] .arcade-exercise { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .arcade-listening-prompt { border:0; border-radius:8px; background:none; }
+[data-design='whiteboard'] .arcade-play { width:92px; height:92px; border-radius:50%; background:var(--wb-accent); color:var(--wb-on-accent); box-shadow:none; }
+[data-design='whiteboard'] .arcade-reveal.is-idle { border-color:var(--border-strong); background:none; }
+[data-design='whiteboard'] .arcade-reveal:is(.is-correct,.is-wrong) { border:0; border-radius:10px; background:var(--wb-green); color:var(--text); }
+[data-design='whiteboard'] .arcade-reveal.is-wrong { background:var(--wb-red); }
+[data-design='whiteboard'] .arcade-reveal:is(.is-correct,.is-wrong) :is(p,small,.arcade-reveal-meaning,.diff-missing,.diff-replace,.diff-extra) { color:inherit; border-color:currentColor; }
+[data-design='whiteboard'] .arcade-reveal .arcade-reveal-chip { background:var(--bg); color:var(--text); }
+[data-design='whiteboard'] .arcade-answer { min-height:66px; font:600 28px/1.3 var(--wb-hand); }
+[data-design='whiteboard'] .arcade-exercise .arcade-answer.is-correct { border-color:var(--success); background:var(--wb-green); color:var(--text); }
+[data-design='whiteboard'] .arcade-exercise .arcade-answer.is-wrong { border-color:var(--danger); background:var(--wb-red); color:var(--text); }
+[data-design='whiteboard'] .arcade-match-tile { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); color:var(--text); box-shadow:none; font-size:18px; font-weight:500; }
+[data-design='whiteboard'] .arcade-match-tile:nth-child(2n) { border-image:var(--wb-frame-b); }
+[data-design='whiteboard'] .arcade-match-tile:hover:not(:disabled,.is-selected,.is-wrong) { background:var(--wb-tint); }
+[data-design='whiteboard'] .arcade-match-tile.is-selected { background:var(--wb-yellow); }
+[data-design='whiteboard'] .arcade-match-tile.is-wrong { border-image:var(--wb-frame-bad); background:var(--wb-red); }
+[data-design='whiteboard'] :is(.arcade-result-stats,.arcade-review-list) { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:none; }
+[data-design='whiteboard'] .arcade-result-stats strong { font:600 40px/1.2 var(--wb-hand); }
+
+[data-design='whiteboard'] .block-board { gap:4px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+[data-design='whiteboard'] :is(.block-cell,.block-mini > span) { border:0; border-radius:5px 7px 4px 6px; box-shadow:none; }
+[data-design='whiteboard'] .block-cell.block-color-0 { background:var(--wb-tint); }
+[data-design='whiteboard'] :is(.block-cell[class*='block-color-']:not(.block-color-0),.block-mini > span) { border:1.3px solid var(--wb-pen); background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ink) 80%,var(--wb-pen)) 0 2px,var(--ink) 2px 7px); box-shadow:none; }
+[data-design='whiteboard'] .block-color-1 { --ink:var(--wb-violet); }
+[data-design='whiteboard'] .block-color-2 { --ink:var(--wb-blue); }
+[data-design='whiteboard'] .block-color-3 { --ink:var(--wb-red); }
+[data-design='whiteboard'] .block-color-4 { --ink:var(--wb-yellow); }
+[data-design='whiteboard'] .block-color-5 { --ink:var(--wb-green); }
+[data-design='whiteboard'] .block-tray-slot { border:0; background:none; }
+[data-design='whiteboard'] .arcade .block-piece { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--bg); box-shadow:none; }
+[data-design='whiteboard'] .arcade .block-piece.is-selected { border-color:transparent; background:var(--wb-yellow); }
+[data-design='whiteboard'] :is(.block-scorebar strong,.block-scorebar > span,.block-mini-stats b) { color:var(--text); font-family:var(--wb-hand); font-weight:600; }
+[data-design='whiteboard'] .block-scorebar small { font-family:var(--wb-font); color:var(--text-muted); font-size:14px; }
+[data-design='whiteboard'] .block-mini-stats { border-color:var(--wb-hair); }
+[data-design='whiteboard'] .block-quiz { border:0; border-radius:18px; background:var(--bg); box-shadow:var(--wb-lift); }
+
+/* Word blast: the board, with a note for every meaning. */
+[data-design='whiteboard'] :is(.word-blast,.blast-scene) { background:var(--bg); color:var(--text); }
+[data-design='whiteboard'] .blast-scene { background:var(--wb-tint); }
+[data-design='whiteboard'] .word-blast::backdrop { background:var(--bg); }
+[data-design='whiteboard'] .blast-topbar { border:0; background:var(--bg); color:var(--text); }
+[data-design='whiteboard'] :is(.blast-stars,.blast-planet) { display:none; }
+[data-design='whiteboard'] .blast-prompt strong { font:650 36px/1.2 var(--wb-font); }
+[data-design='whiteboard'] :is(.blast-topbar .arcade-eyebrow,.blast-prompt > span,.blast-prompt p,.blast-combo,.blast-level,.blast-status,.blast-result p) { color:var(--text-muted); font-size:15px; font-weight:400; }
+[data-design='whiteboard'] :is(.blast-combo b,.blast-level b) { color:var(--text); font:600 26px/1.2 var(--wb-hand); }
+[data-design='whiteboard'] .blast-audio { border:0; border-radius:50%; background:var(--wb-accent); color:var(--wb-on-accent); }
+[data-design='whiteboard'] .blast-medal { color:var(--text); }
+[data-design='whiteboard'] .blast-target { border:1px solid transparent; border-image:var(--wb-frame); border-radius:10px; background:var(--wb-yellow); color:var(--text); box-shadow:none; }
+[data-design='whiteboard'] .blast-targets > :nth-child(2n) .blast-target { background:var(--wb-blue); }
+[data-design='whiteboard'] .blast-target:hover:not(:disabled) { background:var(--wb-violet); }
+[data-design='whiteboard'] .blast-target svg { display:none; }
+[data-design='whiteboard'] .blast-target > span { color:inherit; font-weight:500; }
+[data-design='whiteboard'] .blast-target small { top:8px; left:0; right:0; color:inherit; font:600 15px/1 var(--wb-hand); text-align:center; }
+[data-design='whiteboard'] .arcade .blast-target.is-hit { background:var(--wb-green); }
+[data-design='whiteboard'] .arcade .blast-target.is-wrong { background:var(--wb-red); color:var(--text); opacity:1; }
+
+/* ---------------------------------------------------------------- widths */
+@media (max-width:820px) {
+  [data-design='whiteboard'] .page-head .subtitle { font-size:17px; }
+  [data-design='whiteboard'] .page-head.has-chick h1 { max-width:none; }
+  [data-design='whiteboard'] :is(.activity-grid,.arcade-grid) { gap:16px; }
+  [data-design='whiteboard'] .arcade-card-copy h3 { font-size:19px; }
+  [data-design='whiteboard'] :is(.nav-card.nav-illustrated > .body,.arcade-card-copy) { padding:8px 16px 16px; }
+  [data-design='whiteboard'] :is(.nav-card-art,.arcade-game-card[data-mode][data-mode] .arcade-card-art) { height:126px; padding-top:30px; } /* the tag stands above the chicken */
+  [data-design='whiteboard'] :is(.nav-card-art .learning-art,.arcade-game-card[data-mode][data-mode] .arcade-card-art .chick-scene) { height:92px; }
+  [data-design='whiteboard'] :is(.screen-footer,.exam-run .exam-controls) { inset:auto 8px calc(8px + env(safe-area-inset-bottom)); }
+  /* One frame for all the words, a line between them. */
+  [data-design='whiteboard'] .vocab-table { border:1px solid transparent; border-image:var(--wb-frame); padding:4px 10px; }
+  [data-design='whiteboard'] .vocab-table tr { margin:0; border:0; border-radius:0; background:none; }
+  [data-design='whiteboard'] .vocab-table tr + tr { border-top:1px solid var(--wb-hair); }
+  [data-design='whiteboard'] .vocab-table td:is(:nth-child(4),:nth-child(5))::before { font:14px var(--wb-font); }
+  [data-design='whiteboard'] .theory-workspace { display:block; }
+  [data-design='whiteboard'] .theory-reading { padding:22px 20px; }
+}
+
+/* Quiet text on a marker colour is too pale: it takes the ink of the words around it. */
+[data-design='whiteboard'] :is(.word-pos,.flashcard-face.back .example-vi,.arcade-match-tile.is-selected .arcade-match-side) { color:var(--text); }

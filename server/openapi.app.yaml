@@ -155,7 +155,7 @@ paths:
               properties:
                 lastPhase: {type: integer, minimum: 1, maximum: 99}
                 palette: {type: string, enum: [green, blue, violet, rose, amber]}
-                design: {type: string, enum: [classic, neo, pop]}
+                design: {type: string, enum: [whiteboard, classic, neo, pop]}
                 dayPercent: {type: object, additionalProperties: false, minProperties: 1, maxProperties: 99, patternProperties: {"^day-[0-9]{1,3}$": {type: integer, minimum: 0, maximum: 100}}, description: "Percent done per lesson; only the days sent are changed"}
       responses: {"200": {description: The updated profile}, "400": {$ref: "#/components/responses/Error"}, "401": {$ref: "#/components/responses/Error"}, "403": {$ref: "#/components/responses/Error"}}
   /app/v1/customers/{customerId}/score:

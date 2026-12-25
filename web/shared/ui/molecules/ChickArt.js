@@ -1,6 +1,7 @@
 'use client';
 
 import { previewProps } from '@/shared/lib/pictures';
+import { useDrawnPicture } from '@/shared/lib/pictureStyle';
 // Imported, not linked by its address: the build gives it a name of its own that browsers keep for a year.
 import chickImage from '@/public/brand/chick-hello.webp';
 
@@ -11,7 +12,7 @@ import chickImage from '@/public/brand/chick-hello.webp';
  * @returns {JSX.Element} The picture; decoration only.
  */
 export function ChickArt({ isUrgent = false, picture }) {
-  const image = picture ?? chickImage;
+  const image = useDrawnPicture(picture ?? chickImage);
   const { src, width, height } = image;
   const priority = isUrgent ? 'high' : undefined;
   return (

@@ -6,22 +6,20 @@ import Link from 'next/link';
 import { errorDetails, errorKind } from '@/adapters/errors';
 import { useDesign } from '@/features/appearance/DesignProvider';
 import { NEO, POP } from '@/features/appearance/designs';
-import { useCustomer } from '@/features/customer/CustomerProvider';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
-import { lessonActivities } from '../rules/activities';
 import { lessonCountsText } from '../rules/lessonCounts';
 import { phaseRangeText } from '../rules/phases';
+import { Bubbles, DONE_PERCENT, LessonName, usePercentOf } from './LessonTileParts';
 
 const WORDS = {
   [NEO]: { title: 'Choose a lesson', how: 'The bubbles fill up as you work through a lesson.' },
   [POP]: { title: 'Pick a lesson', how: 'Work through a lesson and its eggs fill up.' },
 };
 const COLORS = 5; // of the tiles in the Playful Pop design: `data-color` 0 to 4
-const DONE_PERCENT = 100;
 const COLUMNS = 4;
 /** Cells the big block takes besides its own. */
 const EXTRA_CELLS_OF_NEXT = 3;
@@ -185,47 +183,6 @@ function LessonTile({ day }) {
       <Bubbles day={day} percent={percent} />
     </Link>
   );
-}
-
-/**
- * The lesson's name; its number is drawn beside it, so only a screen reader gets it here.
- * @param {{day: {title: string, subtitle: string}}} props - One item of the lesson list.
- * @returns {JSX.Element} The words.
- */
-function LessonName({ day }) {
-  return (
-    <>
-      <span className="visually-hidden">{`${day.title}: `}</span>
-      {day.subtitle}
-    </>
-  );
-}
-
-/**
- * How far the learner is, as answer bubbles: as many as the lesson has activities, filled from the left. The list knows
- * one percent per lesson, not which activity is done, so a bubble does not stand for a given activity.
- * @param {{day: object, percent: number}} props - `percent` 0 to 100.
- * @returns {JSX.Element} The bubbles.
- */
-function Bubbles({ day, percent }) {
-  const count = lessonActivities(day).length;
-  const filled = (percent / DONE_PERCENT) * count;
-  return (
-    <span className="tile-bubbles" role="img" aria-label={`${Math.round(percent)}% done`}>
-      {Array.from({ length: count }, (_, index) => (
-        <i key={index} style={{ '--share': Math.max(0, Math.min(1, filled - index)) }} />
-      ))}
-    </span>
-  );
-}
-
-/**
- * Percent done the lesson saved the last time it was open.
- * @param {{slug: string}} day - One item of the lesson list.
- * @returns {number} 0 to 100; 0 for a lesson never opened.
- */
-function usePercentOf(day) {
-  return useCustomer().dayPercent[day.slug] || 0;
 }
 
 /**

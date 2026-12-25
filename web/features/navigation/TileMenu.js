@@ -1,16 +1,18 @@
 'use client';
 
 // The menu of the designs made of tiles: a bar at the top, with the main links at the bottom of a phone.
-// NeoMenu and PopMenu are this menu with their design's styles.
+// WhiteboardMenu, NeoMenu and PopMenu are this menu with their design's styles.
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { preload } from 'react-dom';
 import { useDesign } from '@/features/appearance/DesignProvider';
-import { designOf } from '@/features/appearance/designs';
+import { WHITEBOARD } from '@/features/appearance/designs';
 import { loadDesign } from '@/features/appearance/loadDesign';
+import { preloadFonts } from '@/features/appearance/preloadFonts';
 import { AccountMenu } from '@/features/auth/AccountMenu';
-import { mascotMarkOf } from '@/features/event/mascotMark';
+import chickenMark from '@/public/brand/chicken-mark.webp';
+import chickHello from '@/public/brand/chick-hello.webp';
+import { useDrawnPicture } from '@/shared/lib/pictureStyle';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { TileLinks } from './TileLinks';
 
@@ -28,7 +30,8 @@ const SIGN_IN_LABEL = (
  */
 export function TileMenu({ currentPath, initialPalette }) {
   const design = useDesign();
-  preload(designOf(design).font.file, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  const logo = useDrawnPicture(design === WHITEBOARD ? chickHello : chickenMark);
+  preloadFonts(design);
 
   // The lesson list is one tap away from every screen.
   useEffect(() => {
@@ -38,7 +41,7 @@ export function TileMenu({ currentPath, initialPalette }) {
   return (
     <header className="tile-bar">
       <Link href="/" className="tile-logo" aria-label="TOEIC 900, home page">
-        <img src={mascotMarkOf(null)} width="40" height="40" alt="" />
+        <img src={logo.src} width="40" height="40" alt="" />
         <span>TOEIC 900</span> {/* // clean-code-ok: product name */}
       </Link>
       <TileLinks currentPath={currentPath} />

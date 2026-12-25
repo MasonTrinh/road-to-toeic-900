@@ -45,7 +45,7 @@ If the Google account already exists, `linkWithPopup` fails with `credential-alr
 - The id in `/customers/{uid}` must be the uid of the ID token. Any other id is 403, whether or not it exists; no token is 401.
 - `GET /customers/{uid}` returns only `PUBLIC_FIELDS` (`name`, `photo`, `score`, `updatedAt`) and `PREFERENCE_FIELDS` (`lastPhase`, `palette`, `design`, `dayPercent`) ([customerRules](../../server/src/rules/customerRules.js)).
 - `PATCH /customers/{uid}` takes preferences only, at least one. Unknown fields, including `score` and `name`, are 400.
-- `lastPhase` is 1–99. `palette` is `green`, `blue`, `violet`, `rose` or `amber` (the web default is `violet`). `design` is `classic` (the web default), `neo` or `pop`.
+- `lastPhase` is 1–99. `palette` is `green`, `blue`, `violet`, `rose` or `amber` (the web default is `violet`). `design` is `whiteboard` (the web default), `classic`, `neo` or `pop`.
 - `dayPercent` keys match `^day-[0-9]{1,3}$`, values are whole 0–100, at most `DAY_PERCENT_DAYS_MAX` = 99 per request (marked PROVISIONAL). Only the days sent change.
 - The web and server share the Phase, slug and percent limits ([customer.js](../../packages/shared/customer.js)).
 

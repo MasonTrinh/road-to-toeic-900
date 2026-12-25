@@ -10,7 +10,7 @@ It also covers how lesson content is loaded and cached, and how the percent per 
 | [`/lessons`](../../web/app/%28site%29/lessons/page.js) | [HomeScreen](../../web/features/lesson/HomeScreen.js): totals, Phase tabs, one card per lesson of the open Phase with a progress bar |
 | [`/day/<slug>`](../../web/app/%28site%29/day/%5Bslug%5D/page.js) | [DayOverviewScreen](../../web/features/lesson/DayOverviewScreen.js): overall bar and one card per activity |
 | [`/day/<slug>/theory`](../../web/app/%28site%29/day/%5Bslug%5D/theory/page.js) | [TheoryScreen](../../web/features/theory/TheoryScreen.js): one chapter at a time |
-| every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar. In Neobrutalism and Playful Pop a top bar without the lesson tree, [TileMenu](../../web/features/navigation/TileMenu.js) ([the designs](appearance.md#the-designs)) |
+| every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar. In every other design a top bar without the lesson tree, [TileMenu](../../web/features/navigation/TileMenu.js) ([the designs](appearance.md#the-designs)) |
 
 The other activities are covered by [vocabulary](vocabulary.md), [games](games.md), [listening](listening.md) and [exercises](exercises.md).
 
@@ -57,7 +57,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 
 **Overview and percent**
 - Activity order: theory, flashcards, game, exercises, listening, vocabulary list. A card appears only when the lesson has the collection (theory: `grammar` or `theory`).
-- [overview.js](../../web/features/lesson/rules/overview.js) gives every design the same activities, words and counts. In Neobrutalism and Playful Pop [TileDayOverview](../../web/features/lesson/components/TileDayOverview.js) draws them and marks one to go on with: the first activity of a lesson not started, else the first counted one that is not finished (`nextActivity`).
+- [overview.js](../../web/features/lesson/rules/overview.js) gives every design the same activities, words and counts. [BoardDayOverview](../../web/features/lesson/components/BoardDayOverview.js) (Whiteboard) and [TileDayOverview](../../web/features/lesson/components/TileDayOverview.js) (Neobrutalism, Playful Pop) draw them and mark one to go on with: the first activity of a lesson not started, else the first counted one that is not finished (`nextActivity`).
 - Percent = (known words + correct listening + correct exercises) / (words + listening questions + exercise questions), rounded. Theory and games do not count.
 - Listening and exercise answers share `progress.listen`, so each is counted by its own question ids.
 - The percent is reported only when progress is ready, and for a signed-in learner only after a sync without error.
@@ -104,7 +104,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 
 | To change | Files | Check to run |
 | --- | --- | --- |
-| Home layout or cards | `web/features/lesson/HomeScreen.js`, `components/DayRow.js`; `components/TileLessonList.js` for the new designs | `npm run test:ui-kit` |
+| Home layout or cards | `web/features/lesson/HomeScreen.js`, `components/DayRow.js`; `components/BoardLessonList.js` (Whiteboard), `TileLessonList.js` (Neobrutalism, Playful Pop) | `npm run test:ui-kit` |
 | Phase grouping | `web/features/lesson/rules/phases.js` | `npm run test:lesson-phases` (needs private content) |
 | Activities of a lesson | `rules/activities.js` (which, in what order), `rules/overview.js` (words and counts on the overview) | `npm run build` |
 | Percent formula | `rules/summarize.js`, `state/DayProvider.js` | `npm test` |
