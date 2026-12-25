@@ -5,7 +5,7 @@ import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
 import { ResultChicken } from '@/features/chicken/components/ResultChicken';
 import { useGameChicken } from '../useGameChicken';
 import { makeMatchBoard, matchPair } from '../rules/practice';
-import { GameArt } from '../components/GameArt';
+import { ResultPicture } from '../components/ResultPicture';
 
 const INSTRUCTIONS = 'Pick a word and its meaning. Make every pair disappear.';
 
@@ -131,9 +131,7 @@ export function MatchGame({ words, accent, onHome, onMiss, onFinish, isStudySess
   if (complete)
     return (
       <section className="arcade-result">
-        <div className="arcade-result-art arcade-tone-sky">
-          <GameArt kind="match" />
-        </div>
+        <ResultPicture game="match" hasResultChicken={isStudySession} />
         <span className="arcade-eyebrow">BOARD CLEARED</span>
         <h1>A perfect pair. Again and again.</h1>
         <p>Every match makes these words a little more familiar.</p>

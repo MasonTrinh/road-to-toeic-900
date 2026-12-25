@@ -116,3 +116,14 @@
 .exam-picker .exam-group-art { height:66px; }
 .exam-group-art .chick-scene { width:74px; height:60px; align-self:flex-end; }
 @media(prefers-reduced-motion:reduce) { .nav-card.nav-illustrated:hover .chick-scene { transform:none; } }
+/* Game cards: the same panel as the lesson activities. */
+.arcade-game-card[data-mode][data-mode] .arcade-card-art { height:106px; margin:7px 7px 0; place-items:end center; }
+.arcade-game-card[data-mode][data-mode] .arcade-card-art .chick-scene { width:130px; height:98px; transition:transform 180ms var(--ease); }
+.arcade-game-card:hover:not(:disabled) .chick-scene { transform:translateY(-3px) rotate(-2deg); }
+@media(max-width:700px) {
+ .arcade-game-card[data-mode][data-mode] .arcade-card-art { height:92px; margin:6px; }
+ .arcade-game-card[data-mode][data-mode] .arcade-card-art .chick-scene { width:112px; height:84px; }
+}
+@media(prefers-reduced-motion:reduce) { .arcade-game-card:hover:not(:disabled) .chick-scene { transform:none; } }
+/* A button centres its content: start at the top, so all panels of a row line up. */
+.arcade-game-card[data-mode][data-mode] { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; }

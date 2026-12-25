@@ -2,6 +2,12 @@
 import cards from '@/public/brand/chick-scenes/cards.webp';
 import climb from '@/public/brand/chick-scenes/climb.webp';
 import game from '@/public/brand/chick-scenes/game.webp';
+import blastGame from '@/public/brand/chick-scenes/game-blast.webp';
+import blocksGame from '@/public/brand/chick-scenes/game-blocks.webp';
+import matchGame from '@/public/brand/chick-scenes/game-match.webp';
+import meaningGame from '@/public/brand/chick-scenes/game-meaning.webp';
+import spellGame from '@/public/brand/chick-scenes/game-spell.webp';
+import sprintGame from '@/public/brand/chick-scenes/game-sprint.webp';
 import letter from '@/public/brand/chick-scenes/letter.webp';
 import listening from '@/public/brand/chick-scenes/listening.webp';
 import lookup from '@/public/brand/chick-scenes/lookup.webp';
@@ -11,7 +17,25 @@ import quiz from '@/public/brand/chick-scenes/quiz.webp';
 import theory from '@/public/brand/chick-scenes/theory.webp';
 import write from '@/public/brand/chick-scenes/write.webp';
 
-const SCENES = { cards, climb, game, letter, listening, lookup, photo, push, quiz, theory, write };
+const SCENES = {
+  cards,
+  climb,
+  game,
+  letter,
+  listening,
+  lookup,
+  photo,
+  push,
+  quiz,
+  theory,
+  write,
+  'game-blast': blastGame,
+  'game-blocks': blocksGame,
+  'game-match': matchGame,
+  'game-meaning': meaningGame,
+  'game-spell': spellGame,
+  'game-sprint': sprintGame,
+};
 
 /**
  * The mascot doing something: the picture on a card, a header or a status screen. The size comes from CSS, so the page
