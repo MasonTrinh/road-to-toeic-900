@@ -38,7 +38,7 @@
   color:var(--brand);
   background:var(--brand-surface);
   border:1px solid var(--brand-border);
-  border-radius:15px;
+  border-radius:var(--radius-15);
 }
 .question-label { padding:16px; }
 /* Player row: one 48px line on every width; nothing wraps. */
@@ -62,7 +62,7 @@
   .clip-player .player-icon-btn { display:inline-grid; }
   .clip-player .switch-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }
-.clip-question.card { display:grid; gap:8px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:12px; box-shadow:none; scroll-margin-block:150px 88px; }
+.clip-question.card { display:grid; gap:8px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:var(--radius-12); box-shadow:none; scroll-margin-block:150px 88px; }
 .clip-options { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 @media(min-width:701px) {
   .clip-options.clip-options-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -79,7 +79,7 @@
 .clip-question h3 [data-tone="right"] { background:var(--success-surface); }
 .clip-question h3 [data-tone="wrong"] { background:var(--danger-surface); }
 .clip-question small { min-height:20px; font-weight:700; }
-.document-figure { min-width:0; background:var(--surface); border:2px solid var(--border); border-radius:18px; padding:10px; }
+.document-figure { min-width:0; background:var(--surface); border:2px solid var(--border); border-radius:var(--radius-18); padding:10px; }
 .document-figure button { display:block; width:100%; cursor:zoom-in; }
 .document-figure img { display:block; margin:auto; width:100%; max-height:210px; object-fit:contain; }
 .modal:has(.document-zoom) { width:min(94vw,960px); max-width:94vw; }

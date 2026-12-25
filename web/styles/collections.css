@@ -6,7 +6,7 @@
 .learning-tone-lemon { --learning-ink:#7b6a24; --learning-tint:#f5f0d6; }
 .learning-art { --art-paper:#fff; display:block; width:120px; height:92px; color:var(--learning-ink,var(--brand)); flex-shrink:0; }
 .nav-card.nav-illustrated { display:flex; flex-direction:column; align-items:stretch; padding:7px; gap:0; overflow:hidden; }
-.nav-card-art { position:relative; display:flex; align-items:center; justify-content:center; min-width:0; height:82px; background:var(--learning-tint); border-radius:10px; flex-shrink:0; }
+.nav-card-art { position:relative; display:flex; align-items:center; justify-content:center; min-width:0; height:82px; background:var(--learning-tint); border-radius:var(--radius-md); flex-shrink:0; }
 .nav-card-art .learning-art { width:108px; height:82px; transition:transform 180ms var(--ease); }
 .nav-card.nav-illustrated:hover .learning-art { transform:rotate(-4deg) translateY(-2px); }
 .nav-art-label { position:absolute; top:8px; left:8px; display:flex; }
@@ -26,7 +26,7 @@
 .nav-card.nav-art-side .nav-art-label { top:4px; left:4px; }
 .nav-card.nav-art-side .nav-art-label .badge { font-size:10px; padding:1px 4px; }
 .nav-card.nav-art-side .nav-art-arrow { display:none; }
-.exam-picker .exam-group-art { height:64px; display:flex; align-items:center; gap:16px; padding:0 16px; border-radius:10px; background:var(--learning-tint); }
+.exam-picker .exam-group-art { height:64px; display:flex; align-items:center; gap:16px; padding:0 16px; border-radius:var(--radius-md); background:var(--learning-tint); }
 .exam-group-art .learning-art { width:84px; height:64px; }
 .exam-picker .exam-group-art .exam-group-title { padding:0; margin:0; color:var(--learning-ink); font-size:12px; }
 @media(min-width:701px) and (max-width:1199px) {
@@ -101,7 +101,7 @@
  .lesson-card.is-next:hover .lesson-number { transform:rotate(-7deg); }
  .nav-card.nav-illustrated.lesson-card.is-next:hover .chick-scene { transform:none; }
 }
-.brand-symbol.brand-mascot { width:38px; height:38px; overflow:hidden; border-radius:12px; background:#205c4c; }
+.brand-symbol.brand-mascot { width:38px; height:38px; overflow:hidden; border-radius:var(--radius-12); background:#205c4c; }
 .brand-mascot img { display:block; width:100%; height:100%; object-fit:cover; }
 /* Cards with a scene on top: the chicken stands on the edge of the tinted panel. */
 @media(min-width:1200px) {
@@ -113,7 +113,7 @@
  :is(.lesson-activity-grid, .set-collection) .nav-card-art .chick-scene { width:112px; height:84px; }
 }
 .nav-card.nav-illustrated:hover .chick-scene { transform:translateY(-3px) rotate(-2deg); }
-:is(.exam-picker, .practice-parts) .exam-group-art { height:66px; display:flex; align-items:center; gap:16px; margin:0 0 8px; padding:0 16px; border-radius:10px; background:var(--learning-tint); }
+:is(.exam-picker, .practice-parts) .exam-group-art { height:66px; display:flex; align-items:center; gap:16px; margin:0 0 8px; padding:0 16px; border-radius:var(--radius-md); background:var(--learning-tint); }
 .practice-parts .exam-group-art .exam-group-title { margin:0; padding:0; color:var(--learning-ink); }
 .exam-group-art .chick-scene { width:74px; height:60px; align-self:flex-end; }
 @media(prefers-reduced-motion:reduce) { .nav-card.nav-illustrated:hover .chick-scene { transform:none; } }

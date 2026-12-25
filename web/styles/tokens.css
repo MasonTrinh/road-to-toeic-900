@@ -55,6 +55,29 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-full: 999px;
+  /* Sizes in use that have no name; the number is the size in the classic design (a design may change it). */
+  --radius-2: 2px;
+  --radius-3: 3px;
+  --radius-4: 4px;
+  --radius-5: 5px;
+  --radius-7: 7px;
+  --radius-9: 9px;
+  --radius-11: 11px;
+  --radius-12: 12px;
+  --radius-15: 15px;
+  --radius-16: 16px;
+  --radius-18: 18px;
+  --radius-22: 22px;
+  --radius-24: 24px;
+  --radius-28: 28px;
+
+  /* --- solid shadow of a block, the colour follows it: `box-shadow: var(--drop-4) var(--border)` --- */
+  --drop-1: 0 1px 0;
+  --drop-2: 0 2px 0;
+  --drop-3: 0 3px 0;
+  --drop-4: 0 4px 0;
+  --drop-5: 0 5px 0;
+  --drop-6: 0 6px 0;
 
   /* --- neutral ramp: slightly green-tinted so it feels less dead --- */
   --slate-50:  #fbfcf8;

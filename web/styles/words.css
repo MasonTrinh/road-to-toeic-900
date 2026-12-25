@@ -10,14 +10,14 @@
 .word-voices > div { display:flex; align-items:center; gap:8px; }
 .word-voices b { font-size:11px; color:var(--text-muted); }
 .word-meaning { font-size:18px; font-weight:600; }
-.word-example { margin:0; padding:12px 14px; border-radius:12px; background:var(--surface-sunken); }
+.word-example { margin:0; padding:12px 14px; border-radius:var(--radius-12); background:var(--surface-sunken); }
 .word-example span { display:block; margin-top:4px; color:var(--text-muted); font-size:13px; }
 .word-actions { display:flex; gap:10px; }
 
 /* Word book: example under the meaning, delete button. Empty state and undo bar are shared patterns (see /kit). */
 .vocab-example { display:block; max-width:44ch; }
 .vocab-actions { display:flex; gap:8px; justify-content:flex-end; }
-.empty-state { padding:40px 20px; text-align:center; border:2px dashed var(--border); border-radius:16px; }
+.empty-state { padding:40px 20px; text-align:center; border:2px dashed var(--border); border-radius:var(--radius-16); }
 .empty-state h3 { margin:0 0 6px; font-size:18px; }
 .empty-state p { margin:0 auto; max-width:42ch; color:var(--text-muted); line-height:1.6; }
-.undo-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; padding:8px 14px; border-radius:12px; background:var(--surface-sunken); }
+.undo-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; padding:8px 14px; border-radius:var(--radius-12); background:var(--surface-sunken); }

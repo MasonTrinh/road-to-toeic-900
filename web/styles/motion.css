@@ -237,7 +237,7 @@
     width var(--motion-medium) var(--ease-sheet);
 }
 .seg > .sliding-highlight {
-  border-radius: 7px;
+  border-radius: var(--radius-7);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }

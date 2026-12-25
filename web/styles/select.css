@@ -6,8 +6,8 @@
 .select-trigger.is-open > svg { transform:rotate(180deg); }
 .select-trigger:focus-visible { box-shadow:var(--ring); }
 .select-trigger:disabled { opacity:.5; cursor:not-allowed; }
-.select-popover { position:fixed; z-index:100; padding:5px; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--border); border-radius:12px; background:var(--surface-raised); color:var(--text); box-shadow:var(--shadow-md); font-family:'Be Vietnam Pro',sans-serif; scrollbar-width:thin; }
-.select-option { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--control-md); padding:0 10px; border-radius:7px; font-size:14px; line-height:1.5; cursor:pointer; }
+.select-popover { position:fixed; z-index:100; padding:5px; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--border); border-radius:var(--radius-12); background:var(--surface-raised); color:var(--text); box-shadow:var(--shadow-md); font-family:'Be Vietnam Pro',sans-serif; scrollbar-width:thin; }
+.select-option { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:var(--control-md); padding:0 10px; border-radius:var(--radius-7); font-size:14px; line-height:1.5; cursor:pointer; }
 .select-option > span { min-width:0; overflow-wrap:anywhere; }
 .select-option > svg { flex-shrink:0; color:var(--brand); }
 .select-option.is-active { background:var(--surface-sunken); }
@@ -17,8 +17,8 @@
 /* Size sm: the compact 32px trigger and 32px menu rows (speed picker, toolbars). */
 .select-field.select-sm .select-trigger { min-height:var(--control-sm); gap:2px; padding:0 6px 0 10px; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
 .select-field.select-sm .select-trigger > svg { width:14px; height:14px; color:var(--text-subtle); }
-.select-popover.select-sm { padding:4px; border-radius:10px; }
-.select-popover.select-sm .select-option { min-height:var(--control-sm); padding:0 10px; border-radius:6px; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
+.select-popover.select-sm { padding:4px; border-radius:var(--radius-md); }
+.select-popover.select-sm .select-option { min-height:var(--control-sm); padding:0 10px; border-radius:var(--radius-sm); font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
 .select-popover.select-sm .select-option[aria-selected='true'] { font-weight:600; }
 @media(max-width:700px) {
  .select-trigger, .select-option { font-size:14px; }

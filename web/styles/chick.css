@@ -31,7 +31,7 @@
 .chick-says { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:end; justify-items:start; gap:12px; min-width:0; margin-top:6px; }
 .chick-tap { grid-column:1; display:block; width:76px; padding:0; border:0; background:none; }
 button.chick-tap { cursor:pointer; }
-.chick-bubble { position:relative; margin:0; padding:10px 14px; border:2px solid var(--border-strong); border-radius:16px; background:var(--surface); color:var(--text); font-size:15px; font-weight:600; line-height:1.45; }
+.chick-bubble { position:relative; margin:0; padding:10px 14px; border:2px solid var(--border-strong); border-radius:var(--radius-16); background:var(--surface); color:var(--text); font-size:15px; font-weight:600; line-height:1.45; }
 .chick-bubble::after { content:''; position:absolute; left:-8px; bottom:12px; width:12px; height:12px; background:inherit; border:solid var(--border-strong); border-width:0 0 2px 2px; rotate:45deg; }
 .chick-says[data-mood='angry'] .chick-bubble, .chick-says[data-mood='angry'] .chick-bubble::after { border-color:var(--danger); }
 /* "Reduce motion" (base.css) cuts these to nothing. */
@@ -43,7 +43,7 @@ button.chick-tap { cursor:pointer; }
 @keyframes chick-bubble-in { from { opacity:0; transform:scale(.5); } }
 
 /* A picture with the chicken's written line for the screen (shared/ui/molecules/ChickSays, RoadArt). */
-.chick-line { position:relative; width:fit-content; max-width:100%; margin:0; padding:8px 13px; border:2px solid var(--border-strong); border-radius:14px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; line-height:1.4; text-align:left; }
+.chick-line { position:relative; width:fit-content; max-width:100%; margin:0; padding:8px 13px; border:2px solid var(--border-strong); border-radius:var(--radius-lg); background:var(--surface); color:var(--text); font-size:13px; font-weight:600; line-height:1.4; text-align:left; }
 .chick-line::after { content:''; position:absolute; width:10px; height:10px; background:inherit; border:solid var(--border-strong); border-width:0 0 2px 2px; }
 [data-chicken-off] .chick-line { display:none; }
 /* The same message in English: for screen readers, and on screen when the chicken is Off and says nothing. */
