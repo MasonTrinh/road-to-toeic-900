@@ -189,7 +189,7 @@ export const PRACTICE_FEATURES = [
     group: 'practice',
     summary: 'A rude chicken that tells you off in Vietnamese when you answer wrong.',
     whatItDoes:
-      'Under the question you just answered, a chicken says a short line in Vietnamese: it insults a wrong answer, gives a study tip after the third wrong answer in a row, and praises you, sarcastically, when you get there or finish the set. It reacts in grammar, reading and listening sets, in dictation, on wrong answers in the untimed word games, and on game and exam results. It is silent while an exam or a timed game (60-second sprint, Word blast, Word blocks) is running, and speaks when the result shows. While listening audio plays it only glares. The round chicken button at the bottom right opens a small chat card over the page, where you type a question about the website, an English word or grammar, or how to study for TOEIC: the chicken answers in Vietnamese, with a rude line. It is an AI and can be wrong.',
+      'Under the question you just answered, a chicken says a short line in Vietnamese: it insults a wrong answer, gives a study tip after the third wrong answer in a row, and praises you, sarcastically, when you get there or finish the set. It reacts in grammar, reading and listening sets, in dictation, on wrong answers in the untimed word games, and on game and exam results. It is silent while an exam or a timed game (60-second sprint, Word blast, Word blocks) is running, and speaks when the result shows. While listening audio plays it only glares. The round chicken button at the bottom right opens a small chat card over the page, where you type a question about the website, an English word or grammar, or how to study for TOEIC: the chicken answers in Vietnamese, with a rude line. It is an AI and can be wrong. Now and then that button says a line on its own: a greeting by time of day, or an offer to help after five wrong answers in a row.',
     howToUse: [
       'Open a lesson and choose a question or listening set, then answer.',
       'To hear the lines, switch Chicken voice on in Settings, General, and tap the chicken to hear one again.',
@@ -215,6 +215,10 @@ export const PRACTICE_FEATURES = [
     ],
     questions: [
       { q: 'How do I make it stop?', a: 'In Settings, set Angry chicken to Off.' },
+      {
+        q: 'How do I stop the bubble beside the chicken button?',
+        a: 'Press its close button: it stays quiet until 5 the next morning. To stop it for good, set Angry chicken to Off, which also removes the chat.',
+      },
       { q: 'How do I mute it?', a: 'In Settings, turn Chicken voice off. The words still show.' },
       {
         q: 'Is my chat saved?',

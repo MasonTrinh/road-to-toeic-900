@@ -10,7 +10,17 @@ body:has(.screen-footer) { --help-chat-lift:calc(var(--foot-h) + env(safe-area-i
    no room for one: the face tucks into the edge while a control is under it (state/useIsOverControl). */
 .help-chat-fab { transition:transform var(--motion-quick) var(--ease-sheet), opacity var(--motion-quick) var(--ease); }
 .help-chat-fab[data-tucked] { transform:translateX(calc(100% + var(--help-chat-gap) - 16px)); }
+/* It comes out of the edge while it speaks. */
+.help-chat-fab.is-speaking { transform:none; }
 .help-chat-fab.is-handed-over { opacity:0; transform:scale(.6); pointer-events:none; }
+/* What the face says on its own (HelpChatBubble), beside it. The look is .chick-bubble's (chick.css), tail to the right. */
+.help-chat-bubble { position:fixed; z-index:35; right:calc(var(--help-chat-gap) + 70px); bottom:calc(var(--help-chat-lift) + var(--help-chat-gap)); display:flex; box-sizing:border-box; max-width:min(320px, calc(100% - 2 * var(--help-chat-gap) - 70px)); min-height:56px; border:2px solid var(--border-strong); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); transform-origin:100% 80%; animation:chick-bubble-in 320ms cubic-bezier(.2,1.5,.4,1) both; transition:opacity var(--motion-quick) var(--ease); }
+.help-chat-bubble::after { content:''; position:absolute; right:-8px; bottom:20px; width:12px; height:12px; background:inherit; border:solid var(--border-strong); border-width:2px 2px 0 0; rotate:45deg; }
+.help-chat-bubble.is-leaving { opacity:0; animation:none; }
+.help-chat-bubble button { border:0; border-radius:14px; background:none; color:inherit; cursor:pointer; }
+.help-chat-bubble button:focus-visible { outline:2px solid var(--brand); outline-offset:-4px; }
+.help-chat-bubble-text { flex:1; min-width:0; min-height:52px; padding:8px 0 8px 14px; font:inherit; font-size:15px; font-weight:600; line-height:1.4; text-align:left; text-wrap:pretty; }
+.help-chat-bubble .help-chat-bubble-close { flex:none; display:grid; place-items:center; width:44px; min-height:44px; padding:0; color:var(--text-muted); }
 /* Saved chats, inside the card. */
 .help-chat-history { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-2) var(--space-4) var(--space-3); }
 .help-chat-history > * { flex:none; }
@@ -59,5 +69,5 @@ body:has(.help-chat-fab) .screen-body { padding-bottom:80px; }
 .help-chat-guest p { margin:0; }
 
 /* No transition at all, not just a short one: a child still "changing" from hidden could not take the focus. */
-@media (prefers-reduced-motion: reduce) { .help-chat, .help-chat *, .help-chat-fab { transition:none !important; } }
+@media (prefers-reduced-motion: reduce) { .help-chat, .help-chat *, .help-chat-fab, .help-chat-bubble { transition:none !important; animation:none !important; } }
 @media (max-width:700px) { :root { --help-chat-gap:12px; } }

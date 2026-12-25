@@ -31,6 +31,7 @@ export {
   GENTLE_UNKNOWN_LINE,
   KIND_MESSAGE,
 } from './lines/helpChat.js';
+export { GUEST_HELP_REMINDERS, HELP_REMINDERS, TIME_GREETINGS } from './lines/helpChatBubble.js';
 
 // situation -> heat -> { line ID: text }
 export const SPOKEN_LINES = {
