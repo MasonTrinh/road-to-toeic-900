@@ -1,6 +1,6 @@
 # 0021 Whiteboard is the default design; site events stay in the classic one
 
-**Status:** Accepted (2026-12-25). Follows [0020](0020-two-designs-side-by-side.md).
+**Status:** Accepted (2026-12-25). The default was reversed the same day by [0022](0022-classic-is-the-default-again.md); the rest stands. Follows [0020](0020-two-designs-side-by-side.md).
 
 **Context.** The owner added a fourth design, Whiteboard, and wants it to be what a visitor sees who has picked none.
 Site events (Tet, Christmas…) are drawn for the classic design only, so with another default most learners no longer see them.

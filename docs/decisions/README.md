@@ -29,4 +29,5 @@ Keep it to one screen.
 | [0018](0018-shared-links-open-a-room.md) | A shared link opens a room on the server, with one board for everyone | Accepted |
 | [0019](0019-exam-list-without-questions.md) | The exam room's list has no questions; a paper is read when it is opened | Accepted |
 | [0020](0020-two-designs-side-by-side.md) | Two designs side by side: a skin over one app, with a layout of its own in four places; amended for a third design and the landing page | Accepted |
-| [0021](0021-whiteboard-is-the-default-design.md) | Whiteboard is the default design; site events stay in the classic one | Accepted |
+| [0021](0021-whiteboard-is-the-default-design.md) | Whiteboard is the default design; site events stay in the classic one | Default reversed by 0022 |
+| [0022](0022-classic-is-the-default-again.md) | The classic design is the default again | Accepted |

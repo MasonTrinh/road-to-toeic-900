@@ -93,7 +93,7 @@
 @media(max-width:480px) { .paint-options { gap:2px; } .paint-choice { padding-inline:2px; font-size:12px; } }
 @media(prefers-reduced-motion:reduce) { .paint-bucket, .painter-paint { transition:none; } }
 /* Settings → Appearance: the designs, each drawn small in its own colours whatever the current one is. */
-.design-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:18px 0 0; padding:0; border:0; }
+.design-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:18px 0 0; padding:0; border:0; }
 .design-options legend { margin-bottom:8px; font-size:14px; font-weight:600; }
 .design-options p { grid-column:1 / -1; margin:0; color:var(--danger); }
 .design-choice { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:8px; border:2px solid var(--border); border-radius:var(--radius-lg); font-size:13px; font-weight:600; line-height:1.3; cursor:pointer; }

@@ -7,8 +7,8 @@ The lessons start at `/lessons`.
 
 | Route | Screen |
 | --- | --- |
-| `/` for a visitor who has picked no design | [BoardLanding](../../web/features/landing/BoardLanding.js), the Whiteboard page ([route](../../web/app/%28landing-whiteboard%29/home-whiteboard/page.js)): static, and the one search engines read |
-| [`/`](../../web/app/%28landing%29/page.js) with the cookie `classic` | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
+| `/` with the cookie `whiteboard` | [BoardLanding](../../web/features/landing/BoardLanding.js), the Whiteboard page ([route](../../web/app/%28landing-whiteboard%29/home-whiteboard/page.js)): static too |
+| [`/`](../../web/app/%28landing%29/page.js) with no design picked, or `classic` | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
 | [`/sample-news`](../../web/app/%28landing%29/sample-news/route.js) | The page inside the extension demo, built once from `extension/` and hidden from search engines |
 | `/` with the cookie `neo` or `pop` | [TileLanding](../../web/features/landing/TileLanding.js), the page of those two designs: static too, one address per design ([neo](../../web/app/%28landing-neo%29/home-neo/page.js), [pop](../../web/app/%28landing-pop%29/home-pop/page.js)) |
 
