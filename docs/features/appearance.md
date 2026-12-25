@@ -9,7 +9,7 @@ This covers the four designs, the palettes, the Settings dialog and the design t
 - A gear button in the top bar of the app opens one dialog ([SettingsDialog.js](../../web/features/settings/SettingsDialog.js)). It has no route of its own.
   The title, the close button and the tabs stay in view; only the list below them scrolls, and changing tab starts it at the top.
 - **General** tab, six rows: Auto replay and Auto next question (see [listening](listening.md)), Angry chicken and Chicken voice (see [angry chicken](angry-chicken.md)), Translate on any website (opens `/guides/extension`), About this website (opens the [landing page](landing.md)).
-- **Appearance** tab: the design (Whiteboard, the default, Classic, Neobrutalism or Playful Pop), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
+- **Appearance** tab: the design (Whiteboard, Classic, the default, Neobrutalism or Playful Pop), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
 - Light or dark follows the operating system. There is no switch for it.
 - All text is English, written directly in the components.
 
@@ -27,8 +27,8 @@ Example: a signed-in learner opens Settings and picks Ocean blue.
 
 | Design | Id | Look | Font |
 | --- | --- | --- | --- |
-| Whiteboard (default) | `whiteboard` | white, boxes drawn by a shaky pen, pale markers, sketched chicken | Source Sans 3, handwriting in Shantell Sans |
-| Classic | `classic` | the original one: side drawer, 3D blocks, site events | the system font |
+| Whiteboard | `whiteboard` | white, boxes drawn by a shaky pen, pale markers, sketched chicken | Source Sans 3, handwriting in Shantell Sans |
+| Classic (default) | `classic` | the original one: side drawer, 3D blocks, site events | the system font |
 | Neobrutalism | `neo` | square boxes, thick lines, solid shadows | Dela Gothic One |
 | Playful Pop | `pop` | big round tiles in flat colours, no lines, no shadows | Paytone One |
 
@@ -46,7 +46,7 @@ Why it is built this way: [decision 0020](../decisions/0020-two-designs-side-by-
    [PopMenu](../../web/features/navigation/PopMenu.js). The page keeps its place in the tree, so the typed search stays.
    The Settings dialog closes, because its button moved; the focus goes to the new one.
 
-A visitor who has picked none gets `DEFAULT_DESIGN`, Whiteboard ([decision 0021](../decisions/0021-whiteboard-is-the-default-design.md)). The default is
+A visitor who has picked none gets `DEFAULT_DESIGN`, the classic one ([decision 0022](../decisions/0022-classic-is-the-default-again.md)). The default is
 not saved as a choice, neither in the cookie nor in the account.
 
 **Markup is shared, looks are not.** Neobrutalism and Playful Pop draw the same tile components:
@@ -82,7 +82,7 @@ shares the menu and has its own [BoardLessonList](../../web/features/lesson/comp
 - Fonts are self-hosted, SIL OFL; headings only, except in Whiteboard. Each licence is beside its font: `web/public/fonts/OFL-*.txt`.
 - **The landing page `/`** is static, one page per design with its own root layout and the canonical address `/`.
   `rewrites().beforeFiles` in [next.config.mjs](../../web/next.config.mjs) reads the design cookie and picks the page
-  (`/home-neo`, `/home-pop`, the classic page for `classic`, else `/home-whiteboard`), so there is no flash. See [landing page](landing.md).
+  (`/home-whiteboard`, `/home-neo`, `/home-pop`, else the classic page), so there is no flash. See [landing page](landing.md).
 - No new design on `/kit`, `/dev`, `/preview` and in the Chrome extension: they are always classic.
 
 ### How to add a design

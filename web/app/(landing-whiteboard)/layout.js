@@ -20,8 +20,7 @@ export const viewport = {
 };
 
 /**
- * The document of the landing page in this design; `/` leads here unless another one was picked
- * (next.config.mjs).
+ * The document of the landing page in this design; `/` leads here with the design cookie (next.config.mjs).
  * @param {{children: any}} props - The page.
  * @returns {JSX.Element} The document.
  */

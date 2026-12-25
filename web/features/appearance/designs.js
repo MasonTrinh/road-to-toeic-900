@@ -1,4 +1,4 @@
-// The designs of the app. "Whiteboard" is the default. "Classic" has no mark on the page; the others are skins over the same
+// The designs of the app. "Classic" is the default and has no mark on the page; the others are skins over the same
 // screens (styles/whiteboard*.css, styles/neo*.css, styles/pop*.css) with a menu and a landing page made of tiles.
 
 export const DESIGN_COOKIE = 'toeic900-design';
@@ -34,7 +34,7 @@ export const DESIGNS = [
 ];
 
 /** What a visitor sees who has never picked one. */
-export const DEFAULT_DESIGN = WHITEBOARD;
+export const DEFAULT_DESIGN = CLASSIC;
 
 const YEAR_SECONDS = 31536000;
 

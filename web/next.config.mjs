@@ -1,6 +1,6 @@
 import path from 'node:path';
 import nextEnv from '@next/env';
-import { CLASSIC, DESIGN_COOKIE, NEO, POP, WHITEBOARD } from './features/appearance/designs.js';
+import { DESIGN_COOKIE, NEO, POP, WHITEBOARD } from './features/appearance/designs.js';
 import { MEDIA_BASE } from './shared/lib/media.js';
 
 // One .env.local for the whole repo (web, API server, scripts), kept at the repo root.
@@ -19,24 +19,17 @@ export default {
   distDir: process.env.NEXT_BUILD_DIR || '.next',
   /**
    * The landing page is static, so the address picks the page of the chosen design before anything is drawn:
-   * app/(landing-neo), app/(landing-pop), or app/(landing) for the classic one. Everybody else, search engines included, gets
-   * the default: app/(landing-whiteboard).
+   * app/(landing-whiteboard), app/(landing-neo) or app/(landing-pop). Everybody else, search engines included, gets the
+   * classic one, the default: app/(landing).
    * @returns {Promise<{beforeFiles: object[]}>} One rule per design.
    */
   async rewrites() {
     return {
-      beforeFiles: [
-        ...[NEO, POP].map((id) => ({
-          source: '/',
-          has: [{ type: 'cookie', key: DESIGN_COOKIE, value: id }],
-          destination: `/home-${id}`,
-        })),
-        {
-          source: '/',
-          missing: [{ type: 'cookie', key: DESIGN_COOKIE, value: CLASSIC }],
-          destination: `/home-${WHITEBOARD}`,
-        },
-      ],
+      beforeFiles: [WHITEBOARD, NEO, POP].map((id) => ({
+        source: '/',
+        has: [{ type: 'cookie', key: DESIGN_COOKIE, value: id }],
+        destination: `/home-${id}`,
+      })),
     };
   },
   // Content stores CDN URLs. Any "/assets/..." ref still left (Firestore docs not re-pushed,

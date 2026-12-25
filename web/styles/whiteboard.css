@@ -1,4 +1,4 @@
-/* The Whiteboard design, the default: white, a dark pen, pale markers. Source Sans 3 to read; Shantell Sans only for what
+/* The Whiteboard design: white, a dark pen, pale markers. Source Sans 3 to read; Shantell Sans only for what
    somebody wrote on the board: numbers, marked words, the chicken. Loaded only with that design
    (features/navigation/WhiteboardMenu.js), after globals.css. Order: fonts → tokens → drawn frames → shared controls →
    menu → chat → widths. Then whiteboard-lessons.css, whiteboard-work.css, whiteboard-rooms.css. */

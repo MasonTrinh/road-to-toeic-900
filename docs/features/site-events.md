@@ -8,7 +8,7 @@ An event changes colours, scenery, the drawer mascot and the phone address bar. 
 - Every page under [the site layout](../../web/app/%28site%29/layout.js) shows the running event. Learners cannot switch it.
 - Events: `christmas`, `tet` (Lunar New Year), `women-day` (Vietnam, 20/10), `ha-giang` (highlands, not a holiday), `mid-autumn`, or none.
 - The learner's own light/dark mode and colour palette still apply. See [appearance](appearance.md).
-- Only the classic design shows events, by the owner's decision ([0021](../decisions/0021-whiteboard-is-the-default-design.md)). It is not the default, so a learner sees them only after picking it. `/preview/<event>` is always classic.
+- Only the classic design shows events, by the owner's decision ([0021](../decisions/0021-whiteboard-is-the-default-design.md)). A learner who picked another design sees none. `/preview/<event>` is always classic.
 
 Owner and tool routes:
 
