@@ -8,10 +8,13 @@
 [data-design='pop'] .page-head-compact h1 { font-size:24px; letter-spacing:0; }
 [data-design='pop'] .page-head-meta { font-size:15px; }
 [data-design='pop'] :is(.page-head .eyebrow,.crumbs) { font-size:15px; font-weight:700; letter-spacing:0; }
-[data-design='pop'] :is(.crumbs li + li::before,.screen-layout .section-lead) { color:var(--page-ink); }
+[data-design='pop'] .crumbs li + li::before, [data-design='pop'] .screen-layout .section-lead { color:var(--page-ink); }
 [data-design='pop'] .crumbs .crumb-link { font-weight:700; text-decoration:underline; text-underline-offset:4px; }
 [data-design='pop'] .page-head.has-chick h1 { max-width:calc(100% - 420px); }
 [data-design='pop'] .chick-line.chick-line { border:0; background:var(--surface); color:var(--text); font-weight:700; }
+[data-design='pop'] .chick-bubble.chick-bubble { border:0; padding:12px 18px; font-weight:700; }
+[data-design='pop'] .chick-bubble.chick-bubble::after { border:0; }
+[data-design='pop'] :is(.card,.modal,.dictation-line,.empty-state) :is(.chick-line.chick-line,.chick-bubble.chick-bubble) { background:var(--pop-tint); }
 [data-design='pop'] .chick-line.chick-line::before, [data-design='pop'] .chick-line.chick-line::after { border-color:transparent; }
 
 [data-design='pop'] :is(.card,.table-wrap,.theory-workspace) { border:0; }
@@ -43,6 +46,9 @@
 [data-design='pop'] :is(.badge-brand,.badge-accent) { background:var(--pop-cap); color:var(--pop-on-cap); }
 [data-design='pop'] :is(.btn-quiet,.btn)[aria-pressed='true'] { background:var(--pop-button); color:var(--pop-on-button); }
 [data-design='pop'] .caption { font-size:14px; font-weight:500; }
+[data-design='pop'] .empty-state { border:0; border-radius:34px; background:var(--surface); }
+[data-design='pop'] :is(.help-chat,.card) .empty-state { background:var(--pop-tint); }
+[data-design='pop'] .game-card-skeleton { border:0; border-radius:34px; }
 [data-design='pop'] :is(kbd,.arcade-keyboard-hints kbd) { border:0; border-radius:8px; background:var(--surface); color:var(--text); }
 
 /* ----------------------------------------------------------------- lists */
@@ -123,25 +129,30 @@
 
 [data-design='pop'] .qnav-chips { gap:6px; }
 [data-design='pop'] .qnav-chip { min-width:38px; height:46px; padding:5px 8px 0; border:0; border-radius:var(--pop-egg); background:var(--surface); color:var(--text); box-shadow:none; font-size:15px; font-weight:700; }
-[data-design='pop'] .qnav-chip.ans { background:var(--pop-ink); color:#fff; }
+[data-design='pop'] .qnav-chip.ans { background:var(--pop-button); color:var(--pop-on-button); }
 [data-design='pop'] .qnav-chip.ok { background:var(--pop-leaf); color:var(--pop-ink); }
 [data-design='pop'] .qnav-chip.bad { background:var(--pop-yolk); color:var(--pop-ink); text-decoration:line-through; }
 [data-design='pop'] .qnav-chip.on { outline:4px solid var(--page-ink); outline-offset:0; }
 [data-design='pop'] .qnav-map .qnav-chip:not(.ans,.ok,.bad) { background:var(--pop-tint); }
-[data-design='pop'] .qnav-map .qnav-chip { height:40px; }
+[data-design='pop'] .qnav-map .qnav-chip { min-width:0; height:40px; padding:4px 0 0; font-size:13px; }
 [data-design='pop'] .qnav-map .qnav-chip.on { outline-color:var(--text); }
 [data-design='pop'] .qnav-strip { height:12px; }
 [data-design='pop'] .qnav-strip i { border-radius:var(--pop-egg); background:var(--surface); }
 [data-design='pop'] .qnav-strip i.ok { background:var(--pop-leaf); }
 [data-design='pop'] .qnav-strip i.bad { background:var(--pop-yolk); }
-[data-design='pop'] .qnav-strip i:is(.ans,.on) { background:var(--pop-ink); }
-[data-design='pop'] .qnav-map { border:0; border-radius:34px; }
+[data-design='pop'] .qnav-strip i:is(.ans,.on) { background:var(--pop-button); }
+[data-design='pop'] .qnav-map { padding:18px 20px 20px; border:0; border-radius:34px; }
+[data-design='pop'] :is(.qnav-legend,.qnav-group) { font-size:13px; letter-spacing:0; text-transform:none; }
+[data-design='pop'] .qnav-legend i { border:0; border-radius:var(--pop-egg); background:var(--pop-tint); }
+[data-design='pop'] .qnav-legend i.ans { background:var(--pop-button); }
+[data-design='pop'] .qnav-legend i.on { background:var(--pop-tint); outline:2px solid var(--text); }
 [data-design='pop'] .pager { border:0; border-radius:99px; }
 
 /* The bar at the bottom floats. */
 [data-design='pop'] .shell { --foot-left:0px; }
 [data-design='pop'] :is(.screen-footer,.exam-run .exam-controls) { inset:auto 18px calc(12px + env(safe-area-inset-bottom)); width:auto; height:var(--foot-h); padding:0 14px; border:0; border-radius:99px; background:var(--surface); color:var(--text); }
 [data-design='pop'] .shell .app-shell > .screen-layout { padding-bottom:calc(var(--foot-h) + 24px + env(safe-area-inset-bottom)); }
+@media (min-width:1081px) and (min-height:600px) { [data-design='pop'] .shell .app-shell:has(> .screen-layout) { height:calc(100dvh - var(--bar-h)); } }
 [data-design='pop'] .clip-player { border:0; border-radius:99px; padding:7px 18px 7px 7px; background:var(--surface); box-shadow:none; }
 [data-design='pop'] .track .play { border-radius:50%; background:var(--pop-button); color:var(--pop-on-button); }
 [data-design='pop'] .seek-fill { background:var(--text); }
@@ -149,6 +160,13 @@
 [data-design='pop'] .seek-thumb { background:var(--text); }
 
 /* ------------------------------------------------------ words and theory */
+/* Dictation stands on the listening colour: a white tile holds the box, the verdict and the answer. */
+[data-design='pop'] .dictation-line { gap:14px; padding:22px; border-radius:34px; background:var(--surface); color:var(--text); }
+[data-design='pop'] :is(.dictation-mirror,.dictation-entry) { padding:14px 18px; border-color:transparent; border-radius:24px; }
+[data-design='pop'] .dictation-field .dictation-mirror[class] { border-color:transparent; background:var(--pop-tint); }
+[data-design='pop'] .dictation-field.is-correct .dictation-mirror[class] { background:var(--pop-leaf); color:var(--pop-ink); }
+[data-design='pop'] .dictation-bad { border-radius:8px; background:var(--pop-yolk); color:var(--pop-ink); }
+[data-design='pop'] :is(.dictation-verdict,.dictation-reveal .is-shown) { font-weight:700; }
 [data-design='pop'] .table-wrap { padding:10px 16px; border-radius:34px; }
 [data-design='pop'] .table-wrap th { background:none; color:var(--text-muted); font-size:14px; font-weight:700; letter-spacing:0; text-transform:none; }
 [data-design='pop'] .vocab-table table { font-size:16px; }
@@ -218,6 +236,7 @@
 [data-design='pop'] :is(.block-scorebar strong,.block-scorebar > span,.block-mini-stats b) { font-family:var(--pop-font); font-weight:400; }
 [data-design='pop'] .block-mini-stats { border-color:rgb(38 16 63 / .3); }
 [data-design='pop'] .block-quiz { border:0; border-radius:34px; }
+[data-design='pop'] .block-quiz-options .arcade-meaning-option { padding-inline:22px; }
 
 /* Word blast: a leaf-green sky, the meanings are eggs. */
 [data-design='pop'] :is(.word-blast,.blast-scene) { background:var(--pop-leaf); color:var(--pop-ink); }
@@ -228,6 +247,7 @@
 [data-design='pop'] :is(.blast-topbar .arcade-eyebrow,.blast-prompt > span,.blast-prompt p,.blast-combo,.blast-level,.blast-combo b,.blast-level b,.blast-status,.blast-result p) { color:var(--pop-ink); font-size:15px; font-weight:500; }
 [data-design='pop'] :is(.blast-combo b,.blast-level b) { font:400 26px/1.2 var(--pop-font); }
 [data-design='pop'] .blast-audio { border:0; border-radius:50%; background:var(--pop-ink); color:#fff; }
+[data-design='pop'] .blast-medal { color:var(--pop-ink); }
 [data-design='pop'] .blast-target { border-radius:var(--pop-egg); background:#fff; color:var(--pop-ink); }
 [data-design='pop'] .blast-target:hover:not(:disabled) { background:var(--pop-yolk); }
 [data-design='pop'] .blast-target svg { display:none; }
@@ -242,6 +262,17 @@
 [data-design='pop'] .exam-run .exam-bar .btn { color:var(--text); }
 
 [data-design='pop'] .exam-score-big { font-family:var(--pop-font); font-weight:400; }
+[data-design='pop'] .exam-result .card .progress-track { background:var(--pop-tint); }
+[data-design='pop'] .exam-score > .progress { align-self:stretch; }
+[data-design='pop'] .exam-review-row { padding-inline:14px; border:0; border-radius:22px; background:var(--pop-tint); }
+[data-design='pop'] .exam-review-row .badge { flex:none; }
+[data-design='pop'] button.exam-review-row:hover { background:var(--pop-yolk); color:var(--pop-ink); }
+[data-design='pop'] button.exam-review-row:hover :is(.caption,.exam-review-no) { color:inherit; }
+[data-design='pop'] .exam-option-review { padding-inline:20px; border:0; border-radius:28px; background:var(--pop-tint); }
+[data-design='pop'] .exam-option-review:is(.is-correct,.is-wrong) { background:var(--pop-leaf); color:var(--pop-ink); }
+[data-design='pop'] .exam-option-review.is-wrong { background:var(--pop-comb); }
+[data-design='pop'] .exam-option-review:is(.is-correct,.is-wrong) .exam-option-letter { color:inherit; }
+[data-design='pop'] .exam-option-review .badge { background:#fff; color:var(--pop-ink); }
 
 /* ----------------------------------------- share room, errors, guide, chat */
 [data-design='pop'] :is(.room-board h1,.room-start h1) { font-size:30px; }
@@ -250,6 +281,7 @@
 [data-design='pop'] .room-row { border:0; }
 [data-design='pop'] .room-row[data-you] { background:var(--pop-yolk); color:var(--pop-ink); }
 [data-design='pop'] .room-row[data-you] :is(small,.room-rank,.room-parts) { color:inherit; }
+@media (min-width:720px) { [data-design='pop'] .room-row.room-row:has(.room-parts) { grid-template-columns:22px 34px minmax(0,1fr) auto 104px; } }
 [data-design='pop'] .room-row strong { font:400 28px/1.1 var(--pop-font); }
 [data-design='pop'] .room-marks i { width:20px; height:25px; border-radius:var(--pop-egg); background:var(--pop-comb); color:var(--pop-ink); }
 [data-design='pop'] .room-marks i[data-right='true'] { background:var(--pop-leaf); }
@@ -276,6 +308,7 @@
 
 [data-design='pop'] .help-chat-message { background:var(--pop-tint); }
 [data-design='pop'] .help-chat-message[data-from='learner'] { background:var(--pop-cap); color:var(--pop-on-cap); }
+[data-design='pop'] .help-chat-message[data-failed] { border:0; background:var(--pop-comb); color:var(--pop-ink); }
 [data-design='pop'] .help-chat-form { border:0; border-radius:99px; background:var(--pop-tint); }
 [data-design='pop'] .help-chat-form .input { min-height:0; background:none; }
 [data-design='pop'] .help-chat-rows li { border:0; background:var(--pop-tint); }

@@ -80,6 +80,9 @@
 [data-design='pop'] :is(.btn-primary,.tile-button) { background:var(--pop-button); color:var(--pop-on-button); }
 [data-design='pop'] .btn-success { background:var(--pop-leaf); color:var(--pop-ink); }
 [data-design='pop'] .btn-danger { background:var(--pop-comb); color:var(--pop-ink); }
+[data-design='pop'] .btn-primary:hover:not(:disabled) { border-color:transparent; background:var(--pop-button); color:var(--pop-on-button); }
+[data-design='pop'] .btn-success:hover:not(:disabled) { border-color:transparent; background:var(--pop-leaf); color:var(--pop-ink); }
+[data-design='pop'] .btn-danger:hover:not(:disabled) { border-color:transparent; background:var(--pop-comb); color:var(--pop-ink); }
 [data-design='pop'] :is(.btn:where(:not(.btn-ghost)):hover:not(:disabled),.tile-box:hover .tile-button) { scale:1.05 .95; }
 [data-design='pop'] .btn:where(:not(.btn-ghost)):active:not(:disabled) { scale:.95 1.05; transform:none; }
 [data-design='pop'] .btn:where(:not(.btn-ghost)):disabled { background:var(--pop-tint); color:var(--text-muted); opacity:1; }
@@ -138,8 +141,11 @@
 [data-design='pop'] .help-chat-bubble { inset:calc(var(--bar-h) + 8px) 18px auto auto; border:0; background:var(--surface); }
 [data-design='pop'] .help-chat-bubble::after { inset:-5px 130px auto auto; border:0; }
 [data-design='pop'] .help-chat { border:0; box-shadow:0 0 0 6px rgb(38 16 63 / .12); }
+[data-design='pop'] .help-chat-sheet { width:var(--help-chat-width); height:var(--help-chat-height); }
 @media (min-width:701px) {
-  [data-design='pop'] .help-chat { inset:calc(var(--bar-h) + 4px) 18px auto auto; height:min(560px,calc(100dvh - var(--bar-h) - 24px)); transform-origin:calc(100% - 140px) 0; }
+  [data-design='pop'] .help-chat { inset:calc(var(--bar-h) + 4px) 18px auto auto; --help-chat-height:min(560px,calc(100dvh - var(--bar-h) - 24px)); transform-origin:calc(100% - 140px) 0; }
+  [data-design='pop'] .help-chat[data-expanded] { --help-chat-height:calc(100dvh - var(--bar-h) - 24px); }
+  [data-design='pop'] .shell .screen-body { padding-bottom:0; } /* no chat face over the last lines */
   /* The button is in the bar, so the page needs no gutter for it. */
   :where([data-design='pop']) body:has(.help-chat-fab,.help-chat) .shell .app-shell:has(> .screen-layout) { padding-right:28px; }
   :where([data-design='pop']) body:has(.help-chat-fab,.help-chat) .shell .screen-footer { padding-right:28px; }
