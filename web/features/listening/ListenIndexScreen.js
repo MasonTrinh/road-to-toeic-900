@@ -3,7 +3,6 @@
 import { countQuestions } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
-import { Callout } from '@/shared/ui/atoms/Callout';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
@@ -12,21 +11,6 @@ import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { countCorrect, isGradable } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 import { setTaskLabel } from '@/features/questions/setKind';
-
-/** Tells the learner which sets have no answers: they are dictation only. */
-function NoAnswersNote({ sets }) {
-  const noKey = sets.filter((s) => !isGradable(s));
-  if (!noKey.length) return null;
-
-  return (
-    <Callout style={{ marginTop: 'var(--space-6)' }}>
-      <p>
-        <strong>No answer key</strong>. Listen and transcribe, then compare with the audio transcript:{' '}
-        {noKey.map((set) => set.title).join(', ')}.
-      </p>
-    </Callout>
-  );
-}
 
 /** List of listening sets of a Day. */
 export function ListenIndexScreen({ slug, day }) {
@@ -67,8 +51,6 @@ export function ListenIndexScreen({ slug, day }) {
           );
         })}
       </div>
-
-      <NoAnswersNote sets={day.listening} />
     </>
   );
 }

@@ -13,7 +13,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { errorKind } from '@/adapters/errors';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { Callout } from '@/shared/ui/atoms/Callout';
 import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { ExamCatalogSkeleton } from './components/ExamCatalogSkeleton';
@@ -112,11 +111,6 @@ export function ExamScreen() {
       ) : (
         <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       )}
-      <Callout style={{ marginTop: 'var(--space-5)' }}>
-        {
-          'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'
-        }
-      </Callout>
     </>
   );
 }
