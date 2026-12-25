@@ -14,10 +14,10 @@ body:has(.screen-footer) { --help-chat-lift:calc(var(--foot-h) + env(safe-area-i
 .help-chat-fab.is-speaking { transform:none; }
 .help-chat-fab.is-handed-over { opacity:0; transform:scale(.6); pointer-events:none; }
 /* What the face says on its own (HelpChatBubble), beside it. The look is .chick-bubble's (chick.css), tail to the right. */
-.help-chat-bubble { position:fixed; z-index:35; right:calc(var(--help-chat-gap) + 70px); bottom:calc(var(--help-chat-lift) + var(--help-chat-gap)); display:flex; box-sizing:border-box; max-width:min(320px, calc(100% - 2 * var(--help-chat-gap) - 70px)); min-height:56px; border:2px solid var(--border-strong); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); transform-origin:100% 80%; animation:chick-bubble-in 320ms cubic-bezier(.2,1.5,.4,1) both; transition:opacity var(--motion-quick) var(--ease); }
+.help-chat-bubble { position:fixed; z-index:35; right:calc(var(--help-chat-gap) + 70px); bottom:calc(var(--help-chat-lift) + var(--help-chat-gap)); display:flex; box-sizing:border-box; max-width:min(320px, calc(100% - 2 * var(--help-chat-gap) - 70px)); min-height:56px; border:2px solid var(--border-strong); border-radius:var(--radius-16); background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); transform-origin:100% 80%; animation:chick-bubble-in 320ms cubic-bezier(.2,1.5,.4,1) both; transition:opacity var(--motion-quick) var(--ease); }
 .help-chat-bubble::after { content:''; position:absolute; right:-8px; bottom:20px; width:12px; height:12px; background:inherit; border:solid var(--border-strong); border-width:2px 2px 0 0; rotate:45deg; }
 .help-chat-bubble.is-leaving { opacity:0; animation:none; }
-.help-chat-bubble button { border:0; border-radius:14px; background:none; color:inherit; cursor:pointer; }
+.help-chat-bubble button { border:0; border-radius:var(--radius-lg); background:none; color:inherit; cursor:pointer; }
 .help-chat-bubble button:focus-visible { outline:2px solid var(--brand); outline-offset:-4px; }
 .help-chat-bubble-text { flex:1; min-width:0; min-height:52px; padding:8px 0 8px 14px; font:inherit; font-size:15px; font-weight:600; line-height:1.4; text-align:left; text-wrap:pretty; }
 .help-chat-bubble .help-chat-bubble-close { flex:none; display:grid; place-items:center; width:44px; min-height:44px; padding:0; color:var(--text-muted); }
@@ -25,7 +25,7 @@ body:has(.screen-footer) { --help-chat-lift:calc(var(--foot-h) + env(safe-area-i
 .help-chat-history { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-2) var(--space-4) var(--space-3); }
 .help-chat-history > * { flex:none; }
 .help-chat-rows { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-2); } /* minmax: a long title is cut, not widening the card */
-.help-chat-rows li { display:flex; align-items:center; gap:var(--space-2); padding:0 var(--space-3) 0 0; border:1px solid var(--border); border-radius:16px; }
+.help-chat-rows li { display:flex; align-items:center; gap:var(--space-2); padding:0 var(--space-3) 0 0; border:1px solid var(--border); border-radius:var(--radius-16); }
 .help-chat-rows li[data-current] { border-color:var(--brand); }
 .help-chat-row { flex:1; min-width:0; min-height:48px; padding:0 var(--space-3); border:0; background:none; color:inherit; font:inherit; font-size:14px; text-align:left; cursor:pointer; }
 .help-chat-row span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -41,7 +41,7 @@ body:has(.help-chat-fab) .screen-body { padding-bottom:80px; }
 
 /* The card grows out of the face at its bottom right corner and folds back into it, a little faster. Its size is the
    frame's; the sheet inside takes the final size at once, so expanding reflows the text only once. */
-.help-chat { --help-chat-bottom:max(calc(var(--help-chat-lift) + var(--help-chat-gap)), calc(var(--help-chat-keyboard, 0px) + 8px)); --help-chat-width:min(380px, calc(100vw - 2 * var(--help-chat-gap))); --help-chat-height:min(560px, calc(100dvh - var(--help-chat-bottom) - 72px)); bottom:var(--help-chat-bottom); box-sizing:border-box; width:var(--help-chat-width); height:var(--help-chat-height); overflow:clip; border:1px solid var(--border); border-radius:28px; background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); transform-origin:calc(100% - 28px) calc(100% - 28px); visibility:hidden; opacity:0; transform:scale(.15); transition:transform var(--motion-quick) var(--ease-sheet), opacity var(--motion-quick) var(--ease), visibility 0s linear var(--motion-quick); }
+.help-chat { --help-chat-bottom:max(calc(var(--help-chat-lift) + var(--help-chat-gap)), calc(var(--help-chat-keyboard, 0px) + 8px)); --help-chat-width:min(380px, calc(100vw - 2 * var(--help-chat-gap))); --help-chat-height:min(560px, calc(100dvh - var(--help-chat-bottom) - 72px)); bottom:var(--help-chat-bottom); box-sizing:border-box; width:var(--help-chat-width); height:var(--help-chat-height); overflow:clip; border:1px solid var(--border); border-radius:var(--radius-28); background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg); transform-origin:calc(100% - 28px) calc(100% - 28px); visibility:hidden; opacity:0; transform:scale(.15); transition:transform var(--motion-quick) var(--ease-sheet), opacity var(--motion-quick) var(--ease), visibility 0s linear var(--motion-quick); }
 .help-chat.is-open { visibility:visible; opacity:1; transform:none; transition:transform var(--motion-medium) var(--ease-sheet), opacity var(--motion-quick) var(--ease), width var(--motion-medium) var(--ease-sheet), height var(--motion-medium) var(--ease-sheet); }
 .help-chat[data-expanded] { --help-chat-width:min(640px, calc(100vw - 2 * var(--help-chat-gap))); --help-chat-height:calc(100dvh - var(--help-chat-bottom) - 12px); }
 .help-chat:not(.is-open) { pointer-events:none; }
@@ -55,14 +55,14 @@ body:has(.help-chat-fab) .screen-body { padding-bottom:80px; }
 .help-chat-welcome { flex:none; margin:auto 0; display:grid; gap:var(--space-4); }
 .help-chat-welcome p { margin:0; font-size:17px; font-weight:600; line-height:1.45; }
 .help-chat-suggestions { flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); }
-.help-chat-suggestions .btn { height:auto; text-align:left; border-radius:999px; }
-.help-chat-message { flex:none; max-width:88%; margin:0; padding:10px 14px; border-radius:18px; border-bottom-left-radius:4px; align-self:flex-start; background:var(--surface-sunken); font-size:15px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.help-chat-suggestions .btn { height:auto; text-align:left; border-radius:var(--radius-full); }
+.help-chat-message { flex:none; max-width:88%; margin:0; padding:10px 14px; border-radius:var(--radius-18); border-bottom-left-radius:var(--radius-4); align-self:flex-start; background:var(--surface-sunken); font-size:15px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
 .help-chat-message b { display:block; margin-bottom:var(--space-1); }
-.help-chat-message[data-from='learner'] { align-self:flex-end; background:var(--brand); color:var(--text-on-brand); border-radius:18px; border-bottom-right-radius:4px; }
+.help-chat-message[data-from='learner'] { align-self:flex-end; background:var(--brand); color:var(--text-on-brand); border-radius:var(--radius-18); border-bottom-right-radius:var(--radius-4); }
 .help-chat-message[data-kind] { background:var(--success-surface); }
 .help-chat-message[data-waiting] { color:var(--text-muted); }
 .help-chat-message[data-failed] { border:1px solid var(--danger); }
-.help-chat-form { flex:none; display:flex; align-items:center; gap:var(--space-2); margin:0 var(--space-3) var(--space-3); padding:5px 6px 5px 6px; border:1px solid var(--border-strong); border-radius:999px; background:var(--bg); }
+.help-chat-form { flex:none; display:flex; align-items:center; gap:var(--space-2); margin:0 var(--space-3) var(--space-3); padding:5px 6px 5px 6px; border:1px solid var(--border-strong); border-radius:var(--radius-full); background:var(--bg); }
 .help-chat-form:focus-within { border-color:var(--brand); }
 .help-chat-form .input { flex:1; min-width:0; border:0; background:transparent; box-shadow:none; font-size:16px; } /* 16px: iOS does not zoom in on focus */
 .help-chat-guest { flex:1; min-height:0; overflow-y:auto; display:grid; align-content:center; justify-items:start; gap:var(--space-3); padding:var(--space-4); }

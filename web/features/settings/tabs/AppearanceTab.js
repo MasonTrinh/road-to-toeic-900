@@ -1,10 +1,11 @@
 'use client';
 
-// Settings → Appearance: the colour palette.
+// Settings → Appearance: the design and the colour palette.
 
 import { useState } from 'react';
 import { PALETTES, applyPalette, currentPalette } from '@/features/appearance/palettes';
 import { useCustomer } from '@/features/customer/CustomerProvider';
+import { DesignChoice } from './DesignChoice';
 import { PaintBucket } from './PaintBucket';
 import { PainterChick } from './PainterChick';
 
@@ -20,6 +21,7 @@ export function AppearanceTab({ initialPalette }) {
 
   return (
     <>
+      <DesignChoice />
       <PainterChick color={PALETTES.find((palette) => palette.id === selected)?.color} />
       <fieldset className="paint-options">
         <legend className="visually-hidden">Color palette</legend>

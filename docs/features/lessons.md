@@ -10,7 +10,7 @@ It also covers how lesson content is loaded and cached, and how the percent per 
 | [`/lessons`](../../web/app/%28site%29/lessons/page.js) | [HomeScreen](../../web/features/lesson/HomeScreen.js): totals, Phase tabs, one card per lesson of the open Phase with a progress bar |
 | [`/day/<slug>`](../../web/app/%28site%29/day/%5Bslug%5D/page.js) | [DayOverviewScreen](../../web/features/lesson/DayOverviewScreen.js): overall bar and one card per activity |
 | [`/day/<slug>/theory`](../../web/app/%28site%29/day/%5Bslug%5D/theory/page.js) | [TheoryScreen](../../web/features/theory/TheoryScreen.js): one chapter at a time |
-| every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar |
+| every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar. In the Neobrutalism design a top bar without the lesson tree ([the two designs](appearance.md#the-two-designs)) |
 
 The other activities are covered by [vocabulary](vocabulary.md), [games](games.md), [listening](listening.md) and [exercises](exercises.md).
 
@@ -19,7 +19,7 @@ The other activities are covered by [vocabulary](vocabulary.md), [games](games.m
 Example: a signed-in learner opens the lesson list, picks lesson 21 (`day-21`) and answers some questions.
 
 1. [SiteDocument](../../web/features/navigation/SiteDocument.js) mounts the providers (auth, progress, customer) around `AppShell`.
-2. `HomeScreen` and [NavDrawer](../../web/features/navigation/NavDrawer.js) call [useDayIndex](../../web/features/lesson/state/useDayIndex.js). `fetchDayIndex` in [loadLesson](../../web/features/lesson/state/loadLesson.js) shares one request between them.
+2. `HomeScreen` (through [useLessonList](../../web/features/lesson/state/useLessonList.js)) and [NavDrawer](../../web/features/navigation/NavDrawer.js) call [useDayIndex](../../web/features/lesson/state/useDayIndex.js). `fetchDayIndex` in [loadLesson](../../web/features/lesson/state/loadLesson.js) shares one request between them.
 3. It calls `GET /app/v1/days` ([content.js](../../web/adapters/resources/content.js)) → [contentRoutes](../../server/src/routes/app/contentRoutes.js) → [contentController](../../server/src/controllers/contentController.js) → [listAllDays](../../server/src/services/content/listAllDays.js) → [contentRepository](../../server/src/repositories/contentRepository.js) → memory, Redis, then Firestore `days`.
 4. Each [DayRow](../../web/features/lesson/components/DayRow.js) draws its bar from `dayPercent['day-21']` ([CustomerProvider](../../web/features/customer/CustomerProvider.js)). No lesson content is loaded for the list.
 5. Opening the card mounts the [day layout](../../web/app/%28site%29/day/%5Bslug%5D/layout.js), so [DayProvider](../../web/features/lesson/state/DayProvider.js) calls `fetchDay('day-21')` once for all screens of the lesson.
@@ -44,7 +44,8 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 - The lesson to do next is a wide card on top of its Phase with the chicken and a Start or Continue button: the furthest lesson with any progress, or the one after it once that is 100% ([nextLesson.js](../../web/features/lesson/rules/nextLesson.js)). Other cards show only their number; a tick means 100%.
 - The "Next lesson" card shows only in the last Phase, numbered highest `no` + 1.
 - Header totals sum `counts.vocabulary` and `counts.listening` of all lessons. Stats show a skeleton while loading, never 0.
-- A card lists only the non-zero counts. It says "reading questions" when the lesson has an `exerciseLabel`, else "grammar questions".
+- In the Neobrutalism design the same data is drawn by [NeoLessonList](../../web/features/lesson/components/NeoLessonList.js). Its bubbles are the lesson's percent spread over as many bubbles as it has activities; the list does not know which activity is done. A finished lesson is green.
+- A card lists only the non-zero counts ([lessonCounts.js](../../web/features/lesson/rules/lessonCounts.js)). It says "reading questions" when the lesson has an `exerciseLabel`, else "grammar questions".
 
 **Loading and errors**
 - The list and each loaded lesson stay in memory until the page reloads. Empty, missing and failed results are not kept, so the next call asks again.

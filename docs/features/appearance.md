@@ -1,15 +1,15 @@
 # Appearance
 
-The learner picks the colour palette, and the app remembers it. The app is in English only: there is no
+The learner picks the design and the colour palette, and the app remembers both. The app is in English only: there is no
 language setting and no translation layer ([decision 0012](../decisions/0012-english-only-ui.md)).
-This covers the palettes, the Settings dialog and the design tokens.
+This covers the two designs, the palettes, the Settings dialog and the design tokens.
 
 ## What the learner sees
 
 - A gear button in the top bar of the app opens one dialog ([SettingsDialog.js](../../web/features/settings/SettingsDialog.js)). It has no route of its own.
   The title, the close button and the tabs stay in view; only the list below them scrolls, and changing tab starts it at the top.
 - **General** tab, six rows: Auto replay and Auto next question (see [listening](listening.md)), Angry chicken and Chicken voice (see [angry chicken](angry-chicken.md)), Translate on any website (opens `/guides/extension`), About this website (opens the [landing page](landing.md)).
-- **Appearance** tab: the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
+- **Appearance** tab: the design (Classic, the default, or Neobrutalism), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
 - Light or dark follows the operating system. There is no switch for it.
 - All text is English, written directly in the components.
 
@@ -22,6 +22,33 @@ Example: a signed-in learner opens Settings and picks Ocean blue.
 3. The API validates the body ([customerSchema.js](../../server/src/schemas/customerSchema.js)), then the service [updateLearnerPreferences.js](../../server/src/services/customer/updateLearnerPreferences.js) and the [repository](../../server/src/repositories/customerRepository.js) merge it into `customer/{uid}`.
 4. Next visit, [SiteDocument.js](../../web/features/navigation/SiteDocument.js) reads the palette cookie on the server, so the first paint already has the right colours.
 5. On another device, `CustomerProvider` reads `GET /app/v1/customers/{uid}` after sign-in. [cloudPreferences.js](../../web/features/customer/cloudPreferences.js) decides what to apply and what to send up.
+
+## The two designs
+
+Why it is built this way: [decision 0020](../decisions/0020-two-designs-side-by-side.md). Example: a learner on
+`/vocabulary` with a half-typed search picks Neobrutalism.
+
+1. [DesignChoice](../../web/features/settings/tabs/DesignChoice.js) first downloads what only that design has
+   ([loadNeoDesign](../../web/features/appearance/loadNeoDesign.js)). Without a connection it says so and nothing changes.
+2. It saves the cookie `toeic900-design` ([designs.js](../../web/features/appearance/designs.js)) and calls `router.refresh()`.
+3. [SiteDocument](../../web/features/navigation/SiteDocument.js) draws `<html data-design="neo">`, drops the site event and
+   passes the design to [DesignProvider](../../web/features/appearance/DesignProvider.js).
+4. [AppShell](../../web/features/navigation/AppShell.js) swaps the drawer, the rail and the top bar for
+   [NeoMenu](../../web/features/navigation/NeoMenu.js). The page keeps its place in the tree, so the typed search stays.
+   The Settings dialog closes, because its button moved; the focus goes to the new one.
+
+- The look is in [neo.css](../../web/styles/neo.css): token values first, then the shared controls, then its own menu and lesson list.
+  `NeoMenu` imports it, so it downloads only with that design. The first HTML already links it: no flash.
+- `useIsNeo()` is for a screen with a layout of its own: `AppShell` and [HomeScreen](../../web/features/lesson/HomeScreen.js).
+  Both layouts read the same hook. A difference in looks goes into `neo.css`, never into a component.
+- The classic design has no attribute. A rule for it is an ordinary rule.
+- Main links: [mainLinks.js](../../web/features/navigation/mainLinks.js). On a phone they are a bar at the bottom, hidden on work
+  screens, which have a bar of their own there.
+- The chat button is the shared one; `neo.css` lays it over the room `NeoMenu` keeps. With the chicken Off the room goes too.
+- The palette sets the colour of the main block (`--neo-main`). Buttons to press are always yellow.
+- The choice stays on the device. It is not in the account.
+- Not in the new design yet: the landing page (always classic), the page of one lesson, `/kit`, `/dev` and `/preview`.
+  Other screens have the skin but were not gone over one by one.
 
 ## Rules
 
@@ -63,7 +90,8 @@ Saving
 | To change X | Files | Check to run |
 | --- | --- | --- |
 | Add or edit UI text | the component (plain English, no translation step) | `npm run build` |
-| Add a palette | `palettes.js`, `web/styles/appearance.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
+| Change the Neobrutalism look | `web/styles/neo.css`; its colours are in the first block, light and dark | view `/lessons` and the screen in both designs at 390px and 1280px |
+| Add a palette | `palettes.js`, `web/styles/appearance.css`, `--neo-main` in `neo.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
 | Change a colour, spacing or radius | `web/styles/tokens.css` (both dark blocks); palette ramps in `appearance.css` | `npm run test:ui-kit`, view `/kit` in light and dark |
 | Change the Settings dialog | `web/features/settings/`, styles in `appearance.css` and `components.css` | `npm test`, check at 390px and 1280px |
 | Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, `customerSchema.js` | `npm run test:server` |

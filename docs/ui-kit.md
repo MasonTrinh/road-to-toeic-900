@@ -5,7 +5,8 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 ## Rules
 
 1. Look in the table below first. If a variant is missing, add a prop to that component instead of copying it.
-2. Colors, spacing and radii come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`…). No color codes in JS.
+2. Colors, spacing, radii and solid shadows come from `web/styles/tokens.css` (`var(--brand)`, `var(--space-4)`, `var(--radius-md)`,
+   `box-shadow: var(--drop-4) var(--border)`…): the second design changes them there. No color codes in JS.
 3. Text buttons use `Button`, never a hand-written `className="btn …"`. Each screen has only one `variant="primary"`.
 4. Choosing one of many uses `Select`, not a plain `<select>`.
 5. Sizes: controls are `md` (40px, default) or `sm` (32px) through the `size` prop of `Button`, `IconButton` (default `sm`) and `Select`. On a phone they keep a 44px tap target. Variant `ghost` is a borderless muted button; `quiet` keeps its surface. Buttons, selects, answer options and question chips keep the 3D block look (2px border, solid bottom edge of 3px for md, 2px for sm), set in `web/styles/block.css`; ghost buttons stay flat.
@@ -13,7 +14,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 7. Deleting offers undo (`.undo-bar`), not a confirm dialog.
 8. Text for learners is plain English written in the component; there is no `t()` or message catalogue.
 9. `web/shared/ui` is presentation only: it loads no data and knows nothing about TOEIC.
-10. Check at 390px and 1280px widths.
+10. Check at 390px and 1280px widths, in both designs ([appearance](features/appearance.md#the-two-designs)): Settings → Appearance switches.
 11. Entrance, exit and slide motion lives in `web/styles/motion.css` (cards in `.lesson-grid` / `.activity-grid` rise in by themselves).
     A highlight that slides between tabs uses `useSlidingHighlight`, content that slides in on change uses `useSlideIn`.
     Changing screens is handled by `ScreenTransition` in the app shell: do not add a page entrance of your own. How much a change shows depends on its
@@ -74,6 +75,7 @@ place of icons, abstract shapes and stock pictures. It is what people remember t
 | Button, button-style link (`size` md/sm, `variant` ghost) | `Button`, `ButtonGroup` | `web/shared/ui/atoms` |
 | Icon-only button (`size` sm/md), star | `IconButton`, `StarToggle`, `Icon` | `web/shared/ui/atoms` |
 | Icon rail shown on wide screens while the drawer is closed | `NavRail` | `web/features/navigation` |
+| Menu of the Neobrutalism design (top bar; links at the bottom of a phone) | `NeoMenu` | `web/features/navigation` |
 | Previous · "Q101 · n / N" · next stepper in one block | `Pager` | `web/shared/ui/atoms` |
 | Input | `Input`, `Textarea`, `Select`, `Switch` | `web/shared/ui/atoms` |
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |

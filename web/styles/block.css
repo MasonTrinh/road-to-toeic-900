@@ -40,7 +40,7 @@
   .arcade-exit, .arcade-meaning-option, .step, .home-phase, .palette-choice, .qnav-chip):disabled {
   transform: none;
 }
-:is(.btn, .icon-btn):disabled { box-shadow: 0 2px 0 var(--border); }
+:is(.btn, .icon-btn):disabled { box-shadow: var(--drop-2) var(--border); }
 .answer-option:disabled { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   :is(.btn, .select-trigger, .icon-btn, .answer-option, .option, .exam-option, .home-phase, .qnav-chip):active { transform: none; }

@@ -675,7 +675,7 @@
 }
 .flashcard-touch-hint { display: none; }
 .flashcard-swipe-window { position: relative; width: min(620px, 100%); padding: 12px 10px 18px; box-sizing: content-box; max-width: calc(100% - 20px); overflow: clip; }
-.flashcard-swipe-backdrop { position: absolute; inset: 18px 14px 12px; border: 2px dashed currentColor; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
+.flashcard-swipe-backdrop { position: absolute; inset: 18px 14px 12px; border: 2px dashed currentColor; border-radius: var(--radius-24); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
 .flashcard-swipe-backdrop b { font-size: 44px; }
 .flashcard-swipe-backdrop.is-known { color: var(--success); background: var(--success-surface); }
 .flashcard-swipe-backdrop.is-learning { color: var(--danger); background: var(--danger-surface); }
@@ -683,7 +683,7 @@
 .flashcard-swipe > .flashcard { width: 100%; }
 .flashcard-swipe.is-dragging { transition: none; }
 .flashcard-swipe.is-leaving { opacity: 0; pointer-events: none; }
-.flashcard-swipe-label { position: absolute; top: 30px; left: 20px; z-index: 5; border: 2px solid currentColor; border-radius: 12px; padding: 8px 12px; background: var(--surface); font-weight: 700; pointer-events: none; }
+.flashcard-swipe-label { position: absolute; top: 30px; left: 20px; z-index: 5; border: 2px solid currentColor; border-radius: var(--radius-12); padding: 8px 12px; background: var(--surface); font-weight: 700; pointer-events: none; }
 .flashcard-swipe-label.is-known { color: var(--success); }
 .flashcard-swipe-label.is-learning { color: var(--danger); }
 @media (max-width: 767px) {
@@ -1294,7 +1294,7 @@ th {
 /* A warning highlight, not red text: the text must stay readable to compare with the answer. */
 .dictation-bad {
   background: var(--warning-surface);
-  border-radius: 2px;
+  border-radius: var(--radius-2);
 }
 
 .dictation-line {

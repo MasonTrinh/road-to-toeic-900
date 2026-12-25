@@ -7,7 +7,9 @@ import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
 import { ChristmasScene } from '@/shared/ui/organisms/ChristmasScene';
 import { TetScene } from '@/shared/ui/organisms/TetScene';
+import { useIsNeo } from '@/features/appearance/DesignProvider';
 import { useActiveEvent } from '@/features/event/EventProvider';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
@@ -24,17 +26,22 @@ import { AccountMenu } from '@/features/auth/AccountMenu';
 import { HelpChat } from '@/features/chicken/components/HelpChat';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
 
+// Its own download, styles included: a learner on the classic design never fetches it.
+const NeoMenu = dynamic(() => import('./NeoMenu').then((file) => file.NeoMenu));
+
 /** True at the widths where the drawer is pinned. */
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
 
 /**
  * Shared workspace: on desktop a pinned drawer, or a 56px icon rail when it is closed; an overlay on mobile.
- * Work screens open with the drawer closed.
+ * Work screens open with the drawer closed. The Neobrutalism design has a top bar instead (NeoMenu). The page stays at
+ * the same place in the tree in both, so switching the design keeps what the learner is doing.
  * @param {{children: React.ReactNode, initialPalette: string}} props - Page content and the saved palette.
  * @returns {JSX.Element} The shell.
  */
 export function AppShell({ children, initialPalette }) {
   const event = useActiveEvent();
+  const isNeo = useIsNeo();
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
   const screen = useRef(null);
@@ -62,6 +69,13 @@ export function AppShell({ children, initialPalette }) {
     document.documentElement.toggleAttribute('data-chicken-off', isChickenOff);
   }, [isChickenOff]);
 
+  // The Settings dialog goes away with the old menu: put the cursor on the button that opens it again.
+  const drawnNeo = useRef(isNeo);
+  useEffect(() => {
+    if (drawnNeo.current !== isNeo) document.querySelector('.settings-trigger')?.focus({ preventScroll: true });
+    drawnNeo.current = isNeo;
+  }, [isNeo]);
+
   useEffect(() => {
     keepChickScene('unplugged');
   }, []);
@@ -78,7 +92,7 @@ export function AppShell({ children, initialPalette }) {
   };
 
   return (
-    <div className={`shell ${open ? 'drawer-open' : ''}`}>
+    <div className={`shell ${open && !isNeo ? 'drawer-open' : ''} ${isNeo && isWork ? 'is-work' : ''}`}>
       {/* The festive effects are chosen by the operator in Dev zone (/dev), not a
           switch for learners. */}
       {event === 'mid-autumn' && <MidAutumnScene />}
@@ -87,37 +101,43 @@ export function AppShell({ children, initialPalette }) {
       {event === 'christmas' && <ChristmasScene />}
       {event === 'tet' && <TetScene />}
 
-      <NavRail currentPath={pathname} />
-      <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
+      {!isNeo && <NavRail currentPath={pathname} />}
+      {!isNeo && (
+        <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
+      )}
 
       <div className="shell-main">
-        <div className="workspace-bar">
-          <button
-            type="button"
-            className="workspace-menu"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? 'Collapse navigation menu' : 'Open navigation menu'}
-            aria-expanded={open}
-          >
-            <Icon name="menu" />
-          </button>
-          <Link href="/lessons" className="workspace-brand">
-            TOEIC <b>900</b>
-          </Link>
-          <span className="workspace-context">
-            {inLesson
-              ? 'Lesson navigation'
-              : pathname.startsWith('/practice')
-                ? 'Practice by Part'
-                : pathname.startsWith('/exam')
-                  ? 'Exam room'
-                  : pathname.startsWith('/vocabulary')
-                    ? 'Vocabulary'
-                    : 'Choose a lesson to get started'}
-          </span>
-          <AccountMenu />
-          <SettingsDialog initialPalette={initialPalette} />
-        </div>
+        {isNeo ? (
+          <NeoMenu currentPath={pathname} initialPalette={initialPalette} />
+        ) : (
+          <div className="workspace-bar">
+            <button
+              type="button"
+              className="workspace-menu"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? 'Collapse navigation menu' : 'Open navigation menu'}
+              aria-expanded={open}
+            >
+              <Icon name="menu" />
+            </button>
+            <Link href="/lessons" className="workspace-brand">
+              TOEIC <b>900</b> {/* // clean-code-ok: product name */}
+            </Link>
+            <span className="workspace-context">
+              {inLesson
+                ? 'Lesson navigation'
+                : pathname.startsWith('/practice')
+                  ? 'Practice by Part'
+                  : pathname.startsWith('/exam')
+                    ? 'Exam room'
+                    : pathname.startsWith('/vocabulary')
+                      ? 'Vocabulary'
+                      : 'Choose a lesson to get started'}
+            </span>
+            <AccountMenu />
+            <SettingsDialog initialPalette={initialPalette} />
+          </div>
+        )}
         <main className="app-shell" ref={screen}>
           {/* The running exam shares /exam with the list, so it reports itself (useWorkScreen). */}
           <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
