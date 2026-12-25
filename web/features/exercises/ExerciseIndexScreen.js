@@ -4,13 +4,15 @@ import { countExercises } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
-import { LearningArt } from '@/shared/ui/atoms/LearningArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { isRewriteSet } from './exerciseRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 import { setTaskLabel } from '@/features/questions/setKind';
+
+const READING_PART = 7; // passages to read
 
 /** List of grammar or reading sets of a Day. */
 export function ExerciseIndexScreen({ slug, day }) {
@@ -22,6 +24,7 @@ export function ExerciseIndexScreen({ slug, day }) {
       <PageHeader
         crumbs={dayCrumbs(slug, day, { label: reading ? 'Reading practice' : 'Grammar quiz' })}
         title={reading ? 'Reading practice' : 'Grammar quiz'}
+        chick={{ pose: 'letter', line: 'exercises' }}
         subtitle={
           reading
             ? `${day.exercises.length} sets · ${countExercises(day)} reading questions`
@@ -39,8 +42,8 @@ export function ExerciseIndexScreen({ slug, day }) {
             <NavCard
               key={set.id}
               href={`/day/${slug}/exercises/${setPathFromId(set.id)}`}
-              art={<LearningArt kind={set.part === 7 ? 'book' : 'quiz'} />}
-              tone={set.part === 7 ? 'peach' : 'sky'}
+              art={<ChickScene pose={set.part === READING_PART ? 'letter' : 'quiz'} />}
+              tone={set.part === READING_PART ? 'peach' : 'sky'}
               title={set.title}
               meta={setTaskLabel(set, { listening: false })}
               percent={graded && ready ? (done / total) * 100 : undefined}

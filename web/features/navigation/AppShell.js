@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MidAutumnScene } from '@/shared/ui/organisms/MidAutumnScene';
 import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
@@ -15,6 +15,9 @@ import { NavRail } from './NavRail';
 import { ScreenTransition } from './ScreenTransition';
 import { isWorkPath } from './currentRoute';
 import { WorkScreenContext } from './workScreen';
+import { CHICKEN_OFF } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { useChickenHeat } from '@/features/settings/chickenSettings';
+import { keepChickScene } from '@/shared/ui/atoms/ChickScene';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
 import { AccountMenu } from '@/features/auth/AccountMenu';
 import { HelpChat } from '@/features/chicken/components/HelpChat';
@@ -34,6 +37,7 @@ export function AppShell({ children, initialPalette }) {
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
   const screen = useRef(null);
+  const isChickenOff = useChickenHeat() === CHICKEN_OFF;
 
   const [open, setOpen] = useState(false);
   const [examRunning, setExamRunning] = useState(false);
@@ -51,6 +55,13 @@ export function AppShell({ children, initialPalette }) {
     viewport.addEventListener('change', syncDrawer);
     return () => viewport.removeEventListener('change', syncDrawer);
   }, [isWork]);
+
+  // Off hides the chicken's written lines everywhere (styles/chick.css); its pictures stay.
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-chicken-off', isChickenOff);
+  }, [isChickenOff]);
+
+  useEffect(() => keepChickScene('unplugged'), []);
 
   // Tapping a drawer item: close it on narrow screens to show the content, KEEP it
   // on wide screens, where it is for jumping around.

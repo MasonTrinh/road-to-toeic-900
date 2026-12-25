@@ -7,6 +7,9 @@ const WORD_PATTERN = /^[A-Za-z]+(?:['’-][A-Za-z]+)*(?: [A-Za-z]+(?:['’-][A-Z
 const MAX_SENTENCE = 400;
 const BLOCK_TAGS = /^(P|LI|TD|TH|DIV|ARTICLE|SECTION|H[1-6]|BLOCKQUOTE|DD|DT|FIGCAPTION)$/;
 
+// The app's top bar (web/features/navigation/AppShell.js), which comes with the app's own selection lookup.
+const APP_SHELL = 'html[data-palette] .workspace-brand';
+
 const lookups = new Map(); // `${text}|${sentence}` → entry, so selecting the same word twice asks once
 let host = null;
 let card = null;
@@ -34,6 +37,7 @@ function scheduleCheck(event) {
 
 /** Selecting only offers a Look up button (no Gemini call). `lookUpNow` is for Save by shortcut or menu. */
 function showCardForSelection(lookUpNow = false) {
+  if (document.querySelector(APP_SHELL)) return hideCard(); // the app on localhost, any port: it has its own lookup
   const selection = getSelection();
   const text = cleanText(selection?.toString());
   if (!text || !selection.rangeCount || isEditable(document.activeElement)) return hideCard();

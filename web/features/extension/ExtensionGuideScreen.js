@@ -47,7 +47,7 @@ export function ExtensionGuideScreen() {
     {
       Art: UseArt,
       title: 'Select a word',
-      text: 'On any website, select a word and press Look up. Press Save to keep it in My words.',
+      text: 'Refresh any page that was already open. On any website, select a word and press Look up. Press Save to keep it in My words.',
     },
   ];
 
@@ -56,6 +56,7 @@ export function ExtensionGuideScreen() {
       <PageHeader
         crumbs={[{ label: 'Lessons', href: '/lessons' }, { label: 'Look up and save words on any website' }]}
         title="Look up and save words on any website"
+        chick={{ pose: 'lookup', line: 'extension' }}
         subtitle="Works in Chrome on a computer. Setup takes about two minutes."
       />
       <ol className="guide-steps">

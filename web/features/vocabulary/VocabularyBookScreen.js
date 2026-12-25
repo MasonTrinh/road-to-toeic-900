@@ -5,6 +5,7 @@
 // Starred and All read one page per click. Searching or playing needs every word of the tab, so it reads them all
 // and pages through the matches here.
 
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { errorKind } from '@/adapters/errors';
@@ -141,6 +142,7 @@ export function VocabularyBookScreen() {
 
       {ready && !error && source === MINE && !words.length && (
         <div className="empty-state">
+          <ChickSays pose="empty" line="noSavedWords" />
           <h3>No saved words yet</h3>
           <p>
             Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.

@@ -2,16 +2,14 @@
 
 import { ResultChicken } from '@/features/chicken/components/ResultChicken';
 import { Speak } from '@/shared/ui/molecules/Speak';
-import { GameArt } from '../components/GameArt';
+import { ResultPicture } from '../components/ResultPicture';
 
 export function PracticeResult({ results, sprint, onRetry, onHome }) {
   const right = results.filter((r) => r.correct).length;
   const missed = [...new Map(results.filter((r) => !r.correct).map((r) => [r.word.id, r.word])).values()];
   return (
     <section className="arcade-result">
-      <div className="arcade-result-art arcade-tone-mint">
-        <GameArt kind={sprint ? 'sprint' : 'spell'} />
-      </div>
+      <ResultPicture game={sprint ? 'sprint' : 'spell'} hasResultChicken />
       <span className="arcade-eyebrow">SESSION COMPLETE</span>
       <h1>Results</h1>
       <ResultChicken situation="setDone" />

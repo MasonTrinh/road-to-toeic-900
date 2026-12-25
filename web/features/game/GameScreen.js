@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { GameSkeleton } from './components/GameSkeleton';
 import { MODES, practiceWords, selectWords } from './rules/practice';
-import { GameArt } from './components/GameArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { Select } from '@/shared/ui/atoms/Select';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
@@ -116,6 +116,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
             : [{ label: 'Vocabulary', onClick: onExit }, { label: 'Vocabulary game' }]
         }
         title="Vocabulary game"
+        chick={{ pose: 'game', line: 'game' }}
         subtitle={subtitle || 'Listen, spell, and match the words in this lesson.'}
       />
       <div className="arcade-settings">
@@ -168,7 +169,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
             >
               <div className="arcade-card-art">
                 <span className="arcade-game-tag">{game.tag}</span>
-                <GameArt kind={game.id} />
+                <ChickScene pose={`game-${game.id}`} className="arcade-art" />
                 <span className="arcade-card-arrow" aria-hidden="true">
                   ↗
                 </span>

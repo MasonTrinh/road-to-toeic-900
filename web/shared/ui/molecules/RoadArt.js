@@ -1,9 +1,27 @@
+import { SCREEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
+import climb from '@/public/brand/chick-scenes/climb.webp';
+
+const CHICK = { width: 102, height: 118 };
+
+/** Where the chicken's feet stand (the milestone of each Phase; at 2 it faces left) and the box of its words. */
+const MILESTONES = [
+  { x: 62, y: 346, words: { x: 118, y: 278, width: 120 } }, // clean-code-ok: coordinates in the drawing
+  { x: 178, y: 244, isFacingLeft: true, words: { x: 0, y: 190, width: 120 } }, // clean-code-ok: coordinates in the drawing
+  { x: 74, y: 154, words: { x: 130, y: 112, width: 110 } }, // clean-code-ok: coordinates in the drawing
+];
+
 /**
  * Original vector illustration, tall: a winding road climbing from the bottom to a
- * "900" summit, with a milestone for each phase. Fills the left home card, which is as
- * tall as the page. (StudyArt is the small version kept for narrow screens.)
+ * "900" summit, with a milestone for each phase and the chicken standing on the open one. Fills the left home card,
+ * which is as tall as the page. (Narrow screens show the chicken alone.)
+ * @param {{phase?: number, className?: string}} props - `phase` is the open Phase, 1 to 3.
+ * @returns {JSX.Element} The drawing.
  */
-export function RoadArt({ className = '' }) {
+export function RoadArt({ phase = 1, className = '' }) {
+  const step = Math.min(phase, MILESTONES.length);
+  const { x, y, isFacingLeft, words } = MILESTONES[step - 1];
+  const half = CHICK.width / 2;
+  const place = `translate(${isFacingLeft ? x + half : x - half} ${y - CHICK.height}) scale(${isFacingLeft ? -1 : 1} 1)`;
   return (
     <svg
       className={`road-art ${className}`}
@@ -87,31 +105,18 @@ export function RoadArt({ className = '' }) {
         900
       </text>
 
-      {/* headphones and a book along the way */}
-      <path d="M36 96V86a22 22 0 0 1 44 0v10" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
-      <rect x="29" y="90" width="13" height="22" rx="5" fill="currentColor" />
-      <rect x="74" y="90" width="13" height="22" rx="5" fill="currentColor" />
-
-      <path
-        d="m172 388-4-38 34-6 4 38-34 6Z"
-        fill="var(--surface)"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m180 358 18-3m-17 12 18-3m-17 12 12-2"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="round"
-        opacity=".5"
-      />
-
       {/* sparkles */}
       <path d="m196 120 3-9 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="var(--warning)" />
       <circle cx="40" cy="244" r="4" fill="var(--warning)" />
       <circle cx="206" cy="180" r="3" fill="var(--warning)" />
       <path d="m28 300 2-6 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="var(--warning)" />
+
+      <image href={climb.src} {...CHICK} transform={place} />
+      <foreignObject {...words} height="70" className="road-words">
+        <p className={`chick-line is-${isFacingLeft ? 'left' : 'right'}`} lang="vi">
+          {SCREEN_LINES[`phase${step}`]}
+        </p>
+      </foreignObject>
     </svg>
   );
 }

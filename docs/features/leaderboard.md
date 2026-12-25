@@ -5,7 +5,7 @@ It sits behind a button, so it does not compete with starting to study.
 
 ## What the learner sees
 
-- Lesson list (`/lessons`, [HomeScreen](../../web/features/lesson/HomeScreen.js)): a "🏆 Leaderboard" button at the end of the Phase tabs. There is no leaderboard route.
+- Lesson list (`/lessons`, [HomeScreen](../../web/features/lesson/HomeScreen.js)): a "Leaderboard" button at the end of the Phase tabs. There is no leaderboard route.
 - The button opens a modal ([LeaderboardButton](../../web/features/leaderboard/LeaderboardButton.js)) with the top 3 learners: medal, photo or initial, name, score.
 - Rank 1 is the biggest. Each row has a bar showing its score relative to the leader.
 - Your own row says "· you". A signed-in learner ranked below 3 sees their own row under the top 3, with their rank number instead of a medal. It appears once their score has been published on this visit. A guest can read the board and sees a note asking to sign in with Google.

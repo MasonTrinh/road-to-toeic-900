@@ -6,7 +6,7 @@ import { Badge } from '@/shared/ui/atoms/Badge';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { Section } from '@/shared/ui/atoms/Section';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
-import { LearningArt } from '@/shared/ui/atoms/LearningArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { countExercises, countQuestions } from './rules/stats';
@@ -46,7 +46,7 @@ export function DayOverviewScreen({ slug, day }) {
           {(day.has('grammar') || day.has('theory')) && (
             <NavCard
               href={`${base}/theory`}
-              art={<LearningArt kind="book" />}
+              art={<ChickScene pose="theory" />}
               tone="mint"
               title="Theory"
               meta={[
@@ -63,7 +63,7 @@ export function DayOverviewScreen({ slug, day }) {
             <>
               <NavCard
                 href={`${base}/cards`}
-                art={<LearningArt kind="cards" />}
+                art={<ChickScene pose="cards" />}
                 tone="sky"
                 title="Flashcards"
                 meta="Word and IPA on the front; flip to see the meaning"
@@ -73,7 +73,7 @@ export function DayOverviewScreen({ slug, day }) {
 
               <NavCard
                 href={`${base}/game`}
-                art={<LearningArt kind="game" />}
+                art={<ChickScene pose="game" />}
                 tone="lilac"
                 title="Vocabulary game"
                 meta="Listening, spelling, matching and arcade games · missed words return to your To learn flashcards"
@@ -85,7 +85,7 @@ export function DayOverviewScreen({ slug, day }) {
           {day.has('exercises') && (
             <NavCard
               href={`${base}/exercises`}
-              art={<LearningArt kind={hasReadingExercises ? 'book' : 'quiz'} />}
+              art={<ChickScene pose={hasReadingExercises ? 'letter' : 'quiz'} />}
               tone="peach"
               title={hasReadingExercises ? 'Reading practice' : 'Grammar quiz'}
               meta={
@@ -101,7 +101,7 @@ export function DayOverviewScreen({ slug, day }) {
           {day.has('listening') && (
             <NavCard
               href={`${base}/listen`}
-              art={<LearningArt kind="headphones" />}
+              art={<ChickScene pose="listening" />}
               tone="lilac"
               title="Listening practice"
               meta={`${day.listening.length} sets · ${countQuestions(day)} questions`}
@@ -113,7 +113,7 @@ export function DayOverviewScreen({ slug, day }) {
           {day.has('vocabulary') && (
             <NavCard
               href={`${base}/vocab`}
-              art={<LearningArt kind="vocab" />}
+              art={<ChickScene pose="lookup" />}
               tone="mint"
               title="Vocabulary list"
               meta={`Browse ${day.vocabulary.length} words · UK/US IPA · filter by learning status`}
