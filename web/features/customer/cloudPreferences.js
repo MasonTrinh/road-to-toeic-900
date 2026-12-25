@@ -9,7 +9,8 @@ import { isPalette } from '../appearance/palettes.js';
 
 /**
  * @param {object|null} doc the learner's `customer/{uid}` doc, or null if there is none
- * @param {{ palette: string, design: string, phase: number|null, phaseTouched: boolean }} here this device right now
+ * @param {{ palette: string, design: ?string, phase: number|null, phaseTouched: boolean }} here this device right
+ *   now; `design` null when none was picked here: the default is not a choice, so it is not sent up
  * @returns {{ apply: Preferences, seed: Preferences }} `apply` is what to switch on this device (a design only when it
  *   is another one: it redraws the page), `seed` is what to write to the cloud.
  * @typedef {{ palette?: string, design?: string, lastPhase?: number }} Preferences
@@ -21,8 +22,11 @@ export function preferencesFromCloud(doc, here) {
   if (doc && isPalette(doc.palette)) apply.palette = doc.palette;
   else seed.palette = here.palette;
 
-  if (!isDesign(doc?.design)) seed.design = here.design;
-  else if (doc.design !== here.design) apply.design = doc.design;
+  if (isDesign(doc?.design)) {
+    if (doc.design !== here.design) apply.design = doc.design;
+  } else if (here.design) {
+    seed.design = here.design;
+  }
 
   if (doc && validPhase(doc.lastPhase)) {
     if (!here.phaseTouched) apply.lastPhase = doc.lastPhase;

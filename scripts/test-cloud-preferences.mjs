@@ -26,6 +26,11 @@ assert.deepEqual(preferencesFromCloud({ palette: 'blue', lastPhase: 1 }, HERE).s
 assert.deepEqual(preferencesFromCloud({ ...CLOUD, design: 'retro' }, HERE).seed, { design: 'neo' });
 console.log('✓ what the account lacks, or does not know, is sent up from the device');
 
+const UNTOUCHED = { ...HERE, design: null };
+assert.equal('design' in preferencesFromCloud({ palette: 'blue', lastPhase: 1 }, UNTOUCHED).seed, false);
+assert.equal(preferencesFromCloud(CLOUD, UNTOUCHED).apply.design, 'pop');
+console.log('✓ the default design is not sent up as if the learner had picked it');
+
 const ids = DESIGNS.map(({ id }) => id);
 assert.deepEqual(SERVER_DESIGNS, ids);
 assert.ok(readFileSync('firestore.rules', 'utf8').includes(`data.design in ['${ids.join("', '")}']`));

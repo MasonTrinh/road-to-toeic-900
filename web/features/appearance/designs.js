@@ -43,12 +43,13 @@ export function isDesign(value) {
 }
 
 /**
- * The design this device remembers. The page itself may be drawn in another one: a theme preview is always classic.
- * @returns {string} An id of DESIGNS.
+ * The design picked on this device. The page itself may be drawn in another one: a theme preview is always classic.
+ * @returns {?string} An id of DESIGNS; null when nobody has picked one here and the page has the default.
  */
 export function savedDesign() {
   const cookie = document.cookie.split('; ').find((pair) => pair.startsWith(`${DESIGN_COOKIE}=`));
-  return designOf(cookie?.split('=')[1]).id;
+  const id = cookie?.split('=')[1];
+  return isDesign(id) ? id : null;
 }
 
 /**
