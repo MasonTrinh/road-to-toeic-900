@@ -21,7 +21,6 @@ export function AppearanceTab({ initialPalette }) {
   return (
     <>
       <PainterChick color={PALETTES.find((palette) => palette.id === selected)?.color} />
-      <p>Choose your colors. Changes are saved on this device.</p>
       <fieldset className="paint-options">
         <legend className="visually-hidden">Color palette</legend>
         {PALETTES.map((palette) => (

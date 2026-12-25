@@ -75,7 +75,7 @@
  .palette-choice { gap:10px; padding-inline:10px; }
 }
 /* Settings → Appearance: paint buckets under the chicken that paints with the chosen colour. */
-.settings-dialog .painter { margin-top:18px; }
+.settings-dialog .painter { margin:18px 0; }
 .painter-picture { position:relative; flex:none; width:112px; height:152px; }
 .painter-picture .chick-scene { position:absolute; inset:0; width:112px; height:152px; }
 .painter-paint { position:absolute; inset:0; mask-repeat:no-repeat; mask-size:contain; mask-position:center bottom; transition:background-color 300ms var(--ease); }
