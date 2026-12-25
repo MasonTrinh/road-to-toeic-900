@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { Input } from '@/shared/ui/atoms/Input';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
@@ -30,7 +31,8 @@ export function ApiKey() {
   if (ready && anonymous) {
     return (
       <div className="api-key">
-        <p>Sign in with Google to get your API key.</p>
+        <ChickSays pose="hello" line="signInForKey" place="right" />
+        <p className="chick-line-plain">Sign in with Google to get your API key.</p>
         <Button variant="primary" onClick={signIn}>
           Sign in with Google
         </Button>

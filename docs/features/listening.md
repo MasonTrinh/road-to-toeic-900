@@ -5,7 +5,7 @@ Lesson listening only: the full test tape is in [exam-room](exam-room.md).
 
 ## What the learner sees
 
-- `/day/{slug}/listen` ([route](../../web/app/%28site%29/day/[slug]/listen/page.js)): one card per set, with correct / total, or a "no answer key" badge and a note.
+- `/day/{slug}/listen` ([route](../../web/app/%28site%29/day/[slug]/listen/page.js)): one card per set, with correct / total, or a "no answer key" badge.
 - `/day/{slug}/listen/{setId}` ([route](../../web/app/%28site%29/day/[slug]/listen/[setId]/page.js)): audio player, Transcript button, question navigator, then answer buttons or a dictation box. A Dictation switch sits in the player row.
 - Settings, General tab: "Auto replay" and "Auto next question" ([GeneralTab](../../web/features/settings/tabs/GeneralTab.js)); the same tab holds the two [angry chicken](angry-chicken.md) rows.
 

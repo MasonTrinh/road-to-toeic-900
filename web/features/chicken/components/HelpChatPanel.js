@@ -1,6 +1,7 @@
 'use client';
 
 // The help chat card: it floats over the page, which stays as it was and can still be used.
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';
@@ -228,7 +229,8 @@ function Suggestions({ questions, onAsk }) {
 function SignInPrompt({ account }) {
   return (
     <div className="help-chat-guest">
-      <p>
+      <ChickSays pose="hello" line={account.cloud ? 'signInToChat' : undefined} />
+      <p className={account.cloud ? 'chick-line-plain' : undefined}>
         {account.cloud
           ? 'Sign in with Google to chat with the chicken. Your progress carries over.'
           : 'Sign-in is unavailable here, so the chat is closed.'}

@@ -3,6 +3,8 @@
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 
+const PICTURE = { height: '100%', radius: 14 };
+
 export function GameSkeleton({ session = false }) {
   return (
     <LoadingBlock label="Loading games">
@@ -26,7 +28,9 @@ export function GameSkeleton({ session = false }) {
           <div className="arcade-grid">
             {Array.from({ length: 6 }, (_, index) => (
               <div className="game-card-skeleton" key={index}>
-                <Skeleton height={84} radius={14} />
+                <span className="nav-card-art">
+                  <Skeleton {...PICTURE} />
+                </span>
                 <Skeleton width="60%" height={18} />
                 <Skeleton width="85%" height={14} />
                 <Skeleton width="40%" height={13} />

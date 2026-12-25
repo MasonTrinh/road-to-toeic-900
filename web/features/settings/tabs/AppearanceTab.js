@@ -5,6 +5,8 @@
 import { useState } from 'react';
 import { PALETTES, applyPalette, currentPalette } from '@/features/appearance/palettes';
 import { useCustomer } from '@/features/customer/CustomerProvider';
+import { PaintBucket } from './PaintBucket';
+import { PainterChick } from './PainterChick';
 
 export function AppearanceTab({ initialPalette }) {
   const { savePreference } = useCustomer();
@@ -18,15 +20,11 @@ export function AppearanceTab({ initialPalette }) {
 
   return (
     <>
-      <p>Choose your colors. Changes are saved on this device.</p>
-      <fieldset className="palette-options">
-        <legend>Color palette</legend>
+      <PainterChick color={PALETTES.find((palette) => palette.id === selected)?.color} />
+      <fieldset className="paint-options">
+        <legend className="visually-hidden">Color palette</legend>
         {PALETTES.map((palette) => (
-          <label
-            key={palette.id}
-            className={`palette-choice ${selected === palette.id ? 'is-selected' : ''}`}
-            style={{ '--palette-color': palette.color, '--palette-tint': palette.tint }}
-          >
+          <label key={palette.id} className={`paint-choice ${selected === palette.id ? 'is-selected' : ''}`}>
             <input
               type="radio"
               name="color-palette"
@@ -34,15 +32,8 @@ export function AppearanceTab({ initialPalette }) {
               checked={selected === palette.id}
               onChange={() => choose(palette.id)}
             />
-            <span className="palette-preview" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            <span className="palette-name">{palette.label}</span>
-            <span className="palette-check" aria-hidden="true">
-              {selected === palette.id ? '✓' : ''}
-            </span>
+            <PaintBucket color={palette.color} />
+            <span>{palette.label}</span>
           </label>
         ))}
       </fieldset>

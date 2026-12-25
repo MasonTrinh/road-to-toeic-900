@@ -1343,7 +1343,8 @@ th {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
+  /* Tinted from the text, so it also shows on the page itself, not only on a white card. */
+  background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 .skeleton::after {
   content: '';

@@ -56,6 +56,7 @@ export function ExtensionGuideScreen() {
       <PageHeader
         crumbs={[{ label: 'Lessons', href: '/lessons' }, { label: 'Look up and save words on any website' }]}
         title="Look up and save words on any website"
+        chick={{ pose: 'lookup', line: 'extension' }}
         subtitle="Works in Chrome on a computer. Setup takes about two minutes."
       />
       <ol className="guide-steps">

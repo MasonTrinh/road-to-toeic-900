@@ -10,13 +10,17 @@ import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
  *
  * Wide screens: centered. Narrow screens: slides up from the bottom like a sheet,
  * since the thumb is down there and the close button must be within reach.
+ *
+ * @param {{open: boolean, onClose: () => void, title: string, perch?: JSX.Element, children: JSX.Element}} props - `perch`
+ *   stands on the top edge, a ChickSays with place="right".
+ * @returns {JSX.Element|null} The dialog, or null when it is closed.
  */
-export function Modal({ open, onClose, title, children }) {
+export function Modal({ open, onClose, title, perch, children }) {
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
   // What was last on screen: the caller often clears its data in the same click that closes the dialog.
-  const shown = useRef({ title, children });
-  if (open) shown.current = { title, children };
+  const shown = useRef({ title, perch, children });
+  if (open) shown.current = { title, perch, children };
   const drag = useSheetDrag(onClose);
   const panel = useRef(null);
 
@@ -60,6 +64,7 @@ export function Modal({ open, onClose, title, children }) {
         aria-label={shown.current.title}
         onClick={(e) => e.stopPropagation()}
       >
+        {shown.current.perch && <div className="chick-perch">{shown.current.perch}</div>}
         <header className="modal-head" {...drag}>
           <strong>{shown.current.title}</strong>
           <IconButton onClick={onClose} aria-label="Close">

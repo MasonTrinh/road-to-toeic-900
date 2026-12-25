@@ -2,6 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { GameSkeleton } from '@/features/game/components/GameSkeleton';
+import { QuestionSkeleton } from '@/features/questions/QuestionSkeleton';
+import { FlashcardsSkeleton } from '@/features/vocabulary/components/FlashcardsSkeleton';
 import { VocabTableSkeleton } from '@/features/vocabulary/components/VocabTableSkeleton';
 import { Section } from '@/shared/ui/atoms/Section';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
@@ -36,6 +38,8 @@ export function DayScreenSkeleton() {
   const tableRows = usePageSize(TABLE_ROWS, PHONE_TABLE_ROWS);
 
   if (section === 'game') return <GameSkeleton />;
+  if (section === 'cards') return <FlashcardsSkeleton />;
+  if (setId) return <QuestionSkeleton />;
 
   const isSetList = (section === 'listen' || section === 'exercises') && !setId;
   return (

@@ -18,7 +18,12 @@ chicken says the line again.
 
 Both choices are in **Settings → General** only: "Angry chicken" (default 1) and "Chicken voice" (default off; a
 learner who turned it on stays on). Both stay on the device (`toeic900:chicken:heat`, `toeic900:chicken:voice`). Off
-leaves the screens as they were without the chicken.
+leaves the screens as they were without the talking chicken; its pictures stay.
+
+The pictures on cards, headers, errors and empty lists ([ChickScene](../../web/shared/ui/atoms/ChickScene.js)) are the app's
+illustrations, not reactions. Next to some stands one written line per screen
+([screens.js](../../packages/shared/angryChicken/lines/screens.js)): mild at every level, never spoken, hidden when the chicken is
+Off (AppShell sets `data-chicken-off` on the page, `web/styles/chick.css` hides `.chick-line`) and, in page headers, on a phone.
 
 Exercise, reading and multiple choice listening sets work as above. Elsewhere:
 

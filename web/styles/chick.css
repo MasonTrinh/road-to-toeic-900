@@ -41,3 +41,36 @@ button.chick-tap { cursor:pointer; }
 @keyframes chick-in { from { transform:translateY(30px) scale(.4); } }
 @keyframes chick-rage { from { transform:rotate(-5deg) translateX(-2px); } to { transform:rotate(5deg) translateX(2px) scale(1.06); } }
 @keyframes chick-bubble-in { from { opacity:0; transform:scale(.5); } }
+
+/* A picture with the chicken's written line for the screen (shared/ui/molecules/ChickSays, RoadArt). */
+.chick-line { position:relative; width:fit-content; max-width:100%; margin:0; padding:8px 13px; border:2px solid var(--border-strong); border-radius:14px; background:var(--surface); color:var(--text); font-size:13px; font-weight:600; line-height:1.4; text-align:left; }
+.chick-line::after { content:''; position:absolute; width:10px; height:10px; background:inherit; border:solid var(--border-strong); border-width:0 0 2px 2px; }
+[data-chicken-off] .chick-line { display:none; }
+/* The same message in English: for screen readers, and on screen when the chicken is Off and says nothing. */
+html:not([data-chicken-off]) .chick-line-plain { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.chick-with-line { display:flex; align-items:center; gap:14px; max-width:100%; }
+.chick-with-line.is-below { flex-direction:column; margin-bottom:14px; }
+.chick-with-line.is-left { flex-direction:row-reverse; }
+.is-below > .chick-line::after { left:calc(50% - 5px); top:-7px; rotate:135deg; }
+.is-left > .chick-line::after, .road-words .is-left::after { right:-7px; top:calc(50% - 5px); rotate:225deg; }
+.is-right > .chick-line::after, .road-words .is-right::after { left:-7px; top:calc(50% - 5px); rotate:45deg; }
+.chick-with-line .chick-scene { width:150px; height:140px; }
+:is(.word-card, .api-key) .chick-with-line .chick-scene { flex:none; width:84px; height:84px; }
+/* The chicken standing on the top edge of a dialog (Modal's `perch`), which leaves it --perch of room. */
+:root { --perch:132px; }
+.chick-perch { position:absolute; left:16px; right:16px; bottom:calc(100% - 4px); display:flex; justify-content:center; pointer-events:none; }
+.chick-perch .chick-with-line .chick-scene { flex:none; width:auto; height:120px; }
+.modal:has(> .chick-perch) { position:relative; margin-top:calc(var(--perch) - 16px); max-height:min(640px,calc(100dvh - var(--perch) - 16px)); }
+.road-words { overflow:visible; }
+.road-words .chick-line { padding:6px 10px; font-size:11.5px; }
+.page-head.has-chick { position:relative; }
+.page-head.has-chick .chick-with-line { position:absolute; right:4px; bottom:0; }
+.page-head.has-chick .chick-scene { width:104px; height:104px; }
+@media(min-width:701px) { .page-head.has-chick .subtitle { max-width:calc(100% - 400px); } }
+@media(max-width:700px) {
+ .page-head.has-chick { padding-right:92px; }
+ .page-head.has-chick .chick-with-line { right:0; top:0; bottom:auto; }
+ .page-head.has-chick .chick-scene { width:80px; height:80px; }
+ .page-head.has-chick .chick-line { display:none; }
+}
+.leaderboard-icon { width:24px; height:24px; margin:-4px 0; }

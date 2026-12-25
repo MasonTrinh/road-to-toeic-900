@@ -13,9 +13,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { errorKind } from '@/adapters/errors';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { Callout } from '@/shared/ui/atoms/Callout';
 import { InlineError } from '@/shared/ui/molecules/InlineError';
-import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { ExamPicker } from './components/ExamPicker';
 import { ExamPickerSkeleton } from './components/ExamPickerSkeleton';
@@ -75,14 +73,6 @@ export function ExamScreen() {
     [paper, saveAttempt, learner],
   );
 
-  if (!ready) {
-    return (
-      <LoadingBlock label="Preparing the exam room">
-        <div />
-      </LoadingBlock>
-    );
-  }
-
   // `key` is the start time: "Retake test" must mount a NEW Running. Without it
   // React reuses the old component and keeps its state (current question,
   // answers, tape position) from the previous attempt.
@@ -115,6 +105,7 @@ export function ExamScreen() {
         }
         eyebrow="Exam room"
         title="Practice test"
+        chick={{ pose: 'exam', line: 'exam' }}
         subtitle={
           learner
             ? undefined
@@ -148,11 +139,6 @@ export function ExamScreen() {
           onStart={start}
         />
       )}
-      <Callout style={{ marginTop: 'var(--space-5)' }}>
-        {
-          'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'
-        }
-      </Callout>
     </>
   );
 }

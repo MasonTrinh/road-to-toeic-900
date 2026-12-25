@@ -3,30 +3,14 @@
 import { countQuestions } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
-import { Callout } from '@/shared/ui/atoms/Callout';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
-import { LearningArt } from '@/shared/ui/atoms/LearningArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { countCorrect, isGradable } from './listeningRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 import { setTaskLabel } from '@/features/questions/setKind';
-
-/** Tells the learner which sets have no answers: they are dictation only. */
-function NoAnswersNote({ sets }) {
-  const noKey = sets.filter((s) => !isGradable(s));
-  if (!noKey.length) return null;
-
-  return (
-    <Callout style={{ marginTop: 'var(--space-6)' }}>
-      <p>
-        <strong>No answer key</strong>
-        . Listen and transcribe, then compare with the audio transcript: {noKey.map((set) => set.title).join(', ')}.
-      </p>
-    </Callout>
-  );
-}
 
 /** List of listening sets of a Day. */
 export function ListenIndexScreen({ slug, day }) {
@@ -37,6 +21,7 @@ export function ListenIndexScreen({ slug, day }) {
       <PageHeader
         crumbs={dayCrumbs(slug, day, { label: 'Listening practice' })}
         title="Listening practice"
+        chick={{ pose: 'listening', line: 'listening' }}
         subtitle={`${day.listening.length} sets · ${countQuestions(day)} questions`}
       />
 
@@ -51,16 +36,8 @@ export function ListenIndexScreen({ slug, day }) {
               key={set.id}
               href={`/day/${slug}/listen/${path}`}
               art={
-                <LearningArt
-                  kind={
-                    path === 'vocab'
-                      ? 'vocab'
-                      : path.startsWith('hw')
-                        ? 'headphones'
-                        : isGradable(set)
-                          ? 'headphones'
-                          : 'dictation'
-                  }
+                <ChickScene
+                  pose={path === 'vocab' ? 'lookup' : isGradable(set) || path.startsWith('hw') ? 'photo' : 'write'}
                 />
               }
               tone={path === 'vocab' ? 'mint' : path.startsWith('hw') ? 'lilac' : 'sky'}
@@ -68,18 +45,12 @@ export function ListenIndexScreen({ slug, day }) {
               meta={setTaskLabel(set, { listening: true, dictation: !isGradable(set) })}
               percent={isGradable(set) && ready ? (done / total) * 100 : undefined}
               trailing={
-                isGradable(set) ? (
-                  <CountBadge done={done} total={total} />
-                ) : (
-                  <Badge tone="warning">no answer key</Badge>
-                )
+                isGradable(set) ? <CountBadge done={done} total={total} /> : <Badge tone="warning">no answer key</Badge>
               }
             />
           );
         })}
       </div>
-
-      <NoAnswersNote sets={day.listening} />
     </>
   );
 }

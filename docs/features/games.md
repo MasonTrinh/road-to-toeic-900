@@ -23,6 +23,9 @@ Six short games that drill a word list by ear and by meaning. A miss sends the w
 The untimed games react to wrong answers and every game has one line on its result screen; the sprint, Word blast and
 Word blocks are silent while they run and hide the help chat. Details: [angry chicken](angry-chicken.md).
 
+A result screen shows one chicken: the talking one, or the picture of the game when it is Off or silent there
+([ResultPicture](../../web/features/game/components/ResultPicture.js)).
+
 ## How it works
 
 Example: a signed-in learner misspells one word in "Listen & type" for one lesson.

@@ -1,5 +1,7 @@
 'use client';
 
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { useState } from 'react';
 import { errorKind } from '@/adapters/errors';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -79,10 +81,15 @@ export function LeaderboardButton() {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        🏆 Leaderboard
+        <ChickScene pose="trophy" className="leaderboard-icon" /> Leaderboard
       </Button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Leaderboard">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Leaderboard"
+        perch={<ChickSays pose="trophy" line={anonymous ? 'leaderboardGuest' : 'leaderboard'} place="right" />}
+      >
         {loading ? (
           <div className="stack">
             <Skeleton height={44} />
@@ -110,12 +117,6 @@ export function LeaderboardButton() {
               <Row entry={myPlace} rank={myRank} isMe pct={percentOfLeader(myPlace.score, rows[0].score)} />
             )}
           </ol>
-        )}
-
-        {anonymous && !loading && (
-          <Notice style={{ marginTop: 'var(--space-4)' }}>
-            You are studying as a guest. Sign in with Google to join the leaderboard and keep your existing progress.
-          </Notice>
         )}
       </Modal>
     </>
