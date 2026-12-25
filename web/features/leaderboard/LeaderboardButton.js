@@ -1,5 +1,7 @@
 'use client';
 
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { useState } from 'react';
 import { errorKind } from '@/adapters/errors';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -79,10 +81,11 @@ export function LeaderboardButton() {
   return (
     <>
       <Button size="sm" onClick={() => setOpen(true)}>
-        🏆 Leaderboard
+        <ChickScene pose="trophy" className="leaderboard-icon" /> Leaderboard
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Leaderboard">
+        <ChickSays pose="trophy" line="leaderboard" place="right" />
         {loading ? (
           <div className="stack">
             <Skeleton height={44} />

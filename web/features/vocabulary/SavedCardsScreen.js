@@ -2,6 +2,7 @@
 
 // Flashcards over the learner's own saved words (the Day flashcards, without a Day).
 
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { useMemo } from 'react';
 import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
 import { useProgress } from '@/features/progress/ProgressProvider';
@@ -26,6 +27,7 @@ export function SavedCardsScreen() {
           title="Flashcards"
         />
         <div className="empty-state">
+          <ChickSays pose="empty" line="noSavedWords" />
           <h3>No saved words yet</h3>
           <p>
             Select an English word in any lesson, then press “Save word” to see its meaning and keep it here.

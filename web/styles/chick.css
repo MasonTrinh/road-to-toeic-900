@@ -65,3 +65,6 @@ button.chick-tap { cursor:pointer; }
  .page-head.has-chick .chick-scene { width:80px; height:80px; }
  .page-head.has-chick .chick-line { display:none; }
 }
+.leaderboard-icon { width:24px; height:24px; margin:-4px 0; }
+.modal .chick-with-line.is-right { margin-bottom:12px; }
+.modal .chick-with-line.is-right .chick-scene { width:92px; height:92px; }
