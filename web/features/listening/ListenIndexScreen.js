@@ -37,6 +37,7 @@ export function ListenIndexScreen({ slug, day }) {
       <PageHeader
         crumbs={dayCrumbs(slug, day, { label: 'Listening practice' })}
         title="Listening practice"
+        chick={{ pose: 'listening', line: 'listening' }}
         subtitle={`${day.listening.length} sets · ${countQuestions(day)} questions`}
       />
 

@@ -106,6 +106,7 @@ export function ExamScreen() {
         }
         eyebrow="Exam room"
         title="Practice test"
+        chick={{ pose: 'exam', line: 'exam' }}
         subtitle={
           learner
             ? undefined

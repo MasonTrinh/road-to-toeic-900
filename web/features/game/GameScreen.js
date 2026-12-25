@@ -116,6 +116,7 @@ export function VocabularyGames({ slug, day, ready, progress, setVocab, setStar,
             : [{ label: 'Vocabulary', onClick: onExit }, { label: 'Vocabulary game' }]
         }
         title="Vocabulary game"
+        chick={{ pose: 'game', line: 'game' }}
         subtitle={subtitle || 'Listen, spell, and match the words in this lesson.'}
       />
       <div className="arcade-settings">

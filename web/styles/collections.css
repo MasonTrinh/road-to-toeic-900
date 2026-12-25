@@ -113,7 +113,8 @@
  :is(.lesson-activity-grid, .set-collection) .nav-card-art .chick-scene { width:112px; height:84px; }
 }
 .nav-card.nav-illustrated:hover .chick-scene { transform:translateY(-3px) rotate(-2deg); }
-.exam-picker .exam-group-art { height:66px; }
+:is(.exam-picker, .practice-parts) .exam-group-art { height:66px; display:flex; align-items:center; gap:16px; margin:0 0 8px; padding:0 16px; border-radius:10px; background:var(--learning-tint); }
+.practice-parts .exam-group-art .exam-group-title { margin:0; padding:0; color:var(--learning-ink); }
 .exam-group-art .chick-scene { width:74px; height:60px; align-self:flex-end; }
 @media(prefers-reduced-motion:reduce) { .nav-card.nav-illustrated:hover .chick-scene { transform:none; } }
 /* Game cards: the same panel as the lesson activities. */

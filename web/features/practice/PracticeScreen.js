@@ -1,6 +1,7 @@
 'use client';
 
 import { PARTS, SECTIONS } from '@/features/exam/rules/parts';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { setTaskLabel } from '@/features/questions/setKind';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
@@ -22,6 +23,7 @@ export function PracticeScreen() {
       <PageHeader
         eyebrow="Practice"
         title="Practice by Part"
+        chick={{ pose: 'smirk', line: 'practice' }}
         subtitle="Pick a Part and get random questions. No clock, and you see at once if an answer is right."
       />
       <div className="practice-size">
@@ -36,7 +38,10 @@ export function PracticeScreen() {
       <div className="practice-parts">
         {SECTIONS.map((section) => (
           <Card key={section.kind}>
-            <h2 className="exam-group-title">{section.label}</h2>
+            <h2 className={`exam-group-art learning-tone-${section.kind === 'listening' ? 'lilac' : 'peach'}`}>
+              <ChickScene pose={section.kind === 'listening' ? 'listening' : 'letter'} />
+              <span className="exam-group-title">{section.label}</span>
+            </h2>
             {PARTS.filter((part) => part.section === section.kind).map((part) => (
               <PartRow key={part.part} part={part} />
             ))}

@@ -1,4 +1,14 @@
 // Imported, not linked by address: the build names each file, so browsers keep it for a year.
+import asleep from '@/public/brand/chick-faces/asleep.webp';
+import dizzy from '@/public/brand/chick-faces/dizzy.webp';
+import slowClap from '@/public/brand/chick-faces/slow-clap.webp';
+import smirk from '@/public/brand/chick-faces/smirk.webp';
+import hello from '@/public/brand/chick-hello.webp';
+import empty from '@/public/brand/chick-scenes/empty.webp';
+import exam from '@/public/brand/chick-scenes/exam.webp';
+import lost from '@/public/brand/chick-scenes/lost.webp';
+import trophy from '@/public/brand/chick-scenes/trophy.webp';
+import unplugged from '@/public/brand/chick-scenes/unplugged.webp';
 import cards from '@/public/brand/chick-scenes/cards.webp';
 import climb from '@/public/brand/chick-scenes/climb.webp';
 import game from '@/public/brand/chick-scenes/game.webp';
@@ -18,6 +28,16 @@ import theory from '@/public/brand/chick-scenes/theory.webp';
 import write from '@/public/brand/chick-scenes/write.webp';
 
 const SCENES = {
+  asleep,
+  dizzy,
+  empty,
+  exam,
+  hello,
+  lost,
+  'slow-clap': slowClap,
+  smirk,
+  trophy,
+  unplugged,
   cards,
   climb,
   game,
@@ -56,4 +76,13 @@ export function ChickScene({ pose, className = '' }) {
       draggable="false"
     />
   );
+}
+
+/**
+ * Downloads a picture before it is needed: the one for "no connection" cannot be fetched once the connection is gone.
+ * @param {string} pose - A key of SCENES.
+ * @returns {void}
+ */
+export function keepChickScene(pose) {
+  new Image().src = SCENES[pose].src;
 }

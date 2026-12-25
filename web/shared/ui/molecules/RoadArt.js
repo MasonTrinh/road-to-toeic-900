@@ -1,12 +1,13 @@
+import { SCREEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
 import climb from '@/public/brand/chick-scenes/climb.webp';
 
 const CHICK = { width: 102, height: 118 };
 
-/** Where the chicken's feet stand: on the milestone of each Phase. At 2 the road bends right, so it faces left. */
+/** Where the chicken's feet stand (the milestone of each Phase; at 2 it faces left) and the box of its words. */
 const MILESTONES = [
-  { x: 62, y: 346 },
-  { x: 178, y: 244, isFacingLeft: true },
-  { x: 74, y: 154 },
+  { x: 62, y: 346, words: { x: 118, y: 278, width: 120 } },
+  { x: 178, y: 244, isFacingLeft: true, words: { x: 0, y: 190, width: 120 } },
+  { x: 74, y: 154, words: { x: 130, y: 112, width: 110 } },
 ];
 
 /**
@@ -16,7 +17,8 @@ const MILESTONES = [
  * @param {{phase?: number, className?: string}} props
  */
 export function RoadArt({ phase = 1, className = '' }) {
-  const { x, y, isFacingLeft } = MILESTONES[Math.min(phase, MILESTONES.length) - 1];
+  const step = Math.min(phase, MILESTONES.length);
+  const { x, y, isFacingLeft, words } = MILESTONES[step - 1];
   const half = CHICK.width / 2;
   const place = `translate(${isFacingLeft ? x + half : x - half} ${y - CHICK.height}) scale(${isFacingLeft ? -1 : 1} 1)`;
   return (
@@ -109,6 +111,11 @@ export function RoadArt({ phase = 1, className = '' }) {
       <path d="m28 300 2-6 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="var(--warning)" />
 
       <image href={climb.src} {...CHICK} transform={place} />
+      <foreignObject {...words} height="70" className="road-words">
+        <p className={`chick-line is-${isFacingLeft ? 'left' : 'right'}`} lang="vi">
+          {SCREEN_LINES[`phase${step}`]}
+        </p>
+      </foreignObject>
     </svg>
   );
 }

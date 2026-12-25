@@ -22,6 +22,7 @@ export function ExerciseIndexScreen({ slug, day }) {
       <PageHeader
         crumbs={dayCrumbs(slug, day, { label: reading ? 'Reading practice' : 'Grammar quiz' })}
         title={reading ? 'Reading practice' : 'Grammar quiz'}
+        chick={{ pose: 'letter', line: 'exercises' }}
         subtitle={
           reading
             ? `${day.exercises.length} sets · ${countExercises(day)} reading questions`
