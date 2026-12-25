@@ -1,7 +1,9 @@
 'use client';
 
 import { useRef } from 'react';
+import chickenMark from '@/public/brand/chicken-mark.webp';
 import { Button } from '@/shared/ui/atoms/Button';
+import { useScenesAhead } from '@/features/navigation/useScenesAhead';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
 import { ChickGuide } from './components/ChickGuide';
 import { FeatureGuide } from './components/FeatureGuide';
@@ -25,6 +27,7 @@ import { useSampleLearning } from './state/useSampleLearning';
 export function LandingScreen() {
   const page = useRef(null);
   const learning = useSampleLearning();
+  useScenesAhead('/');
   const pressedAt = useLeaveCover(page);
   useReveal(page);
 
@@ -47,7 +50,7 @@ export function LandingScreen() {
     <div className="lp" ref={page}>
       <header className="lp-top">
         <a className="lp-brand" href="#top">
-          <img src="/brand/chicken-mark.webp" width="36" height="36" alt="" />
+          <img src={chickenMark.src} width="36" height="36" alt="" />
           <span>
             TOEIC <b>{'900'}</b>
           </span>

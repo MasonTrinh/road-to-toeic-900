@@ -1,4 +1,5 @@
 // The faces the chicken pulls at a wrong answer. Imported, so browsers keep each picture for a year.
+import { keepPicture } from '@/shared/lib/pictures';
 import asleep from '@/public/brand/chick-faces/asleep.webp';
 import crying from '@/public/brand/chick-faces/crying.webp';
 import deadpan from '@/public/brand/chick-faces/deadpan.webp';
@@ -64,7 +65,7 @@ const FACES_AHEAD = 3; // so quick wrong answers in a row find theirs downloaded
  * @returns {{prepare: () => void, take: () => ?{src: string}}} `prepare` downloads the next faces; `take` gives one to
  *   show now, null when none is ready.
  */
-export function createFaceBag(load = loadPicture, faces = WRONG_ANSWER_FACES, random = Math.random) {
+export function createFaceBag(load = keepPicture, faces = WRONG_ANSWER_FACES, random = Math.random) {
   const readyFaces = new Set();
   let unused = [...faces];
   let upcoming = [];
@@ -99,18 +100,4 @@ export function createFaceBag(load = loadPicture, faces = WRONG_ANSWER_FACES, ra
   }
 
   return { prepare, take };
-}
-
-const keptPictures = new Map(); // a picture nobody holds may be dropped from memory and drawn late
-
-/**
- * Downloads and decodes a picture, and keeps it.
- * @param {{src: string}} face - The imported image.
- * @returns {Promise<void>} Rejects when it cannot be loaded.
- */
-function loadPicture({ src }) {
-  const picture = keptPictures.get(src) ?? new Image();
-  keptPictures.set(src, picture);
-  picture.src = src;
-  return picture.decode();
 }

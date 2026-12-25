@@ -1,3 +1,6 @@
+'use client';
+
+import { previewProps } from '@/shared/lib/pictures';
 // Imported, not linked by its address: the build gives it a name of its own that browsers keep for a year.
 import chickImage from '@/public/brand/chick-hello.webp';
 
@@ -8,10 +11,12 @@ import chickImage from '@/public/brand/chick-hello.webp';
  * @returns {JSX.Element} The picture; decoration only.
  */
 export function ChickArt({ isUrgent = false, picture }) {
-  const { src, width, height } = picture ?? chickImage;
+  const image = picture ?? chickImage;
+  const { src, width, height } = image;
   const priority = isUrgent ? 'high' : undefined;
   return (
     <img
+      {...(isUrgent ? {} : previewProps(image))} // the landing page hides the urgent one until it is whole
       className="chick-art"
       src={src}
       width={width}

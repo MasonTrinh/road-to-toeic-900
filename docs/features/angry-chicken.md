@@ -25,6 +25,18 @@ illustrations, not reactions. Next to some stands one written line per screen
 ([screens.js](../../packages/shared/angryChicken/lines/screens.js)): mild at every level, never spoken, hidden when the chicken is
 Off (AppShell sets `data-chicken-off` on the page, `web/styles/chick.css` hides `.chick-line`) and, in page headers, on a phone.
 
+**So that the pictures are not late** (measured on a slow phone, 2026-12-25: their space stayed empty for 0.7 to 1.4 s, because
+each picture was asked for only when its screen appeared):
+
+- [useScenesAhead](../../web/features/navigation/useScenesAhead.js) downloads the pictures of the likely next screens, one at a
+  time, once the screen is complete and the browser idle: 163 KB on the lesson list, 148 KB more in a lesson, 62 KB on the
+  landing page. Not with data saver or on 2G. Which ones: [scenesAhead.js](../../web/features/navigation/scenesAhead.js).
+- Do not download them while a screen still waits for its data: the six of a lesson then made its words 0.4 s later.
+- Until a picture is there, a blurred preview stands in its place ([pictures.js](../../web/shared/lib/pictures.js)). The build
+  makes it (8 px, about 200 bytes) and it is in the scripts anyway.
+- A page opened directly by its address has nothing downloaded ahead: there the preview is all that helps.
+- The picture for "no connection" is downloaded on every page, because it cannot be fetched when it is needed.
+
 Exercise, reading and multiple choice listening sets work as above. Elsewhere:
 
 | Screen | What the chicken does |
@@ -221,4 +233,4 @@ happens.
 ## Checks
 
 `npm run test:angry-chicken` for the rules and the player, `npm run test:chicken-screens` to render the screens the
-chicken stands on (both part of `npm test`).
+chicken stands on, `npm run test:chick-pictures` for pictures that would show late (all part of `npm test`).

@@ -1,3 +1,4 @@
+import chickenMark from '@/public/brand/chicken-mark.webp';
 import { useRef } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Speak } from '@/shared/ui/molecules/Speak';
@@ -36,7 +37,7 @@ export function ExtensionDemo({ saved, onSave, onRemove }) {
           <i />
           <i />
           <span>harbour-post.example/news</span>
-          <img src="/brand/chicken-mark.webp" width="22" height="22" alt="" />
+          <img src={chickenMark.src} width="22" height="22" alt="" />
         </div>
         <iframe ref={frame} title="Sample news page with the browser extension" src="/sample-news" loading="lazy" />
         <p className="visually-hidden">

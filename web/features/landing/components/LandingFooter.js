@@ -1,3 +1,5 @@
+import chickenMark from '@/public/brand/chicken-mark.webp';
+
 /** The owner's profiles, from them and their GitHub account. */
 const PROFILES = [
   {
@@ -59,7 +61,7 @@ export function LandingFooter() {
     <footer className="lp-foot">
       <div className="lp-foot-note">
         <a className="lp-brand" href="#top">
-          <img src="/brand/chicken-mark.webp" width="36" height="36" alt="" />
+          <img src={chickenMark.src} width="36" height="36" alt="" />
           <span>
             TOEIC <b>{'900'}</b>
           </span>

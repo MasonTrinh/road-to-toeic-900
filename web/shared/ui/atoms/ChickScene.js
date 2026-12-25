@@ -1,3 +1,6 @@
+'use client';
+
+import { keepPicture, previewProps } from '@/shared/lib/pictures';
 // Imported, not linked by address: the build names each file, so browsers keep it for a year.
 import asleep from '@/public/brand/chick-faces/asleep.webp';
 import dizzy from '@/public/brand/chick-faces/dizzy.webp';
@@ -61,7 +64,7 @@ const SCENES = {
 
 /**
  * The mascot doing something: the picture on a card, a header or a status screen. The size comes from CSS, so the page
- * does not move when the picture arrives. Decoration only.
+ * does not move when the picture arrives; a blurred preview stands there until then. Decoration only.
  * @param {{pose: string, className?: string}} props - `pose` is a key of SCENES.
  * @returns {JSX.Element} The picture.
  */
@@ -69,6 +72,8 @@ export function ChickScene({ pose, className = '' }) {
   const { src, width, height } = SCENES[pose];
   return (
     <img
+      key={pose} // another pose starts with its own preview
+      {...previewProps(SCENES[pose])}
       className={`learning-art chick-scene ${className}`}
       src={src}
       width={width}
@@ -83,8 +88,11 @@ export function ChickScene({ pose, className = '' }) {
 /**
  * Downloads a picture before it is needed: the one for "no connection" cannot be fetched once the connection is gone.
  * @param {string} pose - A key of SCENES.
- * @returns {void}
+ * @param {'low'|'auto'} [priority] - `low` for a screen that may never be opened.
+ * @returns {Promise<void>} When it can be drawn, or has failed: its screen asks for it again.
  */
-export function keepChickScene(pose) {
-  new Image().src = SCENES[pose].src;
+export function keepChickScene(pose, priority) {
+  return keepPicture(SCENES[pose], priority).catch(() =>
+    console.warn('A chicken picture was not downloaded ahead:', pose),
+  );
 }

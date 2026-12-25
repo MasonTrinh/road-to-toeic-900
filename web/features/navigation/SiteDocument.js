@@ -9,6 +9,7 @@ import { CustomerProvider } from '@/features/customer/CustomerProvider';
 import { ProgressProvider } from '@/features/progress/ProgressProvider';
 import { AppShell } from '@/features/navigation/AppShell';
 import { EventProvider } from '@/features/event/EventProvider';
+import { markDrawnBeforeReact } from '@/shared/lib/pictures';
 
 export async function SiteDocument({ event, children }) {
   const preferences = await cookies();
@@ -17,6 +18,7 @@ export async function SiteDocument({ event, children }) {
   return (
     <html lang="en" data-palette={palette} data-event={event || undefined}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: `(${markDrawnBeforeReact})()` }} />
         <EventProvider event={event}>
           <AuthProvider>
             <ProgressProvider>
