@@ -4,7 +4,7 @@
 
 import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { useMemo } from 'react';
-import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
+import { FlashcardsSkeleton } from './components/FlashcardsSkeleton';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { CardsScreen } from './CardsScreen';
@@ -17,7 +17,7 @@ export function SavedCardsScreen() {
   const day = useMemo(() => ({ title: 'My words', vocabulary: words }), [words]);
 
   // Same wait as useVocabularyBook: a new machine has no saved words until the cloud copy arrives.
-  if (!ready || (cloud && !synced)) return <LessonSkeleton blocks={1} />;
+  if (!ready || (cloud && !synced)) return <FlashcardsSkeleton />;
 
   if (!words.length) {
     return (

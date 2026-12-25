@@ -10,7 +10,7 @@ import { Card } from '@/shared/ui/atoms/Card';
 import { Progress } from '@/shared/ui/atoms/Progress';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
-import { LessonSkeleton } from '@/features/lesson/components/LessonSkeleton';
+import { FlashcardsSkeleton } from './components/FlashcardsSkeleton';
 import { Flashcard } from './components/Flashcard';
 import { SwipeFlashcard } from './components/SwipeFlashcard';
 import { notKnownYet } from './rules/filters';
@@ -63,7 +63,7 @@ export function CardsScreen({ slug, day }) {
   }, [mark, toggleStar]);
 
   if (!ready) {
-    return <LessonSkeleton blocks={1} />;
+    return <FlashcardsSkeleton />;
   }
 
   return (

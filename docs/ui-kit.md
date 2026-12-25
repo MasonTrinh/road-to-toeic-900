@@ -39,7 +39,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Status | `Badge`, `Progress`; `CountBadge` for done/total | `atoms`, `molecules` |
 | Container, message | `Card`, `Section`, `Callout`, `Notice` | `web/shared/ui/atoms` |
 | A failure: whole screen or one part | `ErrorScreen` (with `errorKind()`), `InlineError` | `templates`, `molecules` |
-| Loading | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
+| Loading. A screen has its own skeleton with the real screen's classes (`LessonListSkeleton`, `ExamCatalogSkeleton`, `FlashcardsSkeleton`, `QuestionSkeleton`, `GameSkeleton`, `VocabTableSkeleton`); fixed headings are shown for real | `Skeleton`, `LoadingBlock`, `NavCardSkeleton` | `atoms`, `molecules` |
 | Empty state, undo, one settings row | `.empty-state`, `.undo-bar`, `.setting-row` | `web/styles/` |
 | Page header, list, step numbers, pagination | `PageHeader`, `NavCard`, `StepList`, `Pagination` | `web/shared/ui/molecules` |
 | Back to the parent screen (every screen below level 1; pass `crumbs` to `PageHeader`, Day trails via `dayCrumbs`) | `Breadcrumbs` | `web/shared/ui/molecules` |

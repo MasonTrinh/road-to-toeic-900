@@ -6,14 +6,10 @@ import { useResource } from '@/adapters/hooks/useResource';
 import { fetchPracticeSets } from '@/adapters/resources/content';
 import { partSpec } from '@/features/exam/rules/parts';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { Skeleton } from '@/shared/ui/atoms/Skeleton';
-import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
+import { QuestionSkeleton } from '@/features/questions/QuestionSkeleton';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { PracticeRound } from './components/PracticeRound';
 import { useRoundSize } from './state/roundSize';
-
-const TITLE_SIZE = { width: '40%', height: 34 };
-const PANEL_SIZE = { height: 360, radius: 14 };
 
 /**
  * One Part: draws a round of random questions, then another each time the learner asks.
@@ -46,12 +42,7 @@ export function PracticeRoundScreen({ part }) {
   }
   const sets = round.repeatedSets ?? drawn.data;
   if (!sets) {
-    return (
-      <LoadingBlock label="Picking questions">
-        <Skeleton {...TITLE_SIZE} style={{ margin: 'var(--space-3) 0' }} />
-        <Skeleton {...PANEL_SIZE} />
-      </LoadingBlock>
-    );
+    return <QuestionSkeleton label="Picking questions" />;
   }
   if (!sets.length) return <p className="caption">No questions available yet.</p>;
   return <PracticeRound key={round.number} part={part} sets={sets} onStartRound={startRound} />;

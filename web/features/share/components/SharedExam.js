@@ -9,12 +9,9 @@ import { ExamRunning } from '@/features/exam/components/ExamRunning';
 import { buildPaper, finishedAttempt } from '@/features/exam/rules/buildExam';
 import { sectionScores } from '@/features/exam/rules/sectionScores';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { Skeleton } from '@/shared/ui/atoms/Skeleton';
-import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
+import { QuestionSkeleton } from '@/features/questions/QuestionSkeleton';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { isSamePaper } from '../rules/roomResult';
-
-const PANEL_SIZE = { height: 260, radius: 14 };
 
 /**
  * The test of a room, taken like in the exam room. The clock starts as soon as the paper is there.
@@ -49,11 +46,7 @@ export function SharedExam({ content, onDone }) {
     return <ErrorScreen compact kind={errorKind(error)} onRetry={reload} details={details} />;
   }
   if (!form || !ready) {
-    return (
-      <LoadingBlock label="Getting the test">
-        <Skeleton {...PANEL_SIZE} />
-      </LoadingBlock>
-    );
+    return <QuestionSkeleton label="Getting the test" />;
   }
   // A paper replaced since the room was made cannot be put on its board.
   if (!isSamePaper(paper, content.sections)) return <ErrorScreen compact kind="404" />;

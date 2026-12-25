@@ -4,22 +4,18 @@ import { useState, useRef } from 'react';
 import { errorDetails, errorKind } from '@/adapters/errors';
 import { LeaderboardButton } from '@/features/leaderboard/LeaderboardButton';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
-import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
-import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { LessonNumberArt } from './components/LessonNumberArt';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { RoadArt } from '@/shared/ui/molecules/RoadArt';
 import { DayRow } from './components/DayRow';
+import { LessonListSkeleton } from './components/LessonListSkeleton';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 import { useDayIndex } from './state/useDayIndex';
 import { lessonPhases } from './rules/phases';
 import { nextLesson } from './rules/nextLesson';
 import { useSlidingHighlight } from '@/shared/ui/hooks/useSlidingHighlight';
-
-/** Lessons in one Phase, for the loading placeholders. */
-const CARDS_PER_PHASE = 10;
 
 /**
  * One number at the top of the page. While loading, show a placeholder, NOT 0:
@@ -72,14 +68,7 @@ export function HomeScreen() {
       </aside>
       <div className="home-catalog">
         {loading ? (
-          <LoadingBlock label="Loading lessons">
-            {/* As many placeholders as one Phase has cards, so the page does not jump when they arrive. */}
-            <div className="lesson-grid">
-              {Array.from({ length: CARDS_PER_PHASE }, (_, index) => (
-                <NavCardSkeleton key={index} />
-              ))}
-            </div>
-          </LoadingBlock>
+          <LessonListSkeleton />
         ) : indexError ? (
           <ErrorScreen
             compact
