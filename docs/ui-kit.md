@@ -27,6 +27,46 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
     its own chick cover for the way into the lessons; it adds no waiting, because it only shows while the browser loads the next page.
     Never animate `transform` on a wrapper that holds a `position: fixed` bar.
 
+## Character illustration
+
+The look of the app is character illustration: one character, the chicken in the purple graduation cap, acts out what a screen is about. It takes the
+place of icons, abstract shapes and stock pictures. It is what people remember the app by, so it must stay worth looking at.
+
+**When to draw it**
+
+1. The chicken *does* the thing: it wears headphones for listening, reads a letter for reading, paints for colours. A chicken that only stands there
+   explains nothing: leave it out.
+2. One star per screen. One large chicken, at the place the learner should look first (the next lesson, the page header, the empty list). In a list, only
+   the item to do next has it; the others show a number or their title, as in the lesson list.
+3. Never the same picture twice on one screen. Cards of the same kind (sets of one Part) do not each get a chicken: the header has it for all of them.
+   Cards of different kinds (the activities of a lesson, the games) may each have one, because the pose tells them apart; then the header has none.
+4. The logo and the chat button already show the chicken on every page. Count them before adding another.
+5. None where the learner works: a question, a flashcard, a running test, a timed game, a form, a table, Settings → General. There only a reaction to an
+   answer may appear ([angry chicken](features/angry-chicken.md)).
+6. Under about 40 px it cannot be read as a character: use an `Icon` or no picture.
+
+**What it says**
+
+7. At most one bubble per screen, one short line in Vietnamese in the chicken's voice. It may carry a prompt ("sign in to…") instead of a notice box; it
+   never carries an error's details, an instruction needed to finish the task, or a button's label.
+8. The screen must work without it: with the chicken Off the pictures stay silent, and the picture is decoration for screen readers.
+
+**How it is composed**
+
+9. It touches something: it stands on an edge (`perch` on `Modal`), pushes the number, holds the cup. Two objects side by side that ignore each other look
+   pasted in.
+10. One format per list: same picture size, same place, same background. Colour may change from card to card, the layout may not.
+11. The logo is fixed: never redraw it or change its pose.
+
+**How it is drawn**
+
+12. Always the same character: round golden-yellow body, big cream belly, small red comb *under* the front of the cap, purple cap tilted right with a gold
+    tassel, short orange beak, pink cheeks, stubby wings used as hands. Even dark-brown outline, flat cel shading, at most one or two large props. No
+    text, scenery, ground shadow or frame; transparent background.
+13. It is an original character: do not imitate a known mascot or brand.
+14. The mood fits the moment: cheeky by default, kind at a distress message, never mocking on an error that is the app's fault.
+15. Check it at the size it is shown, at 390 px and 1280 px, in a light and a dark theme, before keeping it.
+
 ## What you need → what to use
 
 | Need | Use | Folder |
