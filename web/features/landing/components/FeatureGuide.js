@@ -16,11 +16,12 @@ const GROUP_LOOK = {
 };
 
 /**
- * Every feature, with a moving preview. Pressing one opens how to use it, its limits and its questions. All the words
+ * Every feature. Pressing one opens how to use it, its limits and its questions. All the words
  * come from packages/shared/appGuide.
+ * @param {{hasClips?: boolean}} props - Whether each one shows its moving preview; a page of plain lists has none.
  * @returns {JSX.Element} The section.
  */
-export function FeatureGuide() {
+export function FeatureGuide({ hasClips = true }) {
   const section = useRef(null);
   const visible = useVisibleFeatures(section);
   const [openId, setOpenId] = useOpenFeature();
@@ -57,7 +58,7 @@ export function FeatureGuide() {
                   aria-controls={openId === feature.id ? `about-${feature.id}` : undefined}
                   onClick={() => setOpenId(openId === feature.id ? null : feature.id)}
                 >
-                  <FeatureClip id={feature.id} playing={visible.has(feature.id)} />
+                  {hasClips && <FeatureClip id={feature.id} playing={visible.has(feature.id)} />}
                   <span className="lp-feature-text">
                     <b>{feature.name}</b>
                     <span>{feature.summary}</span>

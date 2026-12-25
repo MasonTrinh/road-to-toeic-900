@@ -169,7 +169,12 @@ function NextLesson({ day }) {
 function LessonTile({ day }) {
   const percent = usePercentOf(day);
   return (
-    <Link href={`/day/${day.slug}`} className={`tile-box ${percent >= DONE_PERCENT ? 'is-done' : ''}`} data-color={day.no % COLORS} prefetch>
+    <Link
+      href={`/day/${day.slug}`}
+      className={`tile-box ${percent >= DONE_PERCENT ? 'is-done' : ''}`}
+      data-color={day.no % COLORS}
+      prefetch
+    >
       <span className="tile-number" aria-hidden="true">
         {day.no}
       </span>

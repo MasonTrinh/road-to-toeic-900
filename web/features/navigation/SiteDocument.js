@@ -27,7 +27,12 @@ export async function SiteDocument({ event, isEventPreview = false, children }) 
   const palette = paletteOf(preferences.get(PALETTE_COOKIE)?.value);
 
   return (
-    <html lang="en" data-palette={palette} data-design={isClassic ? undefined : design} data-event={shownEvent || undefined}>
+    <html
+      lang="en"
+      data-palette={palette}
+      data-design={isClassic ? undefined : design}
+      data-event={shownEvent || undefined}
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: `(${markDrawnBeforeReact})()` }} />
         <DesignProvider design={design}>

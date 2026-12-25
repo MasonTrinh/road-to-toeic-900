@@ -106,7 +106,11 @@ function ActivityBlock({ activity: { key, href, pose, title, meta, done, total }
 function Peek({ activityKey, day }) {
   switch (activityKey) {
     case 'theory':
-      return <span className="tile-peek-text">{day.grammar[0]?.formula || day.grammar[0]?.name || day.theory[0]?.title}</span>;
+      return (
+        <span className="tile-peek-text">
+          {day.grammar[0]?.formula || day.grammar[0]?.name || day.theory[0]?.title}
+        </span>
+      );
     case 'cards':
       return <span className="tile-peek-card">{day.vocabulary[0]?.word}</span>;
     case 'game':
