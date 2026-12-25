@@ -41,6 +41,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 **Home and Phases**
 - A Phase is `LESSONS_PER_PHASE` = 10 lesson numbers: `ceil(no / 10)`, at least 1 ([phases.js](../../web/features/lesson/rules/phases.js)). A stored `phase` field is ignored.
 - The open tab is the one just clicked, else the saved `lastPhase`, else the first Phase.
+- The lesson to do next is a wide card on top of its Phase with the chicken and a Start or Continue button: the furthest lesson with any progress, or the one after it once that is 100% ([nextLesson.js](../../web/features/lesson/rules/nextLesson.js)). Other cards show only their number; a tick means 100%.
 - The "Next lesson" card shows only in the last Phase, numbered highest `no` + 1.
 - Header totals sum `counts.vocabulary` and `counts.listening` of all lessons. Stats show a skeleton while loading, never 0.
 - A card lists only the non-zero counts. It says "reading questions" when the lesson has an `exerciseLabel`, else "grammar questions".

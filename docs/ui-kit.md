@@ -46,6 +46,7 @@ Read this before adding or changing UI. Live examples are at `http://localhost:3
 | Answer choice A–D (a picked one fills its whole cell; `selectedLook="outlined"` for a border only), 2–4 view switch, question jump bar with map | `AnswerOption`, `SegmentedControl`, `QuestionNav` | `web/shared/ui/molecules` |
 | Audio | `Speak` (one word), `AudioPlayer` (listening) | `web/shared/ui/molecules` |
 | The mascot with a mood, with or without a speech bubble (one small button under the bubble with `action`; the angry chicken itself is `ChickenReaction` in `web/features/chicken`, set up in Settings → General) | `ChickFace`, `ChickBubble` | `web/shared/ui/molecules` |
+| A picture of the chicken with its written line for the screen (errors, empty lists; page headers through `chick` on `PageHeader`). New picture: add the webp to `web/public/brand/chick-scenes/` (240 px tall, transparent, under 30 KB) and a `pose` to `ChickScene`; new line: `packages/shared/angryChicken/lines/screens.js` | `ChickSays` | `web/shared/ui/molecules` |
 | Overlay | `Modal`, `Drawer` | `web/shared/ui/organisms` |
 | Work screen layout (fixed header and footer, two columns that scroll separately) | `ScreenLayout`, `SplitPane` | `web/shared/ui/templates` |
 | Decoration, not for function | `ChickScene` (the chicken doing something, one `pose` per kind of card), `RoadArt`, `ChickArt`, `ScreenCover`, `LottiePiece`, `MidAutumnScene`, `WomenDayScene`, `HaGiangScene`, `ChristmasScene`, `TetScene` | `web/shared/ui` |

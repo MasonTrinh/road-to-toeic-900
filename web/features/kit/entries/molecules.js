@@ -8,6 +8,7 @@ import { AudioPlayer } from '@/shared/ui/molecules/AudioPlayer';
 import { Breadcrumbs } from '@/shared/ui/molecules/Breadcrumbs';
 import { Button } from '@/shared/ui/atoms/Button';
 import { ChickBubble } from '@/shared/ui/molecules/ChickBubble';
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { ChickFace } from '@/shared/ui/molecules/ChickFace';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
@@ -65,6 +66,25 @@ export const MOLECULES_ENTRIES = [
     [
       ['mood', "'angry' | 'grumpy' | 'smug' | 'kind'", "'kind'", 'The face drawn over the picture.'],
       ['picture', 'imported image', '', 'Another pose with its own face; nothing is drawn over it.'],
+    ],
+  ),
+  entry(
+    'chick-says',
+    'ChickSays',
+    'Display',
+    'molecules',
+    'A picture of the chicken with its written line for one screen.',
+    [
+      example(
+        'Empty list',
+        () => <ChickSays pose="empty" line="noSavedWords" />,
+        '<ChickSays pose="empty" line="noSavedWords" />',
+      ),
+    ],
+    [
+      ['pose', 'string', '', 'A key of SCENES in ChickScene.'],
+      ['line', 'string', '', 'A key of SCREEN_LINES. Hidden when the chicken is Off.'],
+      ['place', "'below' | 'left' | 'right'", "'below'", 'Where the words stand.'],
     ],
   ),
   entry(
@@ -232,6 +252,8 @@ export const MOLECULES_ENTRIES = [
       ['tone', 'string', "'mint'", 'Art background.'],
       ['trailing', 'node', '', 'Right-hand content.'],
       ['empty', 'boolean', '', 'Inert card.'],
+      ['eyebrow', 'string', '', 'Small words above the title.'],
+      ['action', 'string', '', 'Looks like a button; the whole card is the link.'],
     ],
   ),
   entry(
