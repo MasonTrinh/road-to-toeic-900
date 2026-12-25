@@ -1,6 +1,5 @@
 'use client';
 
-
 import Link, { useLinkStatus } from 'next/link';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { Progress } from '@/shared/ui/atoms/Progress';
@@ -35,7 +34,8 @@ function NavigationContent({ children }) {
 
 /**
  * Navigation card, used for both the lesson list and the activity list of a lesson.
- * `lead` is the lesson number or an icon.
+ * `lead` is the lesson number or an icon. `eyebrow` (above the title) and `action` (looks like a button; the whole card
+ * is the link) are for the one card that stands out in a list.
  */
 export function NavCard({
   href,
@@ -49,6 +49,9 @@ export function NavCard({
   art,
   tone = 'mint',
   artLayout = 'banner',
+  className: extraClass = '',
+  eyebrow,
+  action,
 }) {
   const body = (
     <>
@@ -66,10 +69,12 @@ export function NavCard({
         </span>
       )}
       <span className="body">
+        {eyebrow && <span className="nav-card-eyebrow">{eyebrow}</span>}
         <span className="title">{title}</span>
         <span className="meta">{meta}</span>
         {percent != null && <Progress percent={percent} size="sm" />}
       </span>
+      {action && <span className="btn btn-primary nav-card-action">{action}</span>}
       {!art &&
         (trailing ??
           (href && (
@@ -80,7 +85,7 @@ export function NavCard({
     </>
   );
 
-  const className = `nav-card ${art ? `nav-illustrated nav-art-${artLayout} learning-tone-${tone}` : ''}`;
+  const className = `nav-card ${art ? `nav-illustrated nav-art-${artLayout} learning-tone-${tone}` : ''} ${extraClass}`;
   if (empty || !href) return <div className={`${className} nav-card-empty`}>{body}</div>;
   // prefetch: fetch the whole page while the card is on screen, so a tap opens it with no route loading screen.
   return (

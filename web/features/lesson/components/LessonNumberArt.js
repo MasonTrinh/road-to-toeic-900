@@ -1,50 +1,86 @@
-/** The lesson number is the main shape, to tell lessons apart at small size. */
-export function LessonNumberArt({ no }) {
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
+
+/** Outlines of the digits 0 to 9, traced from Lilita One (OFL): no font file to wait for. */
+const DIGITS = [
+  {
+    width: 63.9,
+    path: 'M32 73Q19.4 73 11.5 63.8Q3.5 54.6 3.5 36.9Q3.5 19.2 11.5 10.1Q19.5 1.1 32.2 1.1Q44.8 1.1 52.6 10.1Q60.4 19.1 60.4 37.2Q60.4 55.3 52.5 64.2Q44.5 73 32 73ZM32 20.3Q28.1 20.3 25.5 24.6Q22.8 29 22.8 37Q22.8 45 25.4 49.2Q27.9 53.5 32 53.5Q36 53.5 38.5 49.2Q41.1 44.9 41.1 36.9Q41.1 28.9 38.5 24.6Q35.8 20.3 32 20.3Z',
+  },
+  {
+    width: 40.6,
+    path: 'M35.6 70.3Q35.6 72 25.5 72Q15.3 72 15.3 70.3V21L4.5 21.1Q1.5 21.1 1.5 11.5Q1.5 8.2 2.2 5.1Q2.8 2 4.4 2H31.8Q33.5 2 34.5 2.8Q35.6 3.5 35.6 4.6Z',
+  },
+  {
+    width: 52.5,
+    path: 'M43.3 72H10.1Q6.6 72 5.2 65.2Q4.5 61.5 4.5 59.6Q4.5 57.7 5.1 57.1Q27.5 34 27.5 25.7Q27.5 22.9 26.1 21.5Q24.6 20.1 21.5 20.1Q18.3 20.1 15.2 21.3Q12 22.5 10.2 23.9Q6.3 19.2 4.8 14Q4.3 12.3 4.3 10.8Q4.3 9.4 4.8 8.1Q5.6 5.5 12.3 3.2Q18.9 0.9 26.3 0.9Q48.7 0.9 48.7 20.8Q48.7 29.6 42.7 38.6Q36.7 47.7 28.7 54.3L48.9 53.5Q49.4 58.8 49.4 62.7Q49.4 66.6 47.8 69.3Q46.2 72 43.3 72Z',
+  },
+  {
+    width: 52.8,
+    path: 'M2 65.4Q2 62.6 3.4 59Q4.8 55.5 6.1 53.4Q7.4 51.2 7.6 51.2Q13.4 54.7 19.8 54.7Q23.8 54.7 26.2 53.1Q28.7 51.5 28.7 48.6Q28.7 45.8 26.5 45Q24.2 44.2 19.3 43.9H15.7Q14.5 43.9 13.4 41Q12.4 38 12.4 35.2Q12.4 30.5 15.2 30.4L18.1 30.3Q20.8 30.3 23.8 28.7Q26.7 27.2 26.7 24.8Q26.7 20.6 19.2 20.6Q13.6 20.6 8.4 22.8Q3.9 14.7 3.9 10.1Q3.9 5.6 10.2 3.3Q16.6 1 26.2 1Q35.8 1 41.2 5Q46.6 9 46.6 15.9Q46.6 28 36.2 34.5Q48.8 39.6 48.8 51.8Q48.8 61.3 42.1 67.2Q35.4 73 22.9 73Q15 73 8.5 70.8Q2 68.5 2 65.4Z',
+  },
+  {
+    width: 59.8,
+    path: 'M54.7 42.1Q55.7 42.1 55.7 49.6Q55.7 57.2 54.7 57.2L48.1 57.3V69.9Q48.1 71 44 71.5Q39.9 72 36.9 72L32.8 71.8Q27.7 71.4 27.7 70V57.6H7.8Q5.2 55 3.1 50.9Q1 46.7 1 44.9Q1 43 1.6 41.9L23.5 3.1Q23.9 2.3 29.6 1.9Q35.4 1.5 41.7 1.5Q48 1.5 48 2L48.1 42.1ZM30.6 42.2V21.3L18.9 42.2Z',
+  },
+  {
+    width: 52.4,
+    path: 'M42.7 2Q44.6 2 44.6 10.3Q44.6 12.9 44.2 16.4Q43.7 20 42.5 20H23L22.9 27.3H26.2Q36.9 27.3 42.2 33.5Q47.4 39.7 47.4 49.9Q47.4 60.1 40.2 66.5Q33 73 21.7 73Q10.4 73 5.2 69.8Q4.4 68.5 4.4 65.8Q4.4 63 5.2 58Q6 52.9 7.4 52.9Q7.5 52.9 8 53.3Q15.1 56.2 18.9 56.2Q22.6 56.2 25.1 54.1Q27.5 52.1 27.5 48.9Q27.5 40.9 18.9 40.9L10.3 41Q9.3 41.2 8.3 40.2Q7.3 39.1 7.3 37.4V6.1Q7.3 2 10.3 2Z',
+  },
+  {
+    width: 57.5,
+    path: 'M42.7 21.2Q38.7 19 33.4 19Q24.1 19 22.8 31Q28 29.5 33.9 29.5Q44 29.5 48.8 34.8Q53.5 40 53.5 49.1Q53.5 60.1 46.7 66.5Q39.9 73 28.3 73Q16.7 73 10.1 64.5Q3.5 56.1 3.5 40.5Q3.5 22.3 11.8 11.6Q20 1 33.2 1Q48.2 1 48.2 7.1Q48.2 11.5 45.4 16.5Q44.4 18.7 42.7 21.2ZM36.2 49.2Q36.2 46.1 34.3 44.1Q32.4 42.2 28.6 42.2Q24.7 42.2 22.7 43.6Q22.6 44.9 22.6 46.5Q22.6 48.1 23 50.4Q23.3 52.8 25 55Q26.6 57.3 29.3 57.3Q36.2 57.3 36.2 49.2Z',
+  },
+  {
+    width: 50.0,
+    path: 'M31.3 70.7Q30.8 72.3 20.7 72.3Q10.6 72.3 9.4 71.4Q9 71.1 9 70.7L25.7 21.7H5.4Q2.4 21.7 2.4 12Q2.4 8.7 3.1 5.6Q3.7 2.5 5.3 2.5L40.3 2.4Q44.3 2.4 46.8 6.8Q48 9 48.5 11.2Z',
+  },
+  {
+    width: 57.0,
+    path: 'M53.8 50.9Q53.8 60.7 46.8 66.9Q39.7 73.1 28 73.1Q16.2 73.1 9.4 67.2Q2.7 61.2 2.7 51.5Q2.7 41.9 12.4 34.4Q5.6 28.5 5.6 20.2Q5.6 11.9 12.1 6.5Q18.6 1.1 28.7 1.1Q38.8 1.1 44.9 6.1Q50.9 11.2 50.9 18.8Q50.8 26.5 44.4 32.7Q48.5 35.7 51.2 40.5Q53.8 45.2 53.8 50.9ZM22.5 50Q22.5 52.9 24.2 54.6Q26 56.4 28.6 56.4Q31.2 56.4 32.9 54.6Q34.5 52.9 34.5 50Q34.5 44.6 27.6 41.1Q22.5 44.2 22.5 50ZM33.3 21.7Q33.3 19.5 31.8 18Q30.2 16.5 28.3 16.5Q23.2 16.5 23 21.4Q23 25.9 29.9 29.9Q33.3 26.1 33.3 21.7Z',
+  },
+  {
+    width: 56.5,
+    path: 'M12.2 54.6Q19.7 56.1 23.5 56.1Q27.3 56.1 30.4 53.7Q33.4 51.3 33.9 46.2Q28.9 47.6 25.9 47.6Q15.4 47.6 9.7 41.8Q4 35.9 4 25.1Q4 14.4 10.6 7.7Q17.1 1 28.5 1Q39.9 1 46.5 9Q53 17 53 32.6Q53 52.1 46 62.5Q39.1 73 25.4 73Q8.4 73 8.4 67.3Q8.4 64.3 9.6 59.4Q10.8 54.6 12.2 54.6ZM34.1 32Q34.1 25.1 32.8 22Q31.5 19 28.3 19Q25.1 19 23.4 21Q21.6 23.1 21.6 26.3Q21.6 29.5 23.7 31.4Q25.7 33.4 28.9 33.4Q32.1 33.4 34.1 32Z',
+  },
+];
+
+/** Room around the digits for their outline. */
+const EDGE = 7;
+const DIGIT_HEIGHT = 74;
+
+/**
+ * The lesson number, drawn like the mascot: chunky, with the same brown outline. Only the lesson to do next has the
+ * chicken pushing it; the same picture on every card would hide where to go.
+ * @param {{no: number, isNext?: boolean, isDone?: boolean}} props
+ * @returns {JSX.Element} The picture; NavCard's title says the number in words.
+ */
+export function LessonNumberArt({ no, isNext = false, isDone = false }) {
   return (
-    <svg className="learning-art lesson-number-art" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-      <circle cx="90" cy="70" r="56" fill="currentColor" opacity=".1" />
-      <rect
-        x="48"
-        y="19"
-        width="83"
-        height="105"
-        rx="14"
-        fill="currentColor"
-        opacity=".16"
-        transform="rotate(-10 90 70)"
-      />
-      <rect
-        x="48"
-        y="19"
-        width="83"
-        height="105"
-        rx="14"
-        fill="var(--art-paper,#fff)"
-        stroke="currentColor"
-        strokeWidth="4"
-        transform="rotate(5 90 70)"
-      />
-      <path
-        d="M31 39v10m-5-5h10m112 48v10m-5-5h10"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity=".65"
-      />
-      <text
-        x="91"
-        y="99"
-        textAnchor="middle"
-        fontFamily="'Be Vietnam Pro',sans-serif"
-        fontWeight="700"
-        fontSize={no > 9 ? 62 : 86}
-        letterSpacing="-4"
-        fill="currentColor"
-      >
-        {no}
-      </text>
-      <path d="M73 113h34" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".4" />
-      <circle cx="139" cy="31" r="4" fill="currentColor" opacity=".4" />
+    <>
+      <LessonNumber no={no} />
+      {isNext && <ChickScene pose="push" />}
+      {isDone && (
+        <span className="lesson-done" aria-hidden="true">
+          ✓
+        </span>
+      )}
+    </>
+  );
+}
+
+function LessonNumber({ no }) {
+  const digits = [...String(no)].map((digit) => DIGITS[digit]);
+  const width = digits.reduce((sum, digit) => sum + digit.width, 0);
+  return (
+    <svg
+      className="lesson-number"
+      viewBox={`${-EDGE} ${-EDGE} ${width + EDGE * 2} ${DIGIT_HEIGHT + EDGE * 2}`}
+      aria-hidden="true"
+    >
+      {digits.map((digit, index) => {
+        const left = digits.slice(0, index).reduce((sum, previous) => sum + previous.width, 0);
+        return <path key={index} d={digit.path} transform={`translate(${left} 0)`} />;
+      })}
     </svg>
   );
 }

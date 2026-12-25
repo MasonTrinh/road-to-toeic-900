@@ -15,6 +15,7 @@ import { DayRow } from './components/DayRow';
 import { useCustomer } from '@/features/customer/CustomerProvider';
 import { useDayIndex } from './state/useDayIndex';
 import { lessonPhases } from './rules/phases';
+import { nextLesson } from './rules/nextLesson';
 import { useSlidingHighlight } from '@/shared/ui/hooks/useSlidingHighlight';
 
 /** Lessons in one Phase, for the loading placeholders. */
@@ -37,13 +38,14 @@ export function HomeScreen() {
   // Light list of ALL lessons (name and counts only): it feeds the Phase tabs, the header numbers
   // and the lesson cards. No lesson content is loaded here; a lesson loads when it is opened.
   const { days: index, loading: indexLoading, error: indexError, reload: reloadIndex } = useDayIndex();
-  const { lastPhase, ready: customerReady, setLastPhase } = useCustomer();
+  const { lastPhase, dayPercent, ready: customerReady, setLastPhase } = useCustomer();
   const [selectedPhase, setSelectedPhase] = useState(null);
   const phases = lessonPhases(index);
   const latest = phases.at(-1);
   // The Phase just clicked, then the saved one (localStorage, or the customer doc when
   // signed in). If neither matches, open Phase 1: do not guess the latest Phase.
   const active = phases.find((group) => group.phase === (selectedPhase ?? lastPhase)) || phases[0];
+  const next = active?.days.find((day) => day === nextLesson(index, dayPercent));
   const loading = indexLoading || !customerReady;
   const phaseRow = useRef(null);
   // The row appears after loading, so loading is part of what moves the highlight.
@@ -114,9 +116,12 @@ export function HomeScreen() {
             </div>
 
             <div className="lesson-grid">
-              {(active?.days || []).map((day) => (
-                <DayRow key={day.slug} day={day} />
-              ))}
+              {next && <DayRow day={next} isNext />}
+              {(active?.days || [])
+                .filter((day) => day !== next)
+                .map((day) => (
+                  <DayRow key={day.slug} day={day} />
+                ))}
 
               {/* The "next lesson" card only appears once the lesson count is known: while
               loading it would be numbered 01 and then jump, looking like a bug. */}
@@ -125,6 +130,7 @@ export function HomeScreen() {
                   empty
                   art={<LessonNumberArt no={Math.max(...index.map((day) => day.no)) + 1} />}
                   artLayout="side"
+                  className="lesson-card"
                   tone="mint"
                   title="Next lesson"
                   meta="Material not available yet"
