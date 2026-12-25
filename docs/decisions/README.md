@@ -28,3 +28,4 @@ Keep it to one screen.
 | [0017](0017-share-links-carry-their-data.md) | A share link carries its data in the address; nothing is stored | Superseded by 0018 |
 | [0018](0018-shared-links-open-a-room.md) | A shared link opens a room on the server, with one board for everyone | Accepted |
 | [0019](0019-exam-list-without-questions.md) | The exam room's list has no questions; a paper is read when it is opened | Accepted |
+| [0020](0020-two-designs-side-by-side.md) | Two designs side by side: a skin over one app, with a layout of its own in four places | Accepted for the first part |

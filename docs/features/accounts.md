@@ -10,7 +10,7 @@ There is no login screen and no profile route. Everything sits in the shell of `
 - Top bar ([AccountMenu](../../web/features/auth/AccountMenu.js)): "Studying as a guest" with **Sign in with Google**, or name, avatar and **Sign out**.
 - Without Firebase config it says "Saved on this device" and has no button.
 - [Word lookup](../../web/features/words/WordCard.js) and the [extension key](../../web/features/extension/ApiKey.js) ask a guest to sign in.
-- Settings dialog: palette ([AppearanceTab](../../web/features/settings/tabs/AppearanceTab.js)). See [appearance](appearance.md).
+- Settings dialog: design (this device only) and palette ([AppearanceTab](../../web/features/settings/tabs/AppearanceTab.js)). See [appearance](appearance.md).
 - Home: the last Phase tab is open again, and each lesson card has a percent bar.
 
 ## How it works

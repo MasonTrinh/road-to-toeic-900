@@ -8,6 +8,7 @@ An event changes colours, scenery, the drawer mascot and the phone address bar. 
 - Every page under [the site layout](../../web/app/%28site%29/layout.js) shows the running event. Learners cannot switch it.
 - Events: `christmas`, `tet` (Lunar New Year), `women-day` (Vietnam, 20/10), `ha-giang` (highlands, not a holiday), `mid-autumn`, or none.
 - The learner's own light/dark mode and colour palette still apply. See [appearance](appearance.md).
+- The Neobrutalism design shows no event: they are drawn for the classic one. `/preview/<event>` is always classic.
 
 Owner and tool routes:
 
