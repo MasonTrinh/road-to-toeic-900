@@ -14,7 +14,6 @@ import {
   useChickenVoice,
 } from '../chickenSettings';
 import { AUTO_NEXT_CHOICES, setAutoNext, setAutoReplay, useAutoNext, useAutoReplay } from '../listeningSettings';
-import { HeatChick } from './HeatChick';
 
 // Other settings, one per row: name on the left, control on the right.
 export function GeneralTab({ onNavigate }) {
@@ -25,29 +24,6 @@ export function GeneralTab({ onNavigate }) {
 
   return (
     <div className="setting-list">
-      <HeatChick heat={heat} />
-      <div className="setting-row">
-        <div>
-          <strong>Angry chicken</strong>
-          <small>Insults your wrong answers in Vietnamese. Level 1 never swears.</small>
-        </div>
-        <Select value={heat} onChange={(e) => setChickenHeat(Number(e.target.value))} aria-label="Angry chicken">
-          {CHICKEN_HEAT_CHOICES.map((level) => (
-            <option key={level} value={level}>
-              {chickenHeatLabel(level)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      <div className="setting-row">
-        <div>
-          <strong>Chicken voice</strong>
-          <small>Play each line out loud.</small>
-        </div>
-        <Switch checked={isVoiceOn} onChange={() => setChickenVoice(!isVoiceOn)}>
-          <span className="visually-hidden">Chicken voice</span>
-        </Switch>
-      </div>
       <div className="setting-row">
         <div>
           <strong>Auto replay</strong>
@@ -73,6 +49,28 @@ export function GeneralTab({ onNavigate }) {
             </option>
           ))}
         </Select>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>Angry chicken</strong>
+          <small>Insults your wrong answers in Vietnamese. Level 1 never swears.</small>
+        </div>
+        <Select value={heat} onChange={(e) => setChickenHeat(Number(e.target.value))} aria-label="Angry chicken">
+          {CHICKEN_HEAT_CHOICES.map((level) => (
+            <option key={level} value={level}>
+              {chickenHeatLabel(level)}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <div className="setting-row">
+        <div>
+          <strong>Chicken voice</strong>
+          <small>Play each line out loud.</small>
+        </div>
+        <Switch checked={isVoiceOn} onChange={() => setChickenVoice(!isVoiceOn)}>
+          <span className="visually-hidden">Chicken voice</span>
+        </Switch>
       </div>
       <div className="setting-row">
         <div>

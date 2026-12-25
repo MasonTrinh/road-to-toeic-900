@@ -74,10 +74,6 @@
  .settings-dialog { --dialog-pad:16px; }
  .palette-choice { gap:10px; padding-inline:10px; }
 }
-/* Settings → General: the chicken at the chosen heat, over its own two rows. */
-.heat-chick { padding:10px 0 6px; }
-.heat-chick .chick-scene { flex:none; width:112px; height:112px; }
-.settings-dialog .heat-chick .chick-line { margin:0; color:var(--text); font-size:14px; line-height:1.4; }
 /* Settings → Appearance: paint buckets under the chicken that paints with the chosen colour. */
 .settings-dialog .painter { margin-top:18px; }
 .painter-picture { position:relative; flex:none; width:112px; height:152px; }
