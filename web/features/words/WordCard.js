@@ -12,6 +12,7 @@ import { lookupWord } from '@/adapters/resources/words';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
+import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
@@ -32,7 +33,8 @@ export function WordCard({ query, onDone }) {
   if (anonymous) {
     return (
       <div className="word-card">
-        <p>Sign in with Google to look up and save words.</p>
+        <ChickSays pose="hello" line="signInToLookUp" place="right" />
+        <p className="chick-line-plain">Sign in with Google to look up and save words.</p>
         <Button variant="primary" onClick={signIn}>
           Sign in with Google
         </Button>

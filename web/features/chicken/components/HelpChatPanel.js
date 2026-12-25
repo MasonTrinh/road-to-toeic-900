@@ -230,7 +230,7 @@ function SignInPrompt({ account }) {
   return (
     <div className="help-chat-guest">
       <ChickSays pose="hello" line={account.cloud ? 'signInToChat' : undefined} />
-      <p>
+      <p className={account.cloud ? 'chick-line-plain' : undefined}>
         {account.cloud
           ? 'Sign in with Google to chat with the chicken. Your progress carries over.'
           : 'Sign-in is unavailable here, so the chat is closed.'}

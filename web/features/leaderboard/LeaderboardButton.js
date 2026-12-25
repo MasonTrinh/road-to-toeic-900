@@ -85,7 +85,7 @@ export function LeaderboardButton() {
       </Button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Leaderboard">
-        <ChickSays pose="trophy" line="leaderboard" place="right" />
+        <ChickSays pose="trophy" line={anonymous ? 'leaderboardGuest' : 'leaderboard'} place="right" />
         {loading ? (
           <div className="stack">
             <Skeleton height={44} />
@@ -113,12 +113,6 @@ export function LeaderboardButton() {
               <Row entry={myPlace} rank={myRank} isMe pct={percentOfLeader(myPlace.score, rows[0].score)} />
             )}
           </ol>
-        )}
-
-        {anonymous && !loading && (
-          <Notice style={{ marginTop: 'var(--space-4)' }}>
-            You are studying as a guest. Sign in with Google to join the leaderboard and keep your existing progress.
-          </Notice>
         )}
       </Modal>
     </>
