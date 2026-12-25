@@ -5,7 +5,7 @@ import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Callout } from '@/shared/ui/atoms/Callout';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
-import { LearningArt } from '@/shared/ui/atoms/LearningArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
@@ -21,8 +21,8 @@ function NoAnswersNote({ sets }) {
   return (
     <Callout style={{ marginTop: 'var(--space-6)' }}>
       <p>
-        <strong>No answer key</strong>
-        . Listen and transcribe, then compare with the audio transcript: {noKey.map((set) => set.title).join(', ')}.
+        <strong>No answer key</strong>. Listen and transcribe, then compare with the audio transcript:{' '}
+        {noKey.map((set) => set.title).join(', ')}.
       </p>
     </Callout>
   );
@@ -51,16 +51,8 @@ export function ListenIndexScreen({ slug, day }) {
               key={set.id}
               href={`/day/${slug}/listen/${path}`}
               art={
-                <LearningArt
-                  kind={
-                    path === 'vocab'
-                      ? 'vocab'
-                      : path.startsWith('hw')
-                        ? 'headphones'
-                        : isGradable(set)
-                          ? 'headphones'
-                          : 'dictation'
-                  }
+                <ChickScene
+                  pose={path === 'vocab' ? 'lookup' : isGradable(set) || path.startsWith('hw') ? 'photo' : 'write'}
                 />
               }
               tone={path === 'vocab' ? 'mint' : path.startsWith('hw') ? 'lilac' : 'sky'}
@@ -68,11 +60,7 @@ export function ListenIndexScreen({ slug, day }) {
               meta={setTaskLabel(set, { listening: true, dictation: !isGradable(set) })}
               percent={isGradable(set) && ready ? (done / total) * 100 : undefined}
               trailing={
-                isGradable(set) ? (
-                  <CountBadge done={done} total={total} />
-                ) : (
-                  <Badge tone="warning">no answer key</Badge>
-                )
+                isGradable(set) ? <CountBadge done={done} total={total} /> : <Badge tone="warning">no answer key</Badge>
               }
             />
           );

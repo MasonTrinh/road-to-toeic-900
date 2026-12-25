@@ -4,7 +4,7 @@ import { countExercises } from '@/features/lesson/rules/stats';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { CountBadge } from '@/shared/ui/molecules/CountBadge';
-import { LearningArt } from '@/shared/ui/atoms/LearningArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
@@ -39,7 +39,7 @@ export function ExerciseIndexScreen({ slug, day }) {
             <NavCard
               key={set.id}
               href={`/day/${slug}/exercises/${setPathFromId(set.id)}`}
-              art={<LearningArt kind={set.part === 7 ? 'book' : 'quiz'} />}
+              art={<ChickScene pose={set.part === 7 ? 'letter' : 'quiz'} />}
               tone={set.part === 7 ? 'peach' : 'sky'}
               title={set.title}
               meta={setTaskLabel(set, { listening: false })}

@@ -1,7 +1,17 @@
 // Imported, not linked by address: the build names each file, so browsers keep it for a year.
+import cards from '@/public/brand/chick-scenes/cards.webp';
+import climb from '@/public/brand/chick-scenes/climb.webp';
+import game from '@/public/brand/chick-scenes/game.webp';
+import letter from '@/public/brand/chick-scenes/letter.webp';
+import listening from '@/public/brand/chick-scenes/listening.webp';
+import lookup from '@/public/brand/chick-scenes/lookup.webp';
+import photo from '@/public/brand/chick-scenes/photo.webp';
 import push from '@/public/brand/chick-scenes/push.webp';
+import quiz from '@/public/brand/chick-scenes/quiz.webp';
+import theory from '@/public/brand/chick-scenes/theory.webp';
+import write from '@/public/brand/chick-scenes/write.webp';
 
-const SCENES = { push };
+const SCENES = { cards, climb, game, letter, listening, lookup, photo, push, quiz, theory, write };
 
 /**
  * The mascot doing something: the picture on a card, a header or a status screen. The size comes from CSS, so the page

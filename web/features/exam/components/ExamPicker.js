@@ -15,7 +15,7 @@ import { Input } from '@/shared/ui/atoms/Input';
 import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
-import { LearningArt } from '@/shared/ui/atoms/LearningArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { Card } from '@/shared/ui/atoms/Card';
 import { SECTIONS } from '../rules/parts';
 import { clock } from '../rules/clock';
@@ -171,7 +171,7 @@ function PaperCard({ paper, history, onStart }) {
         return (
           <div key={s.kind} className="paper-sections">
             <div className={`exam-group-art learning-tone-${s.kind === 'listening' ? 'lilac' : 'peach'}`}>
-              <LearningArt kind={s.kind === 'listening' ? 'headphones' : 'book'} />
+              <ChickScene pose={s.kind === 'listening' ? 'listening' : 'letter'} />
               <span className="exam-group-title">
                 {s.label} · {count} questions
               </span>

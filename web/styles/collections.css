@@ -103,3 +103,16 @@
 }
 .brand-symbol.brand-mascot { width:38px; height:38px; overflow:hidden; border-radius:12px; background:#205c4c; }
 .brand-mascot img { display:block; width:100%; height:100%; object-fit:cover; }
+/* Cards with a scene on top: the chicken stands on the edge of the tinted panel. */
+@media(min-width:1200px) {
+ :is(.lesson-activity-grid, .set-collection) .nav-card-art { height:106px; align-items:flex-end; }
+ :is(.lesson-activity-grid, .set-collection) .nav-card-art .chick-scene { width:130px; height:98px; }
+}
+@media(max-width:700px) {
+ :is(.lesson-activity-grid, .set-collection) .nav-card-art { height:92px; align-items:flex-end; }
+ :is(.lesson-activity-grid, .set-collection) .nav-card-art .chick-scene { width:112px; height:84px; }
+}
+.nav-card.nav-illustrated:hover .chick-scene { transform:translateY(-3px) rotate(-2deg); }
+.exam-picker .exam-group-art { height:66px; }
+.exam-group-art .chick-scene { width:74px; height:60px; align-self:flex-end; }
+@media(prefers-reduced-motion:reduce) { .nav-card.nav-illustrated:hover .chick-scene { transform:none; } }
