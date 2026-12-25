@@ -91,12 +91,17 @@ for (const [name, value] of declarations('extension/ui.css')) {
 
 // The app has its own selection lookup: the extension must stay off the app's own pages (two cards at once).
 const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8'));
-for (const origin of manifest.host_permissions) {
-  assert.ok(
-    manifest.content_scripts[0].exclude_matches.includes(origin),
-    `extension phải tắt content script trên ${origin}`,
-  );
-}
+assert.deepEqual(
+  manifest.content_scripts[0].exclude_matches,
+  manifest.host_permissions.filter((origin) => origin.startsWith('https://')),
+  'extension chỉ tắt trên hai domain thật của app, vẫn chạy trên localhost',
+);
+// On localhost a port does not identify the app, so content.js looks for its top bar.
+assert.ok(
+  readFileSync('extension/content.js', 'utf8').includes("'html[data-palette] .workspace-brand'") &&
+    readFileSync('web/features/navigation/AppShell.js', 'utf8').includes('className="workspace-brand"'),
+  'extension không còn nhận ra app trên localhost (APP_SHELL lệch AppShell.js)',
+);
 
 // API key mode: no Google sign-in, so no "identity" permission and no OAuth values in the package.
 assert.ok(!manifest.permissions.includes('identity'), 'extension không còn đăng nhập Google, bỏ quyền identity');
