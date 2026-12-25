@@ -74,3 +74,9 @@ html:not([data-chicken-off]) .chick-line-plain { position:absolute; width:1px; h
  .page-head.has-chick .chick-line { display:none; }
 }
 .leaderboard-icon { width:24px; height:24px; margin:-4px 0; }
+
+/* The preview in the place of a picture still on its way (shared/lib/pictures.js); it fits its box as the picture will.
+   Eight pixels wide, so without the blur it is a block of squares. */
+[data-preview] { background:bottom / contain no-repeat; }
+[data-preview]:not([data-drawn]) { filter:blur(8px); opacity:.6; }
+[data-preview][data-drawn] { background-image:none !important; }

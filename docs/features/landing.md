@@ -30,7 +30,9 @@ A chick walks along and says what to do, so the page shows little text. The same
   (the last rules before the breakpoints in [landing.css](../../web/styles/landing.css)).
 - **The chick** is `web/public/brand/chick-hello.webp` ([ChickArt](../../web/shared/ui/molecules/ChickArt.js)). It is in the repository, not
   in the media dataset, because Hugging Face forbids caching: every visit downloaded it again, in 0.6 to 10 seconds. Import it, do
-  not link `/brand/...`: only an imported file gets an address that browsers keep for a year.
+  not link `/brand/...`: only an imported file gets an address that browsers keep for a year. (`npm run test:chick-pictures`)
+- **The way into the lessons.** Once this page is idle it downloads the three pictures of `/lessons` (62 KB,
+  [useScenesAhead](../../web/features/navigation/useScenesAhead.js)).
 - **How the chick comes in.** The server's HTML already holds the chick and its first line, standing on the first card by CSS alone.
   [showChickOncePictureIsReady](../../web/features/landing/rules/chickArrival.js) shows both together once the picture can be drawn,
   without waiting for React. The page text never waits for it. The CSS numbers repeat `PERCH` in

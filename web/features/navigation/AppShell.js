@@ -13,6 +13,7 @@ import { Icon } from '@/shared/ui/atoms/Icon';
 import { NavDrawer } from './NavDrawer';
 import { NavRail } from './NavRail';
 import { ScreenTransition } from './ScreenTransition';
+import { useScenesAhead } from './useScenesAhead';
 import { isWorkPath } from './currentRoute';
 import { WorkScreenContext } from './workScreen';
 import { CHICKEN_OFF } from '@road-to-toeic/shared/angryChicken/reactions.js';
@@ -61,7 +62,10 @@ export function AppShell({ children, initialPalette }) {
     document.documentElement.toggleAttribute('data-chicken-off', isChickenOff);
   }, [isChickenOff]);
 
-  useEffect(() => keepChickScene('unplugged'), []);
+  useEffect(() => {
+    keepChickScene('unplugged');
+  }, []);
+  useScenesAhead(pathname);
 
   // Tapping a drawer item: close it on narrow screens to show the content, KEEP it
   // on wide screens, where it is for jumping around.

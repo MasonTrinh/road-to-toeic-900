@@ -40,14 +40,3 @@ const THEME_COLOR = {
 export function themeColorOf(eventId) {
   return THEME_COLOR[eventId] || THEME_COLOR.base;
 }
-
-const ORIGINAL_MASCOT = { mark: '/brand/chicken-mark.webp' };
-
-/** Mascot image of the event: `mark` (96px, drawer logo). */
-export function mascotOf(eventId) {
-  const isRunningEvent = eventId !== null && EVENTS.some((event) => event.id === eventId);
-  if (!isRunningEvent) return ORIGINAL_MASCOT;
-  return {
-    mark: `/brand/events/${eventId}-mark.webp`,
-  };
-}

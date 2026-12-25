@@ -1,5 +1,6 @@
 'use client';
 
+import chickenMark from '@/public/brand/chicken-mark.webp';
 import { useEffect, useRef, useState } from 'react';
 import { ResultChicken } from '@/features/chicken/components/ResultChicken';
 import { useTimedGame } from '@/features/chicken/state/timedGame';
@@ -31,7 +32,7 @@ function Ship() {
       <ellipse cx="90" cy="58" rx="51" ry="44" fill="#59d6bd" stroke="#2c867b" strokeWidth="5" />
       <path d="M52 47c7-20 25-30 44-27" stroke="#c3fff0" strokeWidth="7" strokeLinecap="round" />
       <circle cx="90" cy="58" r="25" fill="#213665" stroke="#c3fff0" strokeWidth="5" />
-      <image href="/brand/chicken-mark.webp" x="70" y="38" width="40" height="40" />
+      <image href={chickenMark.src} x="70" y="38" width="40" height="40" />
       <rect x="40" y="67" width="14" height="26" rx="6" fill="#c3fff0" />
       <rect x="126" y="67" width="14" height="26" rx="6" fill="#c3fff0" />
     </svg>

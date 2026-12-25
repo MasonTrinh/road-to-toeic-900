@@ -9,13 +9,13 @@ import { Drawer } from '@/shared/ui/organisms/Drawer';
 import { DayNavGroup } from './DayNavGroup';
 import { daySlugOf } from './currentRoute';
 import { useActiveEvent } from '@/features/event/EventProvider';
-import { mascotOf } from '@/features/event/events';
+import { mascotMarkOf } from '@/features/event/mascotMark';
 
 /** Drawer content: main links, then each lesson expanding into its activities. */
 export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
   const { days, loading } = useDayIndex();
   const activeSlug = daySlugOf(currentPath);
-  const mascot = mascotOf(useActiveEvent());
+  const mascotMark = mascotMarkOf(useActiveEvent());
 
   // The drawer follows the page: inside a lesson that lesson is expanded, elsewhere
   // (home, exam room, vocabulary) every lesson is collapsed. Moving between the
@@ -51,7 +51,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
       <div className="drawer-head">
         <Link href="/lessons" className="drawer-brand" onClick={onNavigate}>
           <span className="brand-symbol brand-mascot">
-            <img src={mascot.mark} width="38" height="38" alt="" />
+            <img src={mascotMark} width="38" height="38" alt="" />
           </span>
           <span>
             TOEIC <b>900</b>

@@ -23,6 +23,7 @@
     "test:share": "node scripts/test-share.mjs",
     "test:angry-chicken": "node scripts/test-angry-chicken.mjs",
     "test:chicken-screens": "node scripts/test-chicken-screens.mjs",
+    "test:chick-pictures": "node scripts/test-chick-pictures.mjs",
     "test:help-chat": "node scripts/test-help-chat.mjs",
     "test:help-chat-bubble": "node scripts/test-help-chat-bubble.mjs",
     "test:practice-round": "node scripts/test-practice-round.mjs",

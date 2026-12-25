@@ -69,7 +69,8 @@ Rendering and CSS:
 - Event selectors start with `:root[data-event='<id>']`. Each file has colour blocks for light, system dark and forced dark. The file headers explain the specificity tie with `data-theme`.
 - Events set no brand colour. The learner's palette stays the primary colour ([appearance.css](../../web/styles/appearance.css)).
 - Each event file has a `prefers-reduced-motion` block.
-- The mascot is `/brand/events/<id>-mark.webp`, or `/brand/chicken-mark.webp` with no event.
+- The mascot is `<id>-mark.webp` in `web/public/brand/events/`, or `chicken-mark.webp` with no event
+  ([mascotMark.js](../../web/features/event/mascotMark.js)). Import it there; by its `/brand/…` address it is asked for again at every visit.
 - The preview shares `SiteDocument` with the real site and never reads or writes `meta/theme`.
 
 ## Trade-offs
@@ -101,7 +102,7 @@ Rendering and CSS:
 
 | To change X | Files | Check to run |
 |---|---|---|
-| Add or remove an event | [ids](../../packages/shared/theme.js); [labels, address bar colour](../../web/features/event/events.js); a file in `web/styles/events/` and its import in [globals.css](../../web/app/globals.css); a scene in `web/shared/ui/organisms/` and [AppShell](../../web/features/navigation/AppShell.js); `web/public/brand/events/<id>-mark.webp`; [API contract](../../server/openapi.app.yaml); the [kit](../ui-kit.md) | `npm run test:dev-zone` (it lists the ids), `npm run test:server`, `npm run test:ui-kit`, `npm run build` |
+| Add or remove an event | [ids](../../packages/shared/theme.js); [labels, address bar colour](../../web/features/event/events.js); a file in `web/styles/events/` and its import in [globals.css](../../web/app/globals.css); a scene in `web/shared/ui/organisms/` and [AppShell](../../web/features/navigation/AppShell.js); `web/public/brand/events/<id>-mark.webp` and its import in [mascotMark.js](../../web/features/event/mascotMark.js); [API contract](../../server/openapi.app.yaml); the [kit](../ui-kit.md) | `npm run test:dev-zone` (it lists the ids), `npm run test:server`, `npm run test:ui-kit`, `npm run build` |
 | Default event | [packages/shared/theme.js](../../packages/shared/theme.js) | `npm run test:dev-zone`, `npm run test:server` |
 | Web cache time or fallback | [theme.js](../../web/adapters/resources/theme.js) | `npm run build`, then save a theme in `/dev` and reload |
 | Shared cache or protecting the write | [themeRules.js](../../server/src/rules/themeRules.js), [repository](../../server/src/repositories/themeRepository.js), [route](../../server/src/routes/app/themeRoutes.js), [web adapter](../../web/adapters/resources/theme.js) | `npm run test:server` |
