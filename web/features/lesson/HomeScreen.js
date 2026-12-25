@@ -9,7 +9,7 @@ import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { NavCardSkeleton } from '@/shared/ui/molecules/NavCardSkeleton';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';
 import { LessonNumberArt } from './components/LessonNumberArt';
-import { StudyArt } from '@/shared/ui/molecules/StudyArt';
+import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { RoadArt } from '@/shared/ui/molecules/RoadArt';
 import { DayRow } from './components/DayRow';
 import { useCustomer } from '@/features/customer/CustomerProvider';
@@ -66,8 +66,8 @@ export function HomeScreen() {
               <Stat value={totalAudio} label="Listening" loading={loading} />
             </div>
           </div>
-          <StudyArt />
-          <RoadArt />
+          <ChickScene pose="climb" className="study-art" />
+          <RoadArt phase={active?.phase} />
         </div>
       </aside>
       <div className="home-catalog">

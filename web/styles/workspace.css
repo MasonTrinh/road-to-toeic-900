@@ -83,7 +83,7 @@ button { touch-action: manipulation; }
 .home-intro-copy { min-width: 0; }
 .hero.home-intro h1 { font-size: 27px; margin: 9px 0 18px; background: none; -webkit-text-fill-color: currentColor; color: var(--text); }
 .home-intro .eyebrow { color: var(--brand); }
-.study-art { color: var(--brand); width: 260px; height: 148px; flex-shrink: 0; }
+.study-art { color: var(--brand); width: 128px; height: 148px; flex-shrink: 0; }
 .road-art { display: none; color: var(--brand); }
 .stat-row { justify-content: flex-start; gap: 0; margin-top: 0; }
 .stat { text-align: left; padding: 0 24px; border-right: 1px solid var(--border); }
@@ -262,7 +262,7 @@ button { touch-action: manipulation; }
   .card { padding: 16px; }
   .hero.home-intro { padding: 20px; gap: 10px; position: relative; }
   .hero.home-intro h1 { font-size: 25px; max-width: 12em; margin-bottom: 22px; }
-  .home-intro .study-art { position: absolute; top: 12px; right: 12px; width: 75px; height: 60px; opacity: .7; }
+  .home-intro .study-art { position: absolute; top: 10px; right: 10px; width: 80px; height: 92px; }
   .home-intro .eyebrow { padding-right: 65px; display: block; }
   .stat { padding: 0 14px; min-width: 0; }
   .stat b { font-size: 23px; }
