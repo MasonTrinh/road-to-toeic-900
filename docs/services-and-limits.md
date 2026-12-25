@@ -28,6 +28,8 @@ far as we know, but nobody has re-read them for this file: read them before the 
 **How this bit us.** Next.js routes are grouped by Vercel (24 routes became 4 functions), but every `.js` file in a
 top-level `api/` folder of the project root is one function. `web/api` had 15 files and the deploy failed. Rule and
 reason: [decision 0010](decisions/0010-no-api-folder-in-the-web-root.md), [code rules](code-rules.md).
+The [landing pages, one per design](features/appearance.md#the-designs), are static so that they need no function to answer; keep them so. The
+function count of a deployment with them has not been checked yet.
 
 ## Firebase (project `road-to-toiec-900`, Spark = free plan, no billing account)
 

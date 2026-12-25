@@ -10,7 +10,7 @@ It also covers how lesson content is loaded and cached, and how the percent per 
 | [`/lessons`](../../web/app/%28site%29/lessons/page.js) | [HomeScreen](../../web/features/lesson/HomeScreen.js): totals, Phase tabs, one card per lesson of the open Phase with a progress bar |
 | [`/day/<slug>`](../../web/app/%28site%29/day/%5Bslug%5D/page.js) | [DayOverviewScreen](../../web/features/lesson/DayOverviewScreen.js): overall bar and one card per activity |
 | [`/day/<slug>/theory`](../../web/app/%28site%29/day/%5Bslug%5D/theory/page.js) | [TheoryScreen](../../web/features/theory/TheoryScreen.js): one chapter at a time |
-| every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar. In the Neobrutalism design a top bar without the lesson tree ([the two designs](appearance.md#the-two-designs)) |
+| every page | [AppShell](../../web/features/navigation/AppShell.js): drawer with the lesson tree, icon rail, top bar. In Neobrutalism and Playful Pop a top bar without the lesson tree, [TileMenu](../../web/features/navigation/TileMenu.js) ([the designs](appearance.md#the-designs)) |
 
 The other activities are covered by [vocabulary](vocabulary.md), [games](games.md), [listening](listening.md) and [exercises](exercises.md).
 
@@ -44,7 +44,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 - The lesson to do next is a wide card on top of its Phase with the chicken and a Start or Continue button: the furthest lesson with any progress, or the one after it once that is 100% ([nextLesson.js](../../web/features/lesson/rules/nextLesson.js)). Other cards show only their number; a tick means 100%.
 - The "Next lesson" card shows only in the last Phase, numbered highest `no` + 1.
 - Header totals sum `counts.vocabulary` and `counts.listening` of all lessons. Stats show a skeleton while loading, never 0.
-- In the Neobrutalism design the same data is drawn by [NeoLessonList](../../web/features/lesson/components/NeoLessonList.js). Its bubbles are the lesson's percent spread over as many bubbles as it has activities; the list does not know which activity is done. A finished lesson is green.
+- In Neobrutalism and Playful Pop the same data is drawn by [TileLessonList](../../web/features/lesson/components/TileLessonList.js). Its bubbles (eggs in Playful Pop) are the lesson's percent spread over as many bubbles as it has activities; the list does not know which activity is done.
 - A card lists only the non-zero counts ([lessonCounts.js](../../web/features/lesson/rules/lessonCounts.js)). It says "reading questions" when the lesson has an `exerciseLabel`, else "grammar questions".
 
 **Loading and errors**
@@ -57,6 +57,7 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 
 **Overview and percent**
 - Activity order: theory, flashcards, game, exercises, listening, vocabulary list. A card appears only when the lesson has the collection (theory: `grammar` or `theory`).
+- [overview.js](../../web/features/lesson/rules/overview.js) gives every design the same activities, words and counts. In Neobrutalism and Playful Pop [TileDayOverview](../../web/features/lesson/components/TileDayOverview.js) draws them and marks one to go on with: the first activity of a lesson not started, else the first counted one that is not finished (`nextActivity`).
 - Percent = (known words + correct listening + correct exercises) / (words + listening questions + exercise questions), rounded. Theory and games do not count.
 - Listening and exercise answers share `progress.listen`, so each is counted by its own question ids.
 - The percent is reported only when progress is ready, and for a signed-in learner only after a sync without error.
@@ -92,7 +93,6 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 ## Limits and known gaps
 
 - A lesson that is already loaded does not see a new publish until the page reloads.
-- The overview's card list is its own JSX. [activities.js](../../web/features/lesson/rules/activities.js) calls itself the one source, but only the drawer reads it. Change both.
 - The two screens name the exercise activity differently: the overview checks for a set with `part === 7`, the drawer and home use `exerciseLabel`.
 - Looks like: the "Start exercises" button on the last theory page can never appear. It needs `day.has('translation')`, a collection `loadLesson` does not fetch, and there is no `/day/<slug>/grammar` route. The last page shows a disabled "Next page".
 - Looks like: if the lesson list fails, a retry on that screen does not refill the drawer. Each `useDayIndex` holds its own error, and the drawer shows an empty list with no message.
@@ -104,9 +104,9 @@ Publishing writes these documents and clears Redis: [push-content](../../scripts
 
 | To change | Files | Check to run |
 | --- | --- | --- |
-| Home layout or cards | `web/features/lesson/HomeScreen.js`, `components/DayRow.js` | `npm run test:ui-kit` |
+| Home layout or cards | `web/features/lesson/HomeScreen.js`, `components/DayRow.js`; `components/TileLessonList.js` for the new designs | `npm run test:ui-kit` |
 | Phase grouping | `web/features/lesson/rules/phases.js` | `npm run test:lesson-phases` (needs private content) |
-| Activities of a lesson | `rules/activities.js` and `DayOverviewScreen.js` | `npm run build` |
+| Activities of a lesson | `rules/activities.js` (which, in what order), `rules/overview.js` (words and counts on the overview) | `npm run build` |
 | Percent formula | `rules/summarize.js`, `state/DayProvider.js` | `npm test` |
 | Percent saving and limits | `web/features/customer/useDayPercent.js`, `packages/shared/customer.js`, `server/src/schemas/customerSchema.js` | `npm run test:server` |
 | Lesson loading or shape | `state/loadLesson.js`, `rules/schema.js`, `scripts/lib/content.mjs` | `npm run test:content-library` (needs private content) |

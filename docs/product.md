@@ -26,7 +26,7 @@ the free plans set how much use it can take ([services and limits](services-and-
 
 | Area | Screens | Owner folder |
 | --- | --- | --- |
-| Landing page | `/`: samples to try and every feature explained; the lessons start at `/lessons` | `web/features/landing/`, `packages/shared/appGuide/` |
+| Landing page | `/`, in the chosen design: samples to try and every feature explained; the lessons start at `/lessons` | `web/features/landing/`, `packages/shared/appGuide/` |
 | Lessons | List of days (`/lessons`) grouped in Phases; a day has theory, vocabulary, listening, grammar, reading, exercises | `web/features/lesson/`, `theory/`, `exercises/` |
 | Vocabulary | Flashcards, lookup table, games (listen and type, matching, meaning choice, blocks, blast, sprint) | `web/features/vocabulary/`, `game/` |
 | Listening | Multiple-choice sets with audio, dictation | `web/features/listening/` |
@@ -37,7 +37,7 @@ the free plans set how much use it can take ([services and limits](services-and-
 | Play with friends | A story picture of the result and a link to a room (`/shared/<roomId>`) with the same questions and one board | `web/features/share/`, `server/src/services/room/` |
 | Words | Select text in the app or on any website (browser extension) to look a word up with Gemini and save it | `web/features/words/`, `extension/` |
 | Leaderboard | Score from progress, ranked | `web/features/leaderboard/`, `packages/shared/score.js` |
-| Settings | Two designs (Classic, Neobrutalism), palettes, two listening settings, the angry chicken and its voice, links to the extension guide and the landing page (the UI is English only; sign-in is in the top bar) | `web/features/settings/`, `appearance/` |
+| Settings | Three designs (Classic, Neobrutalism, Playful Pop), palettes, two listening settings, the angry chicken and its voice, links to the extension guide and the landing page (the UI is English only; sign-in is in the top bar) | `web/features/settings/`, `appearance/` |
 
 Lessons are numbered by `no` but identified by `slug` (`day-25` shows as Day 24): see the
 [data model](data-model.md).
