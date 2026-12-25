@@ -12,13 +12,14 @@ import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { RoadArt } from '@/shared/ui/molecules/RoadArt';
 import { DayRow } from './components/DayRow';
 import { LessonListSkeleton } from './components/LessonListSkeleton';
-import { useIsNeo } from '@/features/appearance/DesignProvider';
+import { useDesign } from '@/features/appearance/DesignProvider';
+import { CLASSIC } from '@/features/appearance/designs';
 import { phaseRangeText } from './rules/phases';
 import { useLessonList } from './state/useLessonList';
 import { useSlidingHighlight } from '@/shared/ui/hooks/useSlidingHighlight';
 
 // Its own download: a learner on the classic design never fetches it.
-const NeoLessonList = dynamic(() => import('./components/NeoLessonList').then((file) => file.NeoLessonList));
+const TileLessonList = dynamic(() => import('./components/TileLessonList').then((file) => file.TileLessonList));
 
 /**
  * One number at the top of the page. While loading, show a placeholder, NOT 0:
@@ -34,12 +35,12 @@ function Stat({ value, label, loading }) {
 }
 
 /**
- * The lesson list, in the design the learner chose. Both designs draw the same `useLessonList`.
+ * The lesson list, in the design the learner chose. All designs draw the same `useLessonList`.
  * @returns {JSX.Element} The screen.
  */
 export function HomeScreen() {
   const list = useLessonList();
-  return useIsNeo() ? <NeoLessonList list={list} /> : <ClassicLessonList list={list} />;
+  return useDesign() === CLASSIC ? <ClassicLessonList list={list} /> : <TileLessonList list={list} />;
 }
 
 /**

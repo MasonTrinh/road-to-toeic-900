@@ -1,5 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { useDesign } from '@/features/appearance/DesignProvider';
+import { CLASSIC } from '@/features/appearance/designs';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { summarize } from '@/features/lesson/rules/summarize';
 import { Badge } from '@/shared/ui/atoms/Badge';
@@ -9,22 +12,25 @@ import { CountBadge } from '@/shared/ui/molecules/CountBadge';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
-import { countExercises, countQuestions } from './rules/stats';
+import { overviewActivities } from './rules/overview';
 
-const percentOf = (done, total) => (total ? (done / total) * 100 : 0);
+// Its own download, as TileLessonList.
+const TileDayOverview = dynamic(() => import('./components/TileDayOverview').then((file) => file.TileDayOverview));
+const WHOLE = 100; // percent
 
-const READING_PART = 7;
-
-/** Overview of one Day: its activities and progress. */
+/**
+ * Overview of one Day: its activities and progress, in the design the learner chose.
+ * @param {{slug: string, day: object}} props - The lesson.
+ * @returns {JSX.Element} The screen.
+ */
 export function DayOverviewScreen({ slug, day }) {
   const { progress: state, ready } = useProgress();
+  const design = useDesign();
   const s = summarize(state, day);
-  const activityCount =
-    Number(day.has('grammar') || day.has('theory')) +
-    Number(day.has('vocabulary')) * 3 +
-    ['exercises', 'listening'].filter((name) => day.has(name)).length;
-  const base = `/day/${slug}`;
-  const hasReadingExercises = day.exercises.some((set) => set.part === READING_PART);
+  const activities = overviewActivities(slug, day, s);
+  const percent = ready ? s.percent : 0;
+
+  if (design !== CLASSIC) return <TileDayOverview day={day} activities={activities} percent={percent} ready={ready} />;
 
   return (
     <>
@@ -34,7 +40,7 @@ export function DayOverviewScreen({ slug, day }) {
         subtitle={day.subtitle}
       >
         <div style={{ marginTop: 'var(--space-5)' }}>
-          <Progress percent={ready ? s.percent : 0} label="Progress" />
+          <Progress percent={percent} label="Progress" />
         </div>
       </PageHeader>
 
@@ -42,87 +48,31 @@ export function DayOverviewScreen({ slug, day }) {
         title="Lesson activities"
         lead="Work from top to bottom: start with theory and finish with listening practice."
       >
-        <div className="activity-grid lesson-activity-grid" data-count={activityCount}>
-          {(day.has('grammar') || day.has('theory')) && (
+        <div className="activity-grid lesson-activity-grid" data-count={activities.length}>
+          {activities.map(({ key, href, pose, tone, title, meta, note, done, total }) => (
             <NavCard
-              href={`${base}/theory`}
-              art={<ChickScene pose="theory" />}
-              tone="mint"
-              title="Theory"
-              meta={[
-                day.grammar.length > 0 && `${day.grammar.length} grammar structures`,
-                day.theory.length > 0 && `${day.theory.length} theory sections`,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-              trailing={<Badge>read</Badge>}
+              key={key}
+              href={href}
+              art={<ChickScene pose={pose} />}
+              tone={tone}
+              title={title}
+              meta={meta}
+              percent={note ? undefined : ready ? percentOf(done, total) : 0}
+              trailing={note ? <Badge>{note}</Badge> : <CountBadge done={done} total={total} />}
             />
-          )}
-
-          {day.has('vocabulary') && (
-            <>
-              <NavCard
-                href={`${base}/cards`}
-                art={<ChickScene pose="cards" />}
-                tone="sky"
-                title="Flashcards"
-                meta="Word and IPA on the front; flip to see the meaning"
-                percent={ready ? percentOf(s.known, s.total) : 0}
-                trailing={<CountBadge done={s.known} total={s.total} />}
-              />
-
-              <NavCard
-                href={`${base}/game`}
-                art={<ChickScene pose="game" />}
-                tone="lilac"
-                title="Vocabulary game"
-                meta="Listening, spelling, matching and arcade games · missed words return to your To learn flashcards"
-                trailing={<Badge>play</Badge>}
-              />
-            </>
-          )}
-
-          {day.has('exercises') && (
-            <NavCard
-              href={`${base}/exercises`}
-              art={<ChickScene pose={hasReadingExercises ? 'letter' : 'quiz'} />}
-              tone="peach"
-              title={hasReadingExercises ? 'Reading practice' : 'Grammar quiz'}
-              meta={
-                hasReadingExercises
-                  ? `${day.exercises.length} sets · ${countExercises(day)} reading questions`
-                  : `${day.exercises.length} sets · ${countExercises(day)} questions · choose an answer to complete the sentence`
-              }
-              percent={ready ? percentOf(s.drillDone, s.drillTotal) : 0}
-              trailing={<CountBadge done={s.drillDone} total={s.drillTotal} />}
-            />
-          )}
-
-          {day.has('listening') && (
-            <NavCard
-              href={`${base}/listen`}
-              art={<ChickScene pose="listening" />}
-              tone="lilac"
-              title="Listening practice"
-              meta={`${day.listening.length} sets · ${countQuestions(day)} questions`}
-              percent={ready ? percentOf(s.listenDone, s.listenTotal) : 0}
-              trailing={<CountBadge done={s.listenDone} total={s.listenTotal} />}
-            />
-          )}
-
-          {day.has('vocabulary') && (
-            <NavCard
-              href={`${base}/vocab`}
-              art={<ChickScene pose="lookup" />}
-              tone="mint"
-              title="Vocabulary list"
-              meta={`Browse ${day.vocabulary.length} words · UK/US IPA · filter by learning status`}
-              trailing={<Badge>browse</Badge>}
-            />
-          )}
+          ))}
         </div>
       </Section>
-
     </>
   );
+}
+
+/**
+ * The share of an activity that is done.
+ * @param {number} done - 12
+ * @param {number} total - 60; 0 for an activity without a count.
+ * @returns {number} 20
+ */
+function percentOf(done, total) {
+  return total ? (done / total) * WHOLE : 0;
 }

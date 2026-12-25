@@ -7,7 +7,8 @@ import { WomenDayScene } from '@/shared/ui/organisms/WomenDayScene';
 import { HaGiangScene } from '@/shared/ui/organisms/HaGiangScene';
 import { ChristmasScene } from '@/shared/ui/organisms/ChristmasScene';
 import { TetScene } from '@/shared/ui/organisms/TetScene';
-import { useIsNeo } from '@/features/appearance/DesignProvider';
+import { useDesign } from '@/features/appearance/DesignProvider';
+import { NEO, POP } from '@/features/appearance/designs';
 import { useActiveEvent } from '@/features/event/EventProvider';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -26,22 +27,26 @@ import { AccountMenu } from '@/features/auth/AccountMenu';
 import { HelpChat } from '@/features/chicken/components/HelpChat';
 import { SelectionLookup } from '@/features/words/SelectionLookup';
 
-// Its own download, styles included: a learner on the classic design never fetches it.
-const NeoMenu = dynamic(() => import('./NeoMenu').then((file) => file.NeoMenu));
+// Downloads of their own, styles included: a learner on the classic design never fetches them.
+const TILE_MENUS = {
+  [NEO]: dynamic(() => import('./NeoMenu').then((file) => file.NeoMenu)),
+  [POP]: dynamic(() => import('./PopMenu').then((file) => file.PopMenu)),
+};
 
 /** True at the widths where the drawer is pinned. */
 const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
 
 /**
  * Shared workspace: on desktop a pinned drawer, or a 56px icon rail when it is closed; an overlay on mobile.
- * Work screens open with the drawer closed. The Neobrutalism design has a top bar instead (NeoMenu). The page stays at
- * the same place in the tree in both, so switching the design keeps what the learner is doing.
+ * Work screens open with the drawer closed. The other designs have a top bar instead (TileMenu). The page stays at
+ * the same place in the tree in all, so switching the design keeps what the learner is doing.
  * @param {{children: React.ReactNode, initialPalette: string}} props - Page content and the saved palette.
  * @returns {JSX.Element} The shell.
  */
 export function AppShell({ children, initialPalette }) {
   const event = useActiveEvent();
-  const isNeo = useIsNeo();
+  const design = useDesign();
+  const Menu = TILE_MENUS[design]; // none in the classic design: it has the drawer and the rail
   const pathname = usePathname() || '/';
   const inLesson = pathname.startsWith('/day/');
   const screen = useRef(null);
@@ -70,11 +75,11 @@ export function AppShell({ children, initialPalette }) {
   }, [isChickenOff]);
 
   // The Settings dialog goes away with the old menu: put the cursor on the button that opens it again.
-  const drawnNeo = useRef(isNeo);
+  const drawnDesign = useRef(design);
   useEffect(() => {
-    if (drawnNeo.current !== isNeo) document.querySelector('.settings-trigger')?.focus({ preventScroll: true });
-    drawnNeo.current = isNeo;
-  }, [isNeo]);
+    if (drawnDesign.current !== design) document.querySelector('.settings-trigger')?.focus({ preventScroll: true });
+    drawnDesign.current = design;
+  }, [design]);
 
   useEffect(() => {
     keepChickScene('unplugged');
@@ -92,7 +97,7 @@ export function AppShell({ children, initialPalette }) {
   };
 
   return (
-    <div className={`shell ${open && !isNeo ? 'drawer-open' : ''} ${isNeo && isWork ? 'is-work' : ''}`}>
+    <div className={`shell ${open && !Menu ? 'drawer-open' : ''} ${Menu && isWork ? 'is-work' : ''}`}>
       {/* The festive effects are chosen by the operator in Dev zone (/dev), not a
           switch for learners. */}
       {event === 'mid-autumn' && <MidAutumnScene />}
@@ -101,14 +106,14 @@ export function AppShell({ children, initialPalette }) {
       {event === 'christmas' && <ChristmasScene />}
       {event === 'tet' && <TetScene />}
 
-      {!isNeo && <NavRail currentPath={pathname} />}
-      {!isNeo && (
+      {!Menu && <NavRail currentPath={pathname} />}
+      {!Menu && (
         <NavDrawer open={open} onClose={() => setOpen(false)} onNavigate={closeIfNarrow} currentPath={pathname} />
       )}
 
       <div className="shell-main">
-        {isNeo ? (
-          <NeoMenu currentPath={pathname} initialPalette={initialPalette} />
+        {Menu ? (
+          <Menu currentPath={pathname} initialPalette={initialPalette} />
         ) : (
           <div className="workspace-bar">
             <button
