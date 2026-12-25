@@ -1,57 +1,8 @@
 // Builds an exam run from a paper. No React; tested by: npm run test:exam.
 
-// The .js extension is REQUIRED and the path must be relative: `node` also runs
-// this file directly from scripts/test-exam.mjs, and Node ESM has no `@/` alias.
-import { PARTS, READING_SECONDS_PER_QUESTION, SECTIONS, partSpec, partTitle } from '@road-to-toeic/shared/exam/parts.js';
-import { questionGroups } from '../../questions/groups.js';
-
-/**
- * Every question of the paper in order, each carrying what it needs to render
- * without looking its set up again:
- *   - audio: the question's own file (Part 1-2) or the talk's file (Part 3-4)
- *   - graphic: the talk's illustration (Part 3-4, "Look at the graphic")
- *   - passage: the set's passage (Part 6-7)
- *   - choices: A-C for Part 2, A-D for the other Parts
- */
-export function formQuestions(form) {
-  const out = [];
-  for (const set of form?.sets || []) {
-    for (const q of set.questions || []) {
-      out.push({
-        id: q.id,
-        no: q.no,
-        part: q.part,
-        answer: q.answer,
-        stem: q.stem ?? null,
-        options: q.options ?? null,
-        choices: set.choices || (q.options ? Object.keys(q.options).sort() : ['A', 'B', 'C', 'D']),
-        image: q.image ?? null,
-        audio: q.audio || set.audio || null,
-        audioSeconds: q.audio ? q.audioSeconds : set.audioSeconds,
-        graphic: set.graphic ?? null,
-        graphicTable: set.graphicTable ?? null,
-        passage: set.passage ?? null,
-        script: q.script || set.script || null,
-      });
-    }
-  }
-  return out;
-}
-
-/**
- * The audio clips of a section in playing order, each with the first and last
- * question it covers. A Part 3-4 clip covers three questions.
- */
-export function tapeOf(questions) {
-  return questionGroups(questions).filter((group) => group.src)
-    .map(({ src, seconds, from, to }) => ({ src, seconds, from, to }));
-}
-
-/** Section time: Listening is exactly the tape length, Reading 45 s per question. */
-function sectionSeconds(kind, questions) {
-  if (kind === 'listening') return Math.ceil(tapeOf(questions).reduce((n, u) => n + u.seconds, 0));
-  return questions.length * READING_SECONDS_PER_QUESTION;
-}
+// No `@/` imports here: `node` also runs this file directly from scripts/test-exam.mjs, and Node ESM has no such alias.
+import { formQuestions, sectionSeconds } from '@road-to-toeic/shared/exam/paper.js';
+import { SECTIONS, partSpec, partTitle } from '@road-to-toeic/shared/exam/parts.js';
 
 /**
  * Builds an exam run.
@@ -98,27 +49,6 @@ export function buildPaper(form, only = null) {
     sections,
     total,
     seconds: sections.reduce((n, s) => n + s.seconds, 0),
-  };
-}
-
-/** Summary for the paper picker: question count and time, total and per Part. */
-export function paperSummary(form) {
-  const all = formQuestions(form);
-  const parts = PARTS.map((p) => {
-    const questions = all.filter((q) => q.part === p.part);
-    return { ...p, count: questions.length, seconds: sectionSeconds(p.section, questions) };
-  }).filter((p) => p.count > 0);
-  return {
-    id: form.form,
-    no: form.no,
-    title: `Test ${form.no}`,
-    year: form.year,
-    total: all.length,
-    seconds: SECTIONS.reduce(
-      (n, s) => n + sectionSeconds(s.kind, all.filter((q) => partSpec(q.part)?.section === s.kind)),
-      0,
-    ),
-    parts,
   };
 }
 

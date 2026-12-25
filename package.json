@@ -46,6 +46,7 @@
     "test:google-profile": "node scripts/test-google-profile.mjs",
     "voice-vocab": "node scripts/voice-vocab.mjs",
     "test:dictation": "node scripts/test-dictation.mjs",
+    "test:exam-summary": "node scripts/test-exam-summary.mjs",
     "test:exam": "node scripts/test-exam.mjs",
     "test:ui-language": "node scripts/test-ui-language.mjs",
     "test:lesson-phases": "node scripts/test-lesson-phases.mjs",

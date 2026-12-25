@@ -25,8 +25,8 @@ const noWait = { sleep: async () => {} };
 {
   const client = fakeClient();
   await clearContentCache(client, { forms: ['ets-1'] }, noWait);
-  assert.deepEqual([...new Set(client.deleted)].sort(), ['content:exam-forms', 'content:exam/ets-1', 'content:exams']);
-  console.log('✓ push đề: xóa exams, exam-forms và exam/<form>');
+  assert.deepEqual([...new Set(client.deleted)].sort(), ['content:exam-forms', 'content:exam-summaries', 'content:exam/ets-1', 'content:exams']);
+  console.log('✓ push đề: xóa exams, exam-summaries, exam-forms và exam/<form>');
 }
 
 // 3. No Redis settings: nothing to clear, not an error
@@ -72,7 +72,7 @@ const noWait = { sleep: async () => {} };
   const client = fakeClient();
   const waits = [];
   await clearContentCache(client, { forms: ['ets-1'] }, { sleep: async (ms) => { waits.push([ms, client.rounds.length]); } });
-  assert.deepEqual(client.rounds, [3, 3]);
+  assert.deepEqual(client.rounds, [4, 4]);
   assert.deepEqual(waits, [[5000, 1]]); // paused 5 s after exactly one delete
   console.log('✓ xóa hai lần, nghỉ 5 giây ở giữa');
 }

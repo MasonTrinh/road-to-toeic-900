@@ -1,26 +1,29 @@
 'use client';
 
-// The exam room's papers, read through the API. Each document in `exam/` is ONE complete test; there is no
-// separate index. Tests are not bundled in the app or committed to git, because a bundle exposes questions and
-// answers to anyone who downloads the JS.
+// What the exam room reads through the API: the list of tests (no questions in it), and the one paper the learner
+// opened. Tests are not bundled in the app or committed to git, because a bundle exposes questions and answers to
+// anyone who downloads the JS.
 
-import { fetchExamDocs } from '@/adapters/resources/content';
+import { fetchExamDoc, fetchExamSummaries } from '@/adapters/resources/content';
 import { useResource } from '@/adapters/hooks/useResource';
-import { isCompleteForm } from '@road-to-toeic/shared/exam/parts.js';
-
-const SCHEMA_VERSION = 2;
 
 /**
- * Old Firestore documents (tests built from lesson exercises, schemaVersion 1) are SKIPPED instead of breaking the
- * exam room: with a leftover old document the new tests still show. Sorted by test number (`no`).
+ * The list of tests.
+ * @returns {{papers: object[], loading: boolean, error: ?Error, reload: () => void}} `papers` is empty while loading
+ *   and when the read failed (see `error`)
  */
-const usable = (forms) =>
-  forms
-    .filter((f) => f?.schemaVersion === SCHEMA_VERSION && isCompleteForm(f))
-    .sort((a, b) => a.no - b.no);
+export function useExamList() {
+  const { data, error, loading, reload } = useResource(fetchExamSummaries);
+  return { papers: data || [], loading, error, reload };
+}
 
-/** `{ forms, loading, error, reload }`: `forms` is empty while loading and when the read failed (see `error`). */
-export function useExamContent() {
-  const { data, error, loading, reload } = useResource(async () => usable(await fetchExamDocs()));
-  return { forms: data || [], loading, error, reload };
+/**
+ * The full paper of the opened test. Asked for as soon as the test is opened, so it is usually there before "Take
+ * full test" is pressed.
+ * @param {string} paperId - e.g. "2023-test-3"; '' while no test is open (nothing is requested)
+ * @returns {{form: ?object, error: ?Error, reload: () => void}} `form` is null until the paper is there
+ */
+export function useOpenedPaper(paperId) {
+  const { data, error, reload } = useResource(() => fetchExamDoc(paperId), [paperId], { enabled: Boolean(paperId) });
+  return { form: data || null, error, reload };
 }

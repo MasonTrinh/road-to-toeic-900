@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PARTS, READING_SECONDS_PER_QUESTION, isCompleteForm } from '../packages/shared/exam/parts.js';
 import { mediaChecker } from './lib/media.mjs';
-import { buildPaper, formQuestions, newAttempt, paperSummary, tapeOf } from '../web/features/exam/rules/buildExam.js';
+import { formQuestions, paperSummary, tapeOf } from '../packages/shared/exam/paper.js';
+import { buildPaper, newAttempt } from '../web/features/exam/rules/buildExam.js';
 
 const forms = readdirSync('content/exam')
   .filter((f) => f.endsWith('.json'))

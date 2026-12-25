@@ -8,6 +8,7 @@ import {
   handleGetVocabularyWordsByIds,
   handleListDays,
   handleListExams,
+  handleListExamSummaries,
 } from '../../controllers/contentController.js';
 import { addContentCacheHeaders } from '../../middleware/addContentCacheHeaders.js';
 import {
@@ -27,6 +28,7 @@ export async function registerAppContentRoutes(app) {
   app.addHook('onSend', addContentCacheHeaders);
   app.get('/days', handleListDays);
   app.get('/days/:slug/bundle', { schema: getDayBundleSchema }, handleGetDayBundle);
+  app.get('/exam-summaries', handleListExamSummaries);
   app.get('/exams', handleListExams);
   app.get('/exams/:form', { schema: getExamSchema }, handleGetExam);
   app.get('/vocabulary', { schema: getVocabularyPageSchema }, handleGetVocabularyPage);
