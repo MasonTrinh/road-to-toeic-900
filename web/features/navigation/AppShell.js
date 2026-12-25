@@ -108,7 +108,7 @@ export function AppShell({ children, initialPalette }) {
           <WorkScreenContext.Provider value={setExamRunning}>{children}</WorkScreenContext.Provider>
         </main>
         <SelectionLookup />
-        <HelpChat isExamRunning={examRunning} />
+        <HelpChat isExamRunning={examRunning} isWorkScreen={isWork} />
       </div>
       <ScreenTransition screen={screen} />
     </div>

@@ -97,6 +97,32 @@ few facts about the test, answered in Vietnamese with a rude line. Labels are En
 
 The open card may cover parts of the page; minimise it to reach them.
 
+### What the button says on its own
+
+Now and then a speech bubble stands beside the face, never with sound. A tap on it opens the chat; a guest then sees the
+sign-in prompt. Every number is provisional, picked with the owner on a mockup (2026-12-25), and is a constant in
+[helpChatBubble.js](../../web/features/chicken/rules/helpChatBubble.js) or beside its use.
+
+| | Greeting by time of day | Offer to help |
+| --- | --- | --- |
+| Shows | on the first list screen opened in a part of the day (morning from 5, noon from 11, afternoon from 14, evening from 18, late from 23) | after 5 wrong answers in a row in one question set, once the chicken's own reaction is gone: at the next question or back on a list. A right answer cancels it |
+| At most | 2 a day, 2 hours apart | 1 a day |
+| Guest | the same | a line that says to sign in first; none where sign-in is unavailable |
+
+- The page must have been open for 2 s. The bubble leaves after 8 s, but not while pointed at or focused.
+- Close keeps both kinds away until 5 the next morning. A day starts at 5, on the device's clock.
+- Not while audio plays, something is typed, the chicken reacts, a dialog, the drawer or the chat is open, the tab is
+  hidden, or the chat is gentle; it leaves at once when one of these starts. No button (Off, exam, timed game), no bubble.
+- While answering, reading or playing there is no greeting, and the offer shows only where it covers no question, answer,
+  control or bar; without room it waits. On a list screen of a phone it may cover part of a card for its 8 s.
+- There is no setting of its own: "Angry chicken" Off covers it (owner's choice, 2026-12-25).
+- What was said today stays on the device (`toeic900:chicken:bubble`).
+
+[useHelpChatBubble](../../web/features/chicken/state/useHelpChatBubble.js) looks at the page,
+[HelpChatBubble](../../web/features/chicken/components/HelpChatBubble.js) draws it, and
+[wrongStreak.js](../../web/features/chicken/state/wrongStreak.js) carries the streak from the set to the app shell. Word
+games and dictation do not count towards the 5. Checks: `npm run test:help-chat-bubble` (part of `npm test`).
+
 ### What it replies
 
 No reply is a dead end. Every line of ours has the three heats and a gentle form (no insult, "mình/bạn"), in
@@ -156,6 +182,7 @@ All in `packages/shared/angryChicken/lines/`, joined by [lines.js](../../package
 | `dictation.js` | wrong dictation answer | yes |
 | `examWithMistakes.js`, `examPerfect.js` | exam result | yes |
 | `helpChat.js` | the help chat, text only, never recorded | chat |
+| `helpChatBubble.js` | the bubble beside the chat button, text only, never recorded; at most 50 letters | chat |
 | `heat.js` | the three heat numbers | |
 
 **Add a line:** open the file of its situation and add `'<new ID>': '<text>'` under `HEAT.GRUMPY`, `HEAT.SNAPPY` or

@@ -13,6 +13,7 @@ import { useChickenHeat, useChickenVoice } from '@/features/settings/chickenSett
 import { createVoicePlayer } from '../rules/voice';
 import { createFaceBag } from '../rules/wrongAnswerFaces';
 import { silenceChickenUntilReload, useIsChickenSilenced } from './chickenSilence';
+import { noteWrongStreak } from './wrongStreak';
 
 // Shared by every screen: a line does not repeat just because the learner opened the next set.
 const lines = createLineStore(createLineChooser());
@@ -114,6 +115,7 @@ export function useAngryChicken({ isAudioPlaying = false, upcoming = nothingUpco
   function reactToAnswer({ place, ...answer }) {
     const next = situationAfterAnswer({ ...answer, wrongStreak: wrongStreak.current });
     wrongStreak.current = next.wrongStreak;
+    noteWrongStreak(next.wrongStreak);
     react(next.situation, place);
   }
 

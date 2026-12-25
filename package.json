@@ -24,6 +24,7 @@
     "test:angry-chicken": "node scripts/test-angry-chicken.mjs",
     "test:chicken-screens": "node scripts/test-chicken-screens.mjs",
     "test:help-chat": "node scripts/test-help-chat.mjs",
+    "test:help-chat-bubble": "node scripts/test-help-chat-bubble.mjs",
     "test:practice-round": "node scripts/test-practice-round.mjs",
     "test:docs": "node scripts/test-docs.mjs",
     "test:clean-code": "node scripts/test-clean-code.mjs",
