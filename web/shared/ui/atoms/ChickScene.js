@@ -1,6 +1,8 @@
 // Imported, not linked by address: the build names each file, so browsers keep it for a year.
 import asleep from '@/public/brand/chick-faces/asleep.webp';
 import dizzy from '@/public/brand/chick-faces/dizzy.webp';
+import furious from '@/public/brand/chick-faces/furious.webp';
+import sideEye from '@/public/brand/chick-faces/side-eye.webp';
 import slowClap from '@/public/brand/chick-faces/slow-clap.webp';
 import smirk from '@/public/brand/chick-faces/smirk.webp';
 import hello from '@/public/brand/chick-hello.webp';
@@ -33,8 +35,10 @@ const SCENES = {
   dizzy,
   empty,
   exam,
+  furious,
   hello,
   lost,
+  'side-eye': sideEye,
   'slow-clap': slowClap,
   smirk,
   trophy,
