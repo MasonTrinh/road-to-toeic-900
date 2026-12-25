@@ -7,7 +7,7 @@ The decision itself is [0006](decisions/0006-redis-content-cache.md). Settings a
 
 | Cached (same for everyone, changes only when the owner publishes) | Not cached |
 | --- | --- |
-| `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam-forms`, `exam/<form>`, `vocabulary/after/...`, `vocabulary/ids/...`, `vocabulary/text/...` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
+| `days` (lesson list), `day/<slug>` (bundle), `exams`, `exam-summaries` (the exam room's list), `exam-forms`, `exam/<form>`, `vocabulary/after/...`, `vocabulary/ids/...`, `vocabulary/text/...` | Progress, saved words, profile, leaderboard, keys: they change with every answer and are per learner |
 
 Two more values use the same Redis under `content:` but skip the instance memory, and a write replaces them at once:
 
@@ -40,6 +40,7 @@ browser (Cache-Control max-age 60 s + ETag)
 | Any Redis problem reads as "not cached" | Redis down, over quota, slow (2 s limit) or not configured must never break a page; the API reads Firestore as before | Failing the request |
 | Empty and missing answers are not stored | A lesson published later would stay hidden until the key expires | Caching 404s |
 | Values over 1,000,000 bytes are skipped, with a warning in the log | A guard against a failed write; the real Upstash limit for one value is **not checked** | No guard |
+| `exam-summaries` holds what is made from the papers, not the papers | All papers together are 5.1 MB, over the guard above, so `exams` is never stored in Redis and each miss of instance memory reads 56 documents. The list is 44 KB: 56 reads once, then none until a publish or the 7 days | Summary documents in Firestore: one more thing to write and keep right, to save 56 reads per publish |
 | Expiry 7 days | A safety net if a publish forgot to clear; the explicit clear is the real invalidation | No expiry |
 | Publish deletes the keys **twice**, 5 seconds apart | A server that began reading Firestore before the publish can write the old content into Redis after the first delete. The second delete removes it. Costs 5 seconds per publish and no extra command while learners use the app | A generation number inside every key: closes the race fully but doubles the commands per read (2 instead of 1) on a free plan of about 16,600 commands a day. A 6-hour expiry: leaves a stale window |
 | The clear runs even if the push stops half way | Some documents may already be new; leaving Redis old would hide them for 7 days | Clearing only on success |

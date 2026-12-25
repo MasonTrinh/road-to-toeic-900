@@ -47,7 +47,10 @@ export async function fetchExamDoc(form) {
   return api(`/exams/${encodeURIComponent(form)}`);
 }
 
-/** All raw test documents. */
-export async function fetchExamDocs() {
-  return (await api('/exams')).exams;
+/**
+ * Every usable test without its questions, by test number.
+ * @returns {Promise<object[]>} one summary per test (`usablePaperSummaries` in packages/shared/exam/paper.js)
+ */
+export async function fetchExamSummaries() {
+  return (await api('/exam-summaries')).exams;
 }

@@ -179,7 +179,7 @@ export const PRACTICE_FEATURES = [
         { file: 'web/features/exam/components/ExamPicker.js', text: 'Take full test' },
         { file: 'web/features/exam/components/ExamPicker.js', text: 'Take this part' },
       ],
-      numbers: [{ file: 'web/features/exam/rules/parts.js', name: 'READING_SECONDS_PER_QUESTION', value: 45 }], // clean-code-ok: compared with the code by test:app-guide
+      numbers: [{ file: 'packages/shared/exam/parts.js', name: 'READING_SECONDS_PER_QUESTION', value: 45 }], // clean-code-ok: compared with the code by test:app-guide
     },
   },
   {

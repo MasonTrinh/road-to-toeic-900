@@ -4,6 +4,8 @@
 .exam-catalog-toolbar label { display:flex; flex-direction:column; gap:7px; min-width:150px; }
 .exam-catalog-toolbar .exam-catalog-search { flex:1; min-width:0; }
 .exam-catalog-toolbar .select-trigger { width:100%; }
+/* As tall as the search box and the year filter, which wrap to two rows on a phone (ExamPickerSkeleton). */
+.exam-catalog-toolbar-skeleton { height:67px; }
 .exam-catalog-toolbar .input { height:var(--control-md); min-height:0; padding-block:0; border-radius:var(--radius-control); }
 /* Four short cards a row, eight a page (PAGE_SIZE in ExamPicker). */
 .exam-catalog-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:14px; }
@@ -14,6 +16,7 @@
 .exam-catalog-card > .btn { display:flex; justify-content:space-between; margin-top:auto; }
 .exam-catalog-card > .caption:last-of-type { margin-bottom:10px; }
 .exam-picker h2.paper-title { margin:0; }
+.exam-load-error { margin-bottom:16px; }
 .exam-catalog-empty { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:28px; margin-top:14px; }
 .exam-catalog-empty h2, .exam-catalog-empty p { margin:0; }
 @media(max-width:1280px) {
@@ -24,6 +27,7 @@
 }
 @media(max-width:700px) {
   .exam-catalog-toolbar { flex-wrap:wrap; gap:12px; }
+  .exam-catalog-toolbar-skeleton { height:150px; }
   .exam-catalog-toolbar .exam-catalog-search { flex-basis:100%; }
   .exam-catalog-toolbar label { flex:1; min-width:0; }
   .exam-catalog-grid { grid-template-columns:1fr; gap:14px; }

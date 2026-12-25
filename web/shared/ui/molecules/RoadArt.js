@@ -5,16 +5,17 @@ const CHICK = { width: 102, height: 118 };
 
 /** Where the chicken's feet stand (the milestone of each Phase; at 2 it faces left) and the box of its words. */
 const MILESTONES = [
-  { x: 62, y: 346, words: { x: 118, y: 278, width: 120 } },
-  { x: 178, y: 244, isFacingLeft: true, words: { x: 0, y: 190, width: 120 } },
-  { x: 74, y: 154, words: { x: 130, y: 112, width: 110 } },
+  { x: 62, y: 346, words: { x: 118, y: 278, width: 120 } }, // clean-code-ok: coordinates in the drawing
+  { x: 178, y: 244, isFacingLeft: true, words: { x: 0, y: 190, width: 120 } }, // clean-code-ok: coordinates in the drawing
+  { x: 74, y: 154, words: { x: 130, y: 112, width: 110 } }, // clean-code-ok: coordinates in the drawing
 ];
 
 /**
  * Original vector illustration, tall: a winding road climbing from the bottom to a
  * "900" summit, with a milestone for each phase and the chicken standing on the open one. Fills the left home card,
  * which is as tall as the page. (Narrow screens show the chicken alone.)
- * @param {{phase?: number, className?: string}} props
+ * @param {{phase?: number, className?: string}} props - `phase` is the open Phase, 1 to 3.
+ * @returns {JSX.Element} The drawing.
  */
 export function RoadArt({ phase = 1, className = '' }) {
   const step = Math.min(phase, MILESTONES.length);

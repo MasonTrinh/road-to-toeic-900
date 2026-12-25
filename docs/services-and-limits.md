@@ -133,7 +133,7 @@ tier: say so in the privacy text if the app is opened to the public.
 
 | Limit | Source | Effect in code |
 | --- | --- | --- |
-| Request and response body 4.5 MB | Vercel Functions | `REQUEST_LIMIT_BYTES` 4,500,000 for progress batch; the web splits batches; `GET /app/v1/exams` must stay under it |
+| Request and response body 4.5 MB | Vercel Functions | `REQUEST_LIMIT_BYTES` 4,500,000 for progress batch; the web splits batches; `GET /app/v1/exams` is over it (5.1 MB, still answered) and the web no longer calls it ([server guide](../server/README.md#vercel-constraints)) |
 | Free Gemini quota | Google | `LOOKUPS_PER_MINUTE` in `server/src/middleware/limitWordLookupsPerMinute.js`; the help chat shares the quota and has `CHAT_QUESTIONS_PER_MINUTE`, `CHAT_SITE_QUESTIONS_PER_MINUTE` (half of the measured 15) and `CHAT_QUESTIONS_PER_DAY` in `server/src/rules/chickenRules.js` (the others are not measured) |
 | No paid Google Cloud | owner's decision | no Cloud Run, no Cloud Functions; [decision 0002](decisions/0002-host-api-on-vercel.md) |
 

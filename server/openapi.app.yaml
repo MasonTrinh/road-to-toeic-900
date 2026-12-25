@@ -52,8 +52,14 @@ paths:
       security: []
       parameters: [{name: slug, in: path, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{1,100}$"}}]
       responses: {"200": {description: "day plus one key per section"}, "304": {description: Not modified (If-None-Match)}, "404": {$ref: "#/components/responses/Error"}}
+  /app/v1/exam-summaries:
+    get:
+      summary: Every usable test without its questions, by test number, for the exam room's list
+      operationId: listExamSummaries
+      security: []
+      responses: {"200": {description: "exams: array of {id, no, title, year, total, seconds, parts: [{part, section, label, questions, count, seconds}]}"}, "304": {description: Not modified}}
   /app/v1/exams:
-    get: {summary: Every full test paper, operationId: listExams, security: [], responses: {"200": {description: "exams: array"}}}
+    get: {summary: Every full test paper (over 5 MB; kept for web builds from before /exam-summaries), operationId: listExams, security: [], responses: {"200": {description: "exams: array"}}}
   /app/v1/exams/{form}:
     get:
       summary: One full test paper

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {
   PART_NUMBERS, TOEIC_PARTS, TOEIC_SECTIONS, TOTAL_QUESTIONS,
   getPart, partOfQuestionNumber, partsOfSection,
-} from '../web/shared/constants/toeic/index.js';
-import { PARTS } from '../web/features/exam/rules/parts.js';
+} from '../packages/shared/toeic/index.js';
+import { PARTS } from '../packages/shared/exam/parts.js';
 
 // 1. Real test structure: 200 = 100 listening + 100 reading, counts and number ranges agree.
 assert.deepEqual(PART_NUMBERS, [1, 2, 3, 4, 5, 6, 7]);
@@ -40,4 +40,4 @@ assert.equal(partOfQuestionNumber(7), 2);
 assert.equal(partOfQuestionNumber(101), 5);
 assert.equal(partOfQuestionNumber(201), null);
 assert.equal(getPart(8), null);
-console.log('✓ phòng thi lấy cấu trúc từ shared/constants/toeic');
+console.log('✓ phòng thi lấy cấu trúc từ packages/shared/toeic');

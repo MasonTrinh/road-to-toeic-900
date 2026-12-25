@@ -86,6 +86,20 @@ export function contentRepository(
     },
 
     /**
+     * A smaller value made from every `exam/{form}` document. Only the made value is cached, never the documents:
+     * together they are over 5 MB, too large for the shared cache.
+     * @param {string} cacheKey - where the made value is cached, e.g. "exam-summaries"
+     * @param {(papers: object[]) => unknown} makeFromPapers - gets the papers' fields; runs on a cache miss only
+     * @returns {Promise<unknown>} the made value
+     */
+    async readValueMadeFromExamDocuments(cacheKey, makeFromPapers) {
+      return readThroughCache(cacheKey, async () => {
+        const { docs } = await collection(FIRESTORE_COLLECTION.exams).get();
+        return makeFromPapers(docs.map((snapshot) => snapshot.data()));
+      });
+    },
+
+    /**
      * The form id of every `exam/{form}` document, without its content.
      * @returns {Promise<string[]>} e.g. ["2023-test-1", "ets-full-1"]
      */

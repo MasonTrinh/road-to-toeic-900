@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Road to TOEIC: Save Words",
   "description": "Select an English word on any web page to see its meaning and save it to Road to TOEIC.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3CPocRX689yDUl1Sdq9OXc/deCriYYob7zemH5ouqSvq5kJkgl2NByJLlpVk1i/H/lbrDUp+yjNlfZmjVBS4JsM1X/VjAJdN0ybMqiWKfM7rPV70lVs0hpC/3dA14pqZ8RK9jKfT9QHfNvUM5zvTOweC63v1g+ppZGrJgplMxx2TmeVcplsj1Dn1loNOa2M8g2fUPkJOhOldxey9B8pzH18lstM1ZDFg1RZXRY/enfCn/Eb/zNapNtqnQRSMgXlmg+c49hzZLB06U9wn2wdrrySTaXtNOA4tXKgPOrItM5I8d1Jgqm6/jt4NwKqqeazdvP7yhuIZUNddVPbMnRXfZwIDAQAB",
   "permissions": [
     "storage",
@@ -27,8 +27,7 @@
       "run_at": "document_idle",
       "exclude_matches": [
         "https://road-to-toeic-900.meanhoang.io.vn/*",
-        "https://api.road-to-toeic-900.meanhoang.io.vn/*",
-        "http://localhost/*"
+        "https://api.road-to-toeic-900.meanhoang.io.vn/*"
       ]
     }
   ],

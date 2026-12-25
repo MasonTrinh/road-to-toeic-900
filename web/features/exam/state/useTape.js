@@ -8,7 +8,7 @@
 // the Listening section.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { tapeOf } from '../rules/buildExam';
+import { tapeOf } from '@road-to-toeic/shared/exam/paper.js';
 
 /**
  * @param section        the running section

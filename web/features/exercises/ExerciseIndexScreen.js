@@ -12,6 +12,8 @@ import { isRewriteSet } from './exerciseRules';
 import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
 import { setTaskLabel } from '@/features/questions/setKind';
 
+const READING_PART = 7; // passages to read
+
 /** List of grammar or reading sets of a Day. */
 export function ExerciseIndexScreen({ slug, day }) {
   const { progress: state, ready } = useProgress();
@@ -40,8 +42,8 @@ export function ExerciseIndexScreen({ slug, day }) {
             <NavCard
               key={set.id}
               href={`/day/${slug}/exercises/${setPathFromId(set.id)}`}
-              art={<ChickScene pose={set.part === 7 ? 'letter' : 'quiz'} />}
-              tone={set.part === 7 ? 'peach' : 'sky'}
+              art={<ChickScene pose={set.part === READING_PART ? 'letter' : 'quiz'} />}
+              tone={set.part === READING_PART ? 'peach' : 'sky'}
               title={set.title}
               meta={setTaskLabel(set, { listening: false })}
               percent={graded && ready ? (done / total) * 100 : undefined}

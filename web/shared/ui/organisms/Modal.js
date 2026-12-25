@@ -11,7 +11,9 @@ import { useSheetDrag } from '@/shared/ui/hooks/useSheetDrag';
  * Wide screens: centered. Narrow screens: slides up from the bottom like a sheet,
  * since the thumb is down there and the close button must be within reach.
  *
- * `perch`: what stands on the top edge, a ChickSays with place="right".
+ * @param {{open: boolean, onClose: () => void, title: string, perch?: JSX.Element, children: JSX.Element}} props - `perch`
+ *   stands on the top edge, a ChickSays with place="right".
+ * @returns {JSX.Element|null} The dialog, or null when it is closed.
  */
 export function Modal({ open, onClose, title, perch, children }) {
   const [mounted, setMounted] = useState(open);

@@ -1,7 +1,7 @@
 // Rules of one practice round. No React; tested by: npm run test:practice-round.
 
 // The .js extension and relative path are required: Node runs this file directly in the test.
-import { formQuestions } from '../../exam/rules/buildExam.js';
+import { formQuestions } from '@road-to-toeic/shared/exam/paper.js';
 
 /** Questions a learner can ask for; the first is the default. */
 export const ROUND_SIZES = [10, 20];

@@ -4,6 +4,7 @@ import { testApp } from './helpers.js';
 import { fakeContentRepository, fakeSharedCache } from './fakes.js';
 import { contentRepository } from '../src/repositories/contentRepository.js';
 import { createRedisSharedCache } from '../src/integrations/redis.js';
+import { listExamSummaries } from '../src/services/content/listExamSummaries.js';
 
 const app = () => testApp();
 
@@ -16,6 +17,19 @@ test('content routes answer without sign-in', async () => {
   assert.deepEqual((await a.inject('/app/v1/vocabulary?limit=1')).json(), { words: [agenda], next: 'd1-v01' });
   assert.deepEqual((await a.inject('/app/v1/vocabulary/by-ids?ids=d1-v01&ids=x')).json(), { words: [agenda] });
   assert.deepEqual((await a.inject('/app/v1/vocabulary/find?text=Agenda')).json(), { word: agenda });
+});
+
+test('the list of tests has counts and times, and no question of any test', async () => {
+  const response = await (await app()).inject('/app/v1/exam-summaries');
+  assert.equal(response.statusCode, 200);
+  assert.match(response.headers['cache-control'], /max-age=60/);
+  const { exams } = response.json();
+  assert.deepEqual(
+    exams.map(({ id, title, year, total, seconds }) => ({ id, title, year, total, seconds })),
+    [{ id: 'ets-2', title: 'Test 2', year: 2024, total: 1, seconds: 45 }],
+    'a paper of the old shape is left out',
+  );
+  assert.doesNotMatch(response.body, /secret|answer/);
 });
 
 test('missing lesson or test is 404; a bad slug is 400', async () => {
@@ -112,6 +126,28 @@ const brokenRedis = () =>
       },
     },
   });
+
+test('the list of tests fits the shared cache although the papers do not: a new instance reads no paper', async () => {
+  const bigPaper = {
+    form: 'big',
+    no: 1,
+    schemaVersion: 2,
+    sets: [{ questions: [{ id: 'q', no: 101, part: 5, answer: 'A', stem: 'x'.repeat(2_000_000) }] }],
+  };
+  const { db, counter } = countingDb([bigPaper]);
+  const store = new Map();
+  const client = {
+    get: async (key) => store.get(key) ?? null,
+    set: async (key, value) => store.set(key, value),
+  };
+  const newInstance = () => ({
+    contentRepository: contentRepository(db, { cache: createRedisSharedCache({ client }) }),
+  });
+  const first = await listExamSummaries(newInstance());
+  assert.deepEqual(await listExamSummaries(newInstance()), first);
+  assert.equal(counter.reads, 1);
+  assert.deepEqual([...store.keys()], ['content:exam-summaries'], 'push-exam clears this key');
+});
 
 test('ACC3: Redis failing on read still answers from Firestore', async () => {
   const { db, counter } = countingDb([{ slug: 'd' }]);

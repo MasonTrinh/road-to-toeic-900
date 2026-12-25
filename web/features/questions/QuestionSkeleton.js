@@ -1,7 +1,13 @@
 import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 
+// Sizes in px of what each bar stands for.
 const ANSWERS = 4;
+const BACK_LINK = { width: 90, height: 13 };
+const TITLE = { width: 260, height: 24 };
+const QUESTION_NUMBERS = { width: 320, height: 28, style: { maxWidth: '100%' } };
+const QUESTION = { width: '80%', height: 20 };
+const ANSWER = { height: 44, radius: 'var(--radius-control)' };
 
 /**
  * A set of questions on its way: title, the question numbers, then one question with its answers.
@@ -11,13 +17,13 @@ const ANSWERS = 4;
 export function QuestionSkeleton({ label = 'Loading questions' }) {
   return (
     <LoadingBlock label={label}>
-      <Skeleton width={90} height={13} />
-      <Skeleton width={260} height={24} />
-      <Skeleton width={320} height={28} style={{ maxWidth: '100%' }} />
+      <Skeleton {...BACK_LINK} />
+      <Skeleton {...TITLE} />
+      <Skeleton {...QUESTION_NUMBERS} />
       <div className="card question-skeleton">
-        <Skeleton width="80%" height={20} />
+        <Skeleton {...QUESTION} />
         {Array.from({ length: ANSWERS }, (_, index) => (
-          <Skeleton key={index} height={44} radius="var(--radius-control)" />
+          <Skeleton key={index} {...ANSWER} />
         ))}
       </div>
     </LoadingBlock>

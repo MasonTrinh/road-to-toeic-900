@@ -47,7 +47,7 @@ export function ExtensionGuideScreen() {
     {
       Art: UseArt,
       title: 'Select a word',
-      text: 'On any website, select a word and press Look up. Press Save to keep it in My words.',
+      text: 'Refresh any page that was already open. On any website, select a word and press Look up. Press Save to keep it in My words.',
     },
   ];
 
