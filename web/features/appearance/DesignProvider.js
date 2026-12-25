@@ -3,7 +3,7 @@
 // The design the server drew the page with, passed down so that the browser never disagrees with it.
 
 import { createContext, useContext } from 'react';
-import { CLASSIC, NEO } from './designs';
+import { CLASSIC } from './designs';
 
 const DesignContext = createContext(CLASSIC);
 
@@ -17,10 +17,10 @@ export function DesignProvider({ design, children }) {
 }
 
 /**
- * Whether the page is drawn in the Neobrutalism design. Only for a screen with a layout of its own; a difference in
- * looks belongs in styles/neo.css.
- * @returns {boolean} False in the classic design, and outside the app (kit, dev zone).
+ * The design the page is drawn in. Only for a screen with a layout of its own; a difference in looks belongs in that
+ * design's stylesheet.
+ * @returns {string} An id of DESIGNS; "classic" outside the app (kit, dev zone).
  */
-export function useIsNeo() {
-  return useContext(DesignContext) === NEO;
+export function useDesign() {
+  return useContext(DesignContext);
 }

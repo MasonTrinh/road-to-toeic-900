@@ -1,0 +1,115 @@
+/* The landing page in the Playful Pop design. After tile-landing.css. */
+.tile-lp { background:var(--bg); }
+.tile-lp .tile-page { gap:14px; width:auto; margin:0 14px 14px; }
+.tile-lp .tile-bar { background:none; }
+.tile-lp .tile-bar-start { min-height:60px; padding-inline:24px; }
+.tile-lp :is(.tile-hero,.tile-step,.tile-zero,.tile-end,.tile-extension,.lp-group,.tile-paint,.tile-about) { overflow:hidden; border-radius:34px; color:var(--pop-ink); }
+.tile-lp h2 { font-size:clamp(32px,3.7vw,54px); line-height:1.06; }
+
+/* The first tile goes up behind the bar. */
+.tile-lp .tile-hero { position:relative; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px 24px; margin-top:calc(14px - var(--bar-h)); padding:calc(var(--bar-h) + 30px) 44px 0; background:var(--pop-cap); color:var(--pop-on-cap); }
+.tile-hero-copy { align-self:end; gap:22px; padding-bottom:26px; }
+.tile-lp h1 { max-width:8.6em; font-size:clamp(44px,6.7vw,106px); line-height:.98; letter-spacing:-.03em; }
+.tile-hero-copy > p { max-width:24em; font-size:21px; font-weight:500; }
+.tile-lp .tile-hero .btn { min-height:60px; padding-inline:28px; background:#fff; color:var(--pop-ink); font-size:17px; }
+.tile-lp .tile-hero .btn-primary { background:var(--pop-yolk); }
+.tile-lp .tile-hero .btn-primary:not(.btn-sm):not(:disabled)::after { background:#fff; }
+.tile-dare { display:contents; }
+.tile-dare-chick { grid-column:2; grid-row:1 / 3; align-self:end; display:grid; justify-items:center; }
+.tile-dare-chick > p { position:relative; max-width:15em; padding:16px 24px; border-radius:28px; background:#fff; color:var(--pop-ink); font:400 clamp(19px,1.9vw,27px)/1.3 var(--pop-font); }
+.tile-dare .big-chick { width:min(100%,560px); margin-bottom:-26px; }
+.tile-dare-ask { margin-bottom:44px; padding:20px 24px 24px; border-radius:30px; background:var(--surface); color:var(--text); }
+
+.tile-ticker { display:flex; overflow:hidden; border-radius:99px; background:var(--pop-yolk); color:var(--pop-ink); font:400 22px/1 var(--pop-font); white-space:nowrap; }
+.tile-ticker p { flex:none; display:flex; align-items:center; padding:16px 0; animation:tile-ticker 46s linear infinite; }
+.tile-ticker span { display:flex; align-items:center; }
+.tile-ticker span::after { content:''; width:15px; height:19px; margin-inline:28px; border-radius:var(--pop-egg); background:var(--pop-comb); }
+@keyframes tile-ticker { to { transform:translateX(-100%); } }
+
+.tile-steps { gap:14px; }
+.tile-step { gap:20px; padding:30px 34px 34px; background:var(--pop-yolk); }
+.tile-step > header b { display:none; }
+.tile-lp .tile-step-cards { background:var(--pop-comb); }
+.tile-lp .tile-step-games { background:var(--pop-sky); }
+.tile-lp .tile-step-listening { background:var(--pop-cap); color:var(--pop-on-cap); }
+.tile-lp .tile-step-exam { background:var(--pop-leaf); }
+.tile-zero { position:relative; grid-column:span 5; min-height:420px; padding:30px 34px; background:var(--pop-cheek); }
+.tile-zero b { font:400 clamp(140px,17vw,250px)/.86 var(--pop-font); }
+.tile-zero p { max-width:13em; margin-top:14px; font-size:20px; font-weight:700; line-height:1.4; }
+.tile-zero .big-chick { position:absolute; right:-10px; bottom:-26px; width:62%; max-width:330px; }
+.tile-lp .lp-word { padding:4px 14px; border:0; border-radius:99px; background:#fff; color:var(--pop-ink); font-weight:700; }
+.tile-lp .lp-word:is(:hover,[aria-pressed='true']) { border-radius:99px; background:var(--pop-ink); color:#fff; }
+.tile-lp .lp-lookup { border-radius:28px; padding:22px 26px; background:var(--surface); color:var(--text); }
+.tile-lp .tile-step .progress { color:inherit; }
+.tile-lp .tile-step .progress * { color:inherit; }
+.tile-lp .tile-step-cards .btn-danger { background:var(--pop-ink); color:#fff; }
+.tile-lp .lp-game { color:var(--pop-ink); }
+.tile-lp :is(.flashcard-face,.clip-question.card,.tile-step-listening .card,.lp-alldone) { color:var(--text); }
+.tile-lp .tile-step-exam .lp-exam-card :is(.caption,small,strong) { color:inherit; }
+.tile-lp .tile-step-exam .lp-exam-card h3 { font-size:30px; }
+.tile-lp .tile-step-exam .lp-review li { border-color:rgb(38 16 63 / .3); }
+.tile-lp .lp-clock { color:var(--pop-ink); font:400 44px/1 var(--pop-font); }
+
+.tile-end { position:relative; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); align-items:end; padding:44px 50px 0; background:var(--pop-yolk); }
+.tile-end > div { display:grid; justify-items:start; gap:18px; align-self:center; padding-bottom:44px; }
+.tile-lp .tile-end h2 { font-size:clamp(44px,6.8vw,104px); line-height:.98; }
+.tile-end p { font-size:20px; font-weight:500; }
+.tile-end .big-chick { justify-self:end; width:min(100%,440px); margin-bottom:-24px; }
+
+.tile-extension { padding:34px 36px 30px; background:var(--pop-comb); }
+.tile-lp .tile-extension h2 { margin-bottom:22px; }
+.tile-extension > p { margin-top:16px; font-weight:600; }
+.tile-extension > p a { color:inherit; text-decoration:underline; text-underline-offset:4px; }
+.tile-lp :is(.lp-browser,.lp-mywords) { border:0; border-radius:28px; box-shadow:none; color:var(--text); }
+.tile-lp .lp-browser-caption { border-radius:99px; }
+
+.tile-lp .lp-features { gap:14px; align-items:stretch; }
+.tile-lp .lp-features-head { margin:34px 20px 10px; }
+.tile-lp .lp-group { padding:28px 16px 20px; background:var(--pop-sky); }
+.tile-lp .lp-group:nth-child(3) { background:var(--pop-cheek); }
+.tile-lp .lp-group:nth-child(4) { background:var(--pop-leaf); }
+.tile-lp .lp-group > h3 { padding:0 18px 10px; font-size:30px; }
+.tile-lp .lp-feature { border-radius:24px; }
+.tile-lp .lp-feature:is(:hover,[aria-expanded='true']) { border-radius:24px; background:#fff; color:var(--pop-ink); }
+.tile-lp .lp-detail .btn { background:var(--pop-tint); }
+.tile-lp .lp-detail { margin-top:14px; border:0; border-radius:28px; background:var(--surface); color:var(--text); }
+.tile-lp .tile-paint { padding:32px 36px; background:var(--pop-cap); color:var(--pop-on-cap); }
+.tile-paint > p { margin-top:8px; font-size:18px; font-weight:500; }
+.tile-lp .tile-paint .palette-choice { border:0; border-radius:28px; background:#fff; color:var(--pop-ink); }
+.tile-lp .tile-paint .palette-choice.is-selected { background:var(--pop-yolk); }
+.tile-lp .tile-paint .palette-choice:has(input:focus-visible) { outline:4px solid var(--pop-on-cap); outline-offset:3px; }
+.tile-lp .tile-about { gap:24px; padding:48px 50px 0; background:var(--pop-yolk); }
+.tile-lp .tile-about > div { padding-bottom:48px; }
+.tile-lp .tile-about p { color:inherit; font-size:18px; font-weight:500; }
+.tile-lp .lp-foot { margin:0 14px 14px; padding:44px 50px; border-radius:34px; background:var(--pop-dark); color:#fff; }
+.tile-lp .lp-foot .lp-brand.lp-brand { color:var(--pop-yolk); font-family:var(--pop-font); font-weight:400; }
+.tile-lp .lp-foot .lp-brand b { font-weight:400; }
+.lp-flyer { border-radius:99px; }
+/* On the coloured tiles the main button is ink in the dark too. */
+.tile-lp :is(.tile-end,.tile-about,.tile-step-exam .lp-exam-card) .btn-primary { background:var(--pop-ink); color:#fff; }
+
+@media (max-width:1100px) {
+  .tile-lp .tile-hero { grid-template-columns:minmax(0,1fr); }
+  .tile-dare-chick { grid-column:1; grid-row:auto; }
+  .tile-dare-ask { order:3; margin-bottom:24px; }
+  .tile-dare .big-chick { width:min(80%,440px); margin-bottom:-14px; }
+  .tile-zero { grid-column:1 / -1; }
+  .tile-lp .lp-group > h3 { font-size:26px; }
+}
+@media (max-width:820px) {
+  .tile-lp .tile-page { gap:10px; margin:0 10px 10px; }
+  .tile-steps, .tile-lp .lp-features { gap:10px; }
+  .tile-lp .tile-bar-start { min-height:50px; }
+  .tile-lp .tile-hero { margin-top:calc(10px - var(--bar-h)); padding:calc(var(--bar-h) + 20px) 18px 0; }
+  .tile-step { padding:22px 18px; }
+  .tile-zero { min-height:440px; padding:22px; }
+  .tile-zero .big-chick { width:190px; }
+  .tile-end { grid-template-columns:minmax(0,1fr); padding:28px 22px 0; }
+  .tile-end > div { padding-bottom:8px; }
+  .tile-extension { padding:22px 16px; }
+  .tile-lp .tile-paint { padding:24px 18px; }
+  .tile-lp .tile-about { padding:28px 22px 0; }
+  .tile-lp .tile-about > div { padding-bottom:0; }
+  .tile-lp .lp-foot { margin:0 10px 10px; padding:28px 24px; }
+}
+@media (prefers-reduced-motion:reduce) { .tile-ticker p { animation:none; } }

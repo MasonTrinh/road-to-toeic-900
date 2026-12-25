@@ -64,11 +64,11 @@ service cloud.firestore {
     // LEARNER: `customer/{uid}`, the ranking profile plus the learner's preferences.
     //
     //   public, anyone reads:     name, photo, score, updatedAt   (to build the leaderboard)
-    //   preferences, also public: lastPhase, palette, dayPercent   (current Phase, color, percent done per lesson)
+    //   preferences, also public: lastPhase, palette, design, dayPercent   (current Phase, color, design, percent done per lesson)
     //
-    // Reads must be open because the leaderboard queries the whole collection, so the three
+    // Reads must be open because the leaderboard queries the whole collection, so the four
     // preferences are readable by others too. They are not sensitive (a Phase number, a
-    // color name), so that is accepted; put anything sensitive added later in a
+    // color name, a design name), so that is accepted; put anything sensitive added later in a
     // separate collection, not here.
     //
     // ONLY really signed-in users (Google, email in the token) have a doc here.
@@ -84,13 +84,15 @@ service cloud.firestore {
       allow write: if request.auth != null
         && request.auth.uid == uid
         && request.auth.token.email != null
-        && request.resource.data.keys().hasOnly(['name', 'photo', 'score', 'updatedAt', 'lastPhase', 'palette', 'dayPercent'])
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'score', 'updatedAt', 'lastPhase', 'palette', 'design', 'dayPercent'])
         && (!('lastPhase' in request.resource.data)
             || (request.resource.data.lastPhase is int
                 && request.resource.data.lastPhase >= 1
                 && request.resource.data.lastPhase <= 99))
         && (!('palette' in request.resource.data)
             || request.resource.data.palette in ['green', 'blue', 'violet', 'rose', 'amber'])
+        && (!('design' in request.resource.data)
+            || request.resource.data.design in ['classic', 'neo', 'pop'])
         && (!('score' in request.resource.data)
             || (request.resource.data.name is string
                 && request.resource.data.name.size() > 0

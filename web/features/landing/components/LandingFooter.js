@@ -46,7 +46,7 @@ const PROFILES = [
 ];
 
 const PAGES = [
-  { label: 'Lessons', href: '/' },
+  { label: 'Lessons', href: '/lessons' },
   { label: 'Exam room', href: '/exam' },
   { label: 'Vocabulary', href: '/vocabulary' },
   { label: 'Browser extension', href: '/guides/extension' },

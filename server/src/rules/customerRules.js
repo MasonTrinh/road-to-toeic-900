@@ -1,7 +1,8 @@
 // Preferences a learner may change, with the same limits as `customer/{uid}` in firestore.rules.
 
 export const PALETTES = ['green', 'blue', 'violet', 'rose', 'amber'];
-export const PREFERENCE_FIELDS = ['lastPhase', 'palette', 'dayPercent'];
+export const DESIGNS = ['classic', 'neo', 'pop'];
+export const PREFERENCE_FIELDS = ['lastPhase', 'palette', 'design', 'dayPercent'];
 export {
   LESSON_SLUG_PATTERN as DAY_SLUG_PATTERN,
   PERCENT_MAX,

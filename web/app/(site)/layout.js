@@ -1,6 +1,6 @@
 import '@/app/globals.css';
 import { cookies } from 'next/headers';
-import { DESIGN_COOKIE, NEO, NEO_BAR_COLOR, designOf } from '@/features/appearance/designs';
+import { DESIGN_COOKIE, designOf } from '@/features/appearance/designs';
 import { SiteDocument } from '@/features/navigation/SiteDocument';
 import { themeColorOf } from '@/features/event/events';
 import { getActiveEvent } from '@/adapters/resources/theme';
@@ -13,8 +13,8 @@ export const metadata = {
 // The address bar colour must follow the design's bar or the active event's --bg, or it clashes with
 // the page on phones.
 export async function generateViewport() {
-  const isNeo = designOf((await cookies()).get(DESIGN_COOKIE)?.value) === NEO;
-  const themeColor = isNeo ? NEO_BAR_COLOR : themeColorOf(await getActiveEvent());
+  const { barColor } = designOf((await cookies()).get(DESIGN_COOKIE)?.value);
+  const themeColor = barColor || themeColorOf(await getActiveEvent());
   return {
     themeColor: [
       { media: '(prefers-color-scheme: light)', color: themeColor.light },

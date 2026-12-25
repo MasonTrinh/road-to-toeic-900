@@ -32,7 +32,7 @@ export async function handleGetCustomer(request) {
 
 /**
  * PATCH /app/v1/customers/{customerId}: changes some preferences; a field sent as null is deleted.
- * @param {import('fastify').FastifyRequest} request - `params.customerId`; `body` is `{ lastPhase?, palette?, dayPercent? }`
+ * @param {import('fastify').FastifyRequest} request - `params.customerId`; `body` is `{ lastPhase?, palette?, design?, dayPercent? }`
  * @returns {Promise<object>} the profile after the change, as GET answers it
  */
 export async function handleUpdateCustomerPreferences(request) {

@@ -14,9 +14,9 @@ test('GET /app/v1/customers/{customerId} is empty for a new learner; PATCH saves
     method: 'PATCH',
     url: MY_CUSTOMER_URL,
     headers: authHeader,
-    payload: { palette: 'blue', lastPhase: 2 },
+    payload: { palette: 'blue', design: 'neo', lastPhase: 2 },
   });
-  assert.deepEqual(res.json(), { name: 'Lan', score: 5, lastPhase: 2, palette: 'blue' });
+  assert.deepEqual(res.json(), { name: 'Lan', score: 5, lastPhase: 2, palette: 'blue', design: 'neo' });
 });
 
 test('PATCH /app/v1/customers/{customerId} refuses the score, unknown fields and out-of-range values', async () => {
@@ -27,6 +27,7 @@ test('PATCH /app/v1/customers/{customerId} refuses the score, unknown fields and
     { lastPhase: 100 },
     { locale: 'vi' }, // the language preference was removed: an unknown field
     { palette: 'black' },
+    { design: 'retro' },
     { dayPercent: {} },
     { dayPercent: { 'day-1': 101 } },
     { dayPercent: { 'day-1': 1.5 } },

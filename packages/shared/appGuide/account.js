@@ -79,10 +79,10 @@ export const ACCOUNT_FEATURES = [
     name: 'Colours and dark mode',
     chatQuestionVi: 'Đổi màu giao diện ở đâu?',
     group: 'account',
-    summary: 'Five colour palettes. Light or dark follows your device.',
+    summary: 'Three designs and five colour palettes. Light or dark follows your device.',
     whatItDoes:
-      'Choose Leaf green, Ocean blue, Soft violet, Warm rose or Golden amber. The choice is remembered on this device, and in your account when you are signed in.',
-    howToUse: ['Open Settings with the gear in the top bar.', 'Choose Appearance and pick a palette.'],
+      'Choose a design: Classic, Neobrutalism or Playful Pop. Then choose a palette: Leaf green, Ocean blue, Soft violet, Warm rose or Golden amber. Both choices are remembered on this device, and in your account when you are signed in.',
+    howToUse: ['Open Settings with the gear in the top bar.', 'Choose Appearance, then pick a design and a palette.'],
     where: [{ label: 'Settings → Appearance', route: '/lessons' }],
     signIn: { needed: 'no', note: null },
     limits: ['There is no light/dark switch; the site follows your device.', 'The screens are in English only.'],
@@ -93,10 +93,16 @@ export const ACCOUNT_FEATURES = [
     checks: {
       docs: 'appearance',
       files: ['web/features/settings/tabs/AppearanceTab.js', 'docs/decisions/0012-english-only-ui.md'],
-      labels: ['Leaf green', 'Ocean blue', 'Soft violet', 'Warm rose', 'Golden amber'].map((text) => ({
-        file: 'web/features/appearance/palettes.js',
-        text,
-      })),
+      labels: [
+        ...['Leaf green', 'Ocean blue', 'Soft violet', 'Warm rose', 'Golden amber'].map((text) => ({
+          file: 'web/features/appearance/palettes.js',
+          text,
+        })),
+        ...['Classic', 'Neobrutalism', 'Playful Pop'].map((text) => ({
+          file: 'web/features/appearance/designs.js',
+          text,
+        })),
+      ],
       numbers: [],
     },
   },

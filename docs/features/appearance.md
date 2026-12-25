@@ -2,14 +2,14 @@
 
 The learner picks the design and the colour palette, and the app remembers both. The app is in English only: there is no
 language setting and no translation layer ([decision 0012](../decisions/0012-english-only-ui.md)).
-This covers the two designs, the palettes, the Settings dialog and the design tokens.
+This covers the three designs, the palettes, the Settings dialog and the design tokens.
 
 ## What the learner sees
 
 - A gear button in the top bar of the app opens one dialog ([SettingsDialog.js](../../web/features/settings/SettingsDialog.js)). It has no route of its own.
   The title, the close button and the tabs stay in view; only the list below them scrolls, and changing tab starts it at the top.
 - **General** tab, six rows: Auto replay and Auto next question (see [listening](listening.md)), Angry chicken and Chicken voice (see [angry chicken](angry-chicken.md)), Translate on any website (opens `/guides/extension`), About this website (opens the [landing page](landing.md)).
-- **Appearance** tab: the design (Classic, the default, or Neobrutalism), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
+- **Appearance** tab: the design (Classic, the default, Neobrutalism or Playful Pop), then the chicken painting with the chosen colour ([PainterChick](../../web/features/settings/tabs/PainterChick.js)) and one paint bucket per palette. Five palettes: Leaf green, Ocean blue, Soft violet (default), Warm rose, Golden amber.
 - Light or dark follows the operating system. There is no switch for it.
 - All text is English, written directly in the components.
 
@@ -23,32 +23,68 @@ Example: a signed-in learner opens Settings and picks Ocean blue.
 4. Next visit, [SiteDocument.js](../../web/features/navigation/SiteDocument.js) reads the palette cookie on the server, so the first paint already has the right colours.
 5. On another device, `CustomerProvider` reads `GET /app/v1/customers/{uid}` after sign-in. [cloudPreferences.js](../../web/features/customer/cloudPreferences.js) decides what to apply and what to send up.
 
-## The two designs
+## The designs
+
+| Design | Id | Look | Heading font |
+| --- | --- | --- | --- |
+| Classic (default) | `classic` | the original one: side drawer, 3D blocks, site events | the system font |
+| Neobrutalism | `neo` | square boxes, thick lines, solid shadows | Dela Gothic One |
+| Playful Pop | `pop` | big round tiles in flat colours, no lines, no shadows | Paytone One |
 
 Why it is built this way: [decision 0020](../decisions/0020-two-designs-side-by-side.md). Example: a learner on
-`/vocabulary` with a half-typed search picks Neobrutalism.
+`/vocabulary` with a half-typed search picks Playful Pop.
 
-1. [DesignChoice](../../web/features/settings/tabs/DesignChoice.js) first downloads what only that design has
-   ([loadNeoDesign](../../web/features/appearance/loadNeoDesign.js)). Without a connection it says so and nothing changes.
+1. [DesignChoice](../../web/features/settings/tabs/DesignChoice.js) first downloads what only that design needs
+   ([loadDesign](../../web/features/appearance/loadDesign.js)): menu, styles, lesson screens, heading font. If the menu or
+   the screens do not arrive, it says so and nothing changes. A missing font does not stop the switch.
 2. It saves the cookie `toeic900-design` ([designs.js](../../web/features/appearance/designs.js)) and calls `router.refresh()`.
-3. [SiteDocument](../../web/features/navigation/SiteDocument.js) draws `<html data-design="neo">`, drops the site event and
+   A signed-in learner's choice also goes to the account, field `design` of `customer/{uid}`, like the palette.
+3. [SiteDocument](../../web/features/navigation/SiteDocument.js) draws `<html data-design="pop">`, drops the site event and
    passes the design to [DesignProvider](../../web/features/appearance/DesignProvider.js).
 4. [AppShell](../../web/features/navigation/AppShell.js) swaps the drawer, the rail and the top bar for
-   [NeoMenu](../../web/features/navigation/NeoMenu.js). The page keeps its place in the tree, so the typed search stays.
+   [PopMenu](../../web/features/navigation/PopMenu.js). The page keeps its place in the tree, so the typed search stays.
    The Settings dialog closes, because its button moved; the focus goes to the new one.
 
-- The look is in [neo.css](../../web/styles/neo.css): token values first, then the shared controls, then its own menu and lesson list.
-  `NeoMenu` imports it, so it downloads only with that design. The first HTML already links it: no flash.
-- `useIsNeo()` is for a screen with a layout of its own: `AppShell` and [HomeScreen](../../web/features/lesson/HomeScreen.js).
-  Both layouts read the same hook. A difference in looks goes into `neo.css`, never into a component.
+**Markup is shared, looks are not.** The two new designs draw the same tile components:
+[TileMenu](../../web/features/navigation/TileMenu.js), [TileLessonList](../../web/features/lesson/components/TileLessonList.js)
+and [TileDayOverview](../../web/features/lesson/components/TileDayOverview.js). Each design has two stylesheets over them:
+
+| File | Holds |
+| --- | --- |
+| [neo.css](../../web/styles/neo.css), [pop.css](../../web/styles/pop.css) | font, token values, shared controls, menu, lesson list, page of a lesson |
+| [neo-screens.css](../../web/styles/neo-screens.css), [pop-screens.css](../../web/styles/pop-screens.css) | the screens all designs share: questions, words, theory, games, exam, room, errors, guide, chat |
+
+- [NeoMenu](../../web/features/navigation/NeoMenu.js) and `PopMenu` are `TileMenu` plus the import of their styles, so the
+  styles download only with their design. The first HTML already links them: no flash.
+- After a switch the styles of both new designs can be on the page. Scope every rule with `[data-design='…']`.
+- `useDesign()` gives the id, for a screen with a layout of its own: `AppShell`,
+  [HomeScreen](../../web/features/lesson/HomeScreen.js), [DayOverviewScreen](../../web/features/lesson/DayOverviewScreen.js)
+  and the tile components. All layouts of a screen draw the same data. A difference in looks goes into the stylesheet.
 - The classic design has no attribute. A rule for it is an ordinary rule.
-- Main links: [mainLinks.js](../../web/features/navigation/mainLinks.js). On a phone they are a bar at the bottom, hidden on work
-  screens, which have a bar of their own there.
-- The chat button is the shared one; `neo.css` lays it over the room `NeoMenu` keeps. With the chicken Off the room goes too.
-- The palette sets the colour of the main block (`--neo-main`). Buttons to press are always yellow.
-- The choice stays on the device. It is not in the account.
-- Not in the new design yet: the landing page (always classic), the page of one lesson, `/kit`, `/dev` and `/preview`.
-  Other screens have the skin but were not gone over one by one.
+- In Playful Pop the page takes the colour of the work (`body:has(…)` in `pop.css`): flashcards yellow, reading and
+  exercises orange, listening the palette colour, games blue, a running exam pink. Text straight on the page uses `--page-ink`.
+- Main links: [mainLinks.js](../../web/features/navigation/mainLinks.js), drawn by [TileLinks](../../web/features/navigation/TileLinks.js), also on the landing page. On a phone they are a bar at the bottom, hidden on work
+  screens, which have a bar of their own there. The logo links to `/`.
+- The chat button is the shared one; the stylesheet lays it over the room `TileMenu` keeps. With the chicken Off the room goes too.
+- The palette sets one colour of each: `--neo-main` (the main block) and `--pop-cap`.
+- Fonts are self-hosted, SIL OFL, headings only. Each licence is beside its font: `web/public/fonts/OFL-*.txt`.
+- **The landing page `/`** is static, one page per design with its own root layout and the canonical address `/`.
+  `rewrites().beforeFiles` in [next.config.mjs](../../web/next.config.mjs) reads the design cookie and picks the page
+  (`/home-neo`, `/home-pop`), so there is no flash, and the classic page and its caching stay as they were. See [landing page](landing.md).
+- No new design on `/kit`, `/dev`, `/preview` and in the Chrome extension: they are always classic.
+
+### How to add a fourth design
+
+1. Add it to `DESIGNS` in `designs.js`: id, label, address bar colours, heading font.
+2. Put the font in `web/public/fonts/` with its licence. It needs Vietnamese letters.
+3. Write `web/styles/<id>.css` and `<id>-screens.css`, every rule scoped to `[data-design='<id>']`. Start from the tokens, light
+   and dark, and one main colour per palette.
+4. Add a menu file like `PopMenu.js` and register it in `MENU_FILES` (`loadDesign.js`) and `TILE_MENUS` (`AppShell.js`).
+5. Add its words to `WORDS` in `TileLessonList.js`, and its small picture (`.design-picture.is-<id>`) to `appearance.css`.
+6. Allow the id where the account's `design` is checked ([customerRules.js](../../server/src/rules/customerRules.js),
+   [firestore.rules](../../firestore.rules)), and add its landing page: `web/app/(landing-<id>)/home-<id>/` and the id in the rewrite list.
+7. Run `npm test` and `npm run build`. Look at every screen at 390px and 1280px, light and dark, and switch between all designs without
+   reloading: that shows a rule that leaks.
 
 ## Rules
 
@@ -56,7 +92,7 @@ Palettes and tokens
 
 - Unknown or missing palette means `violet` (`paletteOf`). Green is the base in `tokens.css`, so it has no override block.
 - A palette changes `--brand-*` and some `--slate-*` steps. Brand surface, border, focus ring and `--control-edge` are mixed from `--brand`.
-- A site event keeps the learner's brand colour and changes backgrounds, surfaces and scenery ([site-events](site-events.md)).
+- A site event (classic design only) keeps the learner's brand colour and changes backgrounds, surfaces and scenery ([site-events](site-events.md)).
 - [tokens.css](../../web/styles/tokens.css) has two tiers: raw values, then meaningful aliases (`--bg`, `--text`, `--brand`). Its comment says components use only the second.
 - Dark values apply under `prefers-color-scheme: dark`. A `[data-theme]` attribute would override it, but no code sets one.
 - [test:ui-kit](../../scripts/test-ui-kit.mjs) rejects hex colour strings in `web/features` and `web/app` JS, with a short allow list that includes `palettes.js`.
@@ -65,7 +101,8 @@ Saving
 
 - Guests keep the choice on the device only. Signed-in learners also write to the cloud.
 - After sign-in the cloud value wins. A value the cloud doc lacks is sent up once from this device.
-- The API accepts only the listed palette ids (`PALETTES` in [customerRules.js](../../server/src/rules/customerRules.js)). A failed save is only logged.
+- A design from the account is downloaded first, then the page is drawn again. A design picked on the device meanwhile is kept, and without a connection the page keeps its own ([CustomerProvider.js](../../web/features/customer/CustomerProvider.js)).
+- The API accepts only the listed palette and design ids (`PALETTES` and `DESIGNS` in [customerRules.js](../../server/src/rules/customerRules.js)). A failed save is only logged.
 - `PATCH /app/v1/customers/{uid}` refuses any field it does not list, so a request that still sends `locale` gets 400.
 - Preferences in `customer/{uid}` are publicly readable ([data model](../data-model.md)). Old documents may still hold a `locale` field; nothing reads it.
 
@@ -81,7 +118,7 @@ Saving
 
 ## Limits and known gaps
 
-- The palette ids are written in several places (web, `customerRules.js`, [firestore.rules](../../firestore.rules)). `packages/shared/customer.js` does not hold them.
+- The palette and design ids are written in several places (web, `customerRules.js`, [firestore.rules](../../firestore.rules)). `packages/shared/customer.js` does not hold them.
 - The Appearance tab says changes are saved on this device. For a signed-in learner they are also saved to the account.
 - Looks like: a palette picked right after page load can be undone by a late cloud doc. `preferencesFromCloud` guards only the Phase (`phaseTouched`). The device would show the old value while the cloud gets the new one.
 
@@ -90,9 +127,11 @@ Saving
 | To change X | Files | Check to run |
 | --- | --- | --- |
 | Add or edit UI text | the component (plain English, no translation step) | `npm run build` |
-| Change the Neobrutalism look | `web/styles/neo.css`; its colours are in the first block, light and dark | view `/lessons` and the screen in both designs at 390px and 1280px |
-| Add a palette | `palettes.js`, `web/styles/appearance.css`, `--neo-main` in `neo.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
+| Change the look of a new design | `web/styles/neo*.css` or `pop*.css`; the colours are in the first block of `neo.css` and `pop.css`, light and dark | view `/lessons` and the screen in all designs at 390px and 1280px |
+| Change the menu, lesson list or lesson page of the new designs | `TileMenu.js`, `TileLessonList.js`, `TileDayOverview.js` | view both new designs at 390px and 1280px |
+| Add a design | [the steps above](#how-to-add-a-fourth-design) | `npm test`, `npm run build` |
+| Add a palette | `palettes.js`, `web/styles/appearance.css`, `--neo-main` in `neo.css`, `--pop-cap` in `pop.css`, `customerRules.js`, `firestore.rules` | `npm test`, view `/kit` |
 | Change a colour, spacing or radius | `web/styles/tokens.css` (both dark blocks); palette ramps in `appearance.css` | `npm run test:ui-kit`, view `/kit` in light and dark |
 | Change the Settings dialog | `web/features/settings/`, styles in `appearance.css` and `components.css` | `npm test`, check at 390px and 1280px |
-| Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, `customerSchema.js` | `npm run test:server` |
+| Change how preferences sync | `CustomerProvider.js`, `cloudPreferences.js`, `customerSchema.js` | `npm run test:cloud-preferences`, `npm run test:server` |
 | English labels for old lesson metadata | [englishLabels.js](../../web/shared/lib/text/englishLabels.js) | `npm run test:ui-language` (needs private content) |

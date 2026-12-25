@@ -9,12 +9,30 @@ The lessons start at `/lessons`.
 | --- | --- |
 | [`/`](../../web/app/%28landing%29/page.js) | [LandingScreen](../../web/features/landing/LandingScreen.js), a static page with its own [layout](../../web/app/%28landing%29/layout.js): no sign-in, no data, no menu |
 | [`/sample-news`](../../web/app/%28landing%29/sample-news/route.js) | The page inside the extension demo, built once from `extension/` and hidden from search engines |
+| `/` with the design cookie | [TileLanding](../../web/features/landing/TileLanding.js), the page of the other designs: static too, one address per design ([neo](../../web/app/%28landing-neo%29/home-neo/page.js), [pop](../../web/app/%28landing-pop%29/home-pop/page.js)) |
+
+The classic page:
 
 1. An email with tappable words, then four stops that use the saved words again: flashcards, two games, a recording, a short test.
 2. The browser extension on a sample news page. It saves one word after another for as long as it is on screen.
 3. The palettes, every feature with a looping preview, and "about".
 
 A chick walks along and says what to do, so the page shows little text. The same guidance is in the page for screen readers.
+
+## The page of the other designs
+
+A visitor whose device has the design Neobrutalism or Playful Pop ([appearance](appearance.md)) sees another page at `/`.
+
+- `rewrites()` in [next.config.mjs](../../web/next.config.mjs) reads the design cookie and picks the static page: no flash, and the classic
+  page is not touched. The canonical address of all of them is `/`.
+- The page opens with one question to get wrong ([TileDare](../../web/features/landing/components/TileDare.js)): the chicken's
+  [large face](../../web/features/landing/components/BigChick.js) and its line answer it. No chick walks along here.
+- After it come the same demos with the same shared words, then the extension, the features as plain lists and the palettes.
+- The words are in [tileLandingTexts.js](../../web/features/landing/rules/tileLandingTexts.js). They give no counts of lessons or
+  words: a static page would keep old ones.
+- Layout: [tile-landing.css](../../web/styles/tile-landing.css). Looks: [neo-landing.css](../../web/styles/neo-landing.css) and
+  [pop-landing.css](../../web/styles/pop-landing.css).
+- Title, description and the palette script are shared by all of them: [landingDocument.js](../../web/features/landing/rules/landingDocument.js).
 
 ## How it works
 

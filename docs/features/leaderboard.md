@@ -6,7 +6,7 @@ It sits behind a button, so it does not compete with starting to study.
 ## What the learner sees
 
 - Lesson list (`/lessons`, [HomeScreen](../../web/features/lesson/HomeScreen.js)): a "Leaderboard" button at the end of the Phase tabs. There is no leaderboard route.
-- The button opens a modal ([LeaderboardButton](../../web/features/leaderboard/LeaderboardButton.js)) with the top 3 learners: medal, photo or initial, name, score. In the Neobrutalism design a block of the lesson list opens it (`renderTrigger`).
+- The button opens a modal ([LeaderboardButton](../../web/features/leaderboard/LeaderboardButton.js)) with the top 3 learners: medal, photo or initial, name, score. In Neobrutalism and Playful Pop a tile of the lesson list opens it (`renderTrigger`).
 - Rank 1 is the biggest. Each row has a bar showing its score relative to the leader.
 - Your own row says "· you". A signed-in learner ranked below 3 sees their own row under the top 3, with their rank number instead of a medal. It appears once their score has been published on this visit. A guest can read the board and sees a note asking to sign in with Google.
 - The button is hidden when Firebase is not configured. It is also absent while the lesson list loads or has failed.
@@ -64,7 +64,7 @@ Top list:
 [Firestore rules](../../firestore.rules) for direct client access, which the web no longer uses:
 
 - `customer/{uid}`: anyone reads, preferences included. A signed-in owner with an email can create, update and delete it.
-- Allowed keys: `name`, `photo`, `score`, `updatedAt`, `lastPhase`, `palette`, `dayPercent`.
+- Allowed keys: `name`, `photo`, `score`, `updatedAt`, `lastPhase`, `palette`, `design`, `dayPercent`.
 - If the resulting doc has a `score`: `name` is a 1 to 60 character string and `score` is an integer from 0 to 100000.
 - So an owner can still write any score in that range straight to Firestore.
 - The old `leaderboard/{uid}` block is still there for [migrate-customer.mjs](../../scripts/migrate-customer.mjs).

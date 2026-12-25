@@ -4,7 +4,7 @@
 // preview identical to what users will see.
 import { cookies } from 'next/headers';
 import { DesignProvider } from '@/features/appearance/DesignProvider';
-import { CLASSIC, DESIGN_COOKIE, NEO, designOf } from '@/features/appearance/designs';
+import { CLASSIC, DESIGN_COOKIE, designOf } from '@/features/appearance/designs';
 import { PALETTE_COOKIE, paletteOf } from '@/features/appearance/palettes';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { CustomerProvider } from '@/features/customer/CustomerProvider';
@@ -21,13 +21,18 @@ import { markDrawnBeforeReact } from '@/shared/lib/pictures';
  */
 export async function SiteDocument({ event, isEventPreview = false, children }) {
   const preferences = await cookies();
-  const design = isEventPreview ? CLASSIC : designOf(preferences.get(DESIGN_COOKIE)?.value);
-  const isNeo = design === NEO;
-  const shownEvent = isNeo ? null : event;
+  const design = isEventPreview ? CLASSIC : designOf(preferences.get(DESIGN_COOKIE)?.value).id;
+  const isClassic = design === CLASSIC;
+  const shownEvent = isClassic ? event : null;
   const palette = paletteOf(preferences.get(PALETTE_COOKIE)?.value);
 
   return (
-    <html lang="en" data-palette={palette} data-design={isNeo ? NEO : undefined} data-event={shownEvent || undefined}>
+    <html
+      lang="en"
+      data-palette={palette}
+      data-design={isClassic ? undefined : design}
+      data-event={shownEvent || undefined}
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: `(${markDrawnBeforeReact})()` }} />
         <DesignProvider design={design}>
