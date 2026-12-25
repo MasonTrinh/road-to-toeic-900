@@ -40,7 +40,7 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 - The title is `Test {no}`, built from `no`. The picker shows 8 per page (`PAGE_SIZE`); search ignores case and Vietnamese accents.
 
 **Sections and clock**
-- A full test has two sections. A single Part is one section with the rules of its side (Listening 1-4, Reading 5-7). Part facts come from [constants/toeic](../../web/shared/constants/toeic/index.js).
+- A full test has two sections. A single Part is one section with the rules of its side (Listening 1-4, Reading 5-7). Part facts come from [packages/shared/toeic](../../packages/shared/toeic/index.js).
 - Reading: 45 s per question (`READING_SECONDS_PER_QUESTION`), so 75 minutes for 100. At 0 the section ends; on the last section that submits.
 - Listening: time is the sum of clip lengths, rounded up. The clock is display only; the end of the tape ends the section.
 - The clock counts to a real end timestamp (checked every 250 ms), so a throttled hidden tab gives no extra time. It turns "low" at 30 s.
@@ -99,7 +99,7 @@ See [publishing](../how-to/publishing.md), [data model](../data-model.md) and [d
 
 | To change X | Files | Check to run |
 | --- | --- | --- |
-| Part facts, reading time, which papers are complete | [parts.js](../../web/features/exam/rules/parts.js), [TOEIC constants](../../web/shared/constants/toeic/parts.js) | `npm run test:exam` (needs private papers), `npm run test:toeic-types` |
+| Part facts, reading time, which papers are complete | [parts.js](../../packages/shared/exam/parts.js), [TOEIC constants](../../packages/shared/toeic/parts.js) | `npm run test:exam` (needs private papers), `npm run test:toeic-types` |
 | Paper assembly, summary, attempt shape | [buildExam.js](../../web/features/exam/rules/buildExam.js) | `npm run test:exam`; for the attempt also `npm run test:progress-shape`, `npm run test:merge` |
 | Sections, clock, tape, navigation | [state/](../../web/features/exam/state/useExamRun.js), [ExamRunning](../../web/features/exam/components/ExamRunning.js), [ExamQuestion](../../web/features/exam/components/ExamQuestion.js) (`Tape`) | `npm run build`, then try one Part of each side by hand |
 | Picker, results, review | [components/](../../web/features/exam/components/ExamPicker.js) | `npm run build` |

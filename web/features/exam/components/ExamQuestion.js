@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Passage } from '@/features/questions/Passage';
 import { Badge } from '@/shared/ui/atoms/Badge';
-import { partTitle } from '../rules/parts';
+import { partTitle } from '@road-to-toeic/shared/exam/parts.js';
 
 export function ExamQuestion({ question, picked }) {
   return (

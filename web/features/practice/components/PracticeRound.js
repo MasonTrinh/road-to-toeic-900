@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { partSpec } from '@/features/exam/rules/parts';
+import { partSpec } from '@road-to-toeic/shared/exam/parts.js';
 import { PracticeSet } from '@/features/questions/PracticeSet';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { roundQuestions, setsToRepeat, withAnswer } from '../rules/round';

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir, writeFile, mkdir, access, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { PARTS } from '../web/features/exam/rules/parts.js';
+import { PARTS } from '../packages/shared/exam/parts.js';
 import { isSamePaper } from './lib/exam-paper-identity.mjs';
 
 const [input, formId, number] = process.argv.slice(2);

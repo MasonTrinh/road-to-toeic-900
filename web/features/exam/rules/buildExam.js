@@ -2,7 +2,7 @@
 
 // The .js extension is REQUIRED and the path must be relative: `node` also runs
 // this file directly from scripts/test-exam.mjs, and Node ESM has no `@/` alias.
-import { PARTS, READING_SECONDS_PER_QUESTION, SECTIONS, partSpec, partTitle } from './parts.js';
+import { PARTS, READING_SECONDS_PER_QUESTION, SECTIONS, partSpec, partTitle } from '@road-to-toeic/shared/exam/parts.js';
 import { questionGroups } from '../../questions/groups.js';
 
 /**

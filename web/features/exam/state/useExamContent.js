@@ -6,7 +6,7 @@
 
 import { fetchExamDocs } from '@/adapters/resources/content';
 import { useResource } from '@/adapters/hooks/useResource';
-import { isCompleteForm } from '../rules/parts';
+import { isCompleteForm } from '@road-to-toeic/shared/exam/parts.js';
 
 const SCHEMA_VERSION = 2;
 

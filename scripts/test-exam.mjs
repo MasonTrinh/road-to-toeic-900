@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { PARTS, READING_SECONDS_PER_QUESTION, isCompleteForm } from '../web/features/exam/rules/parts.js';
+import { PARTS, READING_SECONDS_PER_QUESTION, isCompleteForm } from '../packages/shared/exam/parts.js';
 import { mediaChecker } from './lib/media.mjs';
 import { buildPaper, formQuestions, newAttempt, paperSummary, tapeOf } from '../web/features/exam/rules/buildExam.js';
 

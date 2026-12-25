@@ -6,10 +6,10 @@
 // lesson exercises and no mixing of two forms, so tests share no questions. Practice by Part (features/practice)
 // draws from these tests, so a learner may have met some questions before.
 
-import { PART_NUMBERS, TOEIC_PARTS, TOEIC_SECTIONS, getPart } from '../../../shared/constants/toeic/index.js';
+import { PART_NUMBERS, TOEIC_PARTS, TOEIC_SECTIONS, getPart } from '../toeic/index.js';
 
 /**
- * The real test structure, from shared/constants/toeic (the only source of "what Part n is").
+ * The real test structure, from packages/shared/toeic (the only source of "what Part n is").
  * Reduced form for the exam room: Part number, section, name and question count.
  */
 export const PARTS = PART_NUMBERS.map((n) => ({
