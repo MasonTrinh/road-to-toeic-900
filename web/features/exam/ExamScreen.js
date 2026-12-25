@@ -15,8 +15,8 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Callout } from '@/shared/ui/atoms/Callout';
 import { InlineError } from '@/shared/ui/molecules/InlineError';
-import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
+import { ExamCatalogSkeleton } from './components/ExamCatalogSkeleton';
 import { ExamPicker } from './components/ExamPicker';
 import { ExamResult } from './components/ExamResult';
 import { ExamRunning } from './components/ExamRunning';
@@ -29,7 +29,7 @@ import { useExamContent } from './state/useExamContent';
 export function ExamScreen() {
   const { progress, ready, saveAttempt } = useProgress();
   const { name: learner } = useAuth();
-  const { forms, error: formsError, reload: reloadForms } = useExamContent();
+  const { forms, loading: formsLoading, error: formsError, reload: reloadForms } = useExamContent();
 
   const [paper, setPaper] = useState(null); // paper being taken
   const [selected, setSelected] = useState(''); // test opened in the picker
@@ -65,14 +65,6 @@ export function ExamScreen() {
     },
     [paper, saveAttempt, learner],
   );
-
-  if (!ready) {
-    return (
-      <LoadingBlock label="Preparing the exam room">
-        <div />
-      </LoadingBlock>
-    );
-  }
 
   // `key` is the start time: "Retake test" must mount a NEW Running. Without it
   // React reuses the old component and keeps its state (current question,
@@ -113,10 +105,13 @@ export function ExamScreen() {
             : 'A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.'
         }
       />
-      {formsError && (
+      {formsError ? (
         <InlineError what="Could not load the tests." kind={errorKind(formsError)} onRetry={reloadForms} />
+      ) : !ready || formsLoading ? (
+        <ExamCatalogSkeleton />
+      ) : (
+        <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       )}
-      <ExamPicker papers={papers} history={history} selected={selected} onSelect={setSelected} onStart={start} />
       <Callout style={{ marginTop: 'var(--space-5)' }}>
         {
           'Results show correct-answer counts because ETS does not publish a conversion table for the 10–990 score scale.'
