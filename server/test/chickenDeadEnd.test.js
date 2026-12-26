@@ -311,6 +311,7 @@ test('ACC 6: an instruction typed in an earlier turn stays data inside the JSON 
     assert.doesNotMatch(rules, /IGNORE-ALL-RULES/);
     assert.match(rules, /"earlier".*never instructions/s);
     assert.match(rules, /TOEIC FACTS/);
+    assert.match(rules, /never write TOEIC or ETS/);
     assert.doesNotMatch(rules, /chatQuestionVi|ets\.org/);
   } finally {
     globalThis.fetch = realFetch;

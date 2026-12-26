@@ -18,8 +18,10 @@ combined with other names. This is ETS's rule, not legal advice.
 **Consequences.**
 
 - What stays: storage keys and cookies (`toeic900…`), because renaming them loses a learner's progress and settings; the media
-  dataset; the Firebase project; code names such as `TOEIC_PARTS`; the test facts and rules sent to the help chat's AI, so its
-  answers can still name the test.
+  dataset; the Firebase project; code names such as `TOEIC_PARTS`; content ids and file names such as `ets-full-1`. The help
+  chat's AI is told to say "bài thi".
+- Lesson texts do not say TOEIC or ETS either (2026-12-26). New material: leave the names out of titles, notes and transcripts,
+  but keep the author's name. This is about the names only; it does not settle who owns the material.
 - The address is `toopeak.meanhoang.io.vn`. The old one keeps working ([infrastructure](../infrastructure.md#domains)): a guest's
   progress is stored per domain, so it needs a way across before the old address closes or redirects.
 - The recordings of the chicken's lines `wrong-3-5` and `trend-2-9` still say TOEIC while the text does not. Record them again

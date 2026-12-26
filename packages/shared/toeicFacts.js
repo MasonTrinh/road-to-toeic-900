@@ -6,7 +6,7 @@ const SCORE_USER_GUIDE = 'https://www.ets.org/pdfs/toeic/toeic-listening-reading
 export const TOEIC_FACTS = [
   {
     id: 'format',
-    fact: 'TOEIC Listening & Reading is a two-hour multiple-choice test of 200 questions. Listening: Parts 1 to 4, 100 questions, about 45 minutes. Reading: Parts 5 to 7, 100 questions, 75 minutes.',
+    fact: 'The Listening & Reading test is a two-hour multiple-choice test of 200 questions. Listening: Parts 1 to 4, 100 questions, about 45 minutes. Reading: Parts 5 to 7, 100 questions, 75 minutes.',
     source: HANDBOOK,
   },
   {
