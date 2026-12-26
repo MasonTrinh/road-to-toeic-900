@@ -68,15 +68,15 @@ use the repository root, where `.vercel/project.json` points at the right projec
 Run these against production after every deploy. They need no sign-in.
 
 ```bash
-API=https://api.road-to-toeic-900.meanhoang.io.vn
-WEB=https://road-to-toeic-900.meanhoang.io.vn
+API=https://api.toopeak.meanhoang.io.vn
+WEB=https://toopeak.meanhoang.io.vn
 curl -s $API/healthz                                     # {"ok":true}
 curl -s -o /dev/null -w '%{http_code}\n' $API/app/v1/days  # 200
 curl -s -o /dev/null -w '%{http_code}\n' $API/app/v1/customers/x    # 401 without a token
 curl -sI -H "Origin: $WEB" $API/app/v1/days | grep -i access-control-allow-origin
 ```
 
-Then open the web in a browser and confirm: `/lessons` lists days, `/` shows the landing page, requests go to `api.road-to-toeic-900…`,
+Then open the web in a browser and confirm: `/lessons` lists days, `/` shows the landing page, requests go to `api.toopeak…` (or the old API address, while `NEXT_PUBLIC_API_URL` still holds it),
 and none go to `firestore.googleapis.com`. Signed-in checks (progress sync, `/customers/{uid}`, leaderboard write)
 need a Google account in the browser.
 

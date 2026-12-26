@@ -6,7 +6,7 @@ info:
   title: TooPeak public API
   version: 1.0.0-draft
 servers:
-  - url: https://api.road-to-toeic-900.meanhoang.io.vn
+  - url: https://api.toopeak.meanhoang.io.vn
 security:
   - apiKey: []
 paths:

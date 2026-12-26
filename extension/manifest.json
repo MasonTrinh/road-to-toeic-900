@@ -10,6 +10,8 @@
   ],
   "host_permissions": [
     "http://localhost/*",
+    "https://toopeak.meanhoang.io.vn/*",
+    "https://api.toopeak.meanhoang.io.vn/*",
     "https://road-to-toeic-900.meanhoang.io.vn/*",
     "https://api.road-to-toeic-900.meanhoang.io.vn/*"
   ],
@@ -26,6 +28,8 @@
       ],
       "run_at": "document_idle",
       "exclude_matches": [
+        "https://toopeak.meanhoang.io.vn/*",
+        "https://api.toopeak.meanhoang.io.vn/*",
         "https://road-to-toeic-900.meanhoang.io.vn/*",
         "https://api.road-to-toeic-900.meanhoang.io.vn/*"
       ]

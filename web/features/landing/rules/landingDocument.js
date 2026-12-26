@@ -6,7 +6,7 @@ const DESCRIPTION =
   'Try English practice on this page: look up a word, then meet it again in flashcards, a game, a recording and a short test. Runs in your browser, no account needed to start.';
 
 export const LANDING_METADATA = {
-  metadataBase: new URL('https://road-to-toeic-900.meanhoang.io.vn'),
+  metadataBase: new URL('https://toopeak.meanhoang.io.vn'),
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: '/' },

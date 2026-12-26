@@ -20,9 +20,9 @@ combined with other names. This is ETS's rule, not legal advice.
 - What stays: storage keys and cookies (`toeic900…`), because renaming them loses a learner's progress and settings; the media
   dataset; the Firebase project; code names such as `TOEIC_PARTS`; the test facts and rules sent to the help chat's AI, so its
   answers can still name the test.
-- The domain changes later, everywhere at once ([infrastructure](../infrastructure.md#domains)). A guest's progress is stored per
-  domain, so it needs a way across before the old address closes.
+- The address is `toopeak.meanhoang.io.vn`. The old one keeps working ([infrastructure](../infrastructure.md#domains)): a guest's
+  progress is stored per domain, so it needs a way across before the old address closes or redirects.
 - The recordings of the chicken's lines `wrong-3-5` and `trend-2-9` still say TOEIC while the text does not. Record them again
   with `npm run voice-chicken -- --record --redo=wrong-3-5,trend-2-9`, then `--upload`
   ([how](../how-to/publishing.md#angry-chicken-voice)).
-- `toopeak.com` belongs to somebody else (checked 2026-12-26). The new domain is not chosen yet.
+- `toopeak.com` belongs to somebody else (checked 2026-12-26).

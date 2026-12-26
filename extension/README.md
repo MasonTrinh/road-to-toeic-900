@@ -14,7 +14,7 @@ The easy way is the in-app guide (Settings → General → Translate on any webs
 offers the zip of this folder, built by `npm run dev` / `npm run build` (`scripts/build-extension-zip.mjs`).
 
 By hand:
-1. `config.js` (committed) points at production: `APP_URL` `https://road-to-toeic-900.meanhoang.io.vn`, `API_URL` `https://api.road-to-toeic-900.meanhoang.io.vn`. To try a local API, change `API_URL` to `http://localhost:8080` and do not commit that change.
+1. `config.js` (committed) points at production: `APP_URL` `https://toopeak.meanhoang.io.vn`, `API_URL` `https://api.toopeak.meanhoang.io.vn`. To try a local API, change `API_URL` to `http://localhost:8080` and do not commit that change.
 2. `manifest.json` → `host_permissions` already lists both production domains and localhost; change it only if a domain changes.
 3. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → this folder.
 4. In the app: Settings → the guide → **Create my API key** (shown once), copy it, paste it in the extension popup, **Save API key**.

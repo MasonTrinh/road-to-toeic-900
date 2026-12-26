@@ -4,7 +4,7 @@ import { linkPreviewOf } from '@/features/share/rules/linkPreview';
 import { playerIdFrom, roomPathOf } from '@/features/share/rules/shareLink';
 
 /** Chat apps need whole addresses. */
-const SITE_URL = 'https://road-to-toeic-900.meanhoang.io.vn';
+const SITE_URL = 'https://toopeak.meanhoang.io.vn';
 const PICTURE_SIZE = { width: 1200, height: 630 };
 
 /**

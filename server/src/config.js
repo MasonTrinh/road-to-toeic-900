@@ -6,7 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_PORT = 8080;
-const DEFAULT_APP_ORIGINS = 'http://localhost:3000,https://road-to-toeic-900.meanhoang.io.vn';
+// The old address (before 2026-12-26) stays: guests there keep their progress in that address's storage.
+const DEFAULT_APP_ORIGINS =
+  'http://localhost:3000,https://toopeak.meanhoang.io.vn,https://road-to-toeic-900.meanhoang.io.vn';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
