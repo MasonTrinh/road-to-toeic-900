@@ -69,6 +69,7 @@ A visitor whose device has the design Neobrutalism or Playful Pop ([appearance](
 
 ## Rules
 
+- The slogan is "You can’t do it.", in [slogan.js](../../web/shared/lib/slogan.js): under the title of every design, in the footer and in the lesson menu.
 - Sample content is written for this page. Never course material, never invented user numbers, reviews or scores.
 - Say "website" or "lessons", not "app": readers took "app" to mean a download. `npm run test:app-guide` rejects the word.
 - Each entry has a `chatQuestionVi`: the Vietnamese question the help chat offers as a button. The entry must answer it.

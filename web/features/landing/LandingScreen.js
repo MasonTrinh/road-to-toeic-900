@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import chickenMark from '@/public/brand/chicken-mark.webp';
+import { SLOGAN } from '@/shared/lib/slogan';
 import { Button } from '@/shared/ui/atoms/Button';
 import { useScenesAhead } from '@/features/navigation/useScenesAhead';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
@@ -69,6 +70,7 @@ export function LandingScreen() {
         <section className="lp-hero">
           <div className="lp-hero-copy">
             <RevealTitle as="h1">English practice you can try on this page</RevealTitle>
+            <p>{SLOGAN}</p>
             <p className="visually-hidden">
               Tap a word in the email. You will meet it again in the flashcards, a game, a listening question and a
               short test.

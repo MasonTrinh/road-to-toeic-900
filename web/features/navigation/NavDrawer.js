@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { SLOGAN } from '@/shared/lib/slogan';
 import { Icon } from '@/shared/ui/atoms/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useDayIndex } from '@/features/lesson/state/useDayIndex';
@@ -55,7 +56,7 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
           </span>
           <span>
             Too<b>Peak</b>
-            <small>English practice</small>
+            <small>{SLOGAN}</small>
           </span>
         </Link>
         <button

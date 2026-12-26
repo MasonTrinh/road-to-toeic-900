@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { SLOGAN } from '@/shared/lib/slogan';
 import { Button } from '@/shared/ui/atoms/Button';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
@@ -41,6 +42,7 @@ export function BoardLanding() {
             <h1>
               <Marked words={BOARD_TITLE} />
             </h1>
+            <p className="board-lead">{SLOGAN}</p>
             <p className="board-lead">It checks every answer and says what it thinks.</p>
             <div className="row">
               <Button variant="primary" href="/lessons">

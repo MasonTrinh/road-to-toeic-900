@@ -9,7 +9,7 @@
 | `ui/hooks/` | UI behavior | usePageSize, useSlideIn, useSlidingHighlight, useSheetDrag |
 | `lib/storage/` | Safe localStorage access and the list of every key the app writes | loadJson, STORAGE_KEYS |
 | `lib/text/` | Words and text: matching what the learner types, English labels, error copy | matchesAny, englishLabel, errorCopy |
-| `lib/` (root) | Small helpers that need no group | media, shuffle |
+| `lib/` (root) | Small helpers that need no group | media, shuffle, slogan |
 
 Keep learner state, account actions and lesson loading in [features](../features/README.md).
 Data comes from `web/adapters/`; `shared/ui` never calls it (the architecture test checks).
