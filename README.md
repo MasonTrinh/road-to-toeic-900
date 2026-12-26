@@ -3,7 +3,7 @@
 A free website for practising the TOEIC Listening & Reading test, with 900 as the goal. It turns one course's class
 sessions into lessons you can practise on a phone or a laptop. Anyone can use it, with or without signing in.
 
-**Live:** https://road-to-toeic-900.meanhoang.io.vn/
+**Live:** https://toopeak.meanhoang.io.vn/
 
 ## What you can do
 

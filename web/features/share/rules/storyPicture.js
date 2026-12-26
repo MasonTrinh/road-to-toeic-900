@@ -290,7 +290,7 @@ function barsOf(sections) {
 /**
  * The web address on a pill.
  * @param {CanvasRenderingContext2D} context - to draw on
- * @param {string} site - "road-to-toeic-900.meanhoang.io.vn"
+ * @param {string} site - "toopeak.meanhoang.io.vn"
  * @param {object} colors - the story colours
  * @returns {void}
  */

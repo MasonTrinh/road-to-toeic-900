@@ -17,7 +17,7 @@ this file only says how the workflow uses them. Start with [docs/README.md](../d
 
 ## §3 Reading real settings / data
 1. The running app (local or production) in the browser, signed in as the owner when he is signed in.
-2. API reads: `curl https://api.road-to-toeic-900.meanhoang.io.vn/app/v1/...` (content and board need no token).
+2. API reads: `curl https://api.toopeak.meanhoang.io.vn/app/v1/...` (content and board need no token).
 3. Firestore read via a one-off Node script with `.cache/firebase-admin.json` (read only).
 - Never write production Firestore, run `push-content` / `push-exam` / `push-assets` / `migrate-*`, or change Vercel / DNS settings without the owner's word. Secrets are named, never printed.
 
