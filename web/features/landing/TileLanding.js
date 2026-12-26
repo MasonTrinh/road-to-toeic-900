@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { POP } from '@/features/appearance/designs';
 import shocked from '@/public/brand/chick-big/shocked.webp';
 import smirk from '@/public/brand/chick-big/smirk.webp';
+import { SLOGAN } from '@/shared/lib/slogan';
 import { Button } from '@/shared/ui/atoms/Button';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { ScreenCover } from '@/shared/ui/molecules/ScreenCover';
@@ -46,6 +47,7 @@ export function TileLanding({ design }) {
           <section className="tile-hero">
             <div className="tile-hero-copy">
               <h1>{title}</h1>
+              <p>{SLOGAN}</p>
               <p>{lead}</p>
               <div className="row">
                 <Button variant="primary" href="/lessons">

@@ -1,4 +1,5 @@
 import chickenMark from '@/public/brand/chicken-mark.webp';
+import { SLOGAN } from '@/shared/lib/slogan';
 
 /** The owner's profiles, from them and their GitHub account. */
 const PROFILES = [
@@ -66,7 +67,7 @@ export function LandingFooter() {
             Too<b>Peak</b>
           </span>
         </a>
-        <p className="caption">We’ll help you learn better, one lesson at a time.</p>
+        <p className="caption">{SLOGAN}</p>
       </div>
       <nav aria-labelledby="foot-study">
         <h2 id="foot-study">Study</h2>
