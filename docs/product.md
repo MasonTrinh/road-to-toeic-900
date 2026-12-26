@@ -5,7 +5,7 @@ code disagree, the code is the current behaviour; fix whichever is wrong.
 
 ## Goal
 
-Road to TOEIC 900 helps learners reach **900 on the TOEIC Listening & Reading test**.
+TooPeak helps learners reach **900 on the TOEIC Listening & Reading test**.
 It turns one course's class sessions (PDF + audio) into lessons that can be practised on a phone or a laptop,
 plus full timed tests and a personal word list.
 

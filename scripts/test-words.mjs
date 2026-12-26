@@ -137,7 +137,7 @@ const names = [...zip.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([^\x00-\
   (m) => m[1],
 );
 for (const file of ['manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'ui.css', 'config.js']) {
-  assert.ok(names.includes(`road-to-toeic-extension/${file}`), `zip thiếu ${file}`);
+  assert.ok(names.includes(`toopeak-extension/${file}`), `zip thiếu ${file}`);
 }
 assert.ok(!names.some((name) => /README/.test(name)), 'zip không chứa README');
 const zipText = zip.toString('utf8');

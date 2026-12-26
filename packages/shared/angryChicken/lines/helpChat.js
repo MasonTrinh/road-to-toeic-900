@@ -94,9 +94,13 @@ export const CHAT_LINES = {
   },
   // Not about English, TOEIC or the website.
   offtopic: {
-    [HEAT.GRUMPY]: ['Chuyện đó không phải việc của tao. Hỏi tiếng Anh, TOEIC hoặc cách dùng trang thì tao trả lời.'],
-    [HEAT.SNAPPY]: ['Hỏi quái gì chẳng liên quan! Tiếng Anh, TOEIC, cách dùng trang thì tao mới trả lời.'],
-    [HEAT.SWEARING]: ['Liên quan đéo gì đến TOEIC! Hỏi tiếng Anh, TOEIC hoặc cách dùng trang thì tao mới trả lời.'],
+    [HEAT.GRUMPY]: [
+      'Chuyện đó không phải việc của tao. Hỏi tiếng Anh, chuyện thi cử hoặc cách dùng trang thì tao trả lời.',
+    ],
+    [HEAT.SNAPPY]: ['Hỏi quái gì chẳng liên quan! Tiếng Anh, chuyện thi cử, cách dùng trang thì tao mới trả lời.'],
+    [HEAT.SWEARING]: [
+      'Liên quan đéo gì đến chuyện học! Hỏi tiếng Anh, chuyện thi cử hoặc cách dùng trang thì tao mới trả lời.',
+    ],
   },
 };
 
@@ -141,6 +145,6 @@ export const GENTLE_LINES = {
     'Mình không thấy màn hình của bạn. Bạn chép câu hỏi, các lựa chọn và đáp án đã chọn vào đây để mình giảng nhé.',
   problem: 'Bạn thử lần lượt: kiểm tra mạng rồi tải lại trang. Đang thi thì đừng tải lại vì sẽ mất lượt thi.',
   complaint: 'Nếu thấy khó chịu, bạn vào Settings, chỉnh Angry chicken về 1 hoặc Off nhé.',
-  offtopic: 'Chuyện này mình không giúp được. Bạn hỏi về tiếng Anh, TOEIC hoặc cách dùng trang nhé.',
+  offtopic: 'Chuyện này mình không giúp được. Bạn hỏi về tiếng Anh, chuyện thi cử hoặc cách dùng trang nhé.',
   refusal: 'Mình không đổi luật được. Bạn hỏi về bài học hoặc cách dùng trang nhé.',
 };

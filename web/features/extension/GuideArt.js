@@ -30,7 +30,7 @@ export function DownloadUnzipArt({ label }) {
       <path className="ga-arrow-on-brand" d="M70 34v12m-6-6 6 6 6-6" />
       <Arrow x="128" y="98" />
       <path className="ga-folder" d="M188 66a6 6 0 0 1 6-6h24l8 10h52a6 6 0 0 1 6 6v58a6 6 0 0 1-6 6h-84a6 6 0 0 1-6-6z" />
-      <text className="ga-text" x="238" y="116" textAnchor="middle">road-to-toeic-</text>
+      <text className="ga-text" x="238" y="116" textAnchor="middle">toopeak-</text>
       <text className="ga-text" x="238" y="129" textAnchor="middle">extension</text>
     </Frame>
   );
@@ -60,7 +60,7 @@ export function LoadExtensionArt({ label }) {
       <rect className="ga-window" x="150" y="112" width="150" height="48" rx="8" />
       <rect className="ga-folder-row" x="160" y="122" width="130" height="26" rx="5" />
       <path className="ga-folder" d="M168 130a2 2 0 0 1 2-2h7l3 3h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-19a2 2 0 0 1-2-2z" />
-      <text className="ga-text" x="198" y="140">road-to-toeic-extension</text>
+      <text className="ga-text" x="198" y="140">toopeak-extension</text>
       <Marker x={150} y={112} n="3" />
     </Frame>
   );
@@ -78,7 +78,7 @@ export function KeyArt({ label }) {
       <Arrow x="164" y="90" />
       <rect className="ga-window" x="196" y="30" width="116" height="120" rx="10" />
       <circle className="ga-brand" cx="214" cy="50" r="8" />
-      <text className="ga-title" x="228" y="54">Road to TOEIC</text>
+      <text className="ga-title" x="228" y="54">TooPeak</text>
       <rect className="ga-block" x="208" y="66" width="92" height="22" rx="5" />
       <text className="ga-muted-text" x="216" y="81">Paste API key</text>
       <rect className="ga-brand" x="208" y="98" width="80" height="20" rx="5" />

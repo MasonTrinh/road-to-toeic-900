@@ -9,7 +9,7 @@
 // clears Next's cache.
 
 import { revalidateTag } from 'next/cache';
-import { DEFAULT_EVENT, isEventId } from '@road-to-toeic/shared/theme.js';
+import { DEFAULT_EVENT, isEventId } from '@toopeak/shared/theme.js';
 
 const TAG = 'theme';
 // Refetched when stale; a Dev zone change clears the cache at once, without waiting.

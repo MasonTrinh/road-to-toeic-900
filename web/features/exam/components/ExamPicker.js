@@ -17,7 +17,7 @@ import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { Card } from '@/shared/ui/atoms/Card';
-import { SECTIONS } from '@road-to-toeic/shared/exam/parts.js';
+import { SECTIONS } from '@toopeak/shared/exam/parts.js';
 import { clock } from '../rules/clock';
 
 /** Tests per page: two rows of four. */

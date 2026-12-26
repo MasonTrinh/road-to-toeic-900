@@ -1,6 +1,6 @@
 'use client';
 
-import { PARTS, SECTIONS } from '@road-to-toeic/shared/exam/parts.js';
+import { PARTS, SECTIONS } from '@toopeak/shared/exam/parts.js';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import { setTaskLabel } from '@/features/questions/setKind';
 import { Button } from '@/shared/ui/atoms/Button';

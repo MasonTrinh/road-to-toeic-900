@@ -15,7 +15,7 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { validPhase } from '@road-to-toeic/shared/customer.js';
+import { validPhase } from '@toopeak/shared/customer.js';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { saveDesign, savedDesign } from '@/features/appearance/designs';
 import { loadDesign } from '@/features/appearance/loadDesign';

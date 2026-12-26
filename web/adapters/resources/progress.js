@@ -5,7 +5,7 @@
 // packages/shared/progress/merge.js, the sync flow in web/features/progress/engine.js: this file only
 // sends and receives. The API knows who is calling from the sign-in token. Every function throws ApiError.
 
-import { docsFor } from '@road-to-toeic/shared/progress/shape.js';
+import { docsFor } from '@toopeak/shared/progress/shape.js';
 import { pullPages } from '../helpers/pullPages';
 import { withQuery } from '../helpers/withQuery';
 import { splitBatches } from '../helpers/splitBatches';

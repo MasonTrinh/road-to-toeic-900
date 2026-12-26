@@ -9,7 +9,7 @@ import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { isRewriteSet } from './exerciseRules';
-import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setPathFromId } from '@toopeak/shared/setPath.js';
 import { setTaskLabel } from '@/features/questions/setKind';
 
 const READING_PART = 7; // passages to read

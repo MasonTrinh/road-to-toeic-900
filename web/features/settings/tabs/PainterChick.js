@@ -1,4 +1,4 @@
-import { SCREEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
+import { SCREEN_LINES } from '@toopeak/shared/angryChicken/lines.js';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 import paint from '@/public/brand/chick-scenes/painter-paint.webp';
 

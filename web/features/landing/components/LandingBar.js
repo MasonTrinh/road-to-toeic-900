@@ -16,7 +16,7 @@ export function LandingBar() {
     <header className="tile-bar">
       <a href="#top" className="tile-logo">
         <img src={logo.src} width="40" height="40" alt="" />
-        <span>TOEIC 900</span> {/* // clean-code-ok: product name */}
+        <span>TooPeak</span>
       </a>
       <TileLinks currentPath="/" />
       <Button variant="primary" href="/lessons" className="tile-bar-start">

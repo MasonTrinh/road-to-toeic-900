@@ -58,10 +58,10 @@ test('only repositories and integrations/firebaseAdmin.js import firebase-admin'
 
 test('the server imports packages/shared by relative path, never by workspace package name', () => {
   // Vercel copies packages/shared into the function but not the workspace link
-  // node_modules/@road-to-toeic/shared, so a package-name import crashes the server at start
+  // node_modules/@toopeak/shared, so a package-name import crashes the server at start
   // (ERR_MODULE_NOT_FOUND, seen on the first deploy).
   const offenders = files(SRC)
-    .filter((file) => /from '@road-to-toeic\//.test(readFileSync(file, 'utf8')))
+    .filter((file) => /from '@toopeak\//.test(readFileSync(file, 'utf8')))
     .map((file) => path.relative(SRC, file));
   assert.deepEqual(offenders, []);
 });

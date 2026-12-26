@@ -1,9 +1,9 @@
-# App API: only the Road to TOEIC web app calls this. Can change together with the web.
+# App API: only the TooPeak web app calls this. Can change together with the web.
 # Sign-in: a Firebase ID token in `Authorization: Bearer <token>`.
 # Draft for review. Content and the leaderboard board are open (same as firestore.rules today).
 openapi: 3.0.3
 info:
-  title: Road to TOEIC 900 app API
+  title: TooPeak app API
   version: 1.0.0-draft
 security:
   - firebaseToken: []

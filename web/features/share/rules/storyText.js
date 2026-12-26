@@ -1,15 +1,15 @@
 // The words and numbers of the story picture. No React; tested by: npm run test:share.
 // The question itself is never on the picture: it comes from published books and a posted picture cannot be taken back.
 
-import { createLineChooser } from '@road-to-toeic/shared/angryChicken/reactions.js';
-import { SWEAR_PATTERNS } from '@road-to-toeic/shared/angryChicken/bannedWords.js';
-import { HEAT, STORY_INVITATIONS } from '@road-to-toeic/shared/angryChicken/lines.js';
+import { createLineChooser } from '@toopeak/shared/angryChicken/reactions.js';
+import { SWEAR_PATTERNS } from '@toopeak/shared/angryChicken/bannedWords.js';
+import { HEAT, STORY_INVITATIONS } from '@toopeak/shared/angryChicken/lines.js';
 
 const PART_NAMES = ['', 'Tả ảnh', 'Hỏi đáp', 'Hội thoại', 'Bài nói', 'Điền từ', 'Điền đoạn văn', 'Đọc hiểu'];
 const DEEDS = {
-  question: { good: 'vừa làm đúng một câu TOEIC', bad: 'vừa sai một câu TOEIC' },
-  set: { good: 'vừa làm xong một bộ TOEIC', bad: 'vừa làm xong một bộ TOEIC' },
-  exam: { good: 'vừa thi thử TOEIC', bad: 'vừa thi thử TOEIC' },
+  question: { good: 'vừa làm đúng một câu tiếng Anh', bad: 'vừa sai một câu tiếng Anh' },
+  set: { good: 'vừa làm xong một bộ câu hỏi', bad: 'vừa làm xong một bộ câu hỏi' },
+  exam: { good: 'vừa thi thử tiếng Anh', bad: 'vừa thi thử tiếng Anh' },
 };
 /** Large faces of the moments whose face on screen is drawn, not a picture. */
 const FACE_BY_SITUATION = {

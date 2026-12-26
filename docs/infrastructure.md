@@ -15,9 +15,9 @@ Step-by-step deploys and known failures are in the [deploy runbook](how-to/deplo
 | Upstash Redis (database `road-to-toiec-900`, free) | Content cache shared by all API instances, so reads of lessons, exams and vocabulary hit Firestore once, not once per instance. It also holds the active event, shared rooms (60 s), and the counters that limit the help chat and room writes | Free plan; limits and what happens when they run out: [services-and-limits](services-and-limits.md) | Upstash console, REST URL and token |
 | Google Gemini (`gemini-3.5-flash-lite`) | Word lookup and help chat in the API | free tier quota | Google AI Studio key `GEMINI_API_KEY` |
 | Mắt Bão | Registrar **and DNS** of `meanhoang.io.vn` | paid by the owner | Mắt Bão DNS panel |
-| GitHub `MasonTrinh/road-to-toeic-900` | Source; a version tag deploys ([runbook](how-to/deploy.md)) | | GitHub |
+| GitHub `MasonTrinh/toopeak` | Source; a version tag deploys ([runbook](how-to/deploy.md)) | | GitHub |
 
-Note the spelling: the domains, the GitHub repository and the Vercel project use **toeic**. The Firebase project id and the Upstash database keep the older spelling **toiec** (`road-to-toiec-900`); a Firebase project id cannot be changed.
+Note the names: the product, the GitHub repository and the npm packages are **toopeak** ([0023](decisions/0023-the-product-is-toopeak.md)). The domains and the Vercel project still use **toeic**, until the owner has a new domain. The Firebase project id and the Upstash database keep the older spelling **toiec** (`road-to-toiec-900`); a Firebase project id cannot be changed.
 
 ## Domains
 

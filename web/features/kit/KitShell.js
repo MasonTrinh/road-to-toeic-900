@@ -24,7 +24,7 @@ export function KitShell({ initialPalette, children }) {
     <div className="kit-shell">
       <header className="kit-bar">
         <Link href="/kit" className="kit-brand">
-          TOEIC <b>900</b> UI kit
+          Too<b>Peak</b> UI kit
         </Link>
         <Input
           value={query}

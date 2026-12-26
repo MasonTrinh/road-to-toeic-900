@@ -1,4 +1,4 @@
-// Packs `extension/` into web/public/extension/road-to-toeic-extension.zip, the file the in-app guide offers.
+// Packs `extension/` into web/public/extension/toopeak-extension.zip, the file the in-app guide offers.
 // Runs before `dev` and `build` (npm scripts), so the download always matches the folder. The zip is gitignored.
 // No dependency: files are stored uncompressed, which keeps the writer to a few lines.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -7,8 +7,8 @@ import { crc32 } from 'node:zlib';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE = path.join(ROOT, 'extension');
-const OUTPUT = path.join(ROOT, 'web', 'public', 'extension', 'road-to-toeic-extension.zip');
-const FOLDER = 'road-to-toeic-extension'; // the folder the learner gets after unzipping
+const OUTPUT = path.join(ROOT, 'web', 'public', 'extension', 'toopeak-extension.zip');
+const FOLDER = 'toopeak-extension'; // the folder the learner gets after unzipping
 const SKIP = ['README.md'];
 
 export function buildExtensionZip() {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { cleanNameOf, NAME_MAX_LENGTH, ROOM_PLAYERS_MAX } from '@road-to-toeic/shared/shareRoom.js';
+import { cleanNameOf, NAME_MAX_LENGTH, ROOM_PLAYERS_MAX } from '@toopeak/shared/shareRoom.js';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';

@@ -3,7 +3,7 @@
 // home page draw at once, before the cloud answers, and the cloud wins when it does. The palette is
 // kept elsewhere (features/appearance) because the server needs it as a cookie.
 
-import { cleanDayPercent, validPhase } from '@road-to-toeic/shared/customer.js';
+import { cleanDayPercent, validPhase } from '@toopeak/shared/customer.js';
 import { loadJson, removeKey, saveJson } from '@/shared/lib/storage/browserStorage';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 

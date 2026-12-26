@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { QuestionNav } from '@/shared/ui/molecules/QuestionNav';
-import { READING_SECONDS_PER_QUESTION } from '@road-to-toeic/shared/exam/parts.js';
+import { READING_SECONDS_PER_QUESTION } from '@toopeak/shared/exam/parts.js';
 import { QuestionCards } from '@/features/questions/QuestionCards';
 import { EXAM_QUESTIONS } from '../rules/sampleContent';
 

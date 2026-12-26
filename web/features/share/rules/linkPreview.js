@@ -2,12 +2,12 @@
 // question, an answer or how many played (chat apps keep the first preview for long). No React; tested by:
 // npm run test:share.
 
-import { ROOM_OWNER_NAME, scoreOf } from '@road-to-toeic/shared/shareRoom.js';
+import { ROOM_OWNER_NAME, scoreOf } from '@toopeak/shared/shareRoom.js';
 
 /** When the room cannot be read. */
 const GENERAL_PREVIEW = {
-  title: 'Vào làm TOEIC cùng bạn bè',
-  description: 'Làm câu hỏi TOEIC rồi xem bảng điểm của cả nhóm. Không cần đăng nhập.',
+  title: 'Vào luyện tiếng Anh cùng bạn bè',
+  description: 'Làm câu hỏi tiếng Anh rồi xem bảng điểm của cả nhóm. Không cần đăng nhập.',
   picture: 'set',
 };
 const AFTERWARDS = 'Xong là thấy bảng điểm của cả nhóm. Không cần đăng nhập.';
@@ -43,10 +43,10 @@ export function linkPreviewOf(room, fromPlayerId) {
 function titleOf(kind, name, { correct, count }) {
   if (kind === 'question') {
     return correct === count
-      ? sentenceOf(name, 'làm đúng câu TOEIC này. Còn bạn?')
-      : sentenceOf(name, 'vừa sai câu TOEIC này. Bạn thử xem?');
+      ? sentenceOf(name, 'làm đúng câu tiếng Anh này. Còn bạn?')
+      : sentenceOf(name, 'vừa sai câu tiếng Anh này. Bạn thử xem?');
   }
-  if (kind === 'exam') return sentenceOf(name, `được ${correct}/${count} đề TOEIC. Bạn thử không?`);
+  if (kind === 'exam') return sentenceOf(name, `được ${correct}/${count} đề thi thử. Bạn thử không?`);
   return sentenceOf(name, `được ${correct}/${count}. Bạn làm được mấy câu?`);
 }
 

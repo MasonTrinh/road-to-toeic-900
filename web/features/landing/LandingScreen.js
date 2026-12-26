@@ -52,7 +52,7 @@ export function LandingScreen() {
         <a className="lp-brand" href="#top">
           <img src={chickenMark.src} width="36" height="36" alt="" />
           <span>
-            TOEIC <b>{'900'}</b>
+            Too<b>Peak</b>
           </span>
         </a>
         <nav aria-label="Page">
@@ -68,7 +68,7 @@ export function LandingScreen() {
       <main id="top">
         <section className="lp-hero">
           <div className="lp-hero-copy">
-            <RevealTitle as="h1">TOEIC practice you can try on this page</RevealTitle>
+            <RevealTitle as="h1">English practice you can try on this page</RevealTitle>
             <p className="visually-hidden">
               Tap a word in the email. You will meet it again in the flashcards, a game, a listening question and a
               short test.
@@ -118,10 +118,10 @@ export function LandingScreen() {
 
         <section id="about" className="lp-about">
           <div>
-            <RevealTitle>{'About Road to TOEIC 900'}</RevealTitle>
+            <RevealTitle>About TooPeak</RevealTitle>
             <p>
-              We made this website to help you raise your TOEIC listening and reading score the easy way, and to keep
-              you inspired while you learn.
+              We made this website to help you raise your listening and reading score the easy way, and to keep you
+              inspired while you learn.
             </p>
             <p>For us, English is a bridge, not a barrier.</p>
             <div className="row">

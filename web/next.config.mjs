@@ -10,8 +10,8 @@ nextEnv.loadEnvConfig(path.resolve(import.meta.dirname, '..'), process.env.NODE_
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
-  // @road-to-toeic/shared is plain ESM outside web/; let Next compile it like app code.
-  transpilePackages: ['@road-to-toeic/shared'],
+  // @toopeak/shared is plain ESM outside web/; let Next compile it like app code.
+  transpilePackages: ['@toopeak/shared'],
   // Put the page's title and og: tags in <head> for every visitor. Next streams them into the body for crawlers it
   // does not know, and Zalo is one of them: its link preview would be empty.
   htmlLimitedBots: /.*/,

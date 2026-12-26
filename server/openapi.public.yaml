@@ -3,7 +3,7 @@
 # Used by the browser extension (extension/background.js). The old Next routes /api/words/* are removed.
 openapi: 3.0.3
 info:
-  title: Road to TOEIC 900 public API
+  title: TooPeak public API
   version: 1.0.0-draft
 servers:
   - url: https://api.road-to-toeic-900.meanhoang.io.vn

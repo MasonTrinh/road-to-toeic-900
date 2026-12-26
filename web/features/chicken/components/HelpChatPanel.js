@@ -192,8 +192,8 @@ function Conversation({ chat, heat }) {
           onChange={(event) => setDraft(event.target.value)}
           maxLength={CHAT_QUESTION_MAX_LENGTH}
           readOnly={isWaiting}
-          placeholder="Site, English or TOEIC…"
-          aria-label="Ask about this website, English or TOEIC study"
+          placeholder="Site, English or the test…"
+          aria-label="Ask about this website, English or the test"
           enterKeyHint="send"
         />
         <IconButton size="md" type="submit" aria-label="Send" disabled={!isSendableQuestion(draft, isWaiting)}>

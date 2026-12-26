@@ -63,7 +63,7 @@ export function LandingFooter() {
         <a className="lp-brand" href="#top">
           <img src={chickenMark.src} width="36" height="36" alt="" />
           <span>
-            TOEIC <b>{'900'}</b>
+            Too<b>Peak</b>
           </span>
         </a>
         <p className="caption">We’ll help you learn better, one lesson at a time.</p>

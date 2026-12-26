@@ -1,4 +1,4 @@
-import { HEAT, ROOM_LINES, SPOKEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
+import { HEAT, ROOM_LINES, SPOKEN_LINES } from '@toopeak/shared/angryChicken/lines.js';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Icon } from '@/shared/ui/atoms/Icon';

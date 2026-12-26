@@ -1,4 +1,4 @@
-# Data model: Road to TOEIC 900
+# Data model: TooPeak
 
 In one line: **content is a set of independent items, each session is just an ordered list; the app reads one bundle per session; progress is tied to learner + item, not to a session.**
 

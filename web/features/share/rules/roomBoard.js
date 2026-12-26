@@ -1,8 +1,8 @@
 // What the room's screens show: the order of the players, the chicken's words, the headings. No React; tested by:
 // npm run test:share.
 
-import { FRIEND_DARES, NAMELESS_SENDER, ROOM_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
-import { ROOM_OWNER_NAME, scoreOf } from '@road-to-toeic/shared/shareRoom.js';
+import { FRIEND_DARES, NAMELESS_SENDER, ROOM_LINES } from '@toopeak/shared/angryChicken/lines.js';
+import { ROOM_OWNER_NAME, scoreOf } from '@toopeak/shared/shareRoom.js';
 import { resultKeyOf, roomContentOf } from './shareLink.js';
 
 const AVATAR_COLOURS = 5;

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProgress } from '@/features/progress/ProgressProvider';
-import { upcomingSituations } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { upcomingSituations } from '@toopeak/shared/angryChicken/reactions.js';
 import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
 import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
 import { ShareButton } from '@/features/share/components/ShareButton';
@@ -21,7 +21,7 @@ import { questionGroups, questionRange } from './groups';
 import { setTaskLabel } from './setKind';
 import { QuestionCards } from './QuestionCards';
 import { QuestionStage } from './QuestionStage';
-import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setPathFromId } from '@toopeak/shared/setPath.js';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 
 /** Icon size in px for the phone-only Transcript and Previous icon buttons. */

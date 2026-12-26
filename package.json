@@ -1,5 +1,5 @@
 {
-  "name": "road-to-toeic-900",
+  "name": "toopeak",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -68,7 +68,7 @@
     "dev:web": "npm run dev -w web"
   },
   "dependencies": {
-    "@road-to-toeic/shared": "*",
+    "@toopeak/shared": "*",
     "@upstash/redis": "^1.41.1",
     "firebase-admin": "^14.3.0"
   },

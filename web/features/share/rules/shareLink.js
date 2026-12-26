@@ -1,7 +1,7 @@
 // What a shared link stands for: the address of its room and what the room holds. The right answer is never in it.
 // No React; tested by: npm run test:share.
 
-import { EXAM_QUESTION_ID, MAX_QUESTION_IDS, MAX_RESULTS } from '@road-to-toeic/shared/shareRoom.js';
+import { EXAM_QUESTION_ID, MAX_QUESTION_IDS, MAX_RESULTS } from '@toopeak/shared/shareRoom.js';
 
 export const SHARE_PATH = '/shared';
 

@@ -31,7 +31,7 @@ export const wrongAny = {
   [HEAT.SWEARING]: {
     'wrong-3-3': 'Sai lòi ra rồi! Lười chảy thây mà đòi 900 à?',
     'wrong-3-4': 'Chọn ngu vãi! Đáp án đúng nó nằm chình ình ngay đấy kìa!',
-    'wrong-3-5': 'Đoán bừa cái con khỉ! Đây là TOEIC chứ đéo phải xổ số!',
+    'wrong-3-5': 'Đoán bừa cái con khỉ! Đây là đề thi chứ đéo phải xổ số!',
     'wrong-3-6': 'Khốn nạn cái thân tao, ngày nào cũng phải ngồi xem mày bấm bừa!',
     'wrong-3-10': 'Im mồm, đừng đổ tại đề khó! Tại mày đéo chịu học từ, thế thôi!',
     'wrong-3-11': 'Đéo tin nổi! Câu thế này mà cũng sai cho được!',

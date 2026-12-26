@@ -8,7 +8,7 @@ import {
   createLineChooser,
   createLineStore,
   situationAfterAnswer,
-} from '@road-to-toeic/shared/angryChicken/reactions.js';
+} from '@toopeak/shared/angryChicken/reactions.js';
 import { useChickenHeat, useChickenVoice } from '@/features/settings/chickenSettings';
 import { createVoicePlayer } from '../rules/voice';
 import { createFaceBag } from '../rules/wrongAnswerFaces';

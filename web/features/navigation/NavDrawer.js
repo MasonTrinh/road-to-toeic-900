@@ -54,8 +54,8 @@ export function NavDrawer({ open, onClose, onNavigate, currentPath }) {
             <img src={mascotMark} width="38" height="38" alt="" />
           </span>
           <span>
-            TOEIC <b>900</b>
-            <small>Road to TOEIC 900</small>
+            Too<b>Peak</b>
+            <small>English practice</small>
           </span>
         </Link>
         <button

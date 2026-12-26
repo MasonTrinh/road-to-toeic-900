@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Modal } from '@/shared/ui/organisms/Modal';
-import { lookupText, sentenceAround } from '@road-to-toeic/shared/words.js';
+import { lookupText, sentenceAround } from '@toopeak/shared/words.js';
 import { WordCard } from './WordCard';
 
 // Selections here are ignored: inputs, navigation bars, dialogs and the lookup card itself.

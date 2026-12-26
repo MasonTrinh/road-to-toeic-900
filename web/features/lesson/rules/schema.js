@@ -1,7 +1,7 @@
 // Shape of a lesson and how its collection files are assembled. Source-agnostic:
 // local builds in tests and Firestore data share it.
 
-import { numberByPosition } from '@road-to-toeic/shared/vocabularyNumbers.js';
+import { numberByPosition } from '@toopeak/shared/vocabularyNumbers.js';
 import { englishMetadata } from '../../../shared/lib/text/englishLabels.js';
 
 export const SCHEMA_VERSION = 1;

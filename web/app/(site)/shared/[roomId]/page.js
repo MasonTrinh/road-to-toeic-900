@@ -40,7 +40,7 @@ export async function generateMetadata({ params, searchParams }) {
       description,
       type: 'website',
       url: roomPathOf(roomId, from), // Facebook keeps one preview per og:url
-      siteName: 'Road to TOEIC 900',
+      siteName: 'TooPeak',
       locale: 'vi_VN',
       images: [image],
     },

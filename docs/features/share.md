@@ -42,7 +42,7 @@ A pasted room link shows a title, a description and a picture in Messenger, Zalo
   end in `?from=<playerId>`; without it, or when it is unknown, the preview is the creator's (also for a friend who shares
   before their result was sent). A guest who made the room has no name in it.
 - `og:url` keeps `?from=`, or Facebook would merge every sender into the creator's preview.
-- Three ready pictures (1200 x 630): red for a mistake, purple for a finished set, green for all right. What matters is in
+- Three ready pictures (1200 x 630) with the name TooPeak, not the address: red for a mistake, purple for a finished set, green for all right. What matters is in
   the middle square, because some apps crop to it.
 - The web server keeps a room for one hour. A sender who joined after that copy costs one more read, past it. It gives
   up after 2.5 s in all. A missing room or a slow API gives the

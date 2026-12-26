@@ -1,4 +1,4 @@
-// Relative path on purpose: Vercel does not copy the workspace link node_modules/@road-to-toeic/shared.
+// Relative path on purpose: Vercel does not copy the workspace link node_modules/@toopeak/shared.
 // Score rules shared with the web app (packages/shared/score.js), applied to what the server reads.
 
 import { displayNameOf, scoreOfProgress } from '../../../packages/shared/score.js';

@@ -7,7 +7,7 @@ import { Notice } from '@/shared/ui/atoms/Notice';
 import { Switch } from '@/shared/ui/atoms/Switch';
 import { DictationPanel } from './DictationPanel';
 import { choicesOf, isGradable, usesDictation } from './listeningRules';
-import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setPathFromId } from '@toopeak/shared/setPath.js';
 
 export function ListenSetScreen({ slug, setId, day }) {
   const at = day.listening.findIndex(s => setPathFromId(s.id) === setId);

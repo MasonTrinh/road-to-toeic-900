@@ -1,4 +1,4 @@
-export { questionGroups } from '@road-to-toeic/shared/exam/questionGroups.js';
+export { questionGroups } from '@toopeak/shared/exam/questionGroups.js';
 
 export function questionRange({ questions }) {
   return questions.length === 1 ? questions[0].no : `${questions[0].no}–${questions.at(-1).no}`;

@@ -12,7 +12,7 @@
 // Guests are local only; after sign-in their progress is pushed to the account (see engine.js).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
+import { EMPTY, mergeDay } from '@toopeak/shared/progress/merge.js';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { pullProgress, pushProgress } from '@/adapters/resources/progress';
 import { EMPTY_META, flush, markDirty, setEntry, sync } from './engine';

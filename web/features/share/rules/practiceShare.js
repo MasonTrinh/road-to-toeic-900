@@ -1,6 +1,6 @@
 // What a practice screen or an exam result hands to the share button. No React; tested by: npm run test:share.
 
-import { LETTER } from '@road-to-toeic/shared/shareRoom.js';
+import { LETTER } from '@toopeak/shared/shareRoom.js';
 import { formOfQuestion } from './shareLink.js';
 
 /**

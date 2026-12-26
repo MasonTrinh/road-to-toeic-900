@@ -1,7 +1,7 @@
 // The words of the landing page in the Whiteboard design. The chicken speaks Vietnamese, the page English.
 
 /** `mark` is what somebody went over with a marker. */
-export const BOARD_TITLE = { before: 'TOEIC practice with a very ', mark: 'rude', after: ' chicken' };
+export const BOARD_TITLE = { before: 'English practice with a very ', mark: 'rude', after: ' chicken' };
 export const BOARD_END = { before: 'English is a ', mark: 'bridge', after: ', not a barrier' };
 
 /** The stops of the page. `tag` is written by hand above the title, `pose` is the chicken at the stop (ChickScene). */

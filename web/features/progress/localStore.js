@@ -8,7 +8,7 @@
 // The OWNER (uid) is recorded too. Without it two Google accounts sharing one
 // browser would swallow each other's progress.
 
-import { EMPTY, mergeDay } from '@road-to-toeic/shared/progress/merge.js';
+import { EMPTY, mergeDay } from '@toopeak/shared/progress/merge.js';
 import { loadJson, loadText, removeKey, saveJson, saveText } from '@/shared/lib/storage/browserStorage';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 import { EMPTY_META } from './engine';

@@ -6,8 +6,8 @@
 // whether they want to see lanterns. The server reads the value and renders the whole
 // page with it, and the client gets the same value from EventProvider, so there is no
 // hydration mismatch and no colour flash on load.
-import { EVENT_IDS } from '@road-to-toeic/shared/theme.js';
-export { DEFAULT_EVENT, isEventId } from '@road-to-toeic/shared/theme.js';
+import { EVENT_IDS } from '@toopeak/shared/theme.js';
+export { DEFAULT_EVENT, isEventId } from '@toopeak/shared/theme.js';
 
 // The Dev zone's choices. `null` is "no event".
 const LABELS = {

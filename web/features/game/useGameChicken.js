@@ -6,7 +6,7 @@ import {
   CHICKEN_OFF,
   gameSituationAfterAnswer,
   upcomingGameSituations,
-} from '@road-to-toeic/shared/angryChicken/reactions.js';
+} from '@toopeak/shared/angryChicken/reactions.js';
 import { useIsChickenSilenced } from '@/features/chicken/state/chickenSilence';
 import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
 import { useChickenHeat } from '@/features/settings/chickenSettings';

@@ -3,7 +3,7 @@
 import { ChickSays } from '@/shared/ui/molecules/ChickSays';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PERCENT_MAX } from '@road-to-toeic/shared/customer.js';
+import { PERCENT_MAX } from '@toopeak/shared/customer.js';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';

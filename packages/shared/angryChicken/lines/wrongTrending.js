@@ -22,7 +22,7 @@ export const wrongTrending = {
     'trend-2-6': 'Bớt phông bạt đi! Khoe học chăm mà câu này cũng sai!',
     'trend-2-7': 'Kiếp nạn thứ 82 của tao là ngồi xem mày bấm đáp án!',
     'trend-2-8': 'Bấm thế mà cũng đòi farm aura à? Âm điểm rồi!',
-    'trend-2-9': 'Thi TOEIC tốn cả triệu rưỡi đấy! Bấm thế này là đốt tiền!',
+    'trend-2-9': 'Thi một lần tốn cả triệu rưỡi đấy! Bấm thế này là đốt tiền!',
   },
   [HEAT.SWEARING]: {
     'trend-3-1': 'Dự án 900 điểm của mày là dự án ma chứ còn đéo gì nữa!',

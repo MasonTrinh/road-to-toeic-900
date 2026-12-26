@@ -3,8 +3,8 @@
 import { fetchExamDoc } from '@/adapters/resources/content';
 import { fetchDay } from '@/features/lesson/state/loadLesson';
 import { roundQuestions } from '@/features/practice/rules/round';
-import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
-import { LETTER } from '@road-to-toeic/shared/shareRoom.js';
+import { setPathFromId } from '@toopeak/shared/setPath.js';
+import { LETTER } from '@toopeak/shared/shareRoom.js';
 import { formsOf, questionIdsOf } from '../rules/practiceShare';
 
 /**

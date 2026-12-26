@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { drawStory, STORY_SIZE } from '../rules/storyPicture';
 
-const FILE_NAME = 'toeic-900.png';
+const FILE_NAME = 'toopeak.png';
 const COLOR_NAMES = ['bad', 'set', 'good', 'paper', 'ink', 'muted', 'track', 'shadow', 'pill', 'pillInk'];
 const FONT_WEIGHTS = [500, 600, 700];
 /** A letter with Vietnamese marks, so the browser loads the font that has them. */
