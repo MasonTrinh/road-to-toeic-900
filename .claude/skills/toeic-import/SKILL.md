@@ -1,6 +1,6 @@
 ---
 name: toeic-import
-description: Import one TOEIC class session from a Google Drive folder link into the Road to TOEIC 900 app — download the PDFs and audio, extract images and text, then build the content/<day>/*.json files against the schema. Use when the user hands over a Drive link for a new session, or wants to fill in data still missing from an existing one (transcripts, answer-key images, wiring images to listening questions).
+description: Import one TOEIC class session from a Google Drive folder link into the TooPeak app — download the PDFs and audio, extract images and text, then build the content/<day>/*.json files against the schema. Use when the user hands over a Drive link for a new session, or wants to fill in data still missing from an existing one (transcripts, answer-key images, wiring images to listening questions).
 ---
 
 # Import a TOEIC session from Google Drive

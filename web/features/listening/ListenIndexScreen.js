@@ -9,7 +9,7 @@ import { NavCard } from '@/shared/ui/molecules/NavCard';
 import { PageHeader } from '@/shared/ui/molecules/PageHeader';
 import { dayCrumbs } from '@/features/lesson/rules/crumbs';
 import { countCorrect, isGradable } from './listeningRules';
-import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setPathFromId } from '@toopeak/shared/setPath.js';
 import { setTaskLabel } from '@/features/questions/setKind';
 
 /** List of listening sets of a Day. */

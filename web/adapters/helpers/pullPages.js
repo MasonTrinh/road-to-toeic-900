@@ -2,7 +2,7 @@
 // sees all of it at once (it pushes every key the pulled store lacks on a fresh sync).
 // Pure: `fetchPage` is passed in, so this runs without the network (scripts/test-progress-engine.mjs).
 
-import { mergeDay } from '@road-to-toeic/shared/progress/merge.js';
+import { mergeDay } from '@toopeak/shared/progress/merge.js';
 
 /**
  * `fetchPage({ since, limit, page })` → `{ state, more?, page?, cursor? }`. A server from before paging

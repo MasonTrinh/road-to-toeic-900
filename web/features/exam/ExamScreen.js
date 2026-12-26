@@ -109,7 +109,7 @@ export function ExamScreen() {
         subtitle={
           learner
             ? undefined
-            : 'A full TOEIC test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.'
+            : 'A full test with 200 questions across 7 parts. Listening follows the audio; Reading is self-paced within the time limit.'
         }
       />
       {listError && (

@@ -178,18 +178,18 @@ assert.equal(
 );
 assert.match(previewOf({ ...set, part: undefined }).description, /^3 câu ngữ pháp,/);
 assert.equal(previewOf({ ...set, results: [true, true] }).picture, 'right');
-assert.equal(previewOf(wrong).title, 'Linh vừa sai câu TOEIC này. Bạn thử xem?');
-assert.equal(previewOf(wrong, 'Room owner').title, 'Vừa sai câu TOEIC này. Bạn thử xem?');
+assert.equal(previewOf(wrong).title, 'Linh vừa sai câu tiếng Anh này. Bạn thử xem?');
+assert.equal(previewOf(wrong, 'Room owner').title, 'Vừa sai câu tiếng Anh này. Bạn thử xem?');
 assert.equal(previewOf(wrong).picture, 'mistake');
-assert.equal(previewOf(right).title, 'Linh làm đúng câu TOEIC này. Còn bạn?');
-assert.equal(previewOf(right, 'Room owner').title, 'Làm đúng câu TOEIC này. Còn bạn?');
+assert.equal(previewOf(right).title, 'Linh làm đúng câu tiếng Anh này. Còn bạn?');
+assert.equal(previewOf(right, 'Room owner').title, 'Làm đúng câu tiếng Anh này. Còn bạn?');
 assert.equal(previewOf(right).picture, 'right');
-assert.equal(previewOf(exam).title, 'Linh được 3/4 đề TOEIC. Bạn thử không?');
-assert.equal(previewOf(exam, 'Room owner').title, 'Được 3/4 đề TOEIC. Bạn thử không?');
+assert.equal(previewOf(exam).title, 'Linh được 3/4 đề thi thử. Bạn thử không?');
+assert.equal(previewOf(exam, 'Room owner').title, 'Được 3/4 đề thi thử. Bạn thử không?');
 assert.equal(previewOf(exam).picture, 'mistake');
 assert.match(previewOf(exam).description, /^Đề thi thử 4 câu, có tính giờ\./);
 const general = linkPreviewOf(null);
-assert.equal(general.title, 'Vào làm TOEIC cùng bạn bè');
+assert.equal(general.title, 'Vào luyện tiếng Anh cùng bạn bè');
 assert.deepEqual(linkPreviewOf({ content: setContent, players: [] }), general);
 for (const share of [wrong, right, set, exam]) {
   const { title, description } = previewOf(share);
@@ -231,17 +231,17 @@ const flowerRoomOf = (share, rightResult) => {
   return { content, players: [creator, { id: flowerId, name: 'Flower', isOwner: false, result: rightResult }] };
 };
 const questionRoomOfMinh = flowerRoomOf(wrong, { picked: null });
-assert.equal(linkPreviewOf(questionRoomOfMinh, flowerId).title, 'Flower làm đúng câu TOEIC này. Còn bạn?');
+assert.equal(linkPreviewOf(questionRoomOfMinh, flowerId).title, 'Flower làm đúng câu tiếng Anh này. Còn bạn?');
 assert.equal(linkPreviewOf(questionRoomOfMinh, flowerId).picture, 'right');
 for (const from of [creatorId, lateId, 'nonsense', null, undefined]) {
-  assert.equal(linkPreviewOf(questionRoomOfMinh, from).title, 'Minh vừa sai câu TOEIC này. Bạn thử xem?', String(from));
+  assert.equal(linkPreviewOf(questionRoomOfMinh, from).title, 'Minh vừa sai câu tiếng Anh này. Bạn thử xem?', String(from));
   assert.equal(linkPreviewOf(questionRoomOfMinh, from).picture, 'mistake');
 }
 const setRoomOfMinh = flowerRoomOf(set, { results: '111' });
 assert.equal(linkPreviewOf(setRoomOfMinh, flowerId).title, 'Flower được 3/3. Bạn làm được mấy câu?');
 assert.equal(linkPreviewOf(setRoomOfMinh, flowerId).picture, 'right');
 const examRoomOfMinh = flowerRoomOf(exam, { scores: [2, 2] });
-assert.equal(linkPreviewOf(examRoomOfMinh, flowerId).title, 'Flower được 4/4 đề TOEIC. Bạn thử không?');
+assert.equal(linkPreviewOf(examRoomOfMinh, flowerId).title, 'Flower được 4/4 đề thi thử. Bạn thử không?');
 assert.equal(linkPreviewOf(examRoomOfMinh, flowerId).picture, 'right');
 
 // The link names its sender only with a well formed player id.
@@ -272,7 +272,7 @@ assert.deepEqual((await readsFor(lateId, null)).room, questionRoomOfMinh, 'the s
 
 // The story: colour, words, and never the question or its answer.
 const story = storyOf({ share: wrong, line: 'Sai rồi.', faceName: 'furious' });
-assert.equal(story.who, 'Vừa sai một câu TOEIC');
+assert.equal(story.who, 'Vừa sai một câu tiếng Anh');
 assert.equal(story.label, 'Part 5 · Điền từ');
 assert.equal(storyOf({ share: { ...set, part: undefined }, line: 'x', faceName: 'smirk' }).label, 'Ngữ pháp · 3 câu');
 assert.ok(!JSON.stringify(story).includes('SECRET'));

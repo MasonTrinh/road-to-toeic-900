@@ -31,3 +31,4 @@ Keep it to one screen.
 | [0020](0020-two-designs-side-by-side.md) | Two designs side by side: a skin over one app, with a layout of its own in four places; amended for a third design and the landing page | Accepted |
 | [0021](0021-whiteboard-is-the-default-design.md) | Whiteboard is the default design; site events stay in the classic one | Default reversed by 0022 |
 | [0022](0022-classic-is-the-default-again.md) | The classic design is the default again | Accepted |
+| [0023](0023-the-product-is-toopeak.md) | The product is called TooPeak; screens do not say TOEIC | Accepted |

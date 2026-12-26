@@ -3,7 +3,7 @@
 // this device during this visit, and a preference the doc lacks (a new learner, or an old doc): then this
 // device's value is sent up once. The percent done per lesson has its own rules (useDayPercent.js).
 
-import { validPhase } from '@road-to-toeic/shared/customer.js';
+import { validPhase } from '@toopeak/shared/customer.js';
 import { isDesign } from '../appearance/designs.js';
 import { isPalette } from '../appearance/palettes.js';
 

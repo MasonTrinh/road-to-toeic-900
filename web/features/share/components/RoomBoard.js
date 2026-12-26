@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ROOM_PLAYERS_MAX } from '@road-to-toeic/shared/shareRoom.js';
+import { ROOM_PLAYERS_MAX } from '@toopeak/shared/shareRoom.js';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 import { avatarColourOf, boardLineFor, rankedPlayers, roomFacts, shareOf } from '../rules/roomBoard';

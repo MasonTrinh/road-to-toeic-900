@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { errorDetails, errorKind } from '@/adapters/errors';
 import { useResource } from '@/adapters/hooks/useResource';
 import { fetchPracticeSets } from '@/adapters/resources/content';
-import { partSpec } from '@road-to-toeic/shared/exam/parts.js';
+import { partSpec } from '@toopeak/shared/exam/parts.js';
 import { useProgress } from '@/features/progress/ProgressProvider';
 import { QuestionSkeleton } from '@/features/questions/QuestionSkeleton';
 import { ErrorScreen } from '@/shared/ui/templates/ErrorScreen';

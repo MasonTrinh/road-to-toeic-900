@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { APP_GUIDE, GUIDE_GROUPS } from '@road-to-toeic/shared/appGuide/index.js';
+import { APP_GUIDE, GUIDE_GROUPS } from '@toopeak/shared/appGuide/index.js';
 import { FeatureClip } from '../previews/FeatureClip';
 import { wantsLessMotion } from '../state/chickEvents';
 import { FeatureDetail } from './FeatureDetail';

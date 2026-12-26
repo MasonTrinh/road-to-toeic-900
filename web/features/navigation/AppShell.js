@@ -19,7 +19,7 @@ import { ScreenTransition } from './ScreenTransition';
 import { useScenesAhead } from './useScenesAhead';
 import { isWorkPath } from './currentRoute';
 import { WorkScreenContext } from './workScreen';
-import { CHICKEN_OFF } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { CHICKEN_OFF } from '@toopeak/shared/angryChicken/reactions.js';
 import { useChickenHeat } from '@/features/settings/chickenSettings';
 import { keepChickScene } from '@/shared/ui/atoms/ChickScene';
 import { SettingsDialog } from '@/features/settings/SettingsDialog';
@@ -130,7 +130,7 @@ export function AppShell({ children, initialPalette }) {
               <Icon name="menu" />
             </button>
             <Link href="/lessons" className="workspace-brand">
-              TOEIC <b>900</b> {/* // clean-code-ok: product name */}
+              Too<b>Peak</b>
             </Link>
             <span className="workspace-context">
               {inLesson

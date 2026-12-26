@@ -1,10 +1,10 @@
-# Ship profile — Road to TOEIC 900
+# Ship profile — TooPeak
 
 The `ship-*` skills, blocks and roles point here as **profile §N**. Project facts live in `docs/`;
 this file only says how the workflow uses them. Start with [docs/README.md](../docs/README.md).
 
 ## §1 Repo basics
-- Repo: GitHub `MasonTrinh/road-to-toeic-900`, one owner. Base branch: `origin/main`.
+- Repo: GitHub `MasonTrinh/toopeak`, one owner. Base branch: `origin/main`.
 - Branch naming: `feature/<slug>` / `bugfix/<slug>`, slug named after the problem (3-6 kebab-case words).
 - Tasks come from the owner in chat (Vietnamese). Gate 1 reads his message and [docs/product.md](../docs/product.md); no tracker.
 - Production bugs: `/ship-bugs` (single user = the owner).

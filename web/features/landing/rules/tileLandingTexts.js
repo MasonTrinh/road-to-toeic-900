@@ -5,7 +5,7 @@ const LESSONS_WORK_THE_SAME = 'Real lessons run the same way, with their own wor
 
 export const TILE_LANDING_TEXTS = {
   [NEO]: {
-    title: 'Learn TOEIC from a very rude chicken',
+    title: 'Learn English from a very rude chicken',
     lead: 'Look up a word, then meet it again in flashcards, a game, a recording and a short test. Try it on this page, no account needed.',
     steps: {
       email: 'Delivery update',
@@ -20,7 +20,7 @@ export const TILE_LANDING_TEXTS = {
   },
   [POP]: {
     title: 'Get it wrong. Get yelled at.',
-    lead: 'TOEIC practice with a very rude chicken. No account needed.',
+    lead: 'English practice with a very rude chicken. No account needed.',
     steps: {
       email: 'Poke a word',
       cards: 'Flip it',

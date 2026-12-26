@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { dictationSituation } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { dictationSituation } from '@toopeak/shared/angryChicken/reactions.js';
 import { ChickenReaction } from '@/features/chicken/components/ChickenReaction';
 import { useAngryChicken } from '@/features/chicken/state/useAngryChicken';
 import { Button } from '@/shared/ui/atoms/Button';

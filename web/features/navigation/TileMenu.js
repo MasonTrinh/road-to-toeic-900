@@ -40,9 +40,9 @@ export function TileMenu({ currentPath, initialPalette }) {
 
   return (
     <header className="tile-bar">
-      <Link href="/" className="tile-logo" aria-label="TOEIC 900, home page">
+      <Link href="/" className="tile-logo" aria-label="TooPeak, home page">
         <img src={logo.src} width="40" height="40" alt="" />
-        <span>TOEIC 900</span> {/* // clean-code-ok: product name */}
+        <span>TooPeak</span>
       </Link>
       <TileLinks currentPath={currentPath} />
       <AccountMenu signInLabel={SIGN_IN_LABEL} />

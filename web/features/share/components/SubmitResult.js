@@ -1,6 +1,6 @@
 'use client';
 
-import { scoreOf } from '@road-to-toeic/shared/shareRoom.js';
+import { scoreOf } from '@toopeak/shared/shareRoom.js';
 import { Button } from '@/shared/ui/atoms/Button';
 import { Card } from '@/shared/ui/atoms/Card';
 

@@ -9,7 +9,7 @@
 // when the tab is hidden. Only days whose percent differs from what the cloud holds are sent.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { cleanDayPercent, validLessonSlug, validPercent } from '@road-to-toeic/shared/customer.js';
+import { cleanDayPercent, validLessonSlug, validPercent } from '@toopeak/shared/customer.js';
 
 const SAVE_DELAY = 4000;
 

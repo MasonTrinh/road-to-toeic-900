@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/atoms/Button';
 import { QuestionNav } from '@/shared/ui/molecules/QuestionNav';
 import { Modal } from '@/shared/ui/organisms/Modal';
 import { clock } from '../rules/clock';
-import { partTitle } from '@road-to-toeic/shared/exam/parts.js';
+import { partTitle } from '@toopeak/shared/exam/parts.js';
 import { useExamRun } from '../state/useExamRun';
 import { Tape } from './ExamQuestion';
 import { useWorkScreen } from '@/features/navigation/workScreen';

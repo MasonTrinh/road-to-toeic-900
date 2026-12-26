@@ -85,7 +85,7 @@ need a Google account in the browser.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | API build: `No entrypoint found which imports fastify` | Vercel looks for `app|index|server.js` (also under `src/`) that imports `fastify` | `server/src/server.js` creates the Fastify app itself; do not add `src/app.js` or `src/index.js` |
-| API `FUNCTION_INVOCATION_FAILED`, log `ERR_MODULE_NOT_FOUND '@road-to-toeic/shared'` | Vercel does not copy the workspace link into the function | Server imports `packages/shared` by relative path ([0004](../decisions/0004-server-imports-shared-by-relative-path.md)) |
+| API `FUNCTION_INVOCATION_FAILED`, log `ERR_MODULE_NOT_FOUND '@toopeak/shared'` | Vercel does not copy the workspace link into the function | Server imports `packages/shared` by relative path ([0004](../decisions/0004-server-imports-shared-by-relative-path.md)) |
 | API hangs then fails at cold start | Vercel's launcher replaces `listen()` with a stub that never calls back; an awaited `listen()` blocks the module | `await app.ready()`, then `app.listen()` without `await` |
 | API log `ERR_REQUIRE_ESM` from `jwks-rsa` / `jose` | `firebase-admin/auth` loads ESM-only `jose` through `require()`, refused on Vercel | Tokens are checked with `jose` directly ([0003](../decisions/0003-verify-firebase-tokens-with-jose.md)); do not import `firebase-admin/auth` in `server/` |
 | Web shows no lessons, console `NEXT_PUBLIC_API_URL is not set` | Variable missing at build time, or saved as type Secret | Set it as type Config, redeploy without cache |

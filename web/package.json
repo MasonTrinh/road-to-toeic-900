@@ -1,5 +1,5 @@
 {
-  "name": "@road-to-toeic/web",
+  "name": "@toopeak/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "@road-to-toeic/shared": "*",
+    "@toopeak/shared": "*",
     "firebase": "^12.18.0",
     "lottie-web": "^5.13.0",
     "next": "^15.1.0",

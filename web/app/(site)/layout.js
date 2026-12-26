@@ -6,8 +6,8 @@ import { themeColorOf } from '@/features/event/events';
 import { getActiveEvent } from '@/adapters/resources/theme';
 
 export const metadata = {
-  title: 'Road to TOEIC 900',
-  description: 'TOEIC listening and reading practice — theory, vocabulary, and listening drills',
+  title: 'TooPeak',
+  description: 'English listening and reading practice — theory, vocabulary, and listening drills',
 };
 
 // The address bar colour must follow the design's bar or the active event's --bg, or it clashes with

@@ -7,7 +7,7 @@ importScripts('config.js');
 const wordId = (text) => 'my-' + text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: 'save-selection', title: 'Save "%s" to Road to TOEIC', contexts: ['selection'] });
+  chrome.contextMenus.create({ id: 'save-selection', title: 'Save "%s" to TooPeak', contexts: ['selection'] });
 });
 chrome.contextMenus.onClicked.addListener((info, tab) => tab?.id && tellTab(tab.id));
 chrome.commands.onCommand.addListener(async (command) => {

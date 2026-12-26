@@ -2,7 +2,7 @@
 
 **Status:** Accepted, December 2026.
 
-**Context.** The workspace links `@road-to-toeic/shared` in `node_modules`. Vercel's function bundle for
+**Context.** The workspace links `@toopeak/shared` in `node_modules`. Vercel's function bundle for
 `server/` did not include that link, so production failed with `ERR_MODULE_NOT_FOUND`.
 
 **Options.** Publish the package; add a build step that bundles the server; import by relative path.
@@ -12,5 +12,5 @@ package name (Next compiles it through `transpilePackages`).
 
 **Update (2026-12-21).** `server/src/integrations/redis.js` also imports `packages/shared/contentCache.js` by relative path.
 
-**Consequences.** `server/test/architecture.test.js` fails on `from '@road-to-toeic/` inside `server/src`.
+**Consequences.** `server/test/architecture.test.js` fails on `from '@toopeak/` inside `server/src`.
 Other server layers get shared rules through `rules/`.

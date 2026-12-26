@@ -372,7 +372,6 @@ button { touch-action: manipulation; }
   .arcade-card-meta { font-size: 11px; }
 }
 .drawer-brand, .workspace-brand { display: flex; align-items: center; min-height: 44px; }
-.workspace-brand { gap: 3px; }
 .workspace-menu, .pagination .btn { min-width: 44px; }
 .pagination .btn { justify-content: center; }
 @media (max-width:700px) {

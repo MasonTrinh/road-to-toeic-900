@@ -1,8 +1,8 @@
 'use client';
 
 // Angry chicken settings, stored locally.
-import { HEAT } from '@road-to-toeic/shared/angryChicken/lines.js';
-import { CHICKEN_OFF, IS_CHICKEN_VOICE_ON_BY_DEFAULT } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { HEAT } from '@toopeak/shared/angryChicken/lines.js';
+import { CHICKEN_OFF, IS_CHICKEN_VOICE_ON_BY_DEFAULT } from '@toopeak/shared/angryChicken/reactions.js';
 import { STORAGE_KEYS } from '@/shared/lib/storage/storageKeys';
 import { storedSetting } from './listeningSettings';
 

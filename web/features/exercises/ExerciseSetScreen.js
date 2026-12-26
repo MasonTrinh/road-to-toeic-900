@@ -7,7 +7,7 @@ import { Card } from '@/shared/ui/atoms/Card';
 import { Notice } from '@/shared/ui/atoms/Notice';
 import { Textarea } from '@/shared/ui/atoms/Textarea';
 import { isRewriteSet } from './exerciseRules';
-import { setPathFromId } from '@road-to-toeic/shared/setPath.js';
+import { setPathFromId } from '@toopeak/shared/setPath.js';
 
 export function ExerciseSetScreen({ slug, setId, day }) {
   const set = day.exercises.find((s) => setPathFromId(s.id) === setId);

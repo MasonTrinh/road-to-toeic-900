@@ -9,8 +9,8 @@
 // conversion table, so any "you scored 720" would be made up.
 
 import { useState } from 'react';
-import { examSituation } from '@road-to-toeic/shared/angryChicken/reactions.js';
-import { PERCENT_MAX } from '@road-to-toeic/shared/customer.js';
+import { examSituation } from '@toopeak/shared/angryChicken/reactions.js';
+import { PERCENT_MAX } from '@toopeak/shared/customer.js';
 import { ResultChicken } from '@/features/chicken/components/ResultChicken';
 import { Badge } from '@/shared/ui/atoms/Badge';
 import { Button } from '@/shared/ui/atoms/Button';
@@ -21,7 +21,7 @@ import { Pagination } from '@/shared/ui/molecules/Pagination';
 import { ExamQuestion } from './ExamQuestion';
 import { ShareButton } from '@/features/share/components/ShareButton';
 import { examShare } from '@/features/share/rules/practiceShare';
-import { partTitle } from '@road-to-toeic/shared/exam/parts.js';
+import { partTitle } from '@toopeak/shared/exam/parts.js';
 import { sectionScores } from '../rules/sectionScores';
 
 /** Score per Part, in test order. Answers with no recorded Part (old attempts) are skipped. */

@@ -81,8 +81,8 @@ export function BoardLanding() {
               <Marked words={BOARD_END} />
             </h2>
             <p className="board-lead">
-              We made this website to help you raise your TOEIC listening and reading score the easy way, and to keep
-              you inspired while you learn.
+              We made this website to help you raise your listening and reading score the easy way, and to keep you
+              inspired while you learn.
             </p>
             <Button variant="primary" href="/lessons">
               Come with me

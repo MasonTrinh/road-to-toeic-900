@@ -33,7 +33,7 @@ Example: a signed-in learner opens the lesson list, `/lessons` (`/` is the stati
    `server/test/architecture.test.js` enforces it, and only repositories and `firebaseAdmin.js` import `firebase-admin`.
 3. **Contracts are the API's source of truth.** `server/openapi.public.yaml` (stable, versioned) and
    `server/openapi.app.yaml` (changes with the web). `npm run test:server` fails when routes and contracts differ.
-4. **A rule used by two sides lives in `packages/shared/`.** The web imports it as `@road-to-toeic/shared/…`;
+4. **A rule used by two sides lives in `packages/shared/`.** The web imports it as `@toopeak/shared/…`;
    the server imports it by relative path, because Vercel does not copy the workspace link
    ([decision 0004](decisions/0004-server-imports-shared-by-relative-path.md)).
 5. **Progress merges by item ID** on the device; the server merges fields per document without comparing edit times. See [progress and sync](features/progress-sync.md).

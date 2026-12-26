@@ -1,8 +1,8 @@
 // Builds an exam run from a paper. No React; tested by: npm run test:exam.
 
 // No `@/` imports here: `node` also runs this file directly from scripts/test-exam.mjs, and Node ESM has no such alias.
-import { formQuestions, sectionSeconds } from '@road-to-toeic/shared/exam/paper.js';
-import { SECTIONS, partSpec, partTitle } from '@road-to-toeic/shared/exam/parts.js';
+import { formQuestions, sectionSeconds } from '@toopeak/shared/exam/paper.js';
+import { SECTIONS, partSpec, partTitle } from '@toopeak/shared/exam/parts.js';
 
 /**
  * Builds an exam run.

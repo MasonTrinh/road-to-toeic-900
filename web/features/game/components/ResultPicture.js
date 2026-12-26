@@ -1,6 +1,6 @@
 'use client';
 
-import { CHICKEN_OFF } from '@road-to-toeic/shared/angryChicken/reactions.js';
+import { CHICKEN_OFF } from '@toopeak/shared/angryChicken/reactions.js';
 import { useChickenHeat } from '@/features/settings/chickenSettings';
 import { ChickScene } from '@/shared/ui/atoms/ChickScene';
 

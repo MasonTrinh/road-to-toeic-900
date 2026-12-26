@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const WEB = new URL('../web/', import.meta.url);
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const SITE = 'road-to-toeic-900.meanhoang.io.vn';
+const NAME = 'TooPeak'; // not the address: the picture always comes with the link
 /** Picture name → story colour, face and the chicken's mild dare. */
 const PICTURES = {
   mistake: { colour: 'bad', face: 'mocking', line: 'Câu này khoai đấy. Vào làm thử xem?' },
@@ -68,7 +68,7 @@ img { height: 350px; margin: 14px 0 0; object-fit: contain; }
 span { padding: 8px 22px; border-radius: 99px; background: ${colourOf(tokens, 'pill')};
   color: ${colourOf(tokens, 'pill-ink')}; font: 24px SemiBold, sans-serif; white-space: nowrap; }
 </style><main><p lang="vi">${line}</p><img src="${fileOf(`public/brand/chick-stories/${face}.webp`)}" alt="">
-<span>${SITE}</span></main>`;
+<span>${NAME}</span></main>`;
 }
 
 /**

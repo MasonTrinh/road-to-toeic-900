@@ -17,7 +17,7 @@ import { Skeleton } from '@/shared/ui/atoms/Skeleton';
 import { InlineError } from '@/shared/ui/molecules/InlineError';
 import { LoadingBlock } from '@/shared/ui/molecules/LoadingBlock';
 import { Speak } from '@/shared/ui/molecules/Speak';
-import { wordId } from '@road-to-toeic/shared/words.js';
+import { wordId } from '@toopeak/shared/words.js';
 
 export function WordCard({ query, onDone }) {
   const { anonymous, signIn } = useAuth();

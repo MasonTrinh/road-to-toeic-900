@@ -62,7 +62,7 @@ function ClassicLessonList({ list }) {
       <aside className="home-summary">
         <div className="hero home-intro">
           <div className="home-intro-copy">
-            <span className="eyebrow">Road to TOEIC 900</span> {/* // clean-code-ok: product name */}
+            <span className="eyebrow">TooPeak</span>
             <h1>Choose a lesson to get started</h1>
             <div className="stat-row">
               <Stat value={totals.lessons} label="lessons" loading={loading} />

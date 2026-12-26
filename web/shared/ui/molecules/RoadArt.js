@@ -1,4 +1,4 @@
-import { SCREEN_LINES } from '@road-to-toeic/shared/angryChicken/lines.js';
+import { SCREEN_LINES } from '@toopeak/shared/angryChicken/lines.js';
 import climb from '@/public/brand/chick-scenes/climb.webp';
 
 const CHICK = { width: 102, height: 118 };

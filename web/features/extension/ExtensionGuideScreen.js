@@ -8,7 +8,7 @@ import { CopyAddress } from './CopyAddress';
 import { ApiKey } from './ApiKey';
 import { DownloadUnzipArt, KeyArt, LoadExtensionArt, UseArt } from './GuideArt';
 
-export const EXTENSION_ZIP = '/extension/road-to-toeic-extension.zip';
+export const EXTENSION_ZIP = '/extension/toopeak-extension.zip';
 
 /** Guide to the browser extension. */
 export function ExtensionGuideScreen() {
