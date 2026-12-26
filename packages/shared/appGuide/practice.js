@@ -161,7 +161,7 @@ export const PRACTICE_FEATURES = [
     limits: [
       'Reloading or leaving the page during a test loses that attempt.',
       'You cannot go back to Listening once Reading starts.',
-      'No 10–990 score: ETS does not publish a conversion table.',
+      'No 10–990 score: there is no official conversion table.',
       'Only your last result for each test and Part is shown.',
     ],
     questions: [

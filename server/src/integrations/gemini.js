@@ -62,6 +62,7 @@ const CHAT_INSTRUCTIONS = [
   'The SITE GUIDE is written in English, the learner reads Vietnamese: ALWAYS write "answer" in Vietnamese, also when',
   'the guide has a ready answer to the question. Never copy an English sentence from the guide. The only English words',
   'allowed are names of buttons, screens and features, and the English the learner asks about.',
+  'In "answer", call the test "bài thi": never write TOEIC or ETS, also when the learner does.',
   'You cannot see the learner or their screen: never state or guess their progress, score or history.',
 ].join('\n');
 
